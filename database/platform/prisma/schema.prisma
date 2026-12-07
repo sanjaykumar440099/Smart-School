@@ -1,0 +1,327 @@
+generator client {
+  provider   = "prisma-client"
+  output     = "../../../packages/database-clients/generated/platform"
+  moduleFormat = "esm"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlatformRole {
+  SUPER_ADMIN
+  PLATFORM_SUPPORT
+  PLATFORM_BILLING
+}
+
+enum SchoolStatus {
+  PROVISIONING
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+  FAILED
+}
+
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  EXPIRED
+  SUSPENDED
+  CANCELED
+}
+
+enum BillingInterval {
+  MONTHLY
+  ANNUAL
+}
+
+enum ProvisioningJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum Language {
+  EN
+  HI
+}
+
+enum ThemeMode {
+  LIGHT
+  DARK
+}
+
+model PlatformUser {
+  id                String             @id @default(uuid()) @db.Uuid
+  email             String             @unique @db.VarChar(320)
+  passwordHash      String             @db.VarChar(255)
+  firstName         String             @db.VarChar(100)
+  lastName          String             @db.VarChar(100)
+  platformRole      PlatformRole?
+  isActive          Boolean            @default(true)
+  mfaEnabled        Boolean            @default(false)
+  mfaSecretRef      String?            @db.VarChar(200)
+  lastLoginAt       DateTime?          @db.Timestamptz(6)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(6)
+  memberships       SchoolMembership[]
+  refreshTokens     RefreshToken[]
+  passwordResets    PasswordResetToken[]
+  auditEvents       PlatformAuditLog[] @relation("AuditActor")
+
+  @@index([platformRole, isActive])
+}
+
+model School {
+  id                    String               @id @default(uuid()) @db.Uuid
+  name                  String               @db.VarChar(160)
+  slug                  String               @unique @db.VarChar(63)
+  status                SchoolStatus         @default(PROVISIONING)
+  databaseName          String               @unique @db.VarChar(63)
+  databaseSecretRef     String               @unique @db.VarChar(200)
+  databaseServerRef     String               @db.VarChar(120)
+  createdAt             DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt             DateTime             @updatedAt @db.Timestamptz(6)
+  domains               SchoolDomain[]
+  branding              SchoolBranding?
+  memberships           SchoolMembership[]
+  roles                 SchoolRole[]
+  modules               SchoolModule[]
+  subscription          SchoolSubscription?
+  provisioningJobs      ProvisioningJob[]
+  auditEvents           PlatformAuditLog[]   @relation("AuditSchool")
+  refreshTokens         RefreshToken[]
+
+  @@index([status, createdAt])
+}
+
+model SchoolDomain {
+  id                    String    @id @default(uuid()) @db.Uuid
+  schoolId              String    @db.Uuid
+  hostname              String    @unique @db.VarChar(253)
+  isPrimary             Boolean   @default(false)
+  verificationTokenHash String?   @db.VarChar(128)
+  verifiedAt            DateTime? @db.Timestamptz(6)
+  createdAt             DateTime  @default(now()) @db.Timestamptz(6)
+  school                School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, verifiedAt])
+}
+
+model SchoolBranding {
+  schoolId          String    @id @db.Uuid
+  browserTitle      String    @db.VarChar(160)
+  logoObjectKey     String?   @db.VarChar(512)
+  faviconObjectKey  String?   @db.VarChar(512)
+  primaryColor      String    @default("#3a5bdc") @db.VarChar(7)
+  secondaryColor    String    @default("#168b87") @db.VarChar(7)
+  accentColor       String    @default("#e7a34a") @db.VarChar(7)
+  backgroundColor   String    @default("#f5f7fc") @db.VarChar(7)
+  headerColor       String    @default("#ffffff") @db.VarChar(7)
+  sidebarColor      String    @default("#eef1fb") @db.VarChar(7)
+  themeMode         ThemeMode @default(LIGHT)
+  approvedFont      String    @default("system") @db.VarChar(40)
+  loginPageVariant  String    @default("standard") @db.VarChar(40)
+  defaultLanguage   Language  @default(EN)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(6)
+  school            School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+}
+
+model PlatformModule {
+  code         String         @id @db.VarChar(64)
+  displayName  String         @db.VarChar(120)
+  isAvailable  Boolean        @default(true)
+  schools      SchoolModule[]
+}
+
+model SchoolModule {
+  schoolId     String         @db.Uuid
+  moduleCode   String         @db.VarChar(64)
+  enabled      Boolean        @default(true)
+  school       School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  module       PlatformModule @relation(fields: [moduleCode], references: [code], onDelete: Restrict)
+
+  @@id([schoolId, moduleCode])
+  @@index([moduleCode, enabled])
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  code        String           @unique @db.VarChar(120)
+  description String           @db.VarChar(255)
+  roleLinks   RolePermission[]
+}
+
+model SchoolRole {
+  id           String           @id @default(uuid()) @db.Uuid
+  schoolId     String           @db.Uuid
+  code         String           @db.VarChar(64)
+  displayName  String           @db.VarChar(120)
+  isSystem     Boolean          @default(false)
+  createdAt    DateTime         @default(now()) @db.Timestamptz(6)
+  school       School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  memberships  SchoolMembership[]
+  permissions  RolePermission[]
+
+  @@unique([schoolId, code])
+  @@unique([schoolId, id])
+  @@index([schoolId, isSystem])
+}
+
+model RolePermission {
+  roleId       String      @db.Uuid
+  permissionId String      @db.Uuid
+  role         SchoolRole  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission  @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model SchoolMembership {
+  id             String           @id @default(uuid()) @db.Uuid
+  platformUserId String           @db.Uuid
+  schoolId       String           @db.Uuid
+  roleId         String           @db.Uuid
+  status         MembershipStatus @default(INVITED)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(6)
+  platformUser   PlatformUser     @relation(fields: [platformUserId], references: [id], onDelete: Cascade)
+  school         School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  role           SchoolRole       @relation(fields: [schoolId, roleId], references: [schoolId, id], onDelete: Restrict)
+
+  @@unique([platformUserId, schoolId])
+  @@index([schoolId, status])
+  @@index([platformUserId, status])
+}
+
+model SubscriptionPlan {
+  id                   String              @id @default(uuid()) @db.Uuid
+  code                 String              @unique @db.VarChar(64)
+  name                 String              @db.VarChar(120)
+  monthlyPrice         Decimal             @db.Decimal(12, 2)
+  annualPrice          Decimal             @db.Decimal(12, 2)
+  trialDays            Int                 @default(0)
+  studentLimit         Int
+  storageLimitBytes    BigInt
+  isActive             Boolean             @default(true)
+  createdAt            DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime            @updatedAt @db.Timestamptz(6)
+  subscriptions        SchoolSubscription[]
+}
+
+model SchoolSubscription {
+  id                String              @id @default(uuid()) @db.Uuid
+  schoolId          String              @unique @db.Uuid
+  planId            String              @db.Uuid
+  status            SubscriptionStatus  @default(TRIAL)
+  billingInterval   BillingInterval     @default(ANNUAL)
+  startsAt          DateTime            @db.Timestamptz(6)
+  trialEndsAt       DateTime?           @db.Timestamptz(6)
+  endsAt            DateTime?           @db.Timestamptz(6)
+  nextRenewalAt     DateTime?           @db.Timestamptz(6)
+  createdAt         DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime            @updatedAt @db.Timestamptz(6)
+  school            School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  plan              SubscriptionPlan    @relation(fields: [planId], references: [id], onDelete: Restrict)
+  invoices          SubscriptionInvoice[]
+
+  @@index([status, nextRenewalAt])
+}
+
+model SubscriptionInvoice {
+  id                String              @id @default(uuid()) @db.Uuid
+  subscriptionId    String              @db.Uuid
+  invoiceNumber     String              @unique @db.VarChar(64)
+  amount            Decimal             @db.Decimal(12, 2)
+  currency          String              @default("INR") @db.VarChar(3)
+  status            String              @db.VarChar(32)
+  issuedAt          DateTime            @db.Timestamptz(6)
+  dueAt             DateTime            @db.Timestamptz(6)
+  paidAt            DateTime?           @db.Timestamptz(6)
+  createdAt         DateTime            @default(now()) @db.Timestamptz(6)
+  subscription      SchoolSubscription  @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+
+  @@index([subscriptionId, status, dueAt])
+}
+
+model ProvisioningJob {
+  id                String               @id @default(uuid()) @db.Uuid
+  schoolId          String               @db.Uuid
+  idempotencyKey    String               @unique @db.VarChar(128)
+  status            ProvisioningJobStatus @default(QUEUED)
+  attemptCount      Int                  @default(0)
+  errorCode         String?              @db.VarChar(80)
+  errorMessage      String?              @db.VarChar(500)
+  queuedAt          DateTime             @default(now()) @db.Timestamptz(6)
+  startedAt         DateTime?            @db.Timestamptz(6)
+  finishedAt        DateTime?            @db.Timestamptz(6)
+  school            School               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([status, queuedAt])
+  @@index([schoolId, queuedAt])
+}
+
+model RefreshToken {
+  id             String       @id @default(uuid()) @db.Uuid
+  platformUserId String       @db.Uuid
+  schoolId       String?      @db.Uuid
+  tokenHash      String       @unique @db.VarChar(128)
+  familyId       String       @db.Uuid
+  expiresAt      DateTime     @db.Timestamptz(6)
+  revokedAt      DateTime?    @db.Timestamptz(6)
+  replacedById   String?      @unique @db.Uuid
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+  platformUser   PlatformUser @relation(fields: [platformUserId], references: [id], onDelete: Cascade)
+  school         School?      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([platformUserId, expiresAt])
+  @@index([familyId, revokedAt])
+  @@index([schoolId, expiresAt])
+}
+
+model PasswordResetToken {
+  id             String       @id @default(uuid()) @db.Uuid
+  platformUserId String       @db.Uuid
+  tokenHash      String       @unique @db.VarChar(128)
+  expiresAt      DateTime     @db.Timestamptz(6)
+  usedAt         DateTime?    @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+  platformUser   PlatformUser @relation(fields: [platformUserId], references: [id], onDelete: Cascade)
+
+  @@index([platformUserId, expiresAt])
+}
+
+model PlatformAuditLog {
+  id             String        @id @default(uuid()) @db.Uuid
+  actorUserId    String?       @db.Uuid
+  schoolId       String?       @db.Uuid
+  action         String        @db.VarChar(120)
+  entityType     String        @db.VarChar(120)
+  entityId       String?       @db.VarChar(120)
+  requestId      String?       @db.VarChar(80)
+  ipAddress      String?       @db.VarChar(45)
+  metadata       Json?
+  createdAt      DateTime      @default(now()) @db.Timestamptz(6)
+  actor          PlatformUser? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  school         School?       @relation("AuditSchool", fields: [schoolId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+}
+
+model PlatformConfig {
+  key        String   @id @db.VarChar(120)
+  value      Json
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+}

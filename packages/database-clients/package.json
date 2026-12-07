@@ -1,0 +1,25 @@
+{
+  "name": "@smart-school/database-clients",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./platform": {
+      "types": "./dist/platform/client.d.ts",
+      "import": "./dist/platform/client.js"
+    },
+    "./school": {
+      "types": "./dist/school/client.d.ts",
+      "import": "./dist/school/client.js"
+    }
+  },
+  "dependencies": {
+    "@prisma/client": "^7.10.1"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.2"
+  }
+}

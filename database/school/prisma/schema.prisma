@@ -1,0 +1,42 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../../../packages/database-clients/generated/school"
+  moduleFormat = "esm"
+  engineType   = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SchoolDatabaseMetadata {
+  id                   String   @id @default(uuid()) @db.Uuid
+  schoolId             String   @unique @db.Uuid
+  provisioningJobId    String   @unique @db.Uuid
+  schemaVersion        String   @db.VarChar(40)
+  initializedAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model SchoolUserProfile {
+  id               String   @id @default(uuid()) @db.Uuid
+  platformUserId   String   @unique @db.Uuid
+  displayName      String   @db.VarChar(160)
+  preferredLanguage String  @default("en") @db.VarChar(10)
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model SchoolAuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  actorUserId    String?  @db.Uuid
+  action         String   @db.VarChar(120)
+  entityType     String   @db.VarChar(120)
+  entityId       String?  @db.VarChar(120)
+  requestId      String?  @db.VarChar(80)
+  metadata       Json?
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+}

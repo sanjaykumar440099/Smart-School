@@ -1,0 +1,17 @@
+{
+  "APP": {
+    "NAME": "Smart School"
+  },
+  "LANGUAGE": {
+    "LABEL": "Choose language"
+  },
+  "WELCOME": {
+    "EYEBROW": "School management platform",
+    "TITLE": "A clearer way to run your school.",
+    "DESCRIPTION": "One shared platform is being prepared for school teams, families and learners, with each school's workspace configured for its own needs.",
+    "STATUS": "Workspace setup is in progress",
+    "PANEL_LABEL": "Your school workspace",
+    "PANEL_CAPTION": "A thoughtful home for school operations",
+    "FOOTER": "Built for the people who make schools work"
+  }
+}

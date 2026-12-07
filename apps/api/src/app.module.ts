@@ -1,0 +1,41 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AuthModule } from './auth/auth.module.js';
+import { DatabaseModule } from './database/database.module.js';
+import { TenantDatabaseModule } from './database/tenant-database.module.js';
+import { PublicModule } from './public/public.module.js';
+import { HealthController } from './health/health.controller.js';
+import { SchoolsModule } from './schools/schools.module.js';
+import { AssetsModule } from './assets/assets.module.js';
+
+@Module({
+  controllers: [HealthController],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['../../.env', '.env'],
+      cache: true,
+      validate: (environment) => {
+        const accessSecret = environment.JWT_ACCESS_SECRET;
+        if (!accessSecret || Buffer.byteLength(accessSecret, 'utf8') < 32) {
+          throw new Error('JWT_ACCESS_SECRET must contain at least 32 UTF-8 bytes.');
+        }
+        if (!environment.PLATFORM_DATABASE_URL) {
+          throw new Error('PLATFORM_DATABASE_URL is required.');
+        }
+        return environment;
+      },
+    }),
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
+    DatabaseModule,
+    AssetsModule,
+    TenantDatabaseModule,
+    AuthModule,
+    PublicModule,
+    SchoolsModule,
+  ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+})
+export class AppModule {}

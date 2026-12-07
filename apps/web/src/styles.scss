@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+  --ss-primary: #3a5bdc;
+  --ss-secondary: #168b87;
+  --ss-accent: #e7a34a;
+  --ss-background: #f5f7fc;
+  --ss-ink: #1b2435;
+  --ss-muted: #66728a;
+
+  --ion-color-primary: var(--ss-primary);
+  --ion-color-primary-rgb: 58, 91, 220;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #3350c2;
+  --ion-color-primary-tint: #4e6be0;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  background: var(--ss-background);
+  color: var(--ss-ink);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+body {
+  min-height: 100vh;
+}
+
+:root[data-theme='dark'] .welcome-panel {
+  background: linear-gradient(145deg, #202c47, #1a2437 55%, #1b3435);
+}
+
+:root[data-theme='dark'] .panel-card {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(22, 31, 49, 0.9);
+}
+
+:root[data-theme='dark'] .panel-card-title,
+:root[data-theme='dark'] .brand-name {
+  color: var(--ss-ink);
+}
+
+:root[data-theme='dark'] .setup-note,
+:root[data-theme='dark'] .language-select {
+  border-color: #344157;
+  background-color: #1a2437;
+  color: var(--ss-ink);
+}

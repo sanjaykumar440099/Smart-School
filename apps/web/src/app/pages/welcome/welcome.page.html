@@ -1,0 +1,64 @@
+<ion-content [fullscreen]="true">
+  <main class="welcome-shell">
+    <header class="welcome-header container-fluid">
+      <a class="brand-lockup" href="/" aria-label="{{ branding.schoolName() }} home">
+        @if (branding.branding().logoUrl) {
+          <img class="brand-logo" [src]="branding.branding().logoUrl" [alt]="branding.schoolName()" />
+        } @else {
+          <span class="brand-mark" aria-hidden="true">S</span>
+        }
+        <span class="brand-name">{{ branding.schoolName() }}</span>
+      </a>
+
+      <label class="visually-hidden" for="language-select">
+        {{ 'LANGUAGE.LABEL' | translate }}
+      </label>
+      <select
+        id="language-select"
+        class="form-select form-select-sm language-select"
+        [value]="language.currentLanguage()"
+        (change)="changeLanguage($event)"
+      >
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </header>
+
+    <section class="welcome-content container">
+      <div class="welcome-copy">
+        <p class="eyebrow">{{ 'WELCOME.EYEBROW' | translate }}</p>
+        <h1>{{ 'WELCOME.TITLE' | translate }}</h1>
+        <p class="welcome-description">
+          {{ 'WELCOME.DESCRIPTION' | translate }}
+        </p>
+        <div class="setup-note">
+          <span class="setup-dot" aria-hidden="true"></span>
+          <span>{{ 'WELCOME.STATUS' | translate }}</span>
+        </div>
+        <div class="welcome-actions">
+          <a class="btn btn-primary" routerLink="/login">School sign in</a>
+          <a class="btn btn-outline-primary" routerLink="/platform/login">Platform administration</a>
+        </div>
+      </div>
+
+      <aside class="welcome-panel" aria-label="{{ 'WELCOME.PANEL_LABEL' | translate }}">
+        <div class="panel-orbit orbit-one"></div>
+        <div class="panel-orbit orbit-two"></div>
+        <div class="panel-card">
+          <span class="panel-card-label">{{ 'WELCOME.PANEL_LABEL' | translate }}</span>
+          <span class="panel-card-title">{{ branding.schoolName() }}</span>
+          <span class="panel-card-caption">{{ 'WELCOME.PANEL_CAPTION' | translate }}</span>
+          <div class="panel-divider"></div>
+          <div class="panel-lines" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <footer class="welcome-footer container">
+      <span>{{ 'WELCOME.FOOTER' | translate }}</span>
+      <span class="footer-mark">{{ branding.schoolName() }}</span>
+    </footer>
+  </main>
+</ion-content>

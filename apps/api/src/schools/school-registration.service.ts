@@ -1,0 +1,294 @@
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { resolveTxt } from 'node:dns/promises';
+import { Injectable, ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { domainToASCII } from 'node:url';
+import * as argon2 from 'argon2';
+import { PlatformPrismaService } from '../database/platform-prisma.service.js';
+import type { RegisterSchoolDto } from './dto/register-school.dto.js';
+
+const MODULES = [
+  { code: 'dashboard', displayName: 'Dashboard' },
+  { code: 'admissions', displayName: 'Admissions' },
+  { code: 'attendance', displayName: 'Attendance' },
+  { code: 'fees', displayName: 'Fees' },
+];
+const SCHOOL_ADMIN_PERMISSIONS = [
+  { code: 'school:dashboard:read', description: 'View the school dashboard and overview.' },
+  { code: 'school:branding:read', description: 'View school branding settings.' },
+  { code: 'school:branding:update', description: 'Update this school branding settings.' },
+  { code: 'school:members:read', description: 'View school members and roles.' },
+  { code: 'school:members:manage', description: 'Invite and manage school members.' },
+  { code: 'school:audit:read', description: 'View this school audit events.' },
+];
+
+@Injectable()
+export class SchoolRegistrationService {
+  constructor(private readonly prisma: PlatformPrismaService) {}
+
+  async register(input: RegisterSchoolDto, idempotencyKey: string, actorUserId: string) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new ServiceUnavailableException({
+        code: 'EXTERNAL_SECRET_STORE_REQUIRED',
+        message: 'School provisioning requires a production secret-store provider.',
+      });
+    }
+    if (!/^[a-zA-Z0-9_-]{16,128}$/.test(idempotencyKey)) {
+      throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REQUIRED', message: 'A valid Idempotency-Key header is required.' });
+    }
+
+    const existingJob = await this.prisma.provisioningJob.findUnique({
+      where: { idempotencyKey },
+      select: { id: true, schoolId: true, status: true },
+    });
+    if (existingJob) {
+      const domainVerification = await this.issueDomainChallenge(existingJob.schoolId, actorUserId);
+      return {
+        schoolId: existingJob.schoolId,
+        provisioningJobId: existingJob.id,
+        status: existingJob.status,
+        domainVerification,
+      };
+    }
+
+    const hostname = this.normalizeHostname(input.hostname);
+    const schoolId = randomUUID();
+    const jobId = randomUUID();
+    const databaseName = `ss_${schoolId.replaceAll('-', '')}`;
+    const databaseSecretRef = `local-secret://school/${schoolId}`;
+    const verificationToken = randomBytes(32).toString('base64url');
+    const verificationTokenHash = this.hash(verificationToken);
+    const adminEmail = input.adminEmail.trim().toLowerCase();
+
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        for (const module of MODULES) {
+          await tx.platformModule.upsert({
+            where: { code: module.code },
+            create: { ...module, isAvailable: true },
+            update: { displayName: module.displayName, isAvailable: true },
+          });
+        }
+        for (const permission of SCHOOL_ADMIN_PERMISSIONS) {
+          await tx.permission.upsert({
+            where: { code: permission.code },
+            create: permission,
+            update: { description: permission.description },
+          });
+        }
+
+        const existingUser = await tx.platformUser.findUnique({ where: { email: adminEmail } });
+        let adminUserId = existingUser?.id;
+        if (existingUser?.platformRole) {
+          throw new ConflictException({ code: 'ADMIN_EMAIL_IN_USE', message: 'The admin email is already a platform account.' });
+        }
+        if (!existingUser) {
+          if (!input.adminInitialPassword) {
+            throw new ConflictException({ code: 'ADMIN_PASSWORD_REQUIRED', message: 'Provide an initial password for a new school admin.' });
+          }
+          const passwordHash = await argon2.hash(input.adminInitialPassword, {
+            type: argon2.argon2id,
+            memoryCost: 65_536,
+            timeCost: 3,
+            parallelism: 1,
+            hashLength: 32,
+          });
+          const user = await tx.platformUser.create({
+            data: {
+              email: adminEmail,
+              passwordHash,
+              firstName: input.adminFirstName.trim(),
+              lastName: input.adminLastName.trim(),
+            },
+            select: { id: true },
+          });
+          adminUserId = user.id;
+        }
+        if (!adminUserId) throw new Error('School administrator identity was not created.');
+
+        await tx.school.create({
+          data: {
+            id: schoolId,
+            name: input.name.trim(),
+            slug: input.slug,
+            databaseName,
+            databaseSecretRef,
+            databaseServerRef: 'local-postgres',
+            status: 'PROVISIONING',
+            domains: {
+              create: {
+                hostname,
+                isPrimary: true,
+                verificationTokenHash,
+              },
+            },
+            branding: { create: { browserTitle: input.name.trim() } },
+            roles: {
+              create: {
+                code: 'SCHOOL_ADMIN',
+                displayName: 'School Admin',
+                isSystem: true,
+              },
+            },
+            modules: {
+              create: MODULES.map((module) => ({
+                moduleCode: module.code,
+                enabled: module.code === 'dashboard',
+              })),
+            },
+          },
+        });
+
+        const adminRole = await tx.schoolRole.findUniqueOrThrow({
+          where: { schoolId_code: { schoolId, code: 'SCHOOL_ADMIN' } },
+          select: { id: true },
+        });
+        const permissionRows = await tx.permission.findMany({
+          where: { code: { in: SCHOOL_ADMIN_PERMISSIONS.map(({ code }) => code) } },
+          select: { id: true },
+        });
+        await tx.rolePermission.createMany({
+          data: permissionRows.map(({ id }) => ({ roleId: adminRole.id, permissionId: id })),
+          skipDuplicates: true,
+        });
+        await tx.schoolMembership.create({
+          data: {
+            schoolId,
+            platformUserId: adminUserId,
+            roleId: adminRole.id,
+            status: 'INVITED',
+          },
+        });
+        await tx.provisioningJob.create({
+          data: { id: jobId, schoolId, idempotencyKey },
+        });
+        await tx.platformAuditLog.create({
+          data: {
+            actorUserId,
+            schoolId,
+            action: 'school.register',
+            entityType: 'School',
+            entityId: schoolId,
+            metadata: { hostname, provisioningJobId: jobId },
+          },
+        });
+      });
+    } catch (error) {
+      if (this.isUniqueConstraintError(error)) {
+        throw new ConflictException({ code: 'SCHOOL_CONFLICT', message: 'The school slug, hostname, or administrator is already registered.' });
+      }
+      throw error;
+    }
+
+    return {
+      schoolId,
+      provisioningJobId: jobId,
+      status: 'QUEUED' as const,
+      domainVerification: {
+        recordName: `_smart-school-verification.${hostname}`,
+        recordType: 'TXT' as const,
+        recordValue: `smart-school-verification=${verificationToken}`,
+      },
+    };
+  }
+
+  async verifyDomain(schoolId: string, domainId: string, actorUserId: string) {
+    const domain = await this.prisma.schoolDomain.findFirst({
+      where: { id: domainId, schoolId },
+      select: { id: true, hostname: true, verificationTokenHash: true, verifiedAt: true },
+    });
+    if (!domain) throw new NotFoundException({ code: 'SCHOOL_DOMAIN_NOT_FOUND', message: 'School domain was not found.' });
+    if (domain.verifiedAt) return { verified: true, hostname: domain.hostname };
+    if (!domain.verificationTokenHash) throw new ConflictException({ code: 'DOMAIN_CHALLENGE_MISSING', message: 'A verification challenge must be issued.' });
+
+    let records: string[][];
+    try {
+      records = await resolveTxt(`_smart-school-verification.${domain.hostname}`);
+    } catch {
+      throw new ConflictException({ code: 'DOMAIN_OWNERSHIP_NOT_PROVEN', message: 'The DNS verification record was not found.' });
+    }
+    const expectedHash = Buffer.from(domain.verificationTokenHash, 'hex');
+    const isVerified = records
+      .map((record) => record.join(''))
+      .filter((value) => value.startsWith('smart-school-verification='))
+      .some((value) => {
+        const actualHash = Buffer.from(this.hash(value.slice('smart-school-verification='.length)), 'hex');
+        return actualHash.length === expectedHash.length && timingSafeEqual(actualHash, expectedHash);
+      });
+    if (!isVerified) throw new ConflictException({ code: 'DOMAIN_OWNERSHIP_NOT_PROVEN', message: 'The DNS verification record did not match.' });
+
+    await this.prisma.$transaction([
+      this.prisma.schoolDomain.update({
+        where: { id: domainId },
+        data: { verifiedAt: new Date(), verificationTokenHash: null },
+      }),
+      this.prisma.platformAuditLog.create({
+        data: {
+          actorUserId,
+          schoolId,
+          action: 'school.domain.verify',
+          entityType: 'SchoolDomain',
+          entityId: domainId,
+          metadata: { hostname: domain.hostname },
+        },
+      }),
+    ]);
+    return { verified: true, hostname: domain.hostname };
+  }
+
+  async issueDomainChallenge(schoolId: string, actorUserId: string) {
+    const domain = await this.prisma.schoolDomain.findFirst({
+      where: { schoolId, isPrimary: true },
+      select: { id: true, hostname: true, verifiedAt: true },
+    });
+    if (!domain) throw new NotFoundException({ code: 'SCHOOL_DOMAIN_NOT_FOUND', message: 'Primary school domain was not found.' });
+    if (domain.verifiedAt) return { verified: true as const, hostname: domain.hostname };
+
+    const token = randomBytes(32).toString('base64url');
+    await this.prisma.$transaction([
+      this.prisma.schoolDomain.update({
+        where: { id: domain.id },
+        data: { verificationTokenHash: this.hash(token) },
+      }),
+      this.prisma.platformAuditLog.create({
+        data: {
+          actorUserId,
+          schoolId,
+          action: 'school.domain.challenge.issue',
+          entityType: 'SchoolDomain',
+          entityId: domain.id,
+          metadata: { hostname: domain.hostname },
+        },
+      }),
+    ]);
+    return {
+      verified: false as const,
+      hostname: domain.hostname,
+      recordName: `_smart-school-verification.${domain.hostname}`,
+      recordType: 'TXT' as const,
+      recordValue: `smart-school-verification=${token}`,
+    };
+  }
+
+  private normalizeHostname(input: string): string {
+    const candidate = input.trim().replace(/\.$/, '').toLowerCase();
+    const hostname = domainToASCII(candidate);
+    const labelPattern = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
+    if (
+      /[\/\\?#@:\s]/.test(candidate) ||
+      !hostname ||
+      hostname.length > 253 ||
+      !new RegExp(`^(?:${labelPattern})(?:\\.(?:${labelPattern}))*$`).test(hostname)
+    ) {
+      throw new ConflictException({ code: 'INVALID_HOSTNAME', message: 'Enter a valid school hostname.' });
+    }
+    return hostname;
+  }
+
+  private hash(value: string): string {
+    return createHash('sha256').update(value).digest('hex');
+  }
+
+  private isUniqueConstraintError(error: unknown): boolean {
+    return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
+  }
+}

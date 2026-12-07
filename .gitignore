@@ -1,0 +1,35 @@
+node_modules/
+**/node_modules/
+.pnpm-store/
+
+# Build output and caches
+dist/
+build/
+coverage/
+.angular/
+.ionic/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Local data and backup artifacts
+docker-data/
+.local-secrets/
+.local-assets/
+backups/
+
+# Test output
+playwright-report/
+test-results/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+packages/database-clients/generated/
+apps/api/src/generated/

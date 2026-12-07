@@ -1,0 +1,62 @@
+# Smart School module status
+
+**Status snapshot:** 7 December 2026
+
+**Scope:** implementation in this repository, based on `prompt-school.txt`.
+
+A formatted DOCX copy is included alongside this Markdown source.
+
+## Status legend
+
+- **Implemented** — working code exists and has been verified locally.
+- **Foundation** — schema, API, UI, or infrastructure groundwork exists, but the end-to-end product workflow is incomplete.
+- **Pending** — the module has not been implemented.
+- **External setup** — code exists, but a real provider, domain, credential, or production environment is needed to validate it.
+
+## SaaS foundation (Phase 1)
+
+| Area | Status | Completed | Pending |
+|---|---|---|---|
+| Development workspace | Implemented | PNPM monorepo, Angular/Ionic app, NestJS API and worker, PostgreSQL/Redis Compose setup, generated platform and school Prisma clients. | Production deployment environment and CI/CD. |
+| Platform and school databases | Foundation | Separate schemas and migration histories; each provisioned school receives its own PostgreSQL database and restricted role. | Operational school records and wider tenant-isolation tests using multiple schools and real records. |
+| School registration and provisioning | Implemented locally | Super Admin registration creates school, domain challenge, admin membership, permissions and a provisioning job. Worker creates the database, applies migrations, stores its connection secret and activates the school. Retries and stale-job recovery are included. | Production secret manager and production worker deployment. |
+| Authentication and sessions | Foundation | Super Admin and School Admin login, Argon2id passwords, short-lived JWTs, rotating opaque refresh tokens, logout, session checks and login audit events. | MFA, password reset flow, dedicated login-history/session management screens, invitations and account recovery. |
+| Roles and permissions | Foundation | School Admin role and permissions are seeded; school guards check current membership, role, permissions and hostname. | Role and permission management UI/API; Principal, Teacher, Accountant, Parent, Student, Transport Manager and Librarian workflows. |
+| Tenant resolution and domains | Foundation | Public config resolves only a verified domain for an active school. School tokens are bound to their school and host. DNS TXT challenge and verification endpoints exist. | Verify with a real school-owned domain; expand automated tests to exercise two provisioned tenants and operational data. |
+| Branding | Foundation | Dynamic browser title, colors, light/dark mode, language defaults, logo and favicon. School Admin dashboard supports live color/theme preview and logo upload. Uploads are decoded, size/dimension checked and normalized to WebP. | Full Super Admin branding-management UI, richer theme controls, design application across future modules/documents, configured production bucket/CDN. |
+| Asset storage | Foundation | Local development storage is tenant-keyed and ignored by Git; public local asset serving checks the verified host and current branding key. S3-compatible adapter is implemented. | Configure and validate a real S3-compatible bucket, CDN and deployment credentials. |
+| English and Hindi | Foundation | ngx-translate runtime switching; browser language preference and school default language; fallback English translations. | Persist preference per user and translated database content for notices, homework and announcements when those modules are built. |
+| Super Admin dashboard | Foundation | School totals, active/provisioning/failed counts, school list, registration form and DNS challenge display. | Subscription and revenue views, payment/settlement reporting, merchant onboarding, platform users, audit browser and full school management. |
+| School Admin dashboard | Foundation | School identity/status, role, enabled-module count and branding controls. | Student/staff/attendance/fee/exam/homework metrics, reports, calendar, notifications and user/permission administration. |
+| Audit logs | Foundation | Platform events include logins, school/domain administration and branding changes/uploads. School audit-log schema exists. | Consistent audit coverage for all sensitive actions and an authorized audit viewer/export workflow. |
+| SaaS subscriptions | Foundation | Platform schema has plans, subscription status and billing interval records. | Plan setup, trial/renewal lifecycle, invoices, limits, payment collection, suspension automation and dashboard/API workflows. |
+| School fee payments (UPI) | Pending | No fee collection workflow is implemented. | Student invoices, UPI-only checkout, provider abstraction, split settlement, signed webhooks, refunds, reconciliation and ledgers. Provider approval, merchant KYC and legal/tax review are also required before production. |
+| Backup and restore | Implemented locally | `pnpm db:backup` creates AES-256-GCM encrypted dumps; `pnpm db:restore` decrypts into a new database. Local restore was exercised and the temporary restore database removed. | Scheduled backups, off-host retention, monitoring, managed key storage/rotation and production restore drills. |
+| API health and documentation | Implemented | Health endpoints, request validation, rate limits and Swagger/OpenAPI at `/api/docs`. | Production observability, alerting and operational runbooks. |
+| Background jobs and realtime | Foundation | Provisioning worker polls the platform database and retries provisioning jobs. Redis is available in Compose. | BullMQ/Redis-backed jobs and Socket.IO realtime features; neither is currently used by the provisioning workflow. |
+| Production operations | Pending | Local Docker development and architecture/operations notes. | Production Nginx configuration, GitHub Actions, monitoring/OpenTelemetry/Sentry, TLS deployment, backup scheduling and release process. |
+
+## School product roadmap (Phases 2–12)
+
+These are planned modules; their data models, APIs and user workflows are not yet built. The `admissions`, `attendance` and `fees` module codes currently used at school registration are feature flags only, not completed product modules.
+
+| Phase | Module | Status | Main work remaining |
+|---|---|---|---|
+| 2 | Student management | Pending | Admissions, student profiles, guardians, classes/sections, documents and ID cards. |
+| 3 | Teacher and staff | Pending | Staff profiles, subject allocation, attendance and permissions. |
+| 4 | Attendance | Pending | Student/teacher attendance, summaries, reports and absence notifications. |
+| 5 | Fee management | Pending | Fee structures, invoices, installments, collections, receipts, refunds and payment tracking. Online collection is UPI-only and depends on approved provider split settlement. |
+| 6 | Examination | Pending | Scheduling, marks, grades, report cards and performance reports. |
+| 7 | Homework and learning | Pending | Homework, assignments, submissions, learning materials and teacher feedback. |
+| 8 | Parent and student portal | Pending | Separate dashboards, timetable, attendance, results, fees, payments, notifications and leave requests. |
+| 9 | Communication | Pending | Announcements, calendar, email/SMS/push delivery and parent-teacher communication. |
+| 10 | Transport | Pending | Buses, routes, drivers, student allocation and GPS integration. |
+| 11 | Extended school modules | Pending | Library, inventory, visitors, canteen, health/safety, certificates and multi-campus support. |
+| 12 | Advanced features | Pending | Analytics, scheduled reports, performance analysis and AI-assisted insights. |
+
+## Verification notes
+
+- The full workspace build, tests, lint and provisioning smoke check have passed locally. The most recent Angular startup fix also passed the web test suite (7 tests) and production web build. Lint reported four non-blocking warnings.
+- The provisioning smoke check covers school creation, isolated database provisioning, School Admin sign-in, host-bound access and school-scoped logo upload.
+- The backup/restore commands have been tested against the local school template database.
+- Local verification does not establish production readiness. Real DNS ownership, S3/CDN deployment, a production secret manager, off-host backups and payment-provider approval still require external setup.

@@ -1,0 +1,31 @@
+import { Routes } from '@angular/router';
+import { sessionGuard } from './core/auth/session.guard';
+
+export const routes: Routes = [
+  {
+    path: 'login',
+    loadComponent: () => import('./pages/auth/school-login.page').then((page) => page.SchoolLoginPage),
+  },
+  {
+    path: 'platform/login',
+    loadComponent: () => import('./pages/auth/platform-login.page').then((page) => page.PlatformLoginPage),
+  },
+  {
+    path: 'school/dashboard',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'school' },
+    loadComponent: () => import('./pages/school/school-dashboard.page').then((page) => page.SchoolDashboardPage),
+  },
+  {
+    path: 'platform/dashboard',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'platform' },
+    loadComponent: () => import('./pages/platform/platform-dashboard.page').then((page) => page.PlatformDashboardPage),
+  },
+  {
+    path: '',
+    loadComponent: () =>
+      import('./pages/welcome/welcome.page').then((page) => page.WelcomePage),
+  },
+  { path: '**', redirectTo: '' },
+];
