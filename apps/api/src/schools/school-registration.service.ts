@@ -26,6 +26,9 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:attendance:read', description: 'View attendance rosters, summaries, and reports.' },
   { code: 'school:attendance:manage', description: 'Record and update student and staff attendance.' },
   { code: 'school:billing:read', description: 'View this school subscription and proposed pricing terms.' },
+  { code: 'school:fees:read', description: 'View fee structures, invoices, payment records, and reports.' },
+  { code: 'school:fees:manage', description: 'Configure fees, issue invoices, and record received payments.' },
+  { code: 'school:fees:refund', description: 'Record approved fee refunds and adjust the fee ledger.' },
 ];
 
 @Injectable()
@@ -139,7 +142,7 @@ export class SchoolRegistrationService {
             modules: {
               create: MODULES.map((module) => ({
                 moduleCode: module.code,
-                enabled: module.code === 'dashboard',
+                enabled: module.code === 'dashboard' || module.code === 'fees',
               })),
             },
           },

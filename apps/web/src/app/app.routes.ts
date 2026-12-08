@@ -35,6 +35,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/school/attendance.page').then((page) => page.AttendancePage),
   },
   {
+    path: 'school/fees',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'school' },
+    loadComponent: () => import('./pages/school/fees.page').then((page) => page.FeesPage),
+  },
+  {
     path: 'platform/dashboard',
     canActivate: [sessionGuard],
     data: { sessionKind: 'platform' },

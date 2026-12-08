@@ -52,7 +52,7 @@ interface Dashboard { school: { name: string } }
           <a routerLink="/school/students">♙ <span>Students</span></a>
           <a routerLink="/school/staff">♧ <span>Teachers &amp; staff</span></a>
           <a class="selected" routerLink="/school/attendance">◷ <span>Attendance</span></a>
-          <span class="disabled">▤ <span>Fees</span><small>Soon</small></span>
+          <a routerLink="/school/fees">▤ <span>Fees</span></a>
           <span class="disabled">▧ <span>Examinations</span><small>Soon</small></span>
         </nav>
         <div class="sidebar-bottom"><div class="setup-hint"><span>◷</span><b>Make every day count</b><small>Record class and staff attendance, then review daily summaries.</small></div><button class="signout" type="button" (click)="logout()"><span class="user-mark">SA</span><span><b>School administrator</b><small>Sign out of workspace</small></span><i>⋯</i></button></div>

@@ -52,6 +52,7 @@ interface SchoolBrandingData {
           <a class="summary-card students-link" routerLink="/school/students"><span>Student management</span><strong>Open directory →</strong></a>
           <a class="summary-card students-link" routerLink="/school/staff"><span>Teacher &amp; staff management</span><strong>Open team directory →</strong></a>
           <a class="summary-card students-link" routerLink="/school/attendance"><span>Attendance</span><strong>Open register →</strong></a>
+          <a class="summary-card students-link" routerLink="/school/fees"><span>Fee management</span><strong>Manage invoices →</strong></a>
           <a class="summary-card students-link" routerLink="/school/billing"><span>Subscription &amp; pricing</span><strong>View plan details →</strong></a>
         </section>
       }
