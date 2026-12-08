@@ -41,6 +41,13 @@ enum StaffStatus {
   RESIGNED
 }
 
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
 model SchoolDatabaseMetadata {
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
@@ -82,6 +89,7 @@ model AcademicYear {
   createdAt        DateTime                 @default(now()) @db.Timestamptz(6)
   enrollments      StudentEnrollment[]
   staffAssignments StaffSubjectAssignment[]
+  attendance       StudentAttendance[]
 
   @@index([isCurrent, startDate])
 }
@@ -104,6 +112,7 @@ model Section {
   schoolClass      SchoolClass              @relation(fields: [schoolClassId], references: [id], onDelete: Cascade)
   enrollments      StudentEnrollment[]
   staffAssignments StaffSubjectAssignment[]
+  attendance       StudentAttendance[]
 
   @@unique([schoolClassId, name])
   @@index([schoolClassId, name])
@@ -123,6 +132,7 @@ model Student {
   updatedAt       DateTime            @updatedAt @db.Timestamptz(6)
   guardians       StudentGuardian[]
   enrollments     StudentEnrollment[]
+  attendance      StudentAttendance[]
 
   @@index([lastName, firstName])
   @@index([status, admittedAt])
@@ -185,6 +195,7 @@ model StaffMember {
   createdAt      DateTime                 @default(now()) @db.Timestamptz(6)
   updatedAt      DateTime                 @updatedAt @db.Timestamptz(6)
   assignments    StaffSubjectAssignment[]
+  attendance     StaffAttendance[]
 
   @@index([type, status, lastName, firstName])
   @@index([lastName, firstName])
@@ -212,4 +223,37 @@ model StaffSubjectAssignment {
 
   @@unique([staffMemberId, subjectId, academicYearId, sectionId])
   @@index([academicYearId, sectionId, subjectId])
+}
+
+model StudentAttendance {
+  id             String           @id @default(uuid()) @db.Uuid
+  studentId      String           @db.Uuid
+  academicYearId String           @db.Uuid
+  sectionId      String           @db.Uuid
+  attendanceDate DateTime         @db.Date
+  status         AttendanceStatus
+  note           String?          @db.VarChar(300)
+  markedBy       String           @db.Uuid
+  markedAt       DateTime         @default(now()) @db.Timestamptz(6)
+  student        Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  academicYear   AcademicYear     @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  section        Section          @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, attendanceDate])
+  @@index([sectionId, attendanceDate, status])
+  @@index([academicYearId, attendanceDate])
+}
+
+model StaffAttendance {
+  id             String           @id @default(uuid()) @db.Uuid
+  staffMemberId  String           @db.Uuid
+  attendanceDate DateTime         @db.Date
+  status         AttendanceStatus
+  note           String?          @db.VarChar(300)
+  markedBy       String           @db.Uuid
+  markedAt       DateTime         @default(now()) @db.Timestamptz(6)
+  staffMember    StaffMember      @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+
+  @@unique([staffMemberId, attendanceDate])
+  @@index([attendanceDate, status])
 }

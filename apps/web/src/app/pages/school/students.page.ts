@@ -49,7 +49,7 @@ interface Summary { activeStudents: number; classes: number; currentAcademicYear
           <a class="nav-link" routerLink="/school/dashboard"><span class="nav-icon">⌂</span>Overview</a>
           <a class="nav-link active" routerLink="/school/students"><span class="nav-icon">♙</span>Students<span class="nav-count">{{ summary.activeStudents }}</span></a>
           <a class="nav-link" routerLink="/school/staff"><span class="nav-icon">♧</span>Teachers &amp; staff</a>
-          <span class="nav-link muted"><span class="nav-icon">◷</span>Attendance<span class="coming">Soon</span></span>
+          <a class="nav-link" routerLink="/school/attendance"><span class="nav-icon">◷</span>Attendance</a>
           <span class="nav-link muted"><span class="nav-icon">▤</span>Fees<span class="coming">Soon</span></span>
           <span class="nav-link muted"><span class="nav-icon">▧</span>Examinations<span class="coming">Soon</span></span>
         </nav>

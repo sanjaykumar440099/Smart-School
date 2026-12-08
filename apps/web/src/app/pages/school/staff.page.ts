@@ -47,7 +47,7 @@ interface Dashboard { school: { name: string } }
           <a routerLink="/school/dashboard">⌂ <span>Overview</span></a>
           <a routerLink="/school/students">♙ <span>Students</span></a>
           <a class="selected" routerLink="/school/staff">♧ <span>Teachers &amp; staff</span><b>{{ summary.activeTeachers }}</b></a>
-          <span class="disabled">◷ <span>Attendance</span><small>Soon</small></span>
+          <a routerLink="/school/attendance">◷ <span>Attendance</span></a>
           <span class="disabled">▤ <span>Fees</span><small>Soon</small></span>
           <span class="disabled">▧ <span>Examinations</span><small>Soon</small></span>
         </nav>
