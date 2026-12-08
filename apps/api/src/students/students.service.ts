@@ -1,0 +1,257 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import type { Prisma } from '@smart-school/database-clients/school';
+import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
+import type { AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
+import type { CreateAcademicYearDto } from './dto/create-academic-year.dto.js';
+import type { CreateClassDto } from './dto/create-class.dto.js';
+import type { CreateSectionDto } from './dto/create-section.dto.js';
+import type { CreateStudentDto } from './dto/create-student.dto.js';
+import type { StudentQueryDto } from './dto/student-query.dto.js';
+
+const STUDENT_LIST_SELECT = {
+  id: true,
+  admissionNumber: true,
+  firstName: true,
+  middleName: true,
+  lastName: true,
+  dateOfBirth: true,
+  gender: true,
+  status: true,
+  admittedAt: true,
+  guardians: {
+    where: { isPrimary: true },
+    select: { relationship: true, guardian: { select: { firstName: true, lastName: true, phone: true, email: true } } },
+    take: 1,
+  },
+  enrollments: {
+    where: { status: 'ACTIVE' as const },
+    select: {
+      id: true,
+      status: true,
+      academicYear: { select: { id: true, name: true, isCurrent: true } },
+      section: { select: { id: true, name: true, schoolClass: { select: { id: true, name: true } } } },
+    },
+    orderBy: { createdAt: 'desc' as const },
+    take: 1,
+  },
+} satisfies Prisma.StudentSelect;
+
+@Injectable()
+export class StudentsService {
+  constructor(private readonly tenantDatabases: TenantDatabaseClientManager) {}
+
+  async listAcademicYears(schoolId: string) {
+    return this.tenantDatabases.withSchoolClient(schoolId, (client) =>
+      client.academicYear.findMany({ orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }] }),
+    );
+  }
+
+  async createAcademicYear(schoolId: string, actorUserId: string, input: CreateAcademicYearDto) {
+    const startDate = this.parseDate(input.startDate, 'startDate');
+    const endDate = this.parseDate(input.endDate, 'endDate');
+    if (endDate <= startDate) throw new BadRequestException({ code: 'INVALID_ACADEMIC_YEAR', message: 'The end date must be after the start date.' });
+
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      try {
+        return await client.$transaction(async (tx) => {
+          if (input.isCurrent) await tx.academicYear.updateMany({ where: { isCurrent: true }, data: { isCurrent: false } });
+          const year = await tx.academicYear.create({
+            data: { name: input.name.trim(), startDate, endDate, isCurrent: input.isCurrent },
+          });
+          await tx.schoolAuditLog.create({
+            data: { actorUserId, action: 'academic-year.create', entityType: 'AcademicYear', entityId: year.id, metadata: { name: year.name, isCurrent: year.isCurrent } },
+          });
+          return year;
+        });
+      } catch (error) {
+        if (this.isUniqueConstraintError(error)) throw new ConflictException({ code: 'ACADEMIC_YEAR_CONFLICT', message: 'An academic year with this name already exists.' });
+        throw error;
+      }
+    });
+  }
+
+  async listClasses(schoolId: string) {
+    return this.tenantDatabases.withSchoolClient(schoolId, (client) =>
+      client.schoolClass.findMany({ include: { sections: { orderBy: { name: 'asc' } } }, orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
+    );
+  }
+
+  async createClass(schoolId: string, actorUserId: string, input: CreateClassDto) {
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      try {
+        return await client.$transaction(async (tx) => {
+          const schoolClass = await tx.schoolClass.create({ data: { name: input.name.trim(), sortOrder: input.sortOrder } });
+          await tx.schoolAuditLog.create({
+            data: { actorUserId, action: 'class.create', entityType: 'SchoolClass', entityId: schoolClass.id, metadata: { name: schoolClass.name } },
+          });
+          return schoolClass;
+        });
+      } catch (error) {
+        if (this.isUniqueConstraintError(error)) throw new ConflictException({ code: 'CLASS_CONFLICT', message: 'A class with this name already exists.' });
+        throw error;
+      }
+    });
+  }
+
+  async createSection(schoolId: string, actorUserId: string, classId: string, input: CreateSectionDto) {
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      const schoolClass = await client.schoolClass.findUnique({ where: { id: classId }, select: { id: true } });
+      if (!schoolClass) throw new NotFoundException({ code: 'CLASS_NOT_FOUND', message: 'The selected class was not found.' });
+      try {
+        return await client.$transaction(async (tx) => {
+          const section = await tx.section.create({ data: { schoolClassId: classId, name: input.name.trim() } });
+          await tx.schoolAuditLog.create({
+            data: { actorUserId, action: 'section.create', entityType: 'Section', entityId: section.id, metadata: { classId, name: section.name } },
+          });
+          return section;
+        });
+      } catch (error) {
+        if (this.isUniqueConstraintError(error)) throw new ConflictException({ code: 'SECTION_CONFLICT', message: 'A section with this name already exists for the selected class.' });
+        throw error;
+      }
+    });
+  }
+
+  async summary(schoolId: string) {
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      const [students, classes, currentYear] = await Promise.all([
+        client.student.count({ where: { status: 'ACTIVE' } }),
+        client.schoolClass.count(),
+        client.academicYear.findFirst({ where: { isCurrent: true }, select: { id: true, name: true } }),
+      ]);
+      return { activeStudents: students, classes, currentAcademicYear: currentYear };
+    });
+  }
+
+  async listStudents(schoolId: string, query: StudentQueryDto) {
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? 20;
+    const search = query.q?.trim();
+    const where: Prisma.StudentWhereInput = {
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.academicYearId || query.sectionId
+        ? {
+            enrollments: {
+              some: {
+                status: 'ACTIVE',
+                ...(query.academicYearId ? { academicYearId: query.academicYearId } : {}),
+                ...(query.sectionId ? { sectionId: query.sectionId } : {}),
+              },
+            },
+          }
+        : {}),
+      ...(search
+        ? {
+            OR: [
+              { admissionNumber: { contains: search, mode: 'insensitive' } },
+              { firstName: { contains: search, mode: 'insensitive' } },
+              { middleName: { contains: search, mode: 'insensitive' } },
+              { lastName: { contains: search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      const [total, items] = await Promise.all([
+        client.student.count({ where }),
+        client.student.findMany({ where, select: STUDENT_LIST_SELECT, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }], skip: (page - 1) * pageSize, take: pageSize }),
+      ]);
+      return {
+        items: items.map(({ guardians, ...student }) => ({ ...student, primaryGuardian: guardians[0] ?? null })),
+        page,
+        pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+      };
+    });
+  }
+
+  async createStudent(schoolId: string, actorUserId: string, input: CreateStudentDto) {
+    const dateOfBirth = this.parseDate(input.dateOfBirth, 'dateOfBirth');
+    const phone = this.normalizePhone(input.guardianPhone);
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      const section = await client.section.findUnique({ where: { id: input.sectionId }, select: { id: true } });
+      if (!section) throw new BadRequestException({ code: 'INVALID_ENROLLMENT', message: 'Select a valid class section.' });
+      const year = await client.academicYear.findUnique({ where: { id: input.academicYearId }, select: { id: true } });
+      if (!year) throw new BadRequestException({ code: 'INVALID_ENROLLMENT', message: 'Select a valid academic year.' });
+
+      try {
+        return await client.$transaction(async (tx) => {
+          const student = await tx.student.create({
+            data: {
+              admissionNumber: input.admissionNumber.trim(),
+              firstName: input.firstName.trim(),
+              middleName: input.middleName?.trim() || null,
+              lastName: input.lastName.trim(),
+              dateOfBirth,
+              gender: input.gender,
+            },
+          });
+          const guardian = await tx.guardian.upsert({
+            where: { phone },
+            create: {
+              firstName: input.guardianFirstName.trim(),
+              lastName: input.guardianLastName.trim(),
+              phone,
+              email: input.guardianEmail?.trim().toLowerCase() || null,
+            },
+            update: {
+              firstName: input.guardianFirstName.trim(),
+              lastName: input.guardianLastName.trim(),
+              ...(input.guardianEmail ? { email: input.guardianEmail.trim().toLowerCase() } : {}),
+            },
+          });
+          await tx.studentGuardian.create({
+            data: { studentId: student.id, guardianId: guardian.id, relationship: input.guardianRelationship.trim(), isPrimary: true },
+          });
+          await tx.studentEnrollment.create({
+            data: { studentId: student.id, academicYearId: input.academicYearId, sectionId: input.sectionId },
+          });
+          await tx.schoolAuditLog.create({
+            data: {
+              actorUserId,
+              action: 'student.admit',
+              entityType: 'Student',
+              entityId: student.id,
+              metadata: { admissionNumber: student.admissionNumber, academicYearId: input.academicYearId, sectionId: input.sectionId },
+            },
+          });
+          return tx.student.findUniqueOrThrow({ where: { id: student.id }, select: STUDENT_LIST_SELECT });
+        });
+      } catch (error) {
+        if (this.isUniqueConstraintError(error)) throw new ConflictException({ code: 'STUDENT_CONFLICT', message: 'This admission number is already registered or the student is already enrolled for that year.' });
+        throw error;
+      }
+    });
+  }
+
+  async getStudent(schoolId: string, studentId: string) {
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      const student = await client.student.findUnique({ where: { id: studentId }, select: {
+        ...STUDENT_LIST_SELECT,
+        updatedAt: true,
+        guardians: { select: { relationship: true, isPrimary: true, guardian: { select: { id: true, firstName: true, lastName: true, phone: true, email: true } } } },
+        enrollments: { select: { id: true, status: true, enrolledAt: true, academicYear: { select: { id: true, name: true, startDate: true, endDate: true } }, section: { select: { id: true, name: true, schoolClass: { select: { id: true, name: true } } } } }, orderBy: { createdAt: 'desc' } },
+      } });
+      if (!student) throw new NotFoundException({ code: 'STUDENT_NOT_FOUND', message: 'The student record was not found.' });
+      return student;
+    });
+  }
+
+  private parseDate(value: string, field: string): Date {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) throw new BadRequestException({ code: 'INVALID_DATE', message: `Enter a valid ${field}.` });
+    return date;
+  }
+
+  private normalizePhone(value: string): string {
+    const compact = value.trim().replace(/[\s().-]/g, '');
+    if (!/^\+?[0-9]{7,20}$/.test(compact)) throw new BadRequestException({ code: 'INVALID_GUARDIAN_PHONE', message: 'Enter a valid guardian phone number.' });
+    return compact;
+  }
+
+  private isUniqueConstraintError(error: unknown): boolean {
+    return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
+  }
+}

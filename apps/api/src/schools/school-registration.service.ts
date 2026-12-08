@@ -19,6 +19,8 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:members:read', description: 'View school members and roles.' },
   { code: 'school:members:manage', description: 'Invite and manage school members.' },
   { code: 'school:audit:read', description: 'View this school audit events.' },
+  { code: 'school:students:read', description: 'View student records and class enrollments.' },
+  { code: 'school:students:manage', description: 'Register students and manage academic setup.' },
 ];
 
 @Injectable()

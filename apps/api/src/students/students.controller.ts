@@ -1,0 +1,85 @@
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
+import { RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
+import { CreateAcademicYearDto } from './dto/create-academic-year.dto.js';
+import { CreateClassDto } from './dto/create-class.dto.js';
+import { CreateSectionDto } from './dto/create-section.dto.js';
+import { CreateStudentDto } from './dto/create-student.dto.js';
+import { StudentQueryDto } from './dto/student-query.dto.js';
+import { StudentsService } from './students.service.js';
+
+@ApiTags('Student management')
+@ApiBearerAuth()
+@UseGuards(SchoolAccessTokenGuard, SchoolPermissionsGuard)
+@Controller('school')
+export class StudentsController {
+  constructor(private readonly students: StudentsService) {}
+
+  @Get('academic-years')
+  @RequirePermissions('school:students:read')
+  @ApiOperation({ summary: 'List academic years for this school' })
+  listAcademicYears(@Req() request: AuthenticatedSchoolRequest) {
+    return this.students.listAcademicYears(request.schoolUser.schoolId);
+  }
+
+  @Post('academic-years')
+  @RequirePermissions('school:students:manage')
+  @ApiOperation({ summary: 'Create an academic year' })
+  createAcademicYear(@Body() input: CreateAcademicYearDto, @Req() request: AuthenticatedSchoolRequest) {
+    return this.students.createAcademicYear(request.schoolUser.schoolId, request.schoolUser.id, input);
+  }
+
+  @Get('classes')
+  @RequirePermissions('school:students:read')
+  @ApiOperation({ summary: 'List classes and sections for this school' })
+  listClasses(@Req() request: AuthenticatedSchoolRequest) {
+    return this.students.listClasses(request.schoolUser.schoolId);
+  }
+
+  @Post('classes')
+  @RequirePermissions('school:students:manage')
+  @ApiOperation({ summary: 'Create a class' })
+  createClass(@Body() input: CreateClassDto, @Req() request: AuthenticatedSchoolRequest) {
+    return this.students.createClass(request.schoolUser.schoolId, request.schoolUser.id, input);
+  }
+
+  @Post('classes/:classId/sections')
+  @RequirePermissions('school:students:manage')
+  @ApiOperation({ summary: 'Create a section in a class' })
+  createSection(
+    @Param('classId', new ParseUUIDPipe()) classId: string,
+    @Body() input: CreateSectionDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.students.createSection(request.schoolUser.schoolId, request.schoolUser.id, classId, input);
+  }
+
+  @Get('students/summary')
+  @RequirePermissions('school:students:read')
+  @ApiOperation({ summary: 'Get student management summary counts' })
+  summary(@Req() request: AuthenticatedSchoolRequest) {
+    return this.students.summary(request.schoolUser.schoolId);
+  }
+
+  @Get('students')
+  @RequirePermissions('school:students:read')
+  @ApiOperation({ summary: 'Search and page through this school’s students' })
+  listStudents(@Query() query: StudentQueryDto, @Req() request: AuthenticatedSchoolRequest) {
+    return this.students.listStudents(request.schoolUser.schoolId, query);
+  }
+
+  @Post('students')
+  @RequirePermissions('school:students:manage')
+  @ApiOperation({ summary: 'Register a student and create the first enrollment' })
+  createStudent(@Body() input: CreateStudentDto, @Req() request: AuthenticatedSchoolRequest) {
+    return this.students.createStudent(request.schoolUser.schoolId, request.schoolUser.id, input);
+  }
+
+  @Get('students/:studentId')
+  @RequirePermissions('school:students:read')
+  @ApiOperation({ summary: 'Get student, guardian, and enrollment details' })
+  getStudent(@Param('studentId', new ParseUUIDPipe()) studentId: string, @Req() request: AuthenticatedSchoolRequest) {
+    return this.students.getStudent(request.schoolUser.schoolId, studentId);
+  }
+}

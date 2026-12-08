@@ -9,6 +9,26 @@ datasource db {
   provider = "postgresql"
 }
 
+enum StudentGender {
+  FEMALE
+  MALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  GRADUATED
+  WITHDRAWN
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  WITHDRAWN
+  COMPLETED
+}
+
 model SchoolDatabaseMetadata {
   id                   String   @id @default(uuid()) @db.Uuid
   schoolId             String   @unique @db.Uuid
@@ -39,4 +59,98 @@ model SchoolAuditLog {
 
   @@index([actorUserId, createdAt])
   @@index([entityType, entityId])
+}
+
+model AcademicYear {
+  id        String               @id @default(uuid()) @db.Uuid
+  name      String               @unique @db.VarChar(40)
+  startDate DateTime             @db.Date
+  endDate   DateTime             @db.Date
+  isCurrent Boolean              @default(false)
+  createdAt DateTime             @default(now()) @db.Timestamptz(6)
+  enrollments StudentEnrollment[]
+
+  @@index([isCurrent, startDate])
+}
+
+model SchoolClass {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @unique @db.VarChar(80)
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+  sections  Section[]
+
+  @@index([sortOrder, name])
+}
+
+model Section {
+  id            String               @id @default(uuid()) @db.Uuid
+  schoolClassId String               @db.Uuid
+  name          String               @db.VarChar(40)
+  createdAt     DateTime             @default(now()) @db.Timestamptz(6)
+  schoolClass   SchoolClass          @relation(fields: [schoolClassId], references: [id], onDelete: Cascade)
+  enrollments   StudentEnrollment[]
+
+  @@unique([schoolClassId, name])
+  @@index([schoolClassId, name])
+}
+
+model Student {
+  id              String             @id @default(uuid()) @db.Uuid
+  admissionNumber String             @unique @db.VarChar(40)
+  firstName       String             @db.VarChar(80)
+  middleName      String?            @db.VarChar(80)
+  lastName        String             @db.VarChar(80)
+  dateOfBirth     DateTime           @db.Date
+  gender          StudentGender
+  status          StudentStatus      @default(ACTIVE)
+  admittedAt      DateTime           @default(now()) @db.Timestamptz(6)
+  createdAt       DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @db.Timestamptz(6)
+  guardians       StudentGuardian[]
+  enrollments     StudentEnrollment[]
+
+  @@index([lastName, firstName])
+  @@index([status, admittedAt])
+}
+
+model Guardian {
+  id        String            @id @default(uuid()) @db.Uuid
+  firstName String            @db.VarChar(80)
+  lastName  String            @db.VarChar(80)
+  phone     String            @unique @db.VarChar(24)
+  email     String?           @db.VarChar(320)
+  createdAt DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime          @updatedAt @db.Timestamptz(6)
+  students  StudentGuardian[]
+
+  @@index([lastName, firstName])
+}
+
+model StudentGuardian {
+  studentId    String   @db.Uuid
+  guardianId   String   @db.Uuid
+  relationship String   @db.VarChar(24)
+  isPrimary    Boolean  @default(false)
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  guardian     Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, guardianId])
+  @@index([guardianId, isPrimary])
+}
+
+model StudentEnrollment {
+  id             String           @id @default(uuid()) @db.Uuid
+  studentId      String           @db.Uuid
+  academicYearId String           @db.Uuid
+  sectionId      String           @db.Uuid
+  status         EnrollmentStatus @default(ACTIVE)
+  enrolledAt     DateTime         @default(now()) @db.Timestamptz(6)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(6)
+  student        Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  academicYear   AcademicYear     @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  section        Section          @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, academicYearId])
+  @@index([academicYearId, sectionId, status])
 }

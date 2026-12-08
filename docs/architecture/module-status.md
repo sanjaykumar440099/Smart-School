@@ -1,6 +1,6 @@
 # Smart School module status
 
-**Status snapshot:** 7 December 2026
+**Status snapshot:** 8 December 2026
 
 **Scope:** implementation in this repository, based on `prompt-school.txt`.
 
@@ -42,7 +42,7 @@ These are planned modules; their data models, APIs and user workflows are not ye
 
 | Phase | Module | Status | Main work remaining |
 |---|---|---|---|
-| 2 | Student management | Pending | Admissions, student profiles, guardians, classes/sections, documents and ID cards. |
+| 2 | Student management | Foundation | Tenant-scoped student and guardian records; academic years; classes/sections; atomic first enrollment; paginated search/filter directory; student profile view; School Admin student UI. Pending: edit/archive/transfer/promotion flows, additional guardian management, bulk import, documents/photos, ID cards and wider reporting. |
 | 3 | Teacher and staff | Pending | Staff profiles, subject allocation, attendance and permissions. |
 | 4 | Attendance | Pending | Student/teacher attendance, summaries, reports and absence notifications. |
 | 5 | Fee management | Pending | Fee structures, invoices, installments, collections, receipts, refunds and payment tracking. Online collection is UPI-only and depends on approved provider split settlement. |
@@ -56,7 +56,8 @@ These are planned modules; their data models, APIs and user workflows are not ye
 
 ## Verification notes
 
-- The full workspace build, tests, lint and provisioning smoke check have passed locally. The most recent Angular startup fix also passed the web test suite (7 tests) and production web build. Lint reported four non-blocking warnings.
+- Phase 2 student-management changes were verified with successful API and production web builds on 8 December 2026. The web build still reports the existing initial bundle budget warning (500 kB configured; 788.99 kB generated). Tests were not rerun for this phase.
+- Earlier Phase 1 verification includes the full workspace build, tests, lint and provisioning smoke check. The Angular startup fix passed the web test suite (7 tests) and production web build. Lint reported four non-blocking warnings.
 - The provisioning smoke check covers school creation, isolated database provisioning, School Admin sign-in, host-bound access and school-scoped logo upload.
 - The backup/restore commands have been tested against the local school template database.
 - Local verification does not establish production readiness. Real DNS ownership, S3/CDN deployment, a production secret manager, off-host backups and payment-provider approval still require external setup.

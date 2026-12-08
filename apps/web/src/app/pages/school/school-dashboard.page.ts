@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 import { TenantBrandingService } from '../../core/tenant/tenant-branding.service';
@@ -30,7 +30,7 @@ interface SchoolBrandingData {
 
 @Component({
   selector: 'app-school-dashboard-page',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <main class="admin-shell">
       <header class="admin-header">
@@ -49,6 +49,7 @@ interface SchoolBrandingData {
           <article class="summary-card"><span>Account status</span><strong>{{ school.status }}</strong></article>
           <article class="summary-card"><span>Your role</span><strong>{{ role }}</strong></article>
           <article class="summary-card"><span>Enabled modules</span><strong>{{ enabledModules.length }}</strong></article>
+          <a class="summary-card students-link" routerLink="/school/students"><span>Student management</span><strong>Open directory →</strong></a>
         </section>
       }
 
@@ -95,6 +96,8 @@ interface SchoolBrandingData {
     .summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:1rem; max-width:70rem; margin:0 auto 1.5rem; }
     .summary-card,.settings-card { border:1px solid rgba(100,116,139,.16); border-radius:1.1rem; background:var(--ss-header); box-shadow:0 .8rem 2.4rem rgba(15,23,42,.05); }
     .summary-card { padding:1.25rem; display:grid; gap:.8rem; }
+    .students-link { color:inherit; text-decoration:none; border-color:color-mix(in srgb,var(--ss-primary) 25%,transparent); }
+    .students-link strong { color:var(--ss-primary); }
     .summary-card span { color:var(--ss-muted); font-size:.85rem; }
     .summary-card strong { font-size:1.15rem; }
     .settings-card { max-width:70rem; margin:0 auto; padding:clamp(1.2rem,3vw,2rem); }
