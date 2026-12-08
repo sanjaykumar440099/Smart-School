@@ -14,6 +14,7 @@ const MODULES = [
   { code: 'fees', displayName: 'Fees' },
   { code: 'examinations', displayName: 'Examinations' },
   { code: 'learning', displayName: 'Homework and learning' },
+  { code: 'portal', displayName: 'Parent and student portal' },
 ];
 const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:dashboard:read', description: 'View the school dashboard and overview.' },
@@ -37,7 +38,10 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:exams:manage', description: 'Create examinations, schedules, grade bands, and enter marks.' },
   { code: 'school:learning:read', description: 'View assignments, learning materials, submission status, and teacher feedback.' },
   { code: 'school:learning:manage', description: 'Create learning tasks and materials, track submissions, and provide feedback.' },
+  { code: 'school:portal:read', description: 'View linked child school records and manage leave requests.' },
+  { code: 'school:portal:manage', description: 'Manage parent access links and review student leave requests.' },
 ];
+const PARENT_PORTAL_PERMISSION_CODES = ['school:portal:read'];
 const SCHOOL_FINANCE_PERMISSION_CODES = [
   'school:dashboard:read',
   'school:fees:read',
@@ -185,6 +189,7 @@ export class SchoolRegistrationService {
             roles: { create: [
               { code: 'SCHOOL_ADMIN', displayName: 'School Admin', isSystem: true },
               { code: 'FINANCE_CLERK', displayName: 'Finance Clerk', isSystem: true },
+              { code: 'PARENT', displayName: 'Parent', isSystem: true },
             ] },
             modules: {
               create: MODULES.map((module) => ({
@@ -219,6 +224,9 @@ export class SchoolRegistrationService {
           data: financePermissionRows.map(({ id }) => ({ roleId: financeRole.id, permissionId: id })),
           skipDuplicates: true,
         });
+        const parentRole = await tx.schoolRole.findUniqueOrThrow({ where: { schoolId_code: { schoolId, code: 'PARENT' } }, select: { id: true } });
+        const parentPermissionRows = await tx.permission.findMany({ where: { code: { in: PARENT_PORTAL_PERMISSION_CODES } }, select: { id: true } });
+        await tx.rolePermission.createMany({ data: parentPermissionRows.map(({ id }) => ({ roleId: parentRole.id, permissionId: id })), skipDuplicates: true });
         await tx.schoolMembership.create({
           data: {
             schoolId,

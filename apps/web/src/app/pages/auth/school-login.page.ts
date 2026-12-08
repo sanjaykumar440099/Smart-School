@@ -52,7 +52,7 @@ export class SchoolLoginPage {
     this.error = '';
     try {
       await this.sessions.loginSchool(this.email, this.password);
-      await this.router.navigateByUrl('/school/dashboard');
+      await this.router.navigateByUrl(this.sessions.session()?.role === 'PARENT' ? '/school/portal' : '/school/dashboard');
     } catch {
       this.error = 'Sign in failed. Check your credentials and school domain.';
     } finally {

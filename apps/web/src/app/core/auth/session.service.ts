@@ -14,6 +14,7 @@ interface TokenPair {
 export interface AuthSession extends TokenPair {
   kind: SessionKind;
   schoolId?: string;
+  role?: string;
   expiresAt: number;
 }
 
@@ -40,11 +41,11 @@ export class SessionService {
       this.http.post<TokenPair>('/api/v1/auth/school/login', { email, password }),
     );
     const sessionResponse = await firstValueFrom(
-      this.http.post<{ user: { schoolId: string } }>('/api/v1/auth/school/session', {}, {
+      this.http.post<{ user: { schoolId: string; role: string } }>('/api/v1/auth/school/session', {}, {
         headers: { Authorization: `Bearer ${tokens.accessToken}` },
       }),
     );
-    this.current.set({ ...tokens, kind: 'school', schoolId: sessionResponse.user.schoolId, expiresAt: Date.now() + tokens.expiresIn * 1000 });
+    this.current.set({ ...tokens, kind: 'school', schoolId: sessionResponse.user.schoolId, role: sessionResponse.user.role, expiresAt: Date.now() + tokens.expiresIn * 1000 });
   }
 
   async refreshIfNeeded(): Promise<boolean> {

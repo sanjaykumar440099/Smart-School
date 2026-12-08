@@ -111,6 +111,12 @@ enum LearningSubmissionStatus {
   EXCUSED
 }
 
+enum StudentLeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model SchoolDatabaseMetadata {
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
@@ -208,6 +214,7 @@ model Student {
   examinationMarks ExaminationMark[]
   feeInvoices     FeeInvoice[]
   learningSubmissions LearningSubmission[]
+  leaveRequests      StudentLeaveRequest[]
 
   @@index([lastName, firstName])
   @@index([status, admittedAt])
@@ -222,6 +229,7 @@ model Guardian {
   createdAt DateTime          @default(now()) @db.Timestamptz(6)
   updatedAt DateTime          @updatedAt @db.Timestamptz(6)
   students  StudentGuardian[]
+  portalAccounts PortalGuardianAccount[]
 
   @@index([lastName, firstName])
 }
@@ -236,6 +244,18 @@ model StudentGuardian {
 
   @@id([studentId, guardianId])
   @@index([guardianId, isPrimary])
+}
+
+model PortalGuardianAccount {
+  id             String   @id @default(uuid()) @db.Uuid
+  guardianId     String   @db.Uuid
+  platformUserId String   @db.Uuid
+  linkedBy       String   @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  guardian       Guardian @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+
+  @@unique([guardianId, platformUserId])
+  @@index([platformUserId, createdAt])
 }
 
 model StudentEnrollment {
@@ -634,4 +654,24 @@ model LearningMaterial {
 
   @@index([academicYearId, sectionId, isArchived, createdAt])
   @@index([subjectId, isArchived])
+}
+
+model StudentLeaveRequest {
+  id                  String                     @id @default(uuid()) @db.Uuid
+  studentId           String                     @db.Uuid
+  requestedByUserId   String                     @db.Uuid
+  fromDate            DateTime                   @db.Date
+  toDate              DateTime                   @db.Date
+  reason              String                     @db.VarChar(1000)
+  status              StudentLeaveRequestStatus  @default(PENDING)
+  reviewedByUserId    String?                    @db.Uuid
+  reviewedAt          DateTime?                  @db.Timestamptz(6)
+  reviewNote          String?                    @db.VarChar(1000)
+  createdAt           DateTime                   @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime                   @updatedAt @db.Timestamptz(6)
+  student             Student                    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, status, fromDate])
+  @@index([status, createdAt])
+  @@index([requestedByUserId, createdAt])
 }
