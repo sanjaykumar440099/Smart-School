@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 
@@ -35,12 +35,12 @@ interface RegistrationResult {
 
 @Component({
   selector: 'app-platform-dashboard-page',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <main class="platform-shell">
       <header class="platform-header">
         <div><p class="eyebrow">Smart School platform</p><h1>Super Admin</h1></div>
-        <button class="btn btn-outline-secondary" (click)="logout()">Sign out</button>
+        <div class="header-actions"><a class="btn btn-outline-primary" routerLink="/platform/billing">Plans &amp; revenue</a><button class="btn btn-outline-secondary" (click)="logout()">Sign out</button></div>
       </header>
 
       @if (error) { <p class="alert alert-danger" role="alert">{{ error }}</p> }
@@ -98,6 +98,7 @@ interface RegistrationResult {
   styles: [`
     .platform-shell { min-height:100%; padding:clamp(1rem,4vw,3rem); background:var(--ss-background); color:var(--ss-ink); }
     .platform-header,.panel-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+    .header-actions { display:flex; gap:.5rem; }
     .platform-header { max-width:78rem; margin:0 auto 1.5rem; }
     h1,h2 { margin:0; font-weight:800; }
     h1 { font-size:clamp(1.5rem,3vw,2.2rem); } h2 { font-size:1.3rem; }

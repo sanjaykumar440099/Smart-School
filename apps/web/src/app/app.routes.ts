@@ -41,6 +41,18 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/platform/platform-dashboard.page').then((page) => page.PlatformDashboardPage),
   },
   {
+    path: 'platform/billing',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'platform' },
+    loadComponent: () => import('./pages/platform/platform-billing.page').then((page) => page.PlatformBillingPage),
+  },
+  {
+    path: 'school/billing',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'school' },
+    loadComponent: () => import('./pages/school/school-billing.page').then((page) => page.SchoolBillingPage),
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./pages/welcome/welcome.page').then((page) => page.WelcomePage),

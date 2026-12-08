@@ -25,6 +25,7 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:staff:manage', description: 'Manage staff records and subject allocations.' },
   { code: 'school:attendance:read', description: 'View attendance rosters, summaries, and reports.' },
   { code: 'school:attendance:manage', description: 'Record and update student and staff attendance.' },
+  { code: 'school:billing:read', description: 'View this school subscription and proposed pricing terms.' },
 ];
 
 @Injectable()
