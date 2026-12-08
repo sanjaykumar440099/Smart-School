@@ -10,6 +10,7 @@ import { HealthController } from './health/health.controller.js';
 import { SchoolsModule } from './schools/schools.module.js';
 import { AssetsModule } from './assets/assets.module.js';
 import { StudentsModule } from './students/students.module.js';
+import { StaffModule } from './staff/staff.module.js';
 
 @Module({
   controllers: [HealthController],
@@ -37,6 +38,7 @@ import { StudentsModule } from './students/students.module.js';
     PublicModule,
     SchoolsModule,
     StudentsModule,
+    StaffModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

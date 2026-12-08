@@ -50,6 +50,7 @@ interface SchoolBrandingData {
           <article class="summary-card"><span>Your role</span><strong>{{ role }}</strong></article>
           <article class="summary-card"><span>Enabled modules</span><strong>{{ enabledModules.length }}</strong></article>
           <a class="summary-card students-link" routerLink="/school/students"><span>Student management</span><strong>Open directory →</strong></a>
+          <a class="summary-card students-link" routerLink="/school/staff"><span>Teacher &amp; staff management</span><strong>Open team directory →</strong></a>
         </section>
       }
 

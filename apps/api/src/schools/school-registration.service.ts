@@ -21,6 +21,8 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:audit:read', description: 'View this school audit events.' },
   { code: 'school:students:read', description: 'View student records and class enrollments.' },
   { code: 'school:students:manage', description: 'Register students and manage academic setup.' },
+  { code: 'school:staff:read', description: 'View staff records and subject allocations.' },
+  { code: 'school:staff:manage', description: 'Manage staff records and subject allocations.' },
 ];
 
 @Injectable()

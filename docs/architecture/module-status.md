@@ -43,7 +43,7 @@ These are planned modules; their data models, APIs and user workflows are not ye
 | Phase | Module | Status | Main work remaining |
 |---|---|---|---|
 | 2 | Student management | Foundation | Tenant-scoped student and guardian records; academic years; classes/sections; atomic first enrollment; paginated search/filter directory; student profile view; School Admin student UI. Pending: edit/archive/transfer/promotion flows, additional guardian management, bulk import, documents/photos, ID cards and wider reporting. |
-| 3 | Teacher and staff | Pending | Staff profiles, subject allocation, attendance and permissions. |
+| 3 | Teacher and staff | Foundation | Tenant-scoped teaching and non-teaching staff profiles; searchable directory and summary counts; subject catalog; teacher-to-subject assignments by academic year and class section; staff/subject audit events; School Admin staff UI. Pending: profile edits and employment lifecycle, portal accounts/permissions, teacher attendance, timetable and substitution planning, payroll and HR documents. |
 | 4 | Attendance | Pending | Student/teacher attendance, summaries, reports and absence notifications. |
 | 5 | Fee management | Pending | Fee structures, invoices, installments, collections, receipts, refunds and payment tracking. Online collection is UPI-only and depends on approved provider split settlement. |
 | 6 | Examination | Pending | Scheduling, marks, grades, report cards and performance reports. |
@@ -57,6 +57,7 @@ These are planned modules; their data models, APIs and user workflows are not ye
 ## Verification notes
 
 - Phase 2 student-management changes were verified with successful API and production web builds on 8 December 2026. The web build still reports the existing initial bundle budget warning (500 kB configured; 788.99 kB generated). Tests were not rerun for this phase.
+- Phase 3 teacher/staff schema, permission and tenant migrations were applied to the local templates. API and production web builds passed on 8 December 2026. The web build reports the initial bundle is above the configured budget (500 kB configured; 804.40 kB generated). Tests were not run for this phase.
 - Earlier Phase 1 verification includes the full workspace build, tests, lint and provisioning smoke check. The Angular startup fix passed the web test suite (7 tests) and production web build. Lint reported four non-blocking warnings.
 - The provisioning smoke check covers school creation, isolated database provisioning, School Admin sign-in, host-bound access and school-scoped logo upload.
 - The backup/restore commands have been tested against the local school template database.

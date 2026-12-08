@@ -29,46 +29,59 @@ enum EnrollmentStatus {
   COMPLETED
 }
 
+enum StaffType {
+  TEACHING
+  NON_TEACHING
+}
+
+enum StaffStatus {
+  ACTIVE
+  ON_LEAVE
+  INACTIVE
+  RESIGNED
+}
+
 model SchoolDatabaseMetadata {
-  id                   String   @id @default(uuid()) @db.Uuid
-  schoolId             String   @unique @db.Uuid
-  provisioningJobId    String   @unique @db.Uuid
-  schemaVersion        String   @db.VarChar(40)
-  initializedAt        DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt            DateTime @updatedAt @db.Timestamptz(6)
+  id                String   @id @default(uuid()) @db.Uuid
+  schoolId          String   @unique @db.Uuid
+  provisioningJobId String   @unique @db.Uuid
+  schemaVersion     String   @db.VarChar(40)
+  initializedAt     DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(6)
 }
 
 model SchoolUserProfile {
-  id               String   @id @default(uuid()) @db.Uuid
-  platformUserId   String   @unique @db.Uuid
-  displayName      String   @db.VarChar(160)
-  preferredLanguage String  @default("en") @db.VarChar(10)
-  createdAt        DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+  id                String   @id @default(uuid()) @db.Uuid
+  platformUserId    String   @unique @db.Uuid
+  displayName       String   @db.VarChar(160)
+  preferredLanguage String   @default("en") @db.VarChar(10)
+  createdAt         DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(6)
 }
 
 model SchoolAuditLog {
-  id             String   @id @default(uuid()) @db.Uuid
-  actorUserId    String?  @db.Uuid
-  action         String   @db.VarChar(120)
-  entityType     String   @db.VarChar(120)
-  entityId       String?  @db.VarChar(120)
-  requestId      String?  @db.VarChar(80)
-  metadata       Json?
-  createdAt      DateTime @default(now()) @db.Timestamptz(6)
+  id          String   @id @default(uuid()) @db.Uuid
+  actorUserId String?  @db.Uuid
+  action      String   @db.VarChar(120)
+  entityType  String   @db.VarChar(120)
+  entityId    String?  @db.VarChar(120)
+  requestId   String?  @db.VarChar(80)
+  metadata    Json?
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
 
   @@index([actorUserId, createdAt])
   @@index([entityType, entityId])
 }
 
 model AcademicYear {
-  id        String               @id @default(uuid()) @db.Uuid
-  name      String               @unique @db.VarChar(40)
-  startDate DateTime             @db.Date
-  endDate   DateTime             @db.Date
-  isCurrent Boolean              @default(false)
-  createdAt DateTime             @default(now()) @db.Timestamptz(6)
-  enrollments StudentEnrollment[]
+  id               String                   @id @default(uuid()) @db.Uuid
+  name             String                   @unique @db.VarChar(40)
+  startDate        DateTime                 @db.Date
+  endDate          DateTime                 @db.Date
+  isCurrent        Boolean                  @default(false)
+  createdAt        DateTime                 @default(now()) @db.Timestamptz(6)
+  enrollments      StudentEnrollment[]
+  staffAssignments StaffSubjectAssignment[]
 
   @@index([isCurrent, startDate])
 }
@@ -84,29 +97,30 @@ model SchoolClass {
 }
 
 model Section {
-  id            String               @id @default(uuid()) @db.Uuid
-  schoolClassId String               @db.Uuid
-  name          String               @db.VarChar(40)
-  createdAt     DateTime             @default(now()) @db.Timestamptz(6)
-  schoolClass   SchoolClass          @relation(fields: [schoolClassId], references: [id], onDelete: Cascade)
-  enrollments   StudentEnrollment[]
+  id               String                   @id @default(uuid()) @db.Uuid
+  schoolClassId    String                   @db.Uuid
+  name             String                   @db.VarChar(40)
+  createdAt        DateTime                 @default(now()) @db.Timestamptz(6)
+  schoolClass      SchoolClass              @relation(fields: [schoolClassId], references: [id], onDelete: Cascade)
+  enrollments      StudentEnrollment[]
+  staffAssignments StaffSubjectAssignment[]
 
   @@unique([schoolClassId, name])
   @@index([schoolClassId, name])
 }
 
 model Student {
-  id              String             @id @default(uuid()) @db.Uuid
-  admissionNumber String             @unique @db.VarChar(40)
-  firstName       String             @db.VarChar(80)
-  middleName      String?            @db.VarChar(80)
-  lastName        String             @db.VarChar(80)
-  dateOfBirth     DateTime           @db.Date
+  id              String              @id @default(uuid()) @db.Uuid
+  admissionNumber String              @unique @db.VarChar(40)
+  firstName       String              @db.VarChar(80)
+  middleName      String?             @db.VarChar(80)
+  lastName        String              @db.VarChar(80)
+  dateOfBirth     DateTime            @db.Date
   gender          StudentGender
-  status          StudentStatus      @default(ACTIVE)
-  admittedAt      DateTime           @default(now()) @db.Timestamptz(6)
-  createdAt       DateTime           @default(now()) @db.Timestamptz(6)
-  updatedAt       DateTime           @updatedAt @db.Timestamptz(6)
+  status          StudentStatus       @default(ACTIVE)
+  admittedAt      DateTime            @default(now()) @db.Timestamptz(6)
+  createdAt       DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime            @updatedAt @db.Timestamptz(6)
   guardians       StudentGuardian[]
   enrollments     StudentEnrollment[]
 
@@ -153,4 +167,49 @@ model StudentEnrollment {
 
   @@unique([studentId, academicYearId])
   @@index([academicYearId, sectionId, status])
+}
+
+model StaffMember {
+  id             String                   @id @default(uuid()) @db.Uuid
+  employeeNumber String                   @unique @db.VarChar(40)
+  firstName      String                   @db.VarChar(80)
+  middleName     String?                  @db.VarChar(80)
+  lastName       String                   @db.VarChar(80)
+  email          String?                  @unique @db.VarChar(320)
+  phone          String                   @db.VarChar(24)
+  type           StaffType
+  designation    String                   @db.VarChar(120)
+  department     String?                  @db.VarChar(120)
+  dateOfJoining  DateTime                 @db.Date
+  status         StaffStatus              @default(ACTIVE)
+  createdAt      DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime                 @updatedAt @db.Timestamptz(6)
+  assignments    StaffSubjectAssignment[]
+
+  @@index([type, status, lastName, firstName])
+  @@index([lastName, firstName])
+}
+
+model Subject {
+  id          String                   @id @default(uuid()) @db.Uuid
+  code        String                   @unique @db.VarChar(24)
+  name        String                   @unique @db.VarChar(100)
+  createdAt   DateTime                 @default(now()) @db.Timestamptz(6)
+  assignments StaffSubjectAssignment[]
+}
+
+model StaffSubjectAssignment {
+  id             String       @id @default(uuid()) @db.Uuid
+  staffMemberId  String       @db.Uuid
+  subjectId      String       @db.Uuid
+  academicYearId String       @db.Uuid
+  sectionId      String       @db.Uuid
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+  staffMember    StaffMember  @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+  subject        Subject      @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  section        Section      @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+
+  @@unique([staffMemberId, subjectId, academicYearId, sectionId])
+  @@index([academicYearId, sectionId, subjectId])
 }
