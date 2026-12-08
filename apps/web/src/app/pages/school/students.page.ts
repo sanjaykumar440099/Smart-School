@@ -51,7 +51,7 @@ interface Summary { activeStudents: number; classes: number; currentAcademicYear
           <a class="nav-link" routerLink="/school/staff"><span class="nav-icon">♧</span>Teachers &amp; staff</a>
           <a class="nav-link" routerLink="/school/attendance"><span class="nav-icon">◷</span>Attendance</a>
           <a class="nav-link" routerLink="/school/fees"><span class="nav-icon">▤</span>Fees</a>
-          <span class="nav-link muted"><span class="nav-icon">▧</span>Examinations<span class="coming">Soon</span></span>
+          <a class="nav-link" routerLink="/school/examinations"><span class="nav-icon">▧</span>Examinations</a>
         </nav>
         <div class="sidebar-bottom">
           <div class="help-card"><span class="help-icon">✦</span><strong>Set up your directory</strong><small>Add an academic year and classes before enrolling students.</small><button type="button" (click)="setupOpen = true">Open academic setup <span>↗</span></button></div>

@@ -12,6 +12,7 @@ const MODULES = [
   { code: 'staff', displayName: 'Teacher and staff' },
   { code: 'attendance', displayName: 'Attendance' },
   { code: 'fees', displayName: 'Fees' },
+  { code: 'examinations', displayName: 'Examinations' },
 ];
 const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:dashboard:read', description: 'View the school dashboard and overview.' },
@@ -31,6 +32,8 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:fees:manage', description: 'Configure fees, issue invoices, and record received payments.' },
   { code: 'school:fees:refund:request', description: 'Request a fee refund already issued by the school.' },
   { code: 'school:fees:refund:approve', description: 'Review another school member\'s fee refund request.' },
+  { code: 'school:exams:read', description: 'View examinations, marks, report cards, and performance summaries.' },
+  { code: 'school:exams:manage', description: 'Create examinations, schedules, grade bands, and enter marks.' },
 ];
 const SCHOOL_FINANCE_PERMISSION_CODES = [
   'school:dashboard:read',

@@ -14,6 +14,7 @@
     "db:generate:platform": "prisma generate --config prisma.platform.config.ts",
     "db:generate:school": "prisma generate --config prisma.school.config.ts",
     "db:generate": "pnpm db:generate:platform && pnpm db:generate:school",
+    "db:migrate:schools": "pnpm --filter @smart-school/worker migrate:schools",
     "verify:provisioning": "pnpm --filter @smart-school/api verify:provisioning",
     "db:backup": "node scripts/db-backup.mjs",
     "db:restore": "node scripts/db-restore.mjs",

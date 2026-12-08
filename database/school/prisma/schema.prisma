@@ -69,6 +69,27 @@ enum FeePaymentStatus {
   REFUNDED
 }
 
+enum ExaminationType {
+  UNIT_TEST
+  MID_TERM
+  FINAL
+  PRACTICAL
+  OTHER
+}
+
+enum ExaminationStatus {
+  DRAFT
+  SCHEDULED
+  MARKS_ENTRY
+  COMPLETED
+}
+
+enum ExamMarkStatus {
+  SCORED
+  ABSENT
+  EXCUSED
+}
+
 model SchoolDatabaseMetadata {
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
@@ -113,6 +134,7 @@ model AcademicYear {
   attendance       StudentAttendance[]
   feeStructures    FeeStructure[]
   feeInvoices      FeeInvoice[]
+  examinations     Examination[]
 
   @@index([isCurrent, startDate])
 }
@@ -137,6 +159,7 @@ model Section {
   staffAssignments StaffSubjectAssignment[]
   attendance       StudentAttendance[]
   feeStructures    FeeStructure[]
+  examSchedules    ExamSchedule[]
 
   @@unique([schoolClassId, name])
   @@index([schoolClassId, name])
@@ -157,6 +180,7 @@ model Student {
   guardians       StudentGuardian[]
   enrollments     StudentEnrollment[]
   attendance      StudentAttendance[]
+  examinationMarks ExaminationMark[]
   feeInvoices     FeeInvoice[]
 
   @@index([lastName, firstName])
@@ -232,6 +256,7 @@ model Subject {
   name        String                   @unique @db.VarChar(100)
   createdAt   DateTime                 @default(now()) @db.Timestamptz(6)
   assignments StaffSubjectAssignment[]
+  examSchedules ExamSchedule[]
 }
 
 model StaffSubjectAssignment {
@@ -446,4 +471,75 @@ model FeeRefundRequest {
   @@index([paymentId, createdAt])
   @@index([requestedBy, createdAt])
   @@index([reviewedBy, reviewedAt])
+}
+
+model Examination {
+  id             String            @id @default(uuid()) @db.Uuid
+  academicYearId String            @db.Uuid
+  name           String            @db.VarChar(120)
+  type           ExaminationType
+  startDate      DateTime          @db.Date
+  endDate        DateTime          @db.Date
+  status         ExaminationStatus @default(DRAFT)
+  createdBy      String            @db.Uuid
+  createdAt      DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(6)
+  academicYear   AcademicYear      @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  schedules      ExamSchedule[]
+  gradeBands     ExaminationGradeBand[]
+
+  @@unique([academicYearId, name])
+  @@index([academicYearId, status, startDate])
+}
+
+model ExamSchedule {
+  id               String        @id @default(uuid()) @db.Uuid
+  examinationId    String        @db.Uuid
+  sectionId        String        @db.Uuid
+  subjectId        String        @db.Uuid
+  examDate         DateTime      @db.Date
+  startTime        String        @db.VarChar(5)
+  durationMinutes  Int
+  maximumMarks     Decimal       @db.Decimal(7, 2)
+  passingMarks     Decimal       @db.Decimal(7, 2)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(6)
+  examination      Examination   @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+  section          Section       @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  subject          Subject       @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  marks            ExaminationMark[]
+
+  @@unique([examinationId, sectionId, subjectId])
+  @@index([sectionId, examDate, startTime])
+  @@index([examinationId, examDate])
+}
+
+model ExaminationMark {
+  id          String         @id @default(uuid()) @db.Uuid
+  scheduleId  String         @db.Uuid
+  studentId   String         @db.Uuid
+  marks       Decimal?       @db.Decimal(7, 2)
+  status      ExamMarkStatus @default(SCORED)
+  note        String?        @db.VarChar(300)
+  enteredBy   String         @db.Uuid
+  enteredAt   DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime       @updatedAt @db.Timestamptz(6)
+  schedule    ExamSchedule   @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  student     Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([scheduleId, studentId])
+  @@index([studentId, scheduleId])
+}
+
+model ExaminationGradeBand {
+  id             String      @id @default(uuid()) @db.Uuid
+  examinationId  String      @db.Uuid
+  grade          String      @db.VarChar(12)
+  minimumPercent Decimal     @db.Decimal(5, 2)
+  createdAt      DateTime    @default(now()) @db.Timestamptz(6)
+  examination    Examination @relation(fields: [examinationId], references: [id], onDelete: Cascade)
+
+  @@unique([examinationId, grade])
+  @@unique([examinationId, minimumPercent])
+  @@index([examinationId, minimumPercent])
 }
