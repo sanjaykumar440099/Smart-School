@@ -6,7 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 
-type FeeTab = 'invoices' | 'setup' | 'pending';
+type FeeTab = 'invoices' | 'setup' | 'pending' | 'refunds';
 interface AcademicYear { id: string; name: string; isCurrent: boolean }
 interface Section { id: string; name: string }
 interface SchoolClass { name: string; sections: Section[] }
@@ -60,7 +60,24 @@ interface FeePayment {
   receivedAt: string;
   refunds: FeeRefund[];
 }
-interface FeeInvoiceDetail extends FeeInvoice { payments: FeePayment[] }
+interface FeeAdjustment { id: string; amount: number; reason: string; createdAt: string }
+interface FeeInvoiceDetail extends FeeInvoice { payments: FeePayment[]; adjustments: FeeAdjustment[] }
+interface FeeRefundRequest {
+  id: string;
+  paymentId: string;
+  amount: number;
+  reason: string;
+  referenceNumber: string | null;
+  status: string;
+  requestedBy: string;
+  createdAt: string;
+  payment: {
+    id: string;
+    amount: number;
+    refundedAmount: number;
+    invoice: { invoiceNumber: string; student: { admissionNumber: string; firstName: string; lastName: string } };
+  };
+}
 interface FeePageResult { items: FeeInvoice[]; page: number; pageSize: number; total: number; totalPages: number }
 interface FeeReceipt { receiptNumber: string; amount: number; refundedAmount: number; method: string; referenceNumber: string | null; receivedAt: string; invoice: FeeInvoiceDetail }
 
@@ -100,7 +117,7 @@ interface FeeReceipt { receiptNumber: string; amount: number; refundedAmount: nu
 
             <section class="stats-grid" aria-label="Fee collection totals"><article class="stat"><span>Invoices issued</span><b>{{ overview.summary.invoices }}</b><small>{{ selectedYearName || 'Select an academic year' }}</small></article><article class="stat billed"><span>Total billed</span><b>{{ overview.summary.billed | currency:'INR':'symbol':'1.0-0':'en-IN' }}</b><small>Excludes cancelled invoices</small></article><article class="stat collected"><span>Recorded as collected</span><b>{{ overview.summary.collected | currency:'INR':'symbol':'1.0-0':'en-IN' }}</b><small>Manual school-side entries only</small></article><article class="stat outstanding"><span>Pending balance</span><b>{{ overview.summary.outstanding | currency:'INR':'symbol':'1.0-0':'en-IN' }}</b><small>{{ overview.summary.overdueInvoices }} overdue · {{ overview.summary.overdue | currency:'INR':'symbol':'1.0-0':'en-IN' }}</small></article></section>
 
-            <div class="mode-tabs" role="tablist" aria-label="Fee management views"><button type="button" role="tab" [attr.aria-selected]="tab === 'invoices'" [class.active]="tab === 'invoices'" (click)="selectTab('invoices')">Invoices &amp; payments</button><button type="button" role="tab" [attr.aria-selected]="tab === 'setup'" [class.active]="tab === 'setup'" (click)="selectTab('setup')">Fee setup</button><button type="button" role="tab" [attr.aria-selected]="tab === 'pending'" [class.active]="tab === 'pending'" (click)="selectTab('pending')">Pending fee report</button></div>
+            <div class="mode-tabs" role="tablist" aria-label="Fee management views"><button type="button" role="tab" [attr.aria-selected]="tab === 'invoices'" [class.active]="tab === 'invoices'" (click)="selectTab('invoices')">Invoices &amp; payments</button><button type="button" role="tab" [attr.aria-selected]="tab === 'setup'" [class.active]="tab === 'setup'" (click)="selectTab('setup')">Fee setup</button><button type="button" role="tab" [attr.aria-selected]="tab === 'pending'" [class.active]="tab === 'pending'" (click)="selectTab('pending')">Pending fee report</button>@if (canApproveRefunds) { <button type="button" role="tab" [attr.aria-selected]="tab === 'refunds'" [class.active]="tab === 'refunds'" (click)="selectTab('refunds')">Refund approvals @if (refundRequests.length) { <small>{{ refundRequests.length }}</small> }</button> }</div>
 
             @if (tab === 'invoices') {
               <section class="table-card"><header class="card-head"><div><h2>Student fee invoices</h2><p>Installment invoices and their remaining balances.</p></div><div class="filters"><label class="search-box"><span>⌕</span><input name="invoiceSearch" type="search" placeholder="Search student or invoice" [(ngModel)]="search" (ngModelChange)="onSearchChanged()" /></label><select name="invoiceStatus" [(ngModel)]="statusFilter" (ngModelChange)="loadInvoices()"><option value="">All statuses</option><option value="ISSUED">Issued</option><option value="PARTIALLY_PAID">Partially paid</option><option value="PAID">Paid</option><option value="OVERDUE">Overdue</option></select></div></header>
@@ -122,6 +139,13 @@ interface FeeReceipt { receiptNumber: string; amount: number; refundedAmount: nu
                   @else if (!pendingResult?.items?.length) { <tr><td colspan="9"><div class="empty"><span class="empty-icon">✓</span><b>No pending fees</b><small>There are no outstanding invoices for the selected scope.</small></div></td></tr> }
                   @else { @for (invoice of pendingResult.items; track invoice.id) { <tr><td><strong>{{ invoice.student.firstName }} {{ invoice.student.lastName }}</strong><small>{{ invoice.student.admissionNumber }}</small></td><td><code>{{ invoice.invoiceNumber }}</code></td><td>{{ invoice.installmentLabel }}</td><td>{{ invoice.dueDate | date:'d MMM yyyy' }}</td><td>{{ invoice.totalAmount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</td><td>{{ invoice.paidAmount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</td><td><strong>{{ invoice.balance | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></td><td><span class="status-badge" [class]="'status-badge ' + invoice.displayStatus.toLowerCase()">{{ prettyStatus(invoice.displayStatus) }}</span></td><td><button class="row-action" type="button" (click)="openInvoice(invoice)">Manage</button></td></tr> } }
                 </tbody></table></div><footer class="table-footer"><span>{{ pendingResult?.total ?? 0 }} pending invoices</span></footer>
+              </section>
+            }
+
+            @if (tab === 'refunds' && canApproveRefunds) {
+              <section class="table-card"><header class="card-head"><div><h2>Refund approval queue</h2><p>Approval is recorded only by a different school member from the requester.</p></div><button class="refresh-button" type="button" title="Refresh refund requests" (click)="loadRefundRequests()">↻</button></header>
+                @if (!refundRequests.length) { <div class="empty"><span class="empty-icon">✓</span><b>No refund requests are waiting</b><small>New requests from school members will appear here.</small></div> }
+                @for (refundRequest of refundRequests; track refundRequest.id) { <article class="payment-row"><div class="payment-top"><div><b>{{ refundRequest.payment.invoice.student.firstName }} {{ refundRequest.payment.invoice.student.lastName }}</b><small>{{ refundRequest.payment.invoice.student.admissionNumber }} · {{ refundRequest.payment.invoice.invoiceNumber }} · Requested {{ refundRequest.createdAt | date:'medium' }}</small></div><strong>{{ refundRequest.amount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></div><p>{{ refundRequest.reason }} @if (refundRequest.referenceNumber) { · Reference: {{ refundRequest.referenceNumber }} }</p>@if (refundRequest.requestedBy === currentUserId) { <p class="refund-line">You submitted this request. A different school member must review it.</p> } @else { <label>Decision note<input [name]="'refund-review-' + refundRequest.id" maxlength="300" required [(ngModel)]="refundReviewNotes[refundRequest.id]" placeholder="Reason for approval or rejection" /></label><div class="payment-actions"><button class="primary-button" type="button" [disabled]="saving || !refundReviewNotes[refundRequest.id]?.trim()" (click)="reviewRefund(refundRequest, 'approve')">Approve and record</button><button class="text-button refund-action" type="button" [disabled]="saving || !refundReviewNotes[refundRequest.id]?.trim()" (click)="reviewRefund(refundRequest, 'reject')">Reject request</button></div> }</article> }
               </section>
             }
 
@@ -151,15 +175,18 @@ interface FeeReceipt { receiptNumber: string; amount: number; refundedAmount: nu
           <div class="invoice-summary"><div><span>Invoice total</span><strong>{{ selectedInvoice.totalAmount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></div><div><span>Paid</span><strong>{{ selectedInvoice.paidAmount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></div><div><span>Balance</span><strong>{{ selectedInvoice.balance | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></div></div>
           <div class="detail-items">@for (item of selectedInvoice.items; track item.categoryName + item.feeName) { <div><span>{{ item.categoryName }} <small>{{ item.feeName }}</small></span><b>{{ item.amount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</b></div> }</div>
           @if (selectedInvoice.balance > 0 && selectedInvoice.status !== 'CANCELLED') { <button class="primary-button action-wide" type="button" (click)="openPayment()">＋ Record received payment</button> }
+          @if (canManageFees && selectedInvoice.status !== 'CANCELLED') { <button class="secondary-button action-wide" type="button" (click)="openAdjustment()">Add audited invoice adjustment</button> }
+          @if (selectedInvoice.adjustments.length) { <h3 class="ledger-title">Invoice adjustments</h3>@for (adjustment of selectedInvoice.adjustments; track adjustment.id) { <article class="payment-row"><div class="payment-top"><b>{{ adjustment.createdAt | date:'d MMM yyyy, h:mm a' }}</b><strong>{{ adjustment.amount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></div><small>{{ adjustment.reason }} · positive adds a charge, negative records a credit</small></article> } }
           <h3 class="ledger-title">Payment ledger</h3>
           @if (!selectedInvoice.payments.length) { <p class="empty-inline">No payments have been recorded against this invoice.</p> }
-          @for (payment of selectedInvoice.payments; track payment.id) { <article class="payment-row"><div class="payment-top"><div><b>{{ payment.receiptNumber }}</b><small>{{ payment.receivedAt | date:'d MMM yyyy, h:mm a' }} · {{ prettyStatus(payment.method) }}</small></div><strong>{{ payment.amount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></div>@if (payment.referenceNumber) { <p class="reference-line">Reference: {{ payment.referenceNumber }}</p> }@if (payment.refundedAmount > 0) { <p class="refund-line">Refunded {{ payment.refundedAmount | currency:'INR':'symbol':'1.0-0':'en-IN' }} · {{ prettyStatus(payment.status) }}</p> }<div class="payment-actions"><button class="row-action" type="button" (click)="printReceipt(payment.id)">View / print receipt</button>@if (payment.amount > payment.refundedAmount) { <button class="text-button refund-action" type="button" (click)="openRefund(payment)">Record refund</button> }</div>@for (refund of payment.refunds; track refund.id) { <small class="refund-item">{{ refund.refundNumber }} · {{ refund.amount | currency:'INR':'symbol':'1.0-0':'en-IN' }} · {{ refund.reason }}</small> }</article> }
+          @for (payment of selectedInvoice.payments; track payment.id) { <article class="payment-row"><div class="payment-top"><div><b>{{ payment.receiptNumber }}</b><small>{{ payment.receivedAt | date:'d MMM yyyy, h:mm a' }} · {{ prettyStatus(payment.method) }}</small></div><strong>{{ payment.amount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></div>@if (payment.referenceNumber) { <p class="reference-line">Reference: {{ payment.referenceNumber }}</p> }@if (payment.refundedAmount > 0) { <p class="refund-line">Refunded {{ payment.refundedAmount | currency:'INR':'symbol':'1.0-0':'en-IN' }} · {{ prettyStatus(payment.status) }}</p> }<div class="payment-actions"><button class="row-action" type="button" (click)="printReceipt(payment.id)">View / print receipt</button>@if (canRequestRefunds && payment.amount > payment.refundedAmount) { <button class="text-button refund-action" type="button" (click)="openRefund(payment)">Request refund</button> }</div>@for (refund of payment.refunds; track refund.id) { <small class="refund-item">{{ refund.refundNumber }} · {{ refund.amount | currency:'INR':'symbol':'1.0-0':'en-IN' }} · {{ refund.reason }}</small> }</article> }
         }
       </section></div> }
 
+    @if (adjustmentOpen && selectedInvoice) { <div class="modal-backdrop nested" (click)="adjustmentOpen = false" role="presentation"><section class="modal-card compact-modal" role="dialog" aria-modal="true" aria-labelledby="adjustment-title" (click)="$event.stopPropagation()"><header class="modal-heading"><div><p class="eyebrow">AUDITED INVOICE CHANGE</p><h2 id="adjustment-title">Adjust invoice total</h2><p>This adds a charge or credit without rewriting issued invoice items.</p></div><button class="modal-close" type="button" aria-label="Close" (click)="adjustmentOpen = false">×</button></header><form (ngSubmit)="adjustInvoice()"><label>Adjustment type<select name="adjustmentDirection" required [(ngModel)]="adjustmentForm.direction"><option value="CHARGE">Additional charge</option><option value="CREDIT">Credit</option></select></label><label>Amount<input name="adjustmentAmount" type="number" min="0.01" step="0.01" required [(ngModel)]="adjustmentForm.amount" /></label><label>Reason<input name="adjustmentReason" maxlength="300" required [(ngModel)]="adjustmentForm.reason" /></label><footer><button class="secondary-button" type="button" (click)="adjustmentOpen = false">Cancel</button><button class="primary-button" type="submit" [disabled]="saving || !adjustmentForm.amount || !adjustmentForm.reason.trim()">{{ saving ? 'Saving…' : 'Save adjustment' }}</button></footer></form></section></div> }
     @if (paymentOpen && selectedInvoice) { <div class="modal-backdrop nested" (click)="paymentOpen = false" role="presentation"><section class="modal-card compact-modal" role="dialog" aria-modal="true" aria-labelledby="payment-title" (click)="$event.stopPropagation()"><header class="modal-heading"><div><p class="eyebrow">SCHOOL-SIDE LEDGER ENTRY</p><h2 id="payment-title">Record received payment</h2><p>This entry confirms a payment already verified by the school.</p></div><button class="modal-close" type="button" aria-label="Close" (click)="paymentOpen = false">×</button></header><form (ngSubmit)="recordPayment()"><label>Amount<input name="paymentAmount" type="number" min="0.01" [max]="selectedInvoice.balance" step="0.01" required [(ngModel)]="paymentForm.amount" /></label><label>Received by<select name="paymentMethod" required [(ngModel)]="paymentForm.method"><option value="CASH">Cash</option><option value="CHEQUE">Cheque</option><option value="BANK_TRANSFER">Bank transfer</option><option value="UPI_MANUAL">UPI verified manually</option><option value="OTHER">Other</option></select></label><label>Bank / payment reference <span>Optional</span><input name="paymentReference" maxlength="120" [(ngModel)]="paymentForm.referenceNumber" /></label><label>Note <span>Optional</span><textarea name="paymentNote" maxlength="300" rows="2" [(ngModel)]="paymentForm.note"></textarea></label><footer><button class="secondary-button" type="button" (click)="paymentOpen = false">Cancel</button><button class="primary-button" type="submit" [disabled]="saving || !paymentForm.amount">{{ saving ? 'Recording…' : 'Record and create receipt' }}</button></footer></form></section></div> }
 
-    @if (refundPayment) { <div class="modal-backdrop nested" (click)="refundPayment = null" role="presentation"><section class="modal-card compact-modal" role="dialog" aria-modal="true" aria-labelledby="refund-title" (click)="$event.stopPropagation()"><header class="modal-heading"><div><p class="eyebrow">SCHOOL-SIDE LEDGER ENTRY</p><h2 id="refund-title">Record a refund</h2><p>Only record a refund after it has actually been issued by the school.</p></div><button class="modal-close" type="button" aria-label="Close" (click)="refundPayment = null">×</button></header><form (ngSubmit)="recordRefund()"><label>Amount<input name="refundAmount" type="number" min="0.01" [max]="refundPayment.amount - refundPayment.refundedAmount" step="0.01" required [(ngModel)]="refundForm.amount" /></label><label>Reason<input name="refundReason" maxlength="300" required [(ngModel)]="refundForm.reason" /></label><label>Refund reference <span>Optional</span><input name="refundReference" maxlength="120" [(ngModel)]="refundForm.referenceNumber" /></label><footer><button class="secondary-button" type="button" (click)="refundPayment = null">Cancel</button><button class="primary-button" type="submit" [disabled]="saving || !refundForm.amount || !refundForm.reason.trim()">{{ saving ? 'Recording…' : 'Record refund' }}</button></footer></form></section></div> }
+    @if (refundPayment) { <div class="modal-backdrop nested" (click)="refundPayment = null" role="presentation"><section class="modal-card compact-modal" role="dialog" aria-modal="true" aria-labelledby="refund-title" (click)="$event.stopPropagation()"><header class="modal-heading"><div><p class="eyebrow">SCHOOL-SIDE LEDGER ENTRY</p><h2 id="refund-title">Request a refund</h2><p>Submit this after the refund has been issued. A different school member must approve it before the ledger changes.</p></div><button class="modal-close" type="button" aria-label="Close" (click)="refundPayment = null">×</button></header><form (ngSubmit)="recordRefund()"><label>Amount<input name="refundAmount" type="number" min="0.01" [max]="refundPayment.amount - refundPayment.refundedAmount" step="0.01" required [(ngModel)]="refundForm.amount" /></label><label>Reason<input name="refundReason" maxlength="300" required [(ngModel)]="refundForm.reason" /></label><label>Refund reference <span>Optional</span><input name="refundReference" maxlength="120" [(ngModel)]="refundForm.referenceNumber" /></label><footer><button class="secondary-button" type="button" (click)="refundPayment = null">Cancel</button><button class="primary-button" type="submit" [disabled]="saving || !refundForm.amount || !refundForm.reason.trim()">{{ saving ? 'Submitting…' : 'Submit refund request' }}</button></footer></form></section></div> }
 
     @if (receipt) { <div class="modal-backdrop receipt-backdrop" (click)="receipt = null" role="presentation"><section class="modal-card receipt-card print-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title" (click)="$event.stopPropagation()"><header class="modal-heading"><div><p class="eyebrow">SCHOOL PAYMENT RECEIPT</p><h2 id="receipt-title">{{ schoolName }}</h2><p>{{ receipt.receiptNumber }}</p></div><button class="modal-close no-print" type="button" aria-label="Close" (click)="receipt = null">×</button></header><div class="receipt-details"><div><span>Student</span><b>{{ receipt.invoice.student.firstName }} {{ receipt.invoice.student.lastName }}</b><small>{{ receipt.invoice.student.admissionNumber }}</small></div><div><span>Invoice</span><b>{{ receipt.invoice.invoiceNumber }}</b></div><div><span>Academic year</span><b>{{ receipt.invoice.academicYear.name }}</b></div><div><span>Payment date</span><b>{{ receipt.receivedAt | date:'mediumDate' }}</b></div><div><span>Method</span><b>{{ prettyStatus(receipt.method) }}</b></div>@if (receipt.referenceNumber) { <div><span>Reference</span><b>{{ receipt.referenceNumber }}</b></div> }</div><div class="receipt-amount"><span>Amount received</span><strong>{{ receipt.amount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></div>@if (receipt.refundedAmount > 0) { <p class="refund-line">Refunds recorded: {{ receipt.refundedAmount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</p> }<footer class="no-print"><button class="secondary-button" type="button" (click)="receipt = null">Close</button><button class="primary-button" type="button" (click)="windowPrint()">Print receipt</button></footer></section></div> }
   `,
@@ -170,6 +197,10 @@ export class FeesPage implements OnInit {
   private readonly sessions = inject(SessionService);
   readonly Math = Math;
   schoolName = 'School workspace';
+  currentUserId = '';
+  permissions: string[] = [];
+  refundRequests: FeeRefundRequest[] = [];
+  refundReviewNotes: Record<string, string> = {};
   overview: FeeOverview | null = null;
   invoiceResult: FeePageResult | null = null;
   pendingResult: FeePageResult | null = null;
@@ -190,6 +221,8 @@ export class FeesPage implements OnInit {
   generateInstallmentNumber = 0;
   selectedInvoice: FeeInvoiceDetail | null = null;
   paymentOpen = false;
+  adjustmentOpen = false;
+  adjustmentForm: { direction: 'CHARGE' | 'CREDIT'; amount: number; reason: string } = { direction: 'CHARGE', amount: 0, reason: '' };
   paymentForm = { amount: 0, method: 'CASH', referenceNumber: '', note: '' };
   refundPayment: FeePayment | null = null;
   refundForm = { amount: 0, reason: '', referenceNumber: '' };
@@ -200,6 +233,10 @@ export class FeesPage implements OnInit {
     installments: { label: string; amount: number; dueDate: string }[];
   } = { academicYearId: '', categoryId: '', sectionId: '', name: '', totalAmount: 0, installments: [{ label: 'Annual', amount: 0, dueDate: '' }] };
   private searchTimer?: ReturnType<typeof setTimeout>;
+
+  get canManageFees(): boolean { return this.permissions.includes('school:fees:manage'); }
+  get canRequestRefunds(): boolean { return this.permissions.includes('school:fees:refund:request'); }
+  get canApproveRefunds(): boolean { return this.permissions.includes('school:fees:refund:approve'); }
 
   get selectedYearName(): string { return this.overview?.academicYears.find(({ id }) => id === this.selectedYearId)?.name ?? ''; }
   get availableInstallments(): { number: number; label: string; dueDate: string }[] {
@@ -219,10 +256,13 @@ export class FeesPage implements OnInit {
     this.loading = true;
     this.error = '';
     try {
-      const dashboard = await firstValueFrom(this.http.get<{ school: { name: string } }>('/api/v1/school/dashboard'));
+      const dashboard = await firstValueFrom(this.http.get<{ school: { name: string }; userId: string; permissions: string[] }>('/api/v1/school/dashboard'));
       this.schoolName = dashboard.school.name;
+      this.currentUserId = dashboard.userId;
+      this.permissions = dashboard.permissions;
       await this.loadOverview();
       if (this.selectedYearId) await this.loadInvoices();
+      if (this.canApproveRefunds) await this.loadRefundRequests();
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Fee management information could not be loaded.');
     } finally { this.loading = false; }
@@ -257,6 +297,29 @@ export class FeesPage implements OnInit {
     this.tab = tab;
     if (tab === 'pending') await this.loadPending();
     if (tab === 'setup') await this.loadOverview();
+    if (tab === 'refunds') await this.loadRefundRequests();
+  }
+
+  async loadRefundRequests(): Promise<void> {
+    if (!this.canApproveRefunds) return;
+    try {
+      this.refundRequests = await firstValueFrom(this.http.get<FeeRefundRequest[]>('/api/v1/school/fees/refund-requests'));
+    } catch (error: unknown) { this.error = this.apiMessage(error, 'Refund requests could not be loaded.'); }
+  }
+
+  async reviewRefund(refundRequest: FeeRefundRequest, decision: 'approve' | 'reject'): Promise<void> {
+    const reason = this.refundReviewNotes[refundRequest.id]?.trim();
+    if (!reason) return;
+    this.saving = true;
+    this.error = '';
+    try {
+      await firstValueFrom(this.http.post(`/api/v1/school/fees/refund-requests/${refundRequest.id}/${decision}`, { reason }));
+      await this.loadRefundRequests();
+      if (this.selectedInvoice) await this.reloadSelectedInvoice();
+      await this.refreshSummary();
+      this.success = decision === 'approve' ? 'Refund approved and recorded in the fee ledger.' : 'Refund request rejected.';
+    } catch (error: unknown) { this.error = this.apiMessage(error, 'The refund request could not be reviewed.'); }
+    finally { this.saving = false; }
   }
 
   onSearchChanged(): void {
@@ -367,7 +430,7 @@ export class FeesPage implements OnInit {
   }
 
   async openInvoice(invoice: FeeInvoice): Promise<void> {
-    this.selectedInvoice = { ...invoice, payments: [] };
+    this.selectedInvoice = { ...invoice, payments: [], adjustments: [] };
     this.invoiceDetailLoading = true;
     try { this.selectedInvoice = await firstValueFrom(this.http.get<FeeInvoiceDetail>(`/api/v1/school/fees/invoices/${invoice.id}`)); }
     catch (error: unknown) { this.error = this.apiMessage(error, 'Invoice details could not be loaded.'); this.selectedInvoice = null; }
@@ -396,6 +459,27 @@ export class FeesPage implements OnInit {
     finally { this.saving = false; }
   }
 
+  openAdjustment(): void {
+    this.adjustmentForm = { direction: 'CHARGE', amount: 0, reason: '' };
+    this.adjustmentOpen = true;
+  }
+
+  async adjustInvoice(): Promise<void> {
+    if (!this.selectedInvoice) return;
+    this.saving = true;
+    this.error = '';
+    try {
+      await firstValueFrom(this.http.post(`/api/v1/school/fees/invoices/${this.selectedInvoice.id}/adjustments`, this.adjustmentForm, {
+        headers: { 'Idempotency-Key': crypto.randomUUID() },
+      }));
+      this.adjustmentOpen = false;
+      await this.reloadSelectedInvoice();
+      await this.refreshSummary();
+      this.success = 'Invoice adjustment saved to the audit ledger.';
+    } catch (error: unknown) { this.error = this.apiMessage(error, 'The invoice adjustment could not be saved.'); }
+    finally { this.saving = false; }
+  }
+
   openRefund(payment: FeePayment): void {
     this.refundPayment = payment;
     this.refundForm = { amount: payment.amount - payment.refundedAmount, reason: '', referenceNumber: '' };
@@ -406,12 +490,11 @@ export class FeesPage implements OnInit {
     this.saving = true;
     this.error = '';
     try {
-      await firstValueFrom(this.http.post(`/api/v1/school/fees/payments/${this.refundPayment.id}/refunds`, this.refundForm, { headers: { 'Idempotency-Key': crypto.randomUUID() } }));
+      await firstValueFrom(this.http.post(`/api/v1/school/fees/payments/${this.refundPayment.id}/refund-requests`, this.refundForm, { headers: { 'Idempotency-Key': crypto.randomUUID() } }));
       this.refundPayment = null;
-      await this.reloadSelectedInvoice();
-      await this.refreshSummary();
-      this.success = 'Refund recorded and the invoice balance was adjusted.';
-    } catch (error: unknown) { this.error = this.apiMessage(error, 'The refund could not be recorded.'); }
+      if (this.canApproveRefunds) await this.loadRefundRequests();
+      this.success = 'Refund request submitted. Another school member must approve it before the fee ledger changes.';
+    } catch (error: unknown) { this.error = this.apiMessage(error, 'The refund request could not be submitted.'); }
     finally { this.saving = false; }
   }
 

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpBackend, HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -14,12 +14,15 @@ interface TokenPair {
 export interface AuthSession extends TokenPair {
   kind: SessionKind;
   schoolId?: string;
+  expiresAt: number;
 }
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly http = inject(HttpClient);
+  private readonly refreshHttp = new HttpClient(inject(HttpBackend));
   private readonly current = signal<AuthSession | null>(null);
+  private refreshInFlight: Promise<boolean> | null = null;
 
   readonly session = this.current.asReadonly();
   readonly isAuthenticated = computed(() => this.current() !== null);
@@ -29,7 +32,7 @@ export class SessionService {
     const tokens = await firstValueFrom(
       this.http.post<TokenPair>('/api/v1/auth/platform/login', { email, password }),
     );
-    this.current.set({ ...tokens, kind: 'platform' });
+    this.current.set({ ...tokens, kind: 'platform', expiresAt: Date.now() + tokens.expiresIn * 1000 });
   }
 
   async loginSchool(email: string, password: string): Promise<void> {
@@ -41,7 +44,33 @@ export class SessionService {
         headers: { Authorization: `Bearer ${tokens.accessToken}` },
       }),
     );
-    this.current.set({ ...tokens, kind: 'school', schoolId: sessionResponse.user.schoolId });
+    this.current.set({ ...tokens, kind: 'school', schoolId: sessionResponse.user.schoolId, expiresAt: Date.now() + tokens.expiresIn * 1000 });
+  }
+
+  async refreshIfNeeded(): Promise<boolean> {
+    const session = this.current();
+    if (!session) return false;
+    return session.expiresAt - Date.now() > 60_000 ? true : this.refresh();
+  }
+
+  refresh(): Promise<boolean> {
+    if (this.refreshInFlight) return this.refreshInFlight;
+    const session = this.current();
+    if (!session) return Promise.resolve(false);
+    const endpoint = session.kind === 'platform' ? 'platform' : 'school';
+    this.refreshInFlight = firstValueFrom(
+      this.refreshHttp.post<TokenPair>(`/api/v1/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }),
+    ).then((tokens) => {
+      if (this.current() !== session) return false;
+      this.current.set({ ...session, ...tokens, expiresAt: Date.now() + tokens.expiresIn * 1000 });
+      return true;
+    }).catch(() => {
+      if (this.current() === session) this.clear();
+      return false;
+    }).finally(() => {
+      this.refreshInFlight = null;
+    });
+    return this.refreshInFlight;
   }
 
   async logout(): Promise<void> {

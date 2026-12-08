@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@smart-school/database-clients/school';
+import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
 import type { AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
 import type { CreateAcademicYearDto } from './dto/create-academic-year.dto.js';
@@ -36,9 +37,15 @@ const STUDENT_LIST_SELECT = {
   },
 } satisfies Prisma.StudentSelect;
 
+const DEFAULT_STUDENT_LIMIT = 300;
+const ADMISSION_ALLOWED_SUBSCRIPTION_STATUSES = new Set(['TRIAL', 'ACTIVE']);
+
 @Injectable()
 export class StudentsService {
-  constructor(private readonly tenantDatabases: TenantDatabaseClientManager) {}
+  constructor(
+    private readonly tenantDatabases: TenantDatabaseClientManager,
+    private readonly platformPrisma: PlatformPrismaService,
+  ) {}
 
   async listAcademicYears(schoolId: string) {
     return this.tenantDatabases.withSchoolClient(schoolId, (client) =>
@@ -178,6 +185,24 @@ export class StudentsService {
 
       try {
         return await client.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`student-cap:${schoolId}`}))`;
+          const subscription = await this.platformPrisma.schoolSubscription.findUnique({
+            where: { schoolId },
+            select: { status: true, plan: { select: { studentLimit: true } } },
+          });
+          if (subscription && !ADMISSION_ALLOWED_SUBSCRIPTION_STATUSES.has(subscription.status)) {
+            throw new ConflictException({ code: 'SUBSCRIPTION_INACTIVE', message: 'New admissions are disabled while this school subscription is inactive.' });
+          }
+          const studentLimit = subscription?.plan.studentLimit ?? DEFAULT_STUDENT_LIMIT;
+          const activeStudentCount = await tx.student.count({ where: { status: 'ACTIVE' } });
+          if (activeStudentCount >= studentLimit) {
+            throw new ConflictException({
+              code: 'STUDENT_LIMIT_REACHED',
+              message: `This school has reached its limit of ${studentLimit} active students.`,
+              studentLimit,
+              activeStudentCount,
+            });
+          }
           const student = await tx.student.create({
             data: {
               admissionNumber: input.admissionNumber.trim(),
@@ -196,11 +221,7 @@ export class StudentsService {
               phone,
               email: input.guardianEmail?.trim().toLowerCase() || null,
             },
-            update: {
-              firstName: input.guardianFirstName.trim(),
-              lastName: input.guardianLastName.trim(),
-              ...(input.guardianEmail ? { email: input.guardianEmail.trim().toLowerCase() } : {}),
-            },
+            update: {},
           });
           await tx.studentGuardian.create({
             data: { studentId: student.id, guardianId: guardian.id, relationship: input.guardianRelationship.trim(), isPrimary: true },

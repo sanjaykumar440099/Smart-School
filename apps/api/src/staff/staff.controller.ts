@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
-import { RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
+import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { AssignSubjectDto } from './dto/assign-subject.dto.js';
 import { CreateStaffMemberDto } from './dto/create-staff-member.dto.js';
 import { CreateSubjectDto } from './dto/create-subject.dto.js';
@@ -11,6 +11,7 @@ import { StaffService } from './staff.service.js';
 @ApiTags('Teacher and staff management')
 @ApiBearerAuth()
 @UseGuards(SchoolAccessTokenGuard, SchoolPermissionsGuard)
+@RequireModule('staff')
 @Controller('school')
 export class StaffController {
   constructor(private readonly staff: StaffService) {}

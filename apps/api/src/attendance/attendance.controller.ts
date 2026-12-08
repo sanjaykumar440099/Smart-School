@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
-import { RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
+import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { AttendanceReportQueryDto } from './dto/attendance-report-query.dto.js';
 import { StaffAttendanceRosterQueryDto, StudentAttendanceRosterQueryDto } from './dto/attendance-roster-query.dto.js';
 import { MarkStaffAttendanceDto, MarkStudentAttendanceDto } from './dto/mark-attendance.dto.js';
@@ -10,6 +10,7 @@ import { AttendanceService } from './attendance.service.js';
 @ApiTags('Attendance')
 @ApiBearerAuth()
 @UseGuards(SchoolAccessTokenGuard, SchoolPermissionsGuard)
+@RequireModule('attendance')
 @Controller('school/attendance')
 export class AttendanceController {
   constructor(private readonly attendance: AttendanceService) {}

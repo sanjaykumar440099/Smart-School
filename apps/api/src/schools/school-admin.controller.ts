@@ -1,11 +1,13 @@
-import { Body, Controller, Get, Patch, Post, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { BadRequestException, Body, ConflictException, Controller, Get, NotFoundException, Patch, Post, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import * as argon2 from 'argon2';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
 import { RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
 import { UpdateBrandingDto } from './dto/update-branding.dto.js';
+import { CreateSchoolMemberDto } from './dto/create-school-member.dto.js';
 import { SchoolBrandingService } from './school-branding.service.js';
 import type { UploadedBrandingImage } from './branding-image.js';
 
@@ -41,10 +43,96 @@ export class SchoolAdminController {
     return {
       school: { id: school.id, name: school.name, slug: school.slug, status: school.status },
       role: request.schoolUser.role,
+      userId: request.schoolUser.id,
+      permissions: request.schoolUser.permissions,
       enabledModules: school.modules.map(({ moduleCode }) => moduleCode),
       database: database ? { schemaVersion: database.schemaVersion, initializedAt: database.initializedAt } : null,
       foundation: { createdAt: school.createdAt },
     };
+  }
+
+  @Get('members')
+  @RequirePermissions('school:members:read')
+  @ApiOperation({ summary: 'List current school members and their assigned roles' })
+  async members(@Req() request: AuthenticatedSchoolRequest) {
+    const members = await this.prisma.schoolMembership.findMany({
+      where: { schoolId: request.schoolUser.schoolId },
+      select: {
+        status: true,
+        createdAt: true,
+        platformUser: { select: { id: true, email: true, firstName: true, lastName: true, isActive: true } },
+        role: { select: { code: true, displayName: true } },
+      },
+      orderBy: [{ status: 'asc' }, { createdAt: 'asc' }],
+    });
+    return { items: members.map(({ platformUser, role, ...membership }) => ({ ...membership, user: platformUser, role })) };
+  }
+
+  @Post('members')
+  @RequirePermissions('school:members:manage')
+  @ApiOperation({ summary: 'Add a school account with a restricted school role' })
+  async addMember(@Body() input: CreateSchoolMemberDto, @Req() request: AuthenticatedSchoolRequest) {
+    const email = input.email.trim().toLowerCase();
+    const role = await this.prisma.schoolRole.findUnique({
+      where: { schoolId_code: { schoolId: request.schoolUser.schoolId, code: input.roleCode } },
+      select: { id: true, code: true, displayName: true },
+    });
+    if (!role) throw new NotFoundException({ code: 'SCHOOL_ROLE_NOT_FOUND', message: 'Select a role defined for this school.' });
+
+    const passwordHash = input.initialPassword
+      ? await argon2.hash(input.initialPassword, {
+          type: argon2.argon2id,
+          memoryCost: 65_536,
+          timeCost: 3,
+          parallelism: 1,
+          hashLength: 32,
+        })
+      : null;
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        let user = await tx.platformUser.findUnique({ where: { email } });
+        if (user?.platformRole) {
+          throw new ConflictException({ code: 'PLATFORM_ACCOUNT_CANNOT_JOIN_SCHOOL', message: 'Platform administrator accounts cannot be added as school members.' });
+        }
+        if (user?.isActive === false) {
+          throw new ConflictException({ code: 'ACCOUNT_INACTIVE', message: 'Reactivate this account before adding it to the school.' });
+        }
+        if (user && await tx.schoolMembership.findUnique({ where: { platformUserId_schoolId: { platformUserId: user.id, schoolId: request.schoolUser.schoolId } }, select: { id: true } })) {
+          throw new ConflictException({ code: 'SCHOOL_MEMBER_EXISTS', message: 'This user is already a member of the school.' });
+        }
+        if (!user) {
+          if (!passwordHash) throw new BadRequestException({ code: 'INITIAL_PASSWORD_REQUIRED', message: 'Set an initial password when creating a new school account.' });
+          user = await tx.platformUser.create({
+            data: {
+              email,
+              passwordHash,
+              firstName: input.firstName.trim(),
+              lastName: input.lastName.trim(),
+            },
+          });
+        }
+        const membership = await tx.schoolMembership.create({
+          data: { platformUserId: user.id, schoolId: request.schoolUser.schoolId, roleId: role.id, status: 'ACTIVE' },
+          select: { id: true, status: true, createdAt: true },
+        });
+        await tx.platformAuditLog.create({
+          data: {
+            actorUserId: request.schoolUser.id,
+            schoolId: request.schoolUser.schoolId,
+            action: 'school.member.add',
+            entityType: 'SchoolMembership',
+            entityId: membership.id,
+            metadata: { email, roleCode: role.code },
+          },
+        });
+        return { ...membership, user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName }, role };
+      });
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+        throw new ConflictException({ code: 'SCHOOL_MEMBER_CONFLICT', message: 'The user or school membership already exists.' });
+      }
+      throw error;
+    }
   }
 
   @Get('branding')

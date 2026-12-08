@@ -3,6 +3,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import type { Prisma } from '@smart-school/database-clients/school';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
 import type { CreateFeeCategoryDto } from './dto/create-fee-category.dto.js';
+import type { CreateFeeAdjustmentDto } from './dto/create-fee-adjustment.dto.js';
 import type { CreateFeeStructureDto } from './dto/create-fee-structure.dto.js';
 import type { FeeInvoiceQueryDto } from './dto/fee-invoice-query.dto.js';
 import type { GenerateFeeInvoicesDto } from './dto/generate-fee-invoices.dto.js';
@@ -25,6 +26,7 @@ const INVOICE_DETAIL_INCLUDE = {
     include: { refunds: { orderBy: { refundedAt: 'desc' as const } } },
     orderBy: { receivedAt: 'desc' as const },
   },
+  adjustments: { orderBy: { createdAt: 'desc' as const } },
 } satisfies Prisma.FeeInvoiceInclude;
 
 @Injectable()
@@ -108,6 +110,8 @@ export class FeesService {
   }
 
   async createStructure(schoolId: string, actorUserId: string, input: CreateFeeStructureDto) {
+    const normalizedName = input.name.trim();
+    if (!normalizedName) throw new BadRequestException({ code: 'INVALID_FEE_NAME', message: 'Enter a name for this fee structure.' });
     const installments = [...input.installments].sort((left, right) => left.installmentNumber - right.installmentNumber);
     if (installments.some((item, index) => item.installmentNumber !== index + 1)) {
       throw new BadRequestException({ code: 'INVALID_INSTALLMENT_SEQUENCE', message: 'Installment numbers must start at 1 and continue without gaps.' });
@@ -132,12 +136,29 @@ export class FeesService {
       if (!section) throw new NotFoundException({ code: 'SECTION_NOT_FOUND', message: 'Select a class section belonging to this school.' });
       try {
         return await client.$transaction(async (tx) => {
+          const scopeKey = `fee-structure:${year.id}:${category.id}:${normalizedName.toLocaleLowerCase('en-US')}`;
+          await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${scopeKey}))`;
+          const matchingStructures = await tx.feeStructure.findMany({
+            where: {
+              academicYearId: year.id,
+              categoryId: category.id,
+              name: { equals: normalizedName, mode: 'insensitive' },
+              isActive: true,
+            },
+            select: { id: true, sectionId: true },
+          });
+          const overlappingStructure = matchingStructures.some(({ sectionId }) =>
+            input.sectionId == null || sectionId == null || sectionId === input.sectionId,
+          );
+          if (overlappingStructure) {
+            throw new ConflictException({ code: 'FEE_STRUCTURE_CONFLICT', message: 'An active fee structure with this category, name, year, and section already exists.' });
+          }
           const structure = await tx.feeStructure.create({
             data: {
               academicYearId: year.id,
               categoryId: category.id,
               sectionId: input.sectionId ?? null,
-              name: input.name.trim(),
+              name: normalizedName,
               totalAmount: input.totalAmount.toFixed(2),
               installments: {
                 create: installments.map((installment, index) => ({
@@ -206,6 +227,18 @@ export class FeesService {
         if (enrollments.length > 500) throw new BadRequestException({ code: 'FEE_ROSTER_TOO_LARGE', message: 'Generate invoices one section at a time; this section exceeds the 500-student limit.' });
         if (!structures.length) throw new BadRequestException({ code: 'NO_FEES_FOR_INSTALLMENT', message: 'No active fee schedules contain this installment for the selected academic year and section.' });
 
+        const scheduleKeys = new Set<string>();
+        for (const structure of structures) {
+          const key = `${structure.categoryId}:${structure.name.trim().toLocaleLowerCase('en-US')}`;
+          if (scheduleKeys.has(key)) {
+            throw new ConflictException({
+              code: 'DUPLICATE_FEE_SCHEDULES',
+              message: 'Duplicate active fee schedules match this section and installment. Deactivate duplicates before issuing invoices.',
+            });
+          }
+          scheduleKeys.add(key);
+        }
+
         const studentIds = enrollments.map(({ student }) => student.id);
         const existing = await tx.feeInvoice.findMany({
           where: { studentId: { in: studentIds }, academicYearId: year.id, installmentNumber: input.installmentNumber },
@@ -260,6 +293,72 @@ export class FeesService {
         return { academicYear: year.name, section: `${section.schoolClass.name} · ${section.name}`, installmentNumber: input.installmentNumber, invoicesCreated: created, alreadyInvoiced: alreadyInvoiced.size };
       }, { timeout: 30_000 });
     });
+  }
+
+  async adjustInvoice(
+    schoolId: string,
+    actorUserId: string,
+    invoiceId: string,
+    idempotencyKey: string,
+    input: CreateFeeAdjustmentDto,
+  ) {
+    this.validateIdempotencyKey(idempotencyKey);
+    const reason = input.reason.trim();
+    if (reason.length < 3) throw new BadRequestException({ code: 'ADJUSTMENT_REASON_REQUIRED', message: 'Enter a reason for the invoice adjustment.' });
+    const amountCents = this.cents(input.amount) * (input.direction === 'CREDIT' ? -1 : 1);
+
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => client.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`fee-adjustment:${idempotencyKey}`}))`;
+      const previous = await tx.feeInvoiceAdjustment.findUnique({ where: { idempotencyKey }, include: { invoice: true } });
+      if (previous) {
+        if (previous.invoiceId !== invoiceId) throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used for a different invoice.' });
+        if (this.cents(this.moneyNumber(previous.amount)) !== amountCents || previous.reason !== reason) {
+          throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used with different adjustment details.' });
+        }
+        return {
+          id: previous.id,
+          invoiceId,
+          amount: this.moneyNumber(previous.amount),
+          reason: previous.reason,
+          totalAmount: this.moneyNumber(previous.invoice.totalAmount),
+          duplicate: true,
+        };
+      }
+
+      await tx.$queryRaw`SELECT "id" FROM "FeeInvoice" WHERE "id" = ${invoiceId} FOR UPDATE`;
+      const invoice = await tx.feeInvoice.findUnique({ where: { id: invoiceId } });
+      if (!invoice) throw new NotFoundException({ code: 'FEE_INVOICE_NOT_FOUND', message: 'The fee invoice was not found.' });
+      if (invoice.status === 'CANCELLED') throw new ConflictException({ code: 'FEE_INVOICE_CANCELLED', message: 'A cancelled invoice cannot be adjusted.' });
+
+      const totalCents = this.cents(this.moneyNumber(invoice.totalAmount)) + amountCents;
+      const paidCents = this.cents(this.moneyNumber(invoice.paidAmount));
+      if (totalCents <= 0) throw new BadRequestException({ code: 'INVALID_INVOICE_TOTAL', message: 'An adjustment cannot reduce the invoice total to zero or below.' });
+      if (totalCents < paidCents) {
+        throw new ConflictException({ code: 'ADJUSTMENT_BELOW_PAID_AMOUNT', message: 'A credit cannot reduce the invoice below the amount already paid. Record an approved refund separately.' });
+      }
+
+      const adjustment = await tx.feeInvoiceAdjustment.create({
+        data: {
+          invoiceId,
+          amount: this.decimalString(amountCents),
+          reason,
+          idempotencyKey,
+          recordedBy: actorUserId,
+        },
+      });
+      const status = paidCents === totalCents ? 'PAID' : paidCents > 0 ? 'PARTIALLY_PAID' : 'ISSUED';
+      await tx.feeInvoice.update({ where: { id: invoiceId }, data: { totalAmount: this.decimalString(totalCents), status } });
+      await tx.schoolAuditLog.create({
+        data: {
+          actorUserId,
+          action: 'fees.invoice.adjust',
+          entityType: 'FeeInvoiceAdjustment',
+          entityId: adjustment.id,
+          metadata: { invoiceId, amount: this.decimalString(amountCents), reason },
+        },
+      });
+      return { id: adjustment.id, invoiceId, amount: this.moneyNumber(adjustment.amount), reason, totalAmount: totalCents / 100, duplicate: false };
+    }));
   }
 
   async deactivateStructure(schoolId: string, actorUserId: string, structureId: string) {
@@ -379,59 +478,150 @@ export class FeesService {
     }));
   }
 
-  async recordRefund(schoolId: string, actorUserId: string, paymentId: string, idempotencyKey: string, input: RecordFeeRefundDto) {
+  async requestRefund(schoolId: string, actorUserId: string, paymentId: string, idempotencyKey: string, input: RecordFeeRefundDto) {
     this.validateIdempotencyKey(idempotencyKey);
+    const reason = input.reason.trim();
+    if (reason.length < 3) throw new BadRequestException({ code: 'REFUND_REASON_REQUIRED', message: 'Enter a clear reason for the refund request.' });
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => client.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`fee-refund:${idempotencyKey}`}))`;
-      const previous = await tx.feeRefund.findUnique({ where: { idempotencyKey }, include: { payment: true } });
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`fee-refund-request:${idempotencyKey}`}))`;
+      const previous = await tx.feeRefundRequest.findUnique({ where: { idempotencyKey } });
       if (previous) {
         if (previous.paymentId !== paymentId) throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used for a different payment.' });
-        return { ...this.refundDto(previous), duplicate: true };
+        if (this.cents(this.moneyNumber(previous.amount)) !== this.cents(input.amount) || previous.reason !== reason) {
+          throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used with different refund details.' });
+        }
+        return { ...this.refundRequestDto(previous), duplicate: true };
       }
       const paymentScope = await tx.feePayment.findUnique({ where: { id: paymentId }, select: { invoiceId: true } });
       if (!paymentScope) throw new NotFoundException({ code: 'FEE_PAYMENT_NOT_FOUND', message: 'The fee payment was not found.' });
       await tx.$queryRaw`SELECT "id" FROM "FeeInvoice" WHERE "id" = ${paymentScope.invoiceId} FOR UPDATE`;
       await tx.$queryRaw`SELECT "id" FROM "FeePayment" WHERE "id" = ${paymentId} FOR UPDATE`;
-      const racedRefund = await tx.feeRefund.findUnique({ where: { idempotencyKey }, include: { payment: true } });
-      if (racedRefund) {
-        if (racedRefund.paymentId !== paymentId) throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used for a different payment.' });
-        return { ...this.refundDto(racedRefund), duplicate: true };
+      const racedRequest = await tx.feeRefundRequest.findUnique({ where: { idempotencyKey } });
+      if (racedRequest) {
+        if (racedRequest.paymentId !== paymentId) throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used for a different payment.' });
+        if (this.cents(this.moneyNumber(racedRequest.amount)) !== this.cents(input.amount) || racedRequest.reason !== reason) {
+          throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used with different refund details.' });
+        }
+        return { ...this.refundRequestDto(racedRequest), duplicate: true };
       }
       const payment = await tx.feePayment.findUnique({ where: { id: paymentId } });
       if (!payment) throw new NotFoundException({ code: 'FEE_PAYMENT_NOT_FOUND', message: 'The fee payment was not found.' });
-      const invoice = await tx.feeInvoice.findUnique({ where: { id: payment.invoiceId } });
-      if (!invoice) throw new NotFoundException({ code: 'FEE_INVOICE_NOT_FOUND', message: 'The fee invoice was not found.' });
       const refundable = this.moneyNumber(payment.amount) - this.moneyNumber(payment.refundedAmount);
       if (input.amount > refundable + 0.001) throw new BadRequestException({ code: 'REFUND_EXCEEDS_PAYMENT', message: 'A refund cannot exceed the remaining unrefunded payment amount.' });
-
-      const refund = await tx.feeRefund.create({
+      const request = await tx.feeRefundRequest.create({
         data: {
           paymentId,
-          refundNumber: this.reference('REF'),
           idempotencyKey,
           amount: input.amount.toFixed(2),
-          reason: input.reason.trim(),
+          reason,
           referenceNumber: input.referenceNumber?.trim() || null,
-          recordedBy: actorUserId,
-        },
-      });
-      const nextRefunded = this.cents(this.moneyNumber(payment.refundedAmount)) + this.cents(input.amount);
-      const nextPaid = this.cents(this.moneyNumber(invoice.paidAmount)) - this.cents(input.amount);
-      await tx.feePayment.update({
-        where: { id: payment.id },
-        data: { refundedAmount: this.decimalString(nextRefunded), status: nextRefunded === this.cents(this.moneyNumber(payment.amount)) ? 'REFUNDED' : 'PARTIALLY_REFUNDED' },
-      });
-      await tx.feeInvoice.update({
-        where: { id: invoice.id },
-        data: {
-          paidAmount: this.decimalString(nextPaid),
-          status: nextPaid === 0 ? 'ISSUED' : nextPaid >= this.cents(this.moneyNumber(invoice.totalAmount)) ? 'PAID' : 'PARTIALLY_PAID',
+          requestedBy: actorUserId,
         },
       });
       await tx.schoolAuditLog.create({
-        data: { actorUserId, action: 'fees.payment.refund', entityType: 'FeeRefund', entityId: refund.id, metadata: { paymentId, invoiceId: invoice.id, refundNumber: refund.refundNumber, amount: input.amount, reason: input.reason.trim() } },
+        data: { actorUserId, action: 'fees.refund.request', entityType: 'FeeRefundRequest', entityId: request.id, metadata: { paymentId, amount: input.amount, reason } },
       });
-      return { ...this.refundDto(refund), duplicate: false };
+      return { ...this.refundRequestDto(request), duplicate: false };
+    }));
+  }
+
+  async listRefundRequests(schoolId: string) {
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      const requests = await client.feeRefundRequest.findMany({
+        where: { status: 'PENDING' },
+        include: {
+          payment: { select: { id: true, amount: true, refundedAmount: true, invoice: { select: { invoiceNumber: true, student: { select: { admissionNumber: true, firstName: true, lastName: true } } } } } },
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      return requests.map((request) => ({
+        ...this.refundRequestDto(request),
+        payment: {
+          ...request.payment,
+          amount: this.moneyNumber(request.payment.amount),
+          refundedAmount: this.moneyNumber(request.payment.refundedAmount),
+        },
+      }));
+    });
+  }
+
+  async reviewRefundRequest(
+    schoolId: string,
+    actorUserId: string,
+    requestId: string,
+    decision: 'APPROVED' | 'REJECTED',
+    reviewNote: string,
+  ) {
+    const cleanNote = reviewNote.trim();
+    if (cleanNote.length < 3) throw new BadRequestException({ code: 'REVIEW_REASON_REQUIRED', message: 'Enter a reason for this refund decision.' });
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => client.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "FeeRefundRequest" WHERE "id" = ${requestId} FOR UPDATE`;
+      const request = await tx.feeRefundRequest.findUnique({ where: { id: requestId }, include: { approvedRefund: true } });
+      if (!request) throw new NotFoundException({ code: 'REFUND_REQUEST_NOT_FOUND', message: 'The refund request was not found.' });
+      if (request.requestedBy === actorUserId) throw new ConflictException({ code: 'REFUND_SELF_APPROVAL', message: 'A refund request must be reviewed by a different school member.' });
+      if (request.status !== 'PENDING') {
+        if (request.status === decision) return { ...this.refundRequestDto(request), refund: request.approvedRefund ? this.refundDto(request.approvedRefund) : null, duplicate: true };
+        throw new ConflictException({ code: 'REFUND_REQUEST_ALREADY_REVIEWED', message: 'This refund request has already been reviewed.' });
+      }
+
+      let refund: { id: string; paymentId: string; refundNumber: string; amount: Prisma.Decimal; reason: string; referenceNumber: string | null; refundedAt: Date } | null = null;
+      if (decision === 'APPROVED') {
+        const paymentScope = await tx.feePayment.findUnique({ where: { id: request.paymentId }, select: { invoiceId: true } });
+        if (!paymentScope) throw new NotFoundException({ code: 'FEE_PAYMENT_NOT_FOUND', message: 'The fee payment was not found.' });
+        await tx.$queryRaw`SELECT "id" FROM "FeeInvoice" WHERE "id" = ${paymentScope.invoiceId} FOR UPDATE`;
+        await tx.$queryRaw`SELECT "id" FROM "FeePayment" WHERE "id" = ${request.paymentId} FOR UPDATE`;
+        const [payment, invoice] = await Promise.all([
+          tx.feePayment.findUnique({ where: { id: request.paymentId } }),
+          tx.feeInvoice.findUnique({ where: { id: paymentScope.invoiceId } }),
+        ]);
+        if (!payment || !invoice) throw new NotFoundException({ code: 'REFUND_SCOPE_NOT_FOUND', message: 'The payment or invoice was not found.' });
+        const refundable = this.moneyNumber(payment.amount) - this.moneyNumber(payment.refundedAmount);
+        if (this.moneyNumber(request.amount) > refundable + 0.001) {
+          throw new ConflictException({ code: 'REFUND_EXCEEDS_PAYMENT', message: 'The remaining payment balance is too low to approve this refund.' });
+        }
+
+        refund = await tx.feeRefund.create({
+          data: {
+            paymentId: payment.id,
+            requestId: request.id,
+            refundNumber: this.reference('REF'),
+            idempotencyKey: request.idempotencyKey,
+            amount: request.amount,
+            reason: request.reason,
+            referenceNumber: request.referenceNumber,
+            recordedBy: actorUserId,
+          },
+        });
+        const nextRefunded = this.cents(this.moneyNumber(payment.refundedAmount)) + this.cents(this.moneyNumber(request.amount));
+        const nextPaid = this.cents(this.moneyNumber(invoice.paidAmount)) - this.cents(this.moneyNumber(request.amount));
+        await tx.feePayment.update({
+          where: { id: payment.id },
+          data: { refundedAmount: this.decimalString(nextRefunded), status: nextRefunded === this.cents(this.moneyNumber(payment.amount)) ? 'REFUNDED' : 'PARTIALLY_REFUNDED' },
+        });
+        await tx.feeInvoice.update({
+          where: { id: invoice.id },
+          data: {
+            paidAmount: this.decimalString(nextPaid),
+            status: nextPaid === 0 ? 'ISSUED' : nextPaid >= this.cents(this.moneyNumber(invoice.totalAmount)) ? 'PAID' : 'PARTIALLY_PAID',
+          },
+        });
+      }
+
+      const reviewed = await tx.feeRefundRequest.update({
+        where: { id: request.id },
+        data: { status: decision, reviewedBy: actorUserId, reviewedAt: new Date(), reviewNote: cleanNote },
+        include: { approvedRefund: true },
+      });
+      await tx.schoolAuditLog.create({
+        data: {
+          actorUserId,
+          action: decision === 'APPROVED' ? 'fees.refund.approve' : 'fees.refund.reject',
+          entityType: 'FeeRefundRequest',
+          entityId: request.id,
+          metadata: { paymentId: request.paymentId, amount: this.moneyNumber(request.amount), note: cleanNote, refundId: refund?.id ?? null },
+        },
+      });
+      return { ...this.refundRequestDto(reviewed), refund: refund ? this.refundDto(refund) : null, duplicate: false };
     }));
   }
 
@@ -450,6 +640,23 @@ export class FeesService {
         invoice: this.invoiceDetailDto(payment.invoice),
       };
     });
+  }
+
+  private refundRequestDto<T extends {
+    id: string;
+    paymentId: string;
+    idempotencyKey: string;
+    amount: Prisma.Decimal;
+    reason: string;
+    referenceNumber: string | null;
+    status: string;
+    requestedBy: string;
+    reviewedBy: string | null;
+    reviewedAt: Date | null;
+    reviewNote: string | null;
+    createdAt: Date;
+  }>(request: T) {
+    return { ...request, amount: this.moneyNumber(request.amount) };
   }
 
   private structureDto<T extends { totalAmount: Prisma.Decimal; installments: { amount: Prisma.Decimal }[] }>(structure: T) {
@@ -483,6 +690,7 @@ export class FeesService {
     student: { id: string; admissionNumber: string; firstName: string; middleName: string | null; lastName: string };
     academicYear: { id: string; name: string };
     items: { id: string; categoryName: string; feeName: string; amount: Prisma.Decimal }[];
+    adjustments?: { id: string; amount: Prisma.Decimal; reason: string; createdAt: Date }[];
     payments?: {
       id: string; receiptNumber: string; amount: Prisma.Decimal; refundedAmount: Prisma.Decimal; method: string; status: string; referenceNumber: string | null; note: string | null; receivedAt: Date;
       refunds: { id: string; refundNumber: string; amount: Prisma.Decimal; reason: string; referenceNumber: string | null; refundedAt: Date }[];
@@ -496,6 +704,7 @@ export class FeesService {
       paidAmount,
       balance: Math.max(0, totalAmount - paidAmount),
       items: invoice.items.map((item) => ({ ...item, amount: this.moneyNumber(item.amount) })),
+      adjustments: (invoice.adjustments ?? []).map((adjustment) => ({ ...adjustment, amount: this.moneyNumber(adjustment.amount) })),
       payments: (invoice.payments ?? []).map((payment) => ({
         ...payment,
         amount: this.moneyNumber(payment.amount),

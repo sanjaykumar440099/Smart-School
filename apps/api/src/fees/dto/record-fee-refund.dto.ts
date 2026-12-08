@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsNumber, IsOptional, IsString, MaxLength, Min, MinLength } from 'class-validator';
 
 export class RecordFeeRefundDto {
   @Type(() => Number)
@@ -8,6 +8,7 @@ export class RecordFeeRefundDto {
   amount!: number;
 
   @IsString()
+  @MinLength(3)
   @MaxLength(300)
   reason!: string;
 

@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { resolveTxt } from 'node:dns/promises';
-import { Injectable, ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, BadRequestException, ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { domainToASCII } from 'node:url';
 import * as argon2 from 'argon2';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
@@ -9,6 +9,7 @@ import type { RegisterSchoolDto } from './dto/register-school.dto.js';
 const MODULES = [
   { code: 'dashboard', displayName: 'Dashboard' },
   { code: 'admissions', displayName: 'Admissions' },
+  { code: 'staff', displayName: 'Teacher and staff' },
   { code: 'attendance', displayName: 'Attendance' },
   { code: 'fees', displayName: 'Fees' },
 ];
@@ -28,12 +29,55 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:billing:read', description: 'View this school subscription and proposed pricing terms.' },
   { code: 'school:fees:read', description: 'View fee structures, invoices, payment records, and reports.' },
   { code: 'school:fees:manage', description: 'Configure fees, issue invoices, and record received payments.' },
-  { code: 'school:fees:refund', description: 'Record approved fee refunds and adjust the fee ledger.' },
+  { code: 'school:fees:refund:request', description: 'Request a fee refund already issued by the school.' },
+  { code: 'school:fees:refund:approve', description: 'Review another school member\'s fee refund request.' },
+];
+const SCHOOL_FINANCE_PERMISSION_CODES = [
+  'school:dashboard:read',
+  'school:fees:read',
+  'school:fees:manage',
+  'school:fees:refund:request',
 ];
 
 @Injectable()
 export class SchoolRegistrationService {
   constructor(private readonly prisma: PlatformPrismaService) {}
+
+  async setModuleEnabled(schoolId: string, moduleCode: string, enabled: boolean, actorUserId: string) {
+    if (!/^[a-z][a-z0-9-]{1,63}$/.test(moduleCode)) {
+      throw new BadRequestException({ code: 'INVALID_MODULE_CODE', message: 'The module code is invalid.' });
+    }
+    const module = await this.prisma.platformModule.findUnique({
+      where: { code: moduleCode },
+      select: { code: true, isAvailable: true },
+    });
+    if (!module) throw new NotFoundException({ code: 'MODULE_NOT_FOUND', message: 'The requested school module was not found.' });
+    if (enabled && !module.isAvailable) {
+      throw new ConflictException({ code: 'MODULE_UNAVAILABLE', message: 'This module is currently unavailable on the platform.' });
+    }
+    const school = await this.prisma.school.findUnique({ where: { id: schoolId }, select: { id: true } });
+    if (!school) throw new NotFoundException({ code: 'SCHOOL_NOT_FOUND', message: 'The school was not found.' });
+
+    return this.prisma.$transaction(async (tx) => {
+      const setting = await tx.schoolModule.upsert({
+        where: { schoolId_moduleCode: { schoolId, moduleCode } },
+        create: { schoolId, moduleCode, enabled },
+        update: { enabled },
+        select: { schoolId: true, moduleCode: true, enabled: true },
+      });
+      await tx.platformAuditLog.create({
+        data: {
+          actorUserId,
+          schoolId,
+          action: enabled ? 'school.module.enable' : 'school.module.disable',
+          entityType: 'SchoolModule',
+          entityId: `${schoolId}:${moduleCode}`,
+          metadata: { moduleCode, enabled },
+        },
+      });
+      return setting;
+    });
+  }
 
   async register(input: RegisterSchoolDto, idempotencyKey: string, actorUserId: string) {
     if (process.env.NODE_ENV === 'production') {
@@ -75,7 +119,7 @@ export class SchoolRegistrationService {
           await tx.platformModule.upsert({
             where: { code: module.code },
             create: { ...module, isAvailable: true },
-            update: { displayName: module.displayName, isAvailable: true },
+            update: { displayName: module.displayName },
           });
         }
         for (const permission of SCHOOL_ADMIN_PERMISSIONS) {
@@ -132,17 +176,14 @@ export class SchoolRegistrationService {
               },
             },
             branding: { create: { browserTitle: input.name.trim() } },
-            roles: {
-              create: {
-                code: 'SCHOOL_ADMIN',
-                displayName: 'School Admin',
-                isSystem: true,
-              },
-            },
+            roles: { create: [
+              { code: 'SCHOOL_ADMIN', displayName: 'School Admin', isSystem: true },
+              { code: 'FINANCE_CLERK', displayName: 'Finance Clerk', isSystem: true },
+            ] },
             modules: {
               create: MODULES.map((module) => ({
                 moduleCode: module.code,
-                enabled: module.code === 'dashboard' || module.code === 'fees',
+                enabled: true,
               })),
             },
           },
@@ -158,6 +199,18 @@ export class SchoolRegistrationService {
         });
         await tx.rolePermission.createMany({
           data: permissionRows.map(({ id }) => ({ roleId: adminRole.id, permissionId: id })),
+          skipDuplicates: true,
+        });
+        const financeRole = await tx.schoolRole.findUniqueOrThrow({
+          where: { schoolId_code: { schoolId, code: 'FINANCE_CLERK' } },
+          select: { id: true },
+        });
+        const financePermissionRows = await tx.permission.findMany({
+          where: { code: { in: SCHOOL_FINANCE_PERMISSION_CODES } },
+          select: { id: true },
+        });
+        await tx.rolePermission.createMany({
+          data: financePermissionRows.map(({ id }) => ({ roleId: financeRole.id, permissionId: id })),
           skipDuplicates: true,
         });
         await tx.schoolMembership.create({

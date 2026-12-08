@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
-import { RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
+import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { CreateAcademicYearDto } from './dto/create-academic-year.dto.js';
 import { CreateClassDto } from './dto/create-class.dto.js';
 import { CreateSectionDto } from './dto/create-section.dto.js';
@@ -12,6 +12,7 @@ import { StudentsService } from './students.service.js';
 @ApiTags('Student management')
 @ApiBearerAuth()
 @UseGuards(SchoolAccessTokenGuard, SchoolPermissionsGuard)
+@RequireModule('admissions')
 @Controller('school')
 export class StudentsController {
   constructor(private readonly students: StudentsService) {}

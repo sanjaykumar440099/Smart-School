@@ -1,18 +1,21 @@
 import { Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
-import { RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
+import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { CreateFeeCategoryDto } from './dto/create-fee-category.dto.js';
+import { CreateFeeAdjustmentDto } from './dto/create-fee-adjustment.dto.js';
 import { CreateFeeStructureDto } from './dto/create-fee-structure.dto.js';
 import { FeeInvoiceQueryDto } from './dto/fee-invoice-query.dto.js';
 import { GenerateFeeInvoicesDto } from './dto/generate-fee-invoices.dto.js';
 import { RecordFeePaymentDto } from './dto/record-fee-payment.dto.js';
 import { RecordFeeRefundDto } from './dto/record-fee-refund.dto.js';
+import { ReviewFeeRefundDto } from './dto/review-fee-refund.dto.js';
 import { FeesService } from './fees.service.js';
 
 @ApiTags('School fee management')
 @ApiBearerAuth()
 @UseGuards(SchoolAccessTokenGuard, SchoolPermissionsGuard)
+@RequireModule('fees')
 @Controller('school/fees')
 export class FeesController {
   constructor(private readonly fees: FeesService) {}
@@ -52,6 +55,18 @@ export class FeesController {
     return this.fees.generateInvoices(request.schoolUser.schoolId, request.schoolUser.id, input);
   }
 
+  @Post('invoices/:invoiceId/adjustments')
+  @RequirePermissions('school:fees:manage')
+  @ApiOperation({ summary: 'Add an audited charge or credit to an issued invoice' })
+  adjustInvoice(
+    @Param('invoiceId', new ParseUUIDPipe()) invoiceId: string,
+    @Headers('idempotency-key') idempotencyKey: string,
+    @Body() input: CreateFeeAdjustmentDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.fees.adjustInvoice(request.schoolUser.schoolId, request.schoolUser.id, invoiceId, idempotencyKey, input);
+  }
+
   @Get('invoices')
   @RequirePermissions('school:fees:read')
   @ApiOperation({ summary: 'Search and page through school fee invoices' })
@@ -85,16 +100,45 @@ export class FeesController {
     return this.fees.recordPayment(request.schoolUser.schoolId, request.schoolUser.id, invoiceId, idempotencyKey, input);
   }
 
-  @Post('payments/:paymentId/refunds')
-  @RequirePermissions('school:fees:refund')
-  @ApiOperation({ summary: 'Record a refund already issued by the school and adjust the fee ledger' })
-  recordRefund(
+  @Post('payments/:paymentId/refund-requests')
+  @RequirePermissions('school:fees:refund:request')
+  @ApiOperation({ summary: 'Request ledger recording for a refund already issued by the school' })
+  requestRefund(
     @Param('paymentId', new ParseUUIDPipe()) paymentId: string,
     @Headers('idempotency-key') idempotencyKey: string,
     @Body() input: RecordFeeRefundDto,
     @Req() request: AuthenticatedSchoolRequest,
   ) {
-    return this.fees.recordRefund(request.schoolUser.schoolId, request.schoolUser.id, paymentId, idempotencyKey, input);
+    return this.fees.requestRefund(request.schoolUser.schoolId, request.schoolUser.id, paymentId, idempotencyKey, input);
+  }
+
+  @Get('refund-requests')
+  @RequirePermissions('school:fees:refund:approve')
+  @ApiOperation({ summary: 'List pending fee refund requests for independent review' })
+  listRefundRequests(@Req() request: AuthenticatedSchoolRequest) {
+    return this.fees.listRefundRequests(request.schoolUser.schoolId);
+  }
+
+  @Post('refund-requests/:requestId/approve')
+  @RequirePermissions('school:fees:refund:approve')
+  @ApiOperation({ summary: 'Approve another member\'s refund request and update the school fee ledger' })
+  approveRefundRequest(
+    @Param('requestId', new ParseUUIDPipe()) requestId: string,
+    @Body() input: ReviewFeeRefundDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.fees.reviewRefundRequest(request.schoolUser.schoolId, request.schoolUser.id, requestId, 'APPROVED', input.reason);
+  }
+
+  @Post('refund-requests/:requestId/reject')
+  @RequirePermissions('school:fees:refund:approve')
+  @ApiOperation({ summary: 'Reject another member\'s refund request' })
+  rejectRefundRequest(
+    @Param('requestId', new ParseUUIDPipe()) requestId: string,
+    @Body() input: ReviewFeeRefundDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.fees.reviewRefundRequest(request.schoolUser.schoolId, request.schoolUser.id, requestId, 'REJECTED', input.reason);
   }
 
   @Get('payments/:paymentId/receipt')

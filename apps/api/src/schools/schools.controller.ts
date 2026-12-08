@@ -8,6 +8,7 @@ import { SchoolRegistrationService } from './school-registration.service.js';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { SchoolBrandingService } from './school-branding.service.js';
 import { UpdateBrandingDto } from './dto/update-branding.dto.js';
+import { UpdateSchoolModuleDto } from './dto/update-school-module.dto.js';
 import type { UploadedBrandingImage } from './branding-image.js';
 
 @ApiTags('Platform schools')
@@ -67,6 +68,17 @@ export class SchoolsController {
     @Req() request: AuthenticatedPlatformRequest,
   ) {
     return this.schools.issueDomainChallenge(schoolId, request.platformUser.id);
+  }
+
+  @Patch(':schoolId/modules/:moduleCode')
+  @ApiOperation({ summary: 'Enable or disable a school module' })
+  setModuleEnabled(
+    @Param('schoolId', new ParseUUIDPipe()) schoolId: string,
+    @Param('moduleCode') moduleCode: string,
+    @Body() input: UpdateSchoolModuleDto,
+    @Req() request: AuthenticatedPlatformRequest,
+  ) {
+    return this.schools.setModuleEnabled(schoolId, moduleCode, input.enabled, request.platformUser.id);
   }
 
   @Get(':schoolId/branding')
