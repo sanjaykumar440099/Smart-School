@@ -90,6 +90,27 @@ enum ExamMarkStatus {
   EXCUSED
 }
 
+enum LearningTaskType {
+  HOMEWORK
+  ASSIGNMENT
+  PROJECT
+  READING
+}
+
+enum LearningTaskStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+enum LearningSubmissionStatus {
+  PENDING
+  SUBMITTED
+  LATE
+  MISSING
+  EXCUSED
+}
+
 model SchoolDatabaseMetadata {
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
@@ -135,6 +156,8 @@ model AcademicYear {
   feeStructures    FeeStructure[]
   feeInvoices      FeeInvoice[]
   examinations     Examination[]
+  learningTasks    LearningTask[]
+  learningMaterials LearningMaterial[]
 
   @@index([isCurrent, startDate])
 }
@@ -160,6 +183,8 @@ model Section {
   attendance       StudentAttendance[]
   feeStructures    FeeStructure[]
   examSchedules    ExamSchedule[]
+  learningTasks    LearningTask[]
+  learningMaterials LearningMaterial[]
 
   @@unique([schoolClassId, name])
   @@index([schoolClassId, name])
@@ -182,6 +207,7 @@ model Student {
   attendance      StudentAttendance[]
   examinationMarks ExaminationMark[]
   feeInvoices     FeeInvoice[]
+  learningSubmissions LearningSubmission[]
 
   @@index([lastName, firstName])
   @@index([status, admittedAt])
@@ -257,6 +283,8 @@ model Subject {
   createdAt   DateTime                 @default(now()) @db.Timestamptz(6)
   assignments StaffSubjectAssignment[]
   examSchedules ExamSchedule[]
+  learningTasks LearningTask[]
+  learningMaterials LearningMaterial[]
 }
 
 model StaffSubjectAssignment {
@@ -542,4 +570,68 @@ model ExaminationGradeBand {
   @@unique([examinationId, grade])
   @@unique([examinationId, minimumPercent])
   @@index([examinationId, minimumPercent])
+}
+
+model LearningTask {
+  id             String            @id @default(uuid()) @db.Uuid
+  academicYearId String            @db.Uuid
+  sectionId      String            @db.Uuid
+  subjectId      String            @db.Uuid
+  title          String            @db.VarChar(160)
+  instructions   String            @db.Text
+  type           LearningTaskType  @default(HOMEWORK)
+  dueDate        DateTime          @db.Date
+  maximumScore   Decimal?          @db.Decimal(7, 2)
+  status         LearningTaskStatus @default(DRAFT)
+  assignedBy     String            @db.Uuid
+  createdAt      DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(6)
+  academicYear   AcademicYear      @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  section        Section           @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  subject        Subject           @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  submissions    LearningSubmission[]
+
+  @@index([academicYearId, sectionId, status, dueDate])
+  @@index([subjectId, dueDate])
+}
+
+model LearningSubmission {
+  id          String                   @id @default(uuid()) @db.Uuid
+  taskId      String                   @db.Uuid
+  studentId   String                   @db.Uuid
+  status      LearningSubmissionStatus @default(PENDING)
+  answerText  String?                  @db.Text
+  submittedAt DateTime?                @db.Timestamptz(6)
+  score       Decimal?                 @db.Decimal(7, 2)
+  feedback    String?                  @db.VarChar(3000)
+  reviewedBy  String?                  @db.Uuid
+  reviewedAt  DateTime?                @db.Timestamptz(6)
+  createdAt   DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime                 @updatedAt @db.Timestamptz(6)
+  task        LearningTask             @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  student     Student                  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, studentId])
+  @@index([studentId, status, updatedAt])
+  @@index([taskId, status])
+}
+
+model LearningMaterial {
+  id             String       @id @default(uuid()) @db.Uuid
+  academicYearId String       @db.Uuid
+  sectionId      String       @db.Uuid
+  subjectId      String?      @db.Uuid
+  title          String       @db.VarChar(160)
+  description    String?      @db.VarChar(1000)
+  resourceUrl    String       @db.VarChar(2048)
+  isArchived     Boolean      @default(false)
+  createdBy      String       @db.Uuid
+  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime     @updatedAt @db.Timestamptz(6)
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  section        Section      @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  subject        Subject?     @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+
+  @@index([academicYearId, sectionId, isArchived, createdAt])
+  @@index([subjectId, isArchived])
 }

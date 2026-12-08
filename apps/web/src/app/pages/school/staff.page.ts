@@ -50,6 +50,7 @@ interface Dashboard { school: { name: string } }
           <a routerLink="/school/attendance">◷ <span>Attendance</span></a>
           <a routerLink="/school/fees">▤ <span>Fees</span></a>
           <a routerLink="/school/examinations">▧ <span>Examinations</span></a>
+          <a routerLink="/school/learning">✎ <span>Homework &amp; learning</span></a>
         </nav>
         <div class="sidebar-bottom"><div class="setup-hint"><span>✦</span><b>Keep your team organized</b><small>Add teachers and staff, then map teaching subjects to class sections.</small></div><button class="signout" type="button" (click)="logout()"><span class="user-mark">{{ userInitials }}</span><span><b>School administrator</b><small>Sign out of workspace</small></span><i>⋯</i></button></div>
       </aside>

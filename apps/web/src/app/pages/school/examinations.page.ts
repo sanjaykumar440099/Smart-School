@@ -35,6 +35,7 @@ interface ReportData { summary: { students: number; complete: number; incomplete
           <a routerLink="/school/attendance">◷ <span>Attendance</span></a>
           <a routerLink="/school/fees">¤ <span>Fees</span></a>
           <a class="selected" routerLink="/school/examinations">▧ <span>Examinations</span></a>
+          <a routerLink="/school/learning">✎ <span>Homework &amp; learning</span></a>
         </nav>
         <div class="sidebar-bottom"><div class="side-tip"><span>✦</span><b>Results with context</b><small>Schedule exams, record marks, and review each section’s progress.</small></div><button type="button" class="signout" (click)="logout()"><span class="avatar">SA</span><span><b>School administrator</b><small>Sign out of workspace</small></span><i>⋯</i></button></div>
       </aside>

@@ -97,6 +97,7 @@ interface FeeReceipt { receiptNumber: string; amount: number; refundedAmount: nu
           <a routerLink="/school/attendance">◷ <span>Attendance</span></a>
           <a class="selected" routerLink="/school/fees">▤ <span>Fees</span></a>
           <a routerLink="/school/examinations">▧ <span>Examinations</span></a>
+          <a routerLink="/school/learning">✎ <span>Homework &amp; learning</span></a>
         </nav>
         <div class="sidebar-bottom"><div class="setup-hint"><span>₹</span><b>Fee ledger</b><small>Set up academic-year fees, issue invoices, and record school payments.</small></div><button class="signout" type="button" (click)="logout()"><span class="user-mark">SA</span><span><b>School administrator</b><small>Sign out of workspace</small></span><i>⋯</i></button></div>
       </aside>

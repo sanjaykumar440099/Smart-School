@@ -15,6 +15,7 @@ import { AttendanceModule } from './attendance/attendance.module.js';
 import { BillingModule } from './billing/billing.module.js';
 import { FeesModule } from './fees/fees.module.js';
 import { ExaminationsModule } from './examinations/examinations.module.js';
+import { LearningModule } from './learning/learning.module.js';
 
 @Module({
   controllers: [HealthController],
@@ -47,6 +48,7 @@ import { ExaminationsModule } from './examinations/examinations.module.js';
     BillingModule,
     FeesModule,
     ExaminationsModule,
+    LearningModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
