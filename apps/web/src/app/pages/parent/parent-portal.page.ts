@@ -67,6 +67,33 @@ interface FamilyPortalData {
   children: PortalChild[];
 }
 
+interface FamilyCommunicationData {
+  guardians: { id: string; firstName: string; lastName: string }[];
+  announcements: { id: string; title: string; body: string; audience: string; publishedAt: string | null; section: { name: string; schoolClass: { name: string } } | null }[];
+  events: { id: string; title: string; description: string | null; eventType: string; startDate: string; endDate: string; startTime: string | null; endTime: string | null; isAllDay: boolean; section: { name: string; schoolClass: { name: string } } | null }[];
+  threads: { id: string; subject: string; status: 'OPEN' | 'CLOSED'; lastMessageAt: string; guardian: { firstName: string; lastName: string }; messages: { id: string; body: string; createdAt: string; senderId: string }[] }[];
+  notifications: CommunicationNotification[];
+  unreadCount: number;
+}
+
+interface CommunicationNotification {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  target: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
+interface FamilyThreadMessage {
+  id: string;
+  body: string;
+  createdAt: string;
+  senderId: string;
+  isMine: boolean;
+}
+
 @Component({
   selector: 'app-parent-portal-page',
   imports: [CurrencyPipe, DatePipe, FormsModule],
@@ -98,6 +125,43 @@ interface FamilyPortalData {
               </button>
             }
           </nav>
+
+          <section class="family-communications" id="communications">
+            <div class="communications-title"><div><p class="eyebrow">SCHOOL COMMUNITY</p><h2>Announcements and messages</h2></div><div class="notification-actions"><span>{{ communication?.unreadCount || 0 }} unread</span><button type="button" class="text-button" (click)="markAllNotificationsRead()" [disabled]="!communication?.unreadCount">Mark all read</button></div></div>
+            <div class="communications-grid">
+              <section class="portal-card communication-card">
+                <div class="card-heading"><div><p class="eyebrow">SCHOOL UPDATES</p><h3>Announcements</h3></div></div>
+                @if (!communication?.announcements?.length) { <p class="empty-copy">School announcements will appear here.</p> }
+                @for (announcement of communication?.announcements; track announcement.id) { <article class="family-announcement"><div class="communication-meta"><span>{{ announcement.section ? announcement.section.schoolClass.name + ' · ' + announcement.section.name : 'Whole school' }}</span><time>{{ announcement.publishedAt | date:'d MMM y, h:mm a' }}</time></div><h4>{{ announcement.title }}</h4><p>{{ announcement.body }}</p></article> }
+              </section>
+              <section class="portal-card communication-card">
+                <div class="card-heading"><div><p class="eyebrow">UPCOMING</p><h3>School calendar</h3></div></div>
+                @if (!communication?.events?.length) { <p class="empty-copy">No upcoming school events.</p> }
+                @for (event of communication?.events; track event.id) { <article class="family-event"><time>{{ event.startDate | date:'d MMM y':'UTC' }}@if (event.endDate !== event.startDate) { - {{ event.endDate | date:'d MMM y':'UTC' }} }</time><div><strong>{{ event.title }}</strong><small>{{ event.eventType.replace('_', ' ') }} · {{ event.section ? event.section.schoolClass.name + ' · ' + event.section.name : 'Whole school' }} · {{ event.isAllDay ? 'All day' : event.startTime + '–' + event.endTime }}</small>@if (event.description) { <p>{{ event.description }}</p> }</div></article> }
+              </section>
+              <section class="portal-card communication-card notification-card">
+                <div class="card-heading"><div><p class="eyebrow">IN-APP ALERTS</p><h3>Notifications</h3></div><span>{{ communication?.unreadCount || 0 }} unread</span></div>
+                @if (!communication?.notifications?.length) { <p class="empty-copy">You are all caught up.</p> }
+                @for (notification of communication?.notifications; track notification.id) { <article class="family-notification" [class.unread]="!notification.readAt"><button type="button" (click)="openNotification(notification)"><strong>{{ notification.title }}</strong><small>{{ notification.body }}</small><time>{{ notification.createdAt | date:'d MMM, h:mm a' }}</time></button>@if (!notification.readAt) { <span aria-label="Unread">●</span> }</article> }
+              </section>
+              <section class="portal-card communication-card contact-card">
+                <div class="card-heading"><div><p class="eyebrow">FAMILY SUPPORT</p><h3>Contact the school</h3></div></div>
+                <form class="contact-form" (ngSubmit)="startThread()">
+                  <label>For guardian<select class="form-select" name="contactGuardian" required [(ngModel)]="threadForm.guardianId"><option value="">Choose family contact</option>@for (guardian of communication?.guardians; track guardian.id) { <option [value]="guardian.id">{{ guardian.firstName }} {{ guardian.lastName }}</option> }</select></label>
+                  <label>Subject<input class="form-control" name="threadSubject" required minlength="3" maxlength="160" [(ngModel)]="threadForm.subject" /></label>
+                  <label>Message<textarea class="form-control" name="threadMessage" rows="3" required minlength="2" maxlength="4000" [(ngModel)]="threadForm.message"></textarea></label>
+                  <button class="btn btn-primary" type="submit" [disabled]="startingThread">{{ startingThread ? 'Sending…' : 'Send to school' }}</button>
+                </form>
+                <div class="family-thread-list"><h4>Your conversations</h4>
+                  @if (!communication?.threads?.length) { <p class="empty-copy">You do not have any conversations yet.</p> }
+                  @for (thread of communication?.threads; track thread.id) { <button type="button" [class.active]="selectedThreadId === thread.id" (click)="openFamilyThread(thread.id)"><span><strong>{{ thread.subject }}</strong><small>{{ thread.guardian.firstName }} {{ thread.guardian.lastName }} · {{ thread.status }}</small></span><time>{{ thread.lastMessageAt | date:'d MMM' }}</time></button> }
+                </div>
+                @if (selectedFamilyThread; as thread) { <div class="family-chat"><h4>{{ thread.subject }}</h4><div class="family-chat-messages">@for (message of familyThreadMessages; track message.id) { <article [class.mine]="message.isMine"><p>{{ message.body }}</p><small>{{ message.isMine ? 'You' : 'School' }} · {{ message.createdAt | date:'d MMM, h:mm a' }}</small></article> }</div>
+                  @if (thread.status === 'OPEN') { <form class="reply-form" (ngSubmit)="replyToSchool()"><textarea class="form-control" name="familyReply" rows="2" required maxlength="4000" [(ngModel)]="familyReply"></textarea><button class="btn btn-primary" type="submit" [disabled]="sendingFamilyReply">Reply</button></form> } @else { <p class="empty-copy">This conversation is closed. Start a new message to contact the school.</p> }
+                </div> }
+              </section>
+            </div>
+          </section>
 
           @if (activeChild; as child) {
             <section class="child-heading">
@@ -172,90 +236,22 @@ interface FamilyPortalData {
       </section>
     </main>
   `,
-  styles: [`
-    :host { display:block; min-height:100%; background:var(--ss-background); color:var(--ss-ink); }
-    .portal-shell { min-height:100vh; }
-    .portal-header { display:flex; align-items:center; justify-content:space-between; padding:1rem clamp(1rem,4vw,3rem); border-bottom:1px solid rgba(100,116,139,.15); background:var(--ss-header); }
-    .brand-mark { color:var(--ss-primary); font-weight:850; text-decoration:none; }
-    .portal-content { max-width:76rem; margin:auto; padding:clamp(1.2rem,4vw,3rem); }
-    .welcome-row,.child-heading,.card-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
-    .welcome-row { margin-bottom:1.5rem; }
-    h1,h2,h3,h4,p { margin-top:0; }
-    h1 { margin-bottom:.45rem; font-size:clamp(1.7rem,4vw,2.6rem); font-weight:850; letter-spacing:-.03em; }
-    h2 { margin-bottom:.35rem; font-size:1.55rem; font-weight:800; }
-    h3 { margin:0; font-size:1.12rem; font-weight:800; }
-    h4 { margin:0 0 .7rem; font-size:.94rem; font-weight:800; }
-    .eyebrow { margin:0 0 .45rem; color:var(--ss-secondary); font-size:.7rem; font-weight:850; letter-spacing:.13em; text-transform:uppercase; }
-    .intro,.child-heading p:not(.eyebrow),.empty-copy { color:var(--ss-muted); line-height:1.6; }
-    .intro { margin-bottom:0; }
-    .btn-outline-primary { color:var(--ss-primary); border-color:var(--ss-primary); }
-    .notice { margin:0 0 1rem; padding:.85rem 1rem; border-radius:.7rem; }
-    .notice.error { color:#9c241b; background:#fff0ee; }
-    .notice.success { color:#176b42; background:#eaf8f0; }
-    .empty-card { margin:1rem auto; padding:clamp(2rem,6vw,4rem); border:1px solid rgba(100,116,139,.16); border-radius:1.1rem; background:var(--ss-header); text-align:center; }
-    .empty-card h2 { margin:.5rem 0; }
-    .empty-card p { max-width:38rem; margin:.5rem auto 0; color:var(--ss-muted); line-height:1.6; }
-    .empty-icon { color:var(--ss-primary); font-size:2rem; }
-    .child-switcher { display:flex; gap:.65rem; overflow-x:auto; padding:.15rem .1rem 1rem; }
-    .child-switcher button { display:flex; align-items:center; gap:.75rem; min-width:13rem; padding:.75rem .9rem; border:1px solid rgba(100,116,139,.18); border-radius:.9rem; background:var(--ss-header); color:inherit; text-align:left; }
-    .child-switcher button.active { border-color:var(--ss-primary); box-shadow:0 0 0 2px color-mix(in srgb,var(--ss-primary) 16%,transparent); }
-    .child-switcher button>span:last-child { display:grid; gap:.18rem; }
-    .child-switcher small,.invoice-list small,.result-list small,.task-list small,.material-list small,.leave-history small { display:block; margin-top:.22rem; color:var(--ss-muted); font-size:.78rem; }
-    .avatar { display:grid; place-items:center; flex:0 0 2.5rem; width:2.5rem; height:2.5rem; border-radius:50%; background:color-mix(in srgb,var(--ss-primary) 13%,white); color:var(--ss-primary); font-weight:850; }
-    .child-heading { margin:1rem 0; padding:1.25rem 1.4rem; border:1px solid rgba(100,116,139,.14); border-radius:1rem; background:var(--ss-header); }
-    .child-heading p:last-child { margin:0; }
-    .child-heading p span { padding:0 .3rem; }
-    .status-chip,.attendance-status,.task-status,.leave-status { display:inline-flex; align-items:center; border-radius:999px; padding:.35rem .65rem; font-size:.7rem; font-weight:800; }
-    .status-chip { color:#176b42; background:#eaf8f0; }
-    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:.8rem; margin:1rem 0; }
-    .stats-grid article,.portal-card { border:1px solid rgba(100,116,139,.15); border-radius:1rem; background:var(--ss-header); box-shadow:0 .7rem 2rem rgba(15,23,42,.035); }
-    .stats-grid article { display:grid; gap:.35rem; min-height:7.5rem; padding:1rem; }
-    .stats-grid span,.stats-grid small { color:var(--ss-muted); font-size:.78rem; }
-    .stats-grid strong { font-size:1.35rem; font-weight:850; }
-    .portal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin-top:1rem; align-items:start; }
-    .portal-card { min-width:0; padding:1.2rem; }
-    .card-heading { margin-bottom:1rem; }
-    .card-heading>span,.card-heading>strong { color:var(--ss-secondary); font-size:.8rem; }
-    .attendance-list,.invoice-list,.result-list,.task-list,.leave-history { display:grid; gap:.55rem; }
-    .attendance-list article { display:grid; grid-template-columns:1.2fr .8fr 1fr; align-items:center; gap:.6rem; padding:.65rem 0; border-top:1px solid rgba(100,116,139,.1); }
-    .attendance-list time,.attendance-list small { color:var(--ss-muted); font-size:.8rem; }
-    .attendance-status.present,.task-status.reviewed,.leave-status.approved { color:#176b42; background:#eaf8f0; }
-    .attendance-status.absent,.task-status.missing,.leave-status.rejected { color:#9c241b; background:#fff0ee; }
-    .attendance-status.late,.attendance-status.excused,.task-status.pending,.leave-status.pending { color:#8a5700; background:#fff6df; }
-    .invoice-list article,.result-list article,.task-list article,.leave-history article { padding:.8rem 0; border-top:1px solid rgba(100,116,139,.1); }
-    .invoice-list article { display:grid; grid-template-columns:1fr auto; gap:.45rem .75rem; }
-    .invoice-list article>div:first-child small { line-height:1.4; }
-    .invoice-amount { text-align:right; }
-    .receipt-list { grid-column:1 / -1; display:grid; gap:.2rem; padding-top:.3rem; color:var(--ss-muted); font-size:.75rem; }
-    .result-list article>header,.task-list article { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; }
-    .result-grade { text-align:right; }
-    .subject-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem .8rem; margin-top:.7rem; }
-    .subject-results div { display:flex; justify-content:space-between; gap:.5rem; padding:.4rem 0; border-top:1px solid rgba(100,116,139,.08); font-size:.78rem; }
-    .feedback { flex-basis:100%; margin:.35rem 0 0; color:var(--ss-secondary); font-size:.8rem; }
-    .material-list { margin-top:1.2rem; }
-    .material-list a { display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding:.7rem 0; border-top:1px solid rgba(100,116,139,.1); color:inherit; text-decoration:none; }
-    .material-list a:hover strong { color:var(--ss-primary); }
-    .material-list a>b { color:var(--ss-primary); }
-    .portal-note { margin:.8rem 0 0; color:var(--ss-muted); font-size:.75rem; }
-    .leave-card form { display:grid; gap:.75rem; }
-    .date-row { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
-    .leave-card label { display:grid; gap:.35rem; margin:0; font-size:.8rem; font-weight:700; }
-    .leave-card .btn { justify-self:start; background:var(--ss-primary); border-color:var(--ss-primary); }
-    .leave-history { margin-top:1.5rem; }
-    .leave-history article { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; }
-    .leave-history article>div { min-width:0; }
-    @media (max-width:850px) { .stats-grid { grid-template-columns:repeat(2,1fr); } .portal-grid { grid-template-columns:1fr; } }
-    @media (max-width:560px) { .welcome-row { align-items:flex-start; flex-direction:column; } .welcome-row .btn { align-self:stretch; } .child-heading { align-items:flex-start; } .stats-grid { grid-template-columns:1fr 1fr; } .stats-grid article { padding:.8rem; } .attendance-list article { grid-template-columns:1fr auto; } .attendance-list small { grid-column:1 / -1; } .subject-results { grid-template-columns:1fr; } }
-  `],
 })
 export class ParentPortalPage implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
   family: FamilyPortalData | null = null;
+  communication: FamilyCommunicationData | null = null;
   selectedStudentId = '';
+  selectedThreadId = '';
+  familyThreadMessages: FamilyThreadMessage[] = [];
+  threadForm = { guardianId: '', subject: '', message: '' };
+  familyReply = '';
   loading = true;
   submittingLeave = false;
+  startingThread = false;
+  sendingFamilyReply = false;
   error = '';
   success = '';
   today = this.localDate(new Date());
@@ -269,6 +265,10 @@ export class ParentPortalPage implements OnInit {
     return this.children.find(({ student }) => student.id === this.selectedStudentId) ?? this.children[0];
   }
 
+  get selectedFamilyThread(): FamilyCommunicationData['threads'][number] | undefined {
+    return this.communication?.threads.find(({ id }) => id === this.selectedThreadId);
+  }
+
   async ngOnInit(): Promise<void> {
     await this.loadFamily();
   }
@@ -277,8 +277,15 @@ export class ParentPortalPage implements OnInit {
     this.loading = true;
     this.error = '';
     try {
-      this.family = await firstValueFrom(this.http.get<FamilyPortalData>('/api/v1/school/portal/family'));
+      const [family, communication] = await Promise.all([
+        firstValueFrom(this.http.get<FamilyPortalData>('/api/v1/school/portal/family')),
+        firstValueFrom(this.http.get<FamilyCommunicationData>('/api/v1/school/communications/portal')),
+      ]);
+      this.family = family;
+      this.communication = communication;
       if (!this.children.some(({ student }) => student.id === this.selectedStudentId)) this.selectedStudentId = this.children[0]?.student.id ?? '';
+      if (!communication.threads.some(({ id }) => id === this.selectedThreadId)) this.selectedThreadId = communication.threads[0]?.id ?? '';
+      if (this.selectedThreadId) await this.loadFamilyThreadMessages(this.selectedThreadId);
     } catch (error: unknown) {
       this.error = this.apiMessage(error) ?? 'Family records could not be loaded. Refresh the page or contact the school office.';
     } finally {
@@ -298,6 +305,81 @@ export class ParentPortalPage implements OnInit {
 
   pendingTasks(child: PortalChild): number {
     return child.learning.tasks.filter(({ submission }) => submission.status === 'PENDING').length;
+  }
+
+  async openFamilyThread(threadId: string): Promise<void> {
+    this.selectedThreadId = threadId;
+    try {
+      await this.loadFamilyThreadMessages(threadId);
+    } catch (error: unknown) {
+      this.error = this.apiMessage(error) ?? 'The conversation could not be loaded.';
+    }
+  }
+
+  async loadFamilyThreadMessages(threadId: string): Promise<void> {
+    const response = await firstValueFrom(this.http.get<{ items: FamilyThreadMessage[] }>(`/api/v1/school/communications/portal/threads/${threadId}/messages`));
+    this.familyThreadMessages = response.items;
+  }
+
+  async startThread(): Promise<void> {
+    this.startingThread = true;
+    this.error = '';
+    this.success = '';
+    try {
+      const thread = await firstValueFrom(this.http.post<{ id: string }>('/api/v1/school/communications/portal/threads', this.threadForm));
+      this.threadForm = { guardianId: '', subject: '', message: '' };
+      this.success = 'Your message was sent to the school.';
+      await this.loadFamily();
+      await this.openFamilyThread(thread.id);
+    } catch (error: unknown) {
+      this.error = this.apiMessage(error) ?? 'Your message could not be sent.';
+    } finally {
+      this.startingThread = false;
+    }
+  }
+
+  async replyToSchool(): Promise<void> {
+    if (!this.selectedThreadId || !this.familyReply.trim()) return;
+    this.sendingFamilyReply = true;
+    this.error = '';
+    try {
+      await firstValueFrom(this.http.post(`/api/v1/school/communications/portal/threads/${this.selectedThreadId}/messages`, { body: this.familyReply }));
+      this.familyReply = '';
+      await this.loadFamily();
+      await this.loadFamilyThreadMessages(this.selectedThreadId);
+    } catch (error: unknown) {
+      this.error = this.apiMessage(error) ?? 'Your reply could not be sent.';
+    } finally {
+      this.sendingFamilyReply = false;
+    }
+  }
+
+  async markNotificationRead(notification: CommunicationNotification): Promise<void> {
+    if (notification.readAt) return;
+    await firstValueFrom(this.http.patch(`/api/v1/school/communications/notifications/${notification.id}/read`, {}));
+    notification.readAt = new Date().toISOString();
+    if (this.communication) this.communication.unreadCount = Math.max(0, this.communication.unreadCount - 1);
+  }
+
+  async markAllNotificationsRead(): Promise<void> {
+    if (!this.communication?.unreadCount) return;
+    try {
+      await firstValueFrom(this.http.patch('/api/v1/school/communications/notifications/read-all', {}));
+      for (const notification of this.communication.notifications) notification.readAt ??= new Date().toISOString();
+      this.communication.unreadCount = 0;
+    } catch (error: unknown) {
+      this.error = this.apiMessage(error) ?? 'Notifications could not be marked read.';
+    }
+  }
+
+  async openNotification(notification: CommunicationNotification): Promise<void> {
+    try {
+      await this.markNotificationRead(notification);
+      const threadId = /[?&]thread=([0-9a-f-]+)/i.exec(notification.target)?.[1];
+      if (threadId && this.communication?.threads.some(({ id }) => id === threadId)) await this.openFamilyThread(threadId);
+    } catch (error: unknown) {
+      this.error = this.apiMessage(error) ?? 'The notification could not be opened.';
+    }
   }
 
   async submitLeave(child: PortalChild): Promise<void> {

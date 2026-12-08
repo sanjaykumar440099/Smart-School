@@ -89,6 +89,7 @@ interface SchoolBrandingData {
           <a class="summary-card students-link" routerLink="/school/examinations"><span>Examinations</span><strong>Open exam workspace →</strong></a>
           <a class="summary-card students-link" routerLink="/school/learning"><span>Homework &amp; learning</span><strong>Manage classwork →</strong></a>
           <a class="summary-card students-link" routerLink="/school/fees"><span>Fee management</span><strong>Manage invoices →</strong></a>
+          @if (canManageCommunications) { <a class="summary-card students-link" routerLink="/school/communications"><span>Communications</span><strong>Open family inbox →</strong></a> }
           <a class="summary-card students-link" routerLink="/school/billing"><span>Subscription &amp; pricing</span><strong>View plan details →</strong></a>
         </section>
       }
@@ -239,6 +240,7 @@ export class SchoolDashboardPage implements OnInit {
   canManageMembers = false;
   members: SchoolMemberRow[] = [];
   canManagePortal = false;
+  canManageCommunications = false;
   portalGuardians: PortalGuardian[] = [];
   portalLeaveRequests: PortalLeaveRequest[] = [];
   portalLinkForm = { guardianId: '', parentUserId: '' };
@@ -266,6 +268,7 @@ export class SchoolDashboardPage implements OnInit {
       this.canManageMembers = dashboard.permissions.includes('school:members:manage');
       if (this.canManageMembers) await this.loadMembers();
       this.canManagePortal = dashboard.permissions.includes('school:portal:manage') && dashboard.enabledModules.includes('portal');
+      this.canManageCommunications = dashboard.permissions.includes('school:communications:manage') && dashboard.enabledModules.includes('communications');
       if (this.canManagePortal) await Promise.all([this.loadPortalGuardians(), this.loadPortalLeaveRequests()]);
       this.preview();
     } catch {

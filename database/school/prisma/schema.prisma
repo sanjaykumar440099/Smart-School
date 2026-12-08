@@ -117,6 +117,35 @@ enum StudentLeaveRequestStatus {
   REJECTED
 }
 
+enum AnnouncementAudience {
+  SCHOOL
+  SECTION
+}
+
+enum SchoolAnnouncementStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SchoolCalendarEventType {
+  HOLIDAY
+  SCHOOL_EVENT
+  EXAM
+  MEETING
+  OTHER
+}
+
+enum SchoolCalendarEventStatus {
+  SCHEDULED
+  CANCELLED
+}
+
+enum CommunicationThreadStatus {
+  OPEN
+  CLOSED
+}
+
 model SchoolDatabaseMetadata {
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
@@ -191,6 +220,8 @@ model Section {
   examSchedules    ExamSchedule[]
   learningTasks    LearningTask[]
   learningMaterials LearningMaterial[]
+  announcements    SchoolAnnouncement[]
+  calendarEvents   SchoolCalendarEvent[]
 
   @@unique([schoolClassId, name])
   @@index([schoolClassId, name])
@@ -230,6 +261,7 @@ model Guardian {
   updatedAt DateTime          @updatedAt @db.Timestamptz(6)
   students  StudentGuardian[]
   portalAccounts PortalGuardianAccount[]
+  communicationThreads CommunicationThread[]
 
   @@index([lastName, firstName])
 }
@@ -674,4 +706,84 @@ model StudentLeaveRequest {
   @@index([studentId, status, fromDate])
   @@index([status, createdAt])
   @@index([requestedByUserId, createdAt])
+}
+
+model SchoolAnnouncement {
+  id          String                   @id @default(uuid()) @db.Uuid
+  title       String                   @db.VarChar(160)
+  body        String                   @db.Text
+  audience    AnnouncementAudience
+  sectionId   String?                  @db.Uuid
+  status      SchoolAnnouncementStatus @default(DRAFT)
+  createdBy   String                   @db.Uuid
+  publishedAt DateTime?                @db.Timestamptz(6)
+  createdAt   DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime                 @updatedAt @db.Timestamptz(6)
+  section     Section?                 @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+
+  @@index([status, publishedAt])
+  @@index([sectionId, status, publishedAt])
+}
+
+model SchoolCalendarEvent {
+  id          String                   @id @default(uuid()) @db.Uuid
+  title       String                   @db.VarChar(160)
+  description String?                  @db.VarChar(2000)
+  eventType   SchoolCalendarEventType
+  sectionId   String?                  @db.Uuid
+  startDate   DateTime                 @db.Date
+  endDate     DateTime                 @db.Date
+  startTime   String?                  @db.VarChar(5)
+  endTime     String?                  @db.VarChar(5)
+  isAllDay    Boolean                  @default(true)
+  status      SchoolCalendarEventStatus @default(SCHEDULED)
+  createdBy   String                   @db.Uuid
+  createdAt   DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime                 @updatedAt @db.Timestamptz(6)
+  section     Section?                 @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+
+  @@index([status, startDate, endDate])
+  @@index([sectionId, status, startDate])
+}
+
+model CommunicationThread {
+  id           String                    @id @default(uuid()) @db.Uuid
+  guardianId   String                    @db.Uuid
+  parentUserId String                    @db.Uuid
+  subject      String                    @db.VarChar(160)
+  status       CommunicationThreadStatus @default(OPEN)
+  lastMessageAt DateTime                 @default(now()) @db.Timestamptz(6)
+  createdAt    DateTime                  @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime                  @updatedAt @db.Timestamptz(6)
+  guardian     Guardian                  @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+  messages     CommunicationMessage[]
+
+  @@index([parentUserId, status, lastMessageAt])
+  @@index([guardianId, lastMessageAt])
+}
+
+model CommunicationMessage {
+  id        String              @id @default(uuid()) @db.Uuid
+  threadId  String              @db.Uuid
+  senderId  String              @db.Uuid
+  body      String              @db.VarChar(4000)
+  createdAt DateTime            @default(now()) @db.Timestamptz(6)
+  thread    CommunicationThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+}
+
+model SchoolNotification {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  dedupeKey String   @db.VarChar(200)
+  kind      String   @db.VarChar(32)
+  title     String   @db.VarChar(160)
+  body      String   @db.VarChar(500)
+  target    String   @db.VarChar(240)
+  readAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt, createdAt])
 }

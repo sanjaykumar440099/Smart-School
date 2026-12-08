@@ -1,0 +1,112 @@
+<main class="communications-shell">
+  <header class="page-header">
+    <div>
+      <a class="back-link" routerLink="/school/dashboard">← School dashboard</a>
+      <p class="eyebrow">SCHOOL WORKSPACE</p>
+      <h1>Communications</h1>
+      <p class="page-intro">Share school updates, keep the calendar current, and reply to families.</p>
+    </div>
+    <div class="header-actions">
+      <span class="unread-count">{{ unreadCount }} unread</span>
+      <button type="button" class="btn btn-outline-secondary" (click)="refresh()" [disabled]="loading">Refresh</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="logout()">Sign out</button>
+    </div>
+  </header>
+
+  @if (error) { <div class="notice error" role="alert">{{ error }}</div> }
+  @if (success) { <div class="notice success" role="status">{{ success }}</div> }
+  @if (loading && !overview) { <div class="panel empty-state">Loading communications…</div> }
+  @else {
+    <section class="panel notification-panel">
+      <div class="panel-heading"><div><p class="eyebrow">IN-APP ALERTS</p><h2>Notifications</h2></div><span>{{ unreadCount }} unread</span></div>
+      @if (!notifications.length) { <p class="muted">No notifications yet.</p> }
+      <div class="notification-list">
+        @for (notification of notifications; track notification.id) {
+          <article [class.unread]="!notification.readAt">
+            <div><span class="notification-kind">{{ notification.kind }}</span><strong>{{ notification.title }}</strong><p>{{ notification.body }}</p><small>{{ notification.createdAt | date:'medium' }}</small></div>
+            @if (!notification.readAt) { <button type="button" class="text-button" (click)="markRead(notification)">Mark read</button> }
+          </article>
+        }
+      </div>
+    </section>
+
+    <div class="communications-grid">
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">SCHOOL UPDATES</p><h2>Announcements</h2></div><span>{{ overview?.announcements?.length || 0 }}</span></div>
+        <form class="editor-form" (ngSubmit)="createAnnouncement()">
+          <label>Title<input class="form-control" name="announcementTitle" maxlength="160" required [(ngModel)]="announcementForm.title" /></label>
+          <label>Message<textarea class="form-control" name="announcementBody" rows="4" maxlength="10000" required [(ngModel)]="announcementForm.body"></textarea></label>
+          <div class="form-row">
+            <label>Audience<select class="form-select" name="announcementAudience" [(ngModel)]="announcementForm.audience"><option value="SCHOOL">Whole school</option><option value="SECTION">One class section</option></select></label>
+            @if (announcementForm.audience === 'SECTION') {
+              <label>Class section<select class="form-select" name="announcementSection" required [(ngModel)]="announcementForm.sectionId"><option value="">Choose section</option>@for (section of sections; track section.id) { <option [value]="section.id">{{ section.className }} · {{ section.name }}</option> }</select></label>
+            }
+          </div>
+          <button class="btn btn-primary" type="submit" [disabled]="savingAnnouncement">{{ savingAnnouncement ? 'Saving…' : 'Save draft' }}</button>
+        </form>
+        <div class="item-list">
+          @if (!overview?.announcements?.length) { <p class="muted">No announcements have been created.</p> }
+          @for (announcement of overview?.announcements; track announcement.id) {
+            <article class="announcement-item">
+              <div class="item-meta"><span class="status-pill" [class.published]="announcement.status === 'PUBLISHED'">{{ announcement.status }}</span><span>{{ sectionLabel(announcement.section) }}</span><span>{{ announcement.createdAt | date:'d MMM y' }}</span></div>
+              <h3>{{ announcement.title }}</h3><p class="announcement-body">{{ announcement.body }}</p>
+              <div class="item-actions">
+                @if (announcement.status === 'DRAFT') { <button class="btn btn-sm btn-primary" type="button" (click)="publishAnnouncement(announcement.id)">Publish to parents</button> }
+                @if (announcement.status !== 'ARCHIVED') { <button class="btn btn-sm btn-outline-secondary" type="button" (click)="archiveAnnouncement(announcement.id)">Archive</button> }
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">DATES THAT MATTER</p><h2>School calendar</h2></div><span>{{ overview?.events?.length || 0 }}</span></div>
+        <form class="editor-form" (ngSubmit)="createEvent()">
+          <label>Event title<input class="form-control" name="eventTitle" maxlength="160" required [(ngModel)]="eventForm.title" /></label>
+          <div class="form-row">
+            <label>Type<select class="form-select" name="eventType" [(ngModel)]="eventForm.eventType"><option value="SCHOOL_EVENT">School event</option><option value="HOLIDAY">Holiday</option><option value="EXAM">Examination</option><option value="MEETING">Meeting</option><option value="OTHER">Other</option></select></label>
+            <label>Audience<select class="form-select" name="eventSection" [(ngModel)]="eventForm.sectionId"><option value="">Whole school</option>@for (section of sections; track section.id) { <option [value]="section.id">{{ section.className }} · {{ section.name }}</option> }</select></label>
+          </div>
+          <div class="date-row"><label>Starts<input class="form-control" type="date" name="eventStart" required [(ngModel)]="eventForm.startDate" /></label><label>Ends<input class="form-control" type="date" name="eventEnd" [min]="eventForm.startDate" required [(ngModel)]="eventForm.endDate" /></label></div>
+          <label class="checkbox-label"><input type="checkbox" name="eventAllDay" [(ngModel)]="eventForm.isAllDay" /> All-day event</label>
+          @if (!eventForm.isAllDay) { <div class="date-row"><label>Start time<input class="form-control" type="time" name="eventStartTime" required [(ngModel)]="eventForm.startTime" /></label><label>End time<input class="form-control" type="time" name="eventEndTime" required [(ngModel)]="eventForm.endTime" /></label></div> }
+          <label>Description<textarea class="form-control" name="eventDescription" rows="2" maxlength="2000" [(ngModel)]="eventForm.description"></textarea></label>
+          <button class="btn btn-primary" type="submit" [disabled]="savingEvent">{{ savingEvent ? 'Saving…' : 'Add calendar event' }}</button>
+        </form>
+        <div class="item-list calendar-list">
+          @if (!overview?.events?.length) { <p class="muted">No upcoming calendar events.</p> }
+          @for (event of overview?.events; track event.id) {
+            <article class="calendar-item" [class.cancelled]="event.status === 'CANCELLED'">
+              <div class="calendar-date"><strong>{{ event.startDate | date:'d' :'UTC' }}</strong><span>{{ event.startDate | date:'MMM':'UTC' }}</span></div>
+              <div class="calendar-details"><div class="item-meta"><span class="status-pill">{{ event.status }}</span><span>{{ event.eventType.replace('_', ' ') }}</span></div><h3>{{ event.title }}</h3><p>{{ sectionLabel(event.section) }} · {{ event.isAllDay ? 'All day' : event.startTime + '–' + event.endTime }}</p>@if (event.description) { <small>{{ event.description }}</small> }</div>
+              @if (event.status === 'SCHEDULED') { <button class="text-button danger" type="button" (click)="cancelEvent(event.id)">Cancel</button> }
+            </article>
+          }
+        </div>
+      </section>
+    </div>
+
+    <section class="panel inbox-panel">
+      <div class="panel-heading"><div><p class="eyebrow">FAMILY SUPPORT</p><h2>Parent message inbox</h2></div><span>{{ overview?.threads?.length || 0 }} threads</span></div>
+      <div class="inbox-layout">
+        <nav class="thread-list" aria-label="Parent conversations">
+          @if (!overview?.threads?.length) { <p class="muted">No parent messages yet.</p> }
+          @for (thread of overview?.threads; track thread.id) {
+            <button type="button" [class.active]="selectedThreadId === thread.id" (click)="openThread(thread.id)">
+              <span class="thread-name">{{ thread.parent?.firstName || thread.guardian.firstName }} {{ thread.parent?.lastName || thread.guardian.lastName }}</span><span class="status-pill" [class.published]="thread.status === 'OPEN'">{{ thread.status }}</span>
+              <strong>{{ thread.subject }}</strong><small>{{ thread.messages[0]?.body || 'No messages' }}</small><time>{{ thread.lastMessageAt | date:'d MMM, h:mm a' }}</time>
+            </button>
+          }
+        </nav>
+        <section class="thread-detail">
+          @if (selectedThread; as thread) {
+            <header><div><p class="eyebrow">{{ thread.parent?.email || 'Parent account' }} · {{ thread.guardian.firstName }} {{ thread.guardian.lastName }}</p><h3>{{ thread.subject }}</h3></div><button type="button" class="btn btn-sm btn-outline-secondary" (click)="toggleThread(thread)">{{ thread.status === 'OPEN' ? 'Close thread' : 'Reopen thread' }}</button></header>
+            <div class="message-list">@for (message of threadMessages; track message.id) { <article [class.mine]="message.isMine"><p>{{ message.body }}</p><small>{{ message.isMine ? 'You' : 'Parent' }} · {{ message.createdAt | date:'medium' }}</small></article> }</div>
+            @if (thread.status === 'OPEN') { <form class="reply-form" (ngSubmit)="sendReply()"><textarea class="form-control" name="replyBody" rows="3" required maxlength="4000" placeholder="Write a reply to the family" [(ngModel)]="replyBody"></textarea><button class="btn btn-primary" type="submit" [disabled]="sendingReply || !replyBody.trim()">{{ sendingReply ? 'Sending…' : 'Send reply' }}</button></form> }
+            @else { <p class="muted closed-copy">This thread is closed. Reopen it to reply.</p> }
+          } @else { <div class="empty-thread"><h3>Select a parent message</h3><p>Conversations with families will appear here.</p></div> }
+        </section>
+      </div>
+    </section>
+  }
+</main>

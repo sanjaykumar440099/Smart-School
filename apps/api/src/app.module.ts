@@ -17,6 +17,7 @@ import { FeesModule } from './fees/fees.module.js';
 import { ExaminationsModule } from './examinations/examinations.module.js';
 import { LearningModule } from './learning/learning.module.js';
 import { ParentPortalModule } from './parent-portal/parent-portal.module.js';
+import { CommunicationsModule } from './communications/communications.module.js';
 
 @Module({
   controllers: [HealthController],
@@ -51,6 +52,7 @@ import { ParentPortalModule } from './parent-portal/parent-portal.module.js';
     ExaminationsModule,
     LearningModule,
     ParentPortalModule,
+    CommunicationsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
