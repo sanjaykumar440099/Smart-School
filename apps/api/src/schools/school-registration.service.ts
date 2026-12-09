@@ -58,6 +58,12 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:analytics:manage', description: 'Manage scheduled school analytics reports.' },
 ];
 const PARENT_PORTAL_PERMISSION_CODES = ['school:portal:read', 'school:communications:read', 'school:communications:message', 'school:transport:read', 'school:library:read'];
+const TEACHER_PORTAL_PERMISSION_CODES = [
+  'school:teacher:portal:read',
+  'school:teacher:attendance:manage',
+  'school:teacher:learning:manage',
+  'school:teacher:exams:manage',
+];
 const SCHOOL_FINANCE_PERMISSION_CODES = [
   'school:dashboard:read',
   'school:fees:read',
@@ -206,6 +212,7 @@ export class SchoolRegistrationService {
               { code: 'SCHOOL_ADMIN', displayName: 'School Admin', isSystem: true },
               { code: 'FINANCE_CLERK', displayName: 'Finance Clerk', isSystem: true },
               { code: 'PARENT', displayName: 'Parent', isSystem: true },
+              { code: 'TEACHER', displayName: 'Teacher', isSystem: true },
             ] },
             modules: {
               create: MODULES.map((module) => ({
@@ -243,6 +250,9 @@ export class SchoolRegistrationService {
         const parentRole = await tx.schoolRole.findUniqueOrThrow({ where: { schoolId_code: { schoolId, code: 'PARENT' } }, select: { id: true } });
         const parentPermissionRows = await tx.permission.findMany({ where: { code: { in: PARENT_PORTAL_PERMISSION_CODES } }, select: { id: true } });
         await tx.rolePermission.createMany({ data: parentPermissionRows.map(({ id }) => ({ roleId: parentRole.id, permissionId: id })), skipDuplicates: true });
+        const teacherRole = await tx.schoolRole.findUniqueOrThrow({ where: { schoolId_code: { schoolId, code: 'TEACHER' } }, select: { id: true } });
+        const teacherPermissionRows = await tx.permission.findMany({ where: { code: { in: TEACHER_PORTAL_PERMISSION_CODES } }, select: { id: true } });
+        await tx.rolePermission.createMany({ data: teacherPermissionRows.map(({ id }) => ({ roleId: teacherRole.id, permissionId: id })), skipDuplicates: true });
         await tx.schoolMembership.create({
           data: {
             schoolId,

@@ -52,7 +52,13 @@ export class SchoolLoginPage {
     this.error = '';
     try {
       await this.sessions.loginSchool(this.email, this.password);
-      await this.router.navigateByUrl(this.sessions.session()?.role === 'PARENT' ? '/school/portal' : '/school/dashboard');
+      const role = this.sessions.session()?.role;
+      if (role === 'TEACHER') {
+        await this.sessions.logout();
+        this.error = 'Teacher accounts sign in through the Smart School mobile app.';
+        return;
+      }
+      await this.router.navigateByUrl(role === 'PARENT' ? '/school/portal' : '/school/dashboard');
     } catch {
       this.error = 'Sign in failed. Check your credentials and school domain.';
     } finally {

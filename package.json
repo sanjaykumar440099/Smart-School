@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev:web": "pnpm --filter @smart-school/web start",
+    "dev:mobile": "pnpm --filter @smart-school/mobile start",
     "dev:api": "pnpm db:generate && pnpm --filter @smart-school/database-clients build && pnpm --filter @smart-school/api start:dev",
     "dev:worker": "pnpm db:generate && pnpm --filter @smart-school/database-clients build && pnpm --filter @smart-school/worker start:dev",
     "db:generate:platform": "prisma generate --config prisma.platform.config.ts",
@@ -18,7 +19,7 @@
     "verify:provisioning": "pnpm --filter @smart-school/api verify:provisioning",
     "db:backup": "node scripts/db-backup.mjs",
     "db:restore": "node scripts/db-restore.mjs",
-    "build": "pnpm db:generate && pnpm --filter @smart-school/database-clients build && pnpm --filter @smart-school/reporting build && pnpm --filter @smart-school/api build && pnpm --filter @smart-school/worker build && pnpm --filter @smart-school/web build",
+    "build": "pnpm db:generate && pnpm --filter @smart-school/database-clients build && pnpm --filter @smart-school/reporting build && pnpm --filter @smart-school/api build && pnpm --filter @smart-school/worker build && pnpm --filter @smart-school/web build && pnpm --filter @smart-school/mobile build",
     "lint": "pnpm --recursive --if-present run lint",
     "test": "pnpm --recursive --if-present run test"
   },

@@ -1,0 +1,7 @@
+{
+  "name": "Smart School Mobile",
+  "type": "angular",
+  "integrations": {
+    "capacitor": {}
+  }
+}

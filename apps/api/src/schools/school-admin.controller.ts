@@ -79,6 +79,24 @@ export class SchoolAdminController {
     });
     if (!role) throw new NotFoundException({ code: 'SCHOOL_ROLE_NOT_FOUND', message: 'Select a role defined for this school.' });
 
+    if (role.code === 'TEACHER') {
+      const matches = await this.tenantDatabases.withSchoolClient(request.schoolUser.schoolId, (client) =>
+        client.staffMember.findMany({
+          where: { email, type: 'TEACHING', status: 'ACTIVE' },
+          select: { id: true },
+          take: 2,
+        }),
+      );
+      if (matches.length !== 1) {
+        throw new BadRequestException({
+          code: matches.length ? 'TEACHER_EMAIL_AMBIGUOUS' : 'TEACHER_PROFILE_REQUIRED',
+          message: matches.length
+            ? 'Use an email assigned to exactly one active teaching staff profile.'
+            : 'Create an active teaching staff profile with this email before adding its Teacher account.',
+        });
+      }
+    }
+
     const passwordHash = input.initialPassword
       ? await argon2.hash(input.initialPassword, {
           type: argon2.argon2id,

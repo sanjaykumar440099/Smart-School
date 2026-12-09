@@ -60,15 +60,18 @@ finally {
 }
 ```
 
-Start the apps in separate PowerShell windows:
+Use the Node version declared in `.node-version` (`fnm use 24.20.0`) before installing or running commands. Start the apps in separate PowerShell windows:
 
 ```powershell
 pnpm dev:api
 pnpm dev:web
+pnpm dev:mobile
 pnpm dev:worker
 ```
 
-The API is at `http://localhost:3000`, interactive OpenAPI docs are at `http://localhost:3000/api/docs`, and the web dev server proxies `/api` to the API.
+`apps/web` is the school administration web app; `pnpm dev:web` runs Angular's `ng serve` at `http://localhost:4200`. `apps/mobile` is the separate Ionic app for parents and teachers; `pnpm dev:mobile` runs `ionic serve` at `http://127.0.0.1:8100`. The mobile app currently includes the parent family portal plus teacher attendance, homework/submission review, and exam mark entry. Both dev servers proxy `/api` to the same API at `http://localhost:3000`; interactive OpenAPI docs are at `http://localhost:3000/api/docs`.
+
+School sign-in resolves the tenant from the verified school hostname. For local browser sign-in, open the mobile app on that same hostname (port `8100`) and make sure the hostname resolves to this computer; a local hosts-file entry can point it to `127.0.0.1`. A Teacher account needs an active Teaching staff profile with the same email, plus subject/class assignments, before the school admin adds the Teacher membership. Parent accounts continue to use the school's existing guardian-linking flow. Android native project generation is a later step; `ionic serve` is the browser preview.
 
 ## Useful commands
 
@@ -106,6 +109,8 @@ python scripts/generate-module-status-docx.py
 ```
 
 ## Repository layout
+
+- `apps/mobile` â€” separate Ionic/Angular parent and teacher app (`ionic serve`)
 
 - `apps/web` — Angular, Ionic, Capacitor, Bootstrap, and runtime English/Hindi UI
 - `apps/api` — NestJS platform API

@@ -8,5 +8,6 @@ import { AttendanceService } from './attendance.service.js';
   imports: [AuthModule],
   controllers: [AttendanceController],
   providers: [AttendanceService, SchoolPermissionsGuard],
+  exports: [AttendanceService],
 })
 export class AttendanceModule {}

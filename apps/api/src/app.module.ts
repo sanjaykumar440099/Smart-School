@@ -22,6 +22,7 @@ import { TransportModule } from './transport/transport.module.js';
 import { LibraryModule } from './library/library.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
 import { SchoolAnalyticsModule } from './analytics/analytics.module.js';
+import { TeacherPortalModule } from './teacher-portal/teacher-portal.module.js';
 
 @Module({
   controllers: [HealthController],
@@ -61,6 +62,7 @@ import { SchoolAnalyticsModule } from './analytics/analytics.module.js';
     LibraryModule,
     InventoryModule,
     SchoolAnalyticsModule,
+    TeacherPortalModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

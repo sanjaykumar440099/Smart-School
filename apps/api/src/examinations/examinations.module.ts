@@ -8,5 +8,6 @@ import { ExaminationsService } from './examinations.service.js';
   imports: [AuthModule],
   controllers: [ExaminationsController],
   providers: [ExaminationsService, SchoolPermissionsGuard],
+  exports: [ExaminationsService],
 })
 export class ExaminationsModule {}
