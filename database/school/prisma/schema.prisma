@@ -184,6 +184,8 @@ enum InventoryMovementType {
   RECEIPT
   ISSUE
   ADJUSTMENT
+  TRANSFER_OUT
+  TRANSFER_IN
 }
 
 enum InventoryPurchaseOrderStatus {
@@ -987,6 +989,7 @@ model InventoryItem {
   stocks       InventoryStock[]
   movements    InventoryMovement[]
   purchaseOrderLines InventoryPurchaseOrderLine[]
+  transfers     InventoryTransfer[]
 
   @@index([isActive, category, name])
 }
@@ -1002,6 +1005,8 @@ model InventoryLocation {
   stocks    InventoryStock[]
   movements InventoryMovement[]
   purchaseOrders InventoryPurchaseOrder[]
+  transfersFrom InventoryTransfer[] @relation("InventoryTransferSource")
+  transfersTo   InventoryTransfer[] @relation("InventoryTransferDestination")
 
   @@index([isActive, name])
 }
@@ -1026,13 +1031,36 @@ model InventoryMovement {
   quantityChange Int
   note           String?               @db.VarChar(500)
   actorUserId    String                @db.Uuid
+  transferId     String?               @db.Uuid
   createdAt      DateTime              @default(now()) @db.Timestamptz(6)
   item           InventoryItem         @relation(fields: [itemId], references: [id], onDelete: Restrict)
   location       InventoryLocation     @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  transfer       InventoryTransfer?    @relation(fields: [transferId], references: [id], onDelete: Restrict)
 
   @@index([itemId, createdAt])
   @@index([locationId, createdAt])
   @@index([movementType, createdAt])
+  @@unique([transferId, movementType])
+}
+
+model InventoryTransfer {
+  id             String              @id @default(uuid()) @db.Uuid
+  transferNumber String              @unique @db.VarChar(40)
+  itemId         String              @db.Uuid
+  fromLocationId String              @db.Uuid
+  toLocationId   String              @db.Uuid
+  quantity       Int
+  note           String?             @db.VarChar(500)
+  actorUserId    String              @db.Uuid
+  createdAt      DateTime            @default(now()) @db.Timestamptz(6)
+  item           InventoryItem       @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  fromLocation   InventoryLocation   @relation("InventoryTransferSource", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  toLocation     InventoryLocation   @relation("InventoryTransferDestination", fields: [toLocationId], references: [id], onDelete: Restrict)
+  movements      InventoryMovement[]
+
+  @@index([itemId, createdAt])
+  @@index([fromLocationId, createdAt])
+  @@index([toLocationId, createdAt])
 }
 
 model InventorySupplier {

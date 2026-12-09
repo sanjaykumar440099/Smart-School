@@ -53,6 +53,19 @@
         </form>
       </section>
 
+      <section class="inventory-panel wide">
+        <header><div><p class="eyebrow">LOCATION TRANSFER</p><h2>Move stock between locations</h2><p class="hint">The transfer records paired stock changes and cannot make the source balance negative.</p></div></header>
+        <form class="movement-form transfer-form" (ngSubmit)="createTransfer()">
+          <label>Item<select class="form-select" name="transferItem" required [(ngModel)]="transferForm.itemId"><option value="">Choose item</option>@for (item of items; track item.id) { <option [value]="item.id">{{ item.name }} ({{ item.unit }})</option> }</select></label>
+          <label>From<select class="form-select" name="transferFrom" required [(ngModel)]="transferForm.fromLocationId"><option value="">Choose source</option>@for (location of locations; track location.id) { <option [value]="location.id">{{ location.code }} - {{ location.name }}</option> }</select></label>
+          <label>To<select class="form-select" name="transferTo" required [(ngModel)]="transferForm.toLocationId"><option value="">Choose destination</option>@for (location of locations; track location.id) { <option [value]="location.id" [disabled]="location.id === transferForm.fromLocationId">{{ location.code }} - {{ location.name }}</option> }</select></label>
+          <label>Quantity<input class="form-control" type="number" name="transferQuantity" min="1" [max]="transferAvailableStock" required [(ngModel)]="transferForm.quantity" /></label>
+          <label>Note (optional)<input class="form-control" name="transferNote" maxlength="500" [(ngModel)]="transferForm.note" /></label>
+          <p class="hint available-stock">Available at source: {{ transferAvailableStock }}</p>
+          <button class="btn btn-primary" [disabled]="saving || !items.length || locations.length < 2 || transferForm.fromLocationId === transferForm.toLocationId || transferAvailableStock < 1">Transfer stock</button>
+        </form>
+      </section>
+
       <section class="inventory-panel">
         <header><div><p class="eyebrow">SUPPLIERS</p><h2>Add a supplier</h2></div></header>
         <form (ngSubmit)="createSupplier()">
@@ -119,6 +132,12 @@
           </article>
         }
       </div>
+    </section>
+
+    <section class="inventory-panel inventory-directory">
+      <header><div><p class="eyebrow">TRANSFER HISTORY</p><h2>Stock moved between locations</h2></div></header>
+      @if (!transfers.length) { <p class="empty-copy">Location transfers will appear here.</p> }
+      <div class="purchase-order-list">@for (transfer of transfers; track transfer.id) { <article class="purchase-order-card transfer-record"><header><div><strong>{{ transfer.transferNumber }}</strong><small>{{ transfer.item.name }} ({{ transfer.item.unit }})</small></div><time>{{ transfer.createdAt | date:'d MMM y, h:mm a' }}</time></header><p><strong>{{ transfer.quantity }} {{ transfer.item.unit }}</strong> · {{ transfer.fromLocation.code }} {{ transfer.fromLocation.name }} → {{ transfer.toLocation.code }} {{ transfer.toLocation.name }}</p>@if (transfer.note) { <small>{{ transfer.note }}</small> }</article> }</div>
     </section>
 
     <section class="inventory-panel inventory-directory">

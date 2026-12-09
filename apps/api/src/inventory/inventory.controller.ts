@@ -8,6 +8,7 @@ import { CreateInventoryMovementDto } from './dto/create-inventory-movement.dto.
 import { CreateInventoryPurchaseOrderDto } from './dto/create-inventory-purchase-order.dto.js';
 import { CreateInventorySupplierDto } from './dto/create-inventory-supplier.dto.js';
 import { ReceiveInventoryPurchaseOrderDto } from './dto/receive-inventory-purchase-order.dto.js';
+import { CreateInventoryTransferDto } from './dto/create-inventory-transfer.dto.js';
 import { InventoryService } from './inventory.service.js';
 
 @ApiTags('School inventory')
@@ -69,5 +70,11 @@ export class InventoryController {
   @RequirePermissions('school:inventory:manage')
   cancelPurchaseOrder(@Param('id', new ParseUUIDPipe()) orderId: string, @Req() request: AuthenticatedSchoolRequest) {
     return this.inventory.cancelPurchaseOrder(request.schoolUser.schoolId, request.schoolUser.id, orderId);
+  }
+
+  @Post('admin/transfers')
+  @RequirePermissions('school:inventory:manage')
+  createTransfer(@Body() input: CreateInventoryTransferDto, @Req() request: AuthenticatedSchoolRequest) {
+    return this.inventory.createTransfer(request.schoolUser.schoolId, request.schoolUser.id, input);
   }
 }

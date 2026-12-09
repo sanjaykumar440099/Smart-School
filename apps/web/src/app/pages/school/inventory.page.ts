@@ -9,11 +9,12 @@ import { SessionService } from '../../core/auth/session.service';
 interface InventoryLocation { id: string; code: string; name: string; isActive: boolean; }
 interface InventoryStock { locationId: string; quantity: number; location: Pick<InventoryLocation, 'id' | 'code' | 'name'>; }
 interface InventoryItem { id: string; sku: string | null; name: string; category: string | null; unit: string; reorderLevel: number; stocks: InventoryStock[]; }
-interface InventoryMovement { id: string; movementType: 'RECEIPT' | 'ISSUE' | 'ADJUSTMENT'; quantityChange: number; note: string | null; createdAt: string; item: Pick<InventoryItem, 'id' | 'sku' | 'name' | 'unit'>; location: Pick<InventoryLocation, 'id' | 'code' | 'name'>; }
+interface InventoryMovement { id: string; movementType: 'RECEIPT' | 'ISSUE' | 'ADJUSTMENT' | 'TRANSFER_OUT' | 'TRANSFER_IN'; quantityChange: number; note: string | null; createdAt: string; item: Pick<InventoryItem, 'id' | 'sku' | 'name' | 'unit'>; location: Pick<InventoryLocation, 'id' | 'code' | 'name'>; }
 interface InventorySupplier { id: string; code: string; name: string; contactName: string | null; email: string | null; phone: string | null; }
 interface InventoryPurchaseOrderLine { id: string; itemId: string; orderedQuantity: number; receivedQuantity: number; unitCost: string | null; item: Pick<InventoryItem, 'id' | 'sku' | 'name' | 'unit'>; }
 interface InventoryPurchaseOrder { id: string; orderNumber: string; status: 'ORDERED' | 'PARTIALLY_RECEIVED' | 'RECEIVED' | 'CANCELLED'; expectedAt: string | null; orderedAt: string; receivedAt: string | null; notes: string | null; supplier: Pick<InventorySupplier, 'id' | 'code' | 'name'>; location: Pick<InventoryLocation, 'id' | 'code' | 'name'>; lines: InventoryPurchaseOrderLine[]; }
-interface InventoryOverview { items: InventoryItem[]; locations: InventoryLocation[]; movements: InventoryMovement[]; suppliers: InventorySupplier[]; purchaseOrders: InventoryPurchaseOrder[]; }
+interface InventoryTransfer { id: string; transferNumber: string; quantity: number; note: string | null; createdAt: string; item: Pick<InventoryItem, 'id' | 'sku' | 'name' | 'unit'>; fromLocation: Pick<InventoryLocation, 'id' | 'code' | 'name'>; toLocation: Pick<InventoryLocation, 'id' | 'code' | 'name'>; }
+interface InventoryOverview { items: InventoryItem[]; locations: InventoryLocation[]; movements: InventoryMovement[]; suppliers: InventorySupplier[]; purchaseOrders: InventoryPurchaseOrder[]; transfers: InventoryTransfer[]; }
 
 @Component({
   selector: 'app-school-inventory-page',
@@ -28,6 +29,7 @@ export class SchoolInventoryPage implements OnInit {
   itemForm = { sku: '', name: '', category: '', unit: 'each', reorderLevel: 0 };
   locationForm = { code: '', name: '' };
   supplierForm = { code: '', name: '', contactName: '', email: '', phone: '', address: '' };
+  transferForm = { itemId: '', fromLocationId: '', toLocationId: '', quantity: 1, note: '' };
   purchaseForm: { supplierId: string; locationId: string; expectedAt: string; notes: string; lines: Array<{ itemId: string; orderedQuantity: number; unitCost: number | null }> } = {
     supplierId: '', locationId: '', expectedAt: '', notes: '', lines: [{ itemId: '', orderedQuantity: 1, unitCost: null }],
   };
@@ -44,8 +46,13 @@ export class SchoolInventoryPage implements OnInit {
   get movements(): InventoryMovement[] { return this.overview?.movements ?? []; }
   get suppliers(): InventorySupplier[] { return this.overview?.suppliers ?? []; }
   get purchaseOrders(): InventoryPurchaseOrder[] { return this.overview?.purchaseOrders ?? []; }
+  get transfers(): InventoryTransfer[] { return this.overview?.transfers ?? []; }
   get lowStockItems(): InventoryItem[] { return this.items.filter((item) => item.reorderLevel > 0 && this.totalStock(item) <= item.reorderLevel); }
   get pendingPurchaseOrders(): InventoryPurchaseOrder[] { return this.purchaseOrders.filter((order) => order.status === 'ORDERED' || order.status === 'PARTIALLY_RECEIVED'); }
+  get transferAvailableStock(): number {
+    const item = this.items.find(({ id }) => id === this.transferForm.itemId);
+    return item ? this.stockAt(item, this.transferForm.fromLocationId) : 0;
+  }
 
   async ngOnInit(): Promise<void> { await this.refresh(); }
 
@@ -58,6 +65,9 @@ export class SchoolInventoryPage implements OnInit {
       if (!this.purchaseForm.supplierId) this.purchaseForm.supplierId = this.suppliers[0]?.id ?? '';
       if (!this.purchaseForm.locationId) this.purchaseForm.locationId = this.locations[0]?.id ?? '';
       if (!this.purchaseForm.lines[0]?.itemId) this.purchaseForm.lines[0].itemId = this.items[0]?.id ?? '';
+      if (!this.transferForm.itemId) this.transferForm.itemId = this.items[0]?.id ?? '';
+      if (!this.transferForm.fromLocationId) this.transferForm.fromLocationId = this.locations[0]?.id ?? '';
+      if (!this.transferForm.toLocationId || this.transferForm.toLocationId === this.transferForm.fromLocationId) this.transferForm.toLocationId = this.locations.find(({ id }) => id !== this.transferForm.fromLocationId)?.id ?? '';
     } catch (error: unknown) { this.error = this.apiMessage(error) ?? 'The inventory workspace could not be loaded.'; }
     finally { this.loading = false; }
   }
@@ -66,6 +76,10 @@ export class SchoolInventoryPage implements OnInit {
 
   stockAt(item: InventoryItem, locationId: string): number {
     return item.stocks.find((stock) => stock.locationId === locationId)?.quantity ?? 0;
+  }
+
+  movementLabel(type: InventoryMovement['movementType']): string {
+    return type === 'TRANSFER_OUT' ? 'TRANSFER OUT' : type === 'TRANSFER_IN' ? 'TRANSFER IN' : type;
   }
 
   isItemSelected(itemId: string, currentIndex: number): boolean {
@@ -126,6 +140,12 @@ export class SchoolInventoryPage implements OnInit {
 
   async cancelPurchaseOrder(order: InventoryPurchaseOrder): Promise<void> {
     await this.submit('Purchase order cancelled.', () => firstValueFrom(this.http.post(`/api/v1/school/inventory/admin/purchase-orders/${order.id}/cancel`, {})), () => undefined);
+  }
+
+  async createTransfer(): Promise<void> {
+    await this.submit('Stock transferred between locations.', () => firstValueFrom(this.http.post('/api/v1/school/inventory/admin/transfers', this.transferForm)), () => {
+      this.transferForm = { ...this.transferForm, quantity: 1, note: '' };
+    });
   }
 
   async logout(): Promise<void> { await this.sessions.logout(); await this.router.navigateByUrl('/login'); }

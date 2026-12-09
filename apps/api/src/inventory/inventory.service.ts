@@ -6,6 +6,7 @@ import type { CreateInventoryLocationDto } from './dto/create-inventory-location
 import type { CreateInventoryMovementDto } from './dto/create-inventory-movement.dto.js';
 import type { CreateInventoryPurchaseOrderDto } from './dto/create-inventory-purchase-order.dto.js';
 import type { CreateInventorySupplierDto } from './dto/create-inventory-supplier.dto.js';
+import type { CreateInventoryTransferDto } from './dto/create-inventory-transfer.dto.js';
 import type { ReceiveInventoryPurchaseOrderDto } from './dto/receive-inventory-purchase-order.dto.js';
 
 @Injectable()
@@ -14,7 +15,7 @@ export class InventoryService {
 
   async adminOverview(schoolId: string) {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
-      const [items, locations, movements, suppliers, purchaseOrders] = await Promise.all([
+      const [items, locations, movements, suppliers, purchaseOrders, transfers] = await Promise.all([
         client.inventoryItem.findMany({ where: { isActive: true }, include: { stocks: { include: { location: { select: { id: true, code: true, name: true } } }, orderBy: { location: { name: 'asc' } } } }, orderBy: [{ category: 'asc' }, { name: 'asc' }], take: 1000 }),
         client.inventoryLocation.findMany({ where: { isActive: true }, orderBy: { name: 'asc' } }),
         client.inventoryMovement.findMany({ include: { item: { select: { id: true, sku: true, name: true, unit: true } }, location: { select: { id: true, code: true, name: true } } }, orderBy: { createdAt: 'desc' }, take: 500 }),
@@ -28,8 +29,17 @@ export class InventoryService {
           orderBy: { orderedAt: 'desc' },
           take: 200,
         }),
+        client.inventoryTransfer.findMany({
+          include: {
+            item: { select: { id: true, sku: true, name: true, unit: true } },
+            fromLocation: { select: { id: true, code: true, name: true } },
+            toLocation: { select: { id: true, code: true, name: true } },
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 200,
+        }),
       ]);
-      return { items, locations, movements, suppliers, purchaseOrders };
+      return { items, locations, movements, suppliers, purchaseOrders, transfers };
     });
   }
 
@@ -196,6 +206,77 @@ export class InventoryService {
       const cancelled = await tx.inventoryPurchaseOrder.update({ where: { id: order.id }, data: { status: 'CANCELLED', cancelledAt: new Date() } });
       await tx.schoolAuditLog.create({ data: { actorUserId: actorId, action: 'inventory.purchase-order.cancel', entityType: 'InventoryPurchaseOrder', entityId: order.id, metadata: { orderNumber: order.orderNumber } } });
       return cancelled;
+    }));
+  }
+
+  async createTransfer(schoolId: string, actorId: string, input: CreateInventoryTransferDto) {
+    if (input.fromLocationId === input.toLocationId) throw new BadRequestException({ code: 'INVENTORY_TRANSFER_SAME_LOCATION', message: 'Choose two different inventory locations.' });
+    const today = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+    const transferNumber = `TR-${today}-${randomUUID().slice(0, 8).toUpperCase()}`;
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => client.$transaction(async (tx) => {
+      const [item, source, destination] = await Promise.all([
+        tx.inventoryItem.findUnique({ where: { id: input.itemId }, select: { id: true, name: true, unit: true, isActive: true } }),
+        tx.inventoryLocation.findUnique({ where: { id: input.fromLocationId }, select: { id: true, code: true, name: true, isActive: true } }),
+        tx.inventoryLocation.findUnique({ where: { id: input.toLocationId }, select: { id: true, code: true, name: true, isActive: true } }),
+      ]);
+      if (!item?.isActive) throw new NotFoundException({ code: 'INVENTORY_ITEM_NOT_FOUND', message: 'The active inventory item was not found.' });
+      if (!source?.isActive) throw new NotFoundException({ code: 'INVENTORY_SOURCE_LOCATION_NOT_FOUND', message: 'The active source location was not found.' });
+      if (!destination?.isActive) throw new NotFoundException({ code: 'INVENTORY_DESTINATION_LOCATION_NOT_FOUND', message: 'The active destination location was not found.' });
+
+      await tx.inventoryStock.createMany({
+        data: [source.id, destination.id].map((locationId) => ({ itemId: item.id, locationId, quantity: 0, updatedAt: new Date() })),
+        skipDuplicates: true,
+      });
+      for (const locationId of [source.id, destination.id].sort()) {
+        await tx.$queryRaw`SELECT "itemId" FROM "InventoryStock" WHERE "itemId" = ${item.id}::uuid AND "locationId" = ${locationId}::uuid FOR UPDATE`;
+      }
+
+      const sourceKey = { itemId_locationId: { itemId: item.id, locationId: source.id } };
+      const destinationKey = { itemId_locationId: { itemId: item.id, locationId: destination.id } };
+      const sourceStock = await tx.inventoryStock.findUniqueOrThrow({ where: sourceKey, select: { quantity: true } });
+      if (input.quantity > sourceStock.quantity) throw new ConflictException({ code: 'INSUFFICIENT_INVENTORY_STOCK', message: `Only ${sourceStock.quantity} ${item.unit} are available at ${source.name}.` });
+
+      const sourceUpdated = await tx.inventoryStock.update({ where: sourceKey, data: { quantity: { decrement: input.quantity } } });
+      const destinationUpdated = await tx.inventoryStock.update({ where: destinationKey, data: { quantity: { increment: input.quantity } } });
+      const transfer = await tx.inventoryTransfer.create({
+        data: {
+          transferNumber,
+          itemId: item.id,
+          fromLocationId: source.id,
+          toLocationId: destination.id,
+          quantity: input.quantity,
+          note: input.note?.trim() || null,
+          actorUserId: actorId,
+        },
+      });
+      await tx.inventoryMovement.createMany({
+        data: [
+          { itemId: item.id, locationId: source.id, movementType: 'TRANSFER_OUT', quantityChange: -input.quantity, note: `${transferNumber} to ${destination.code}`, actorUserId: actorId, transferId: transfer.id },
+          { itemId: item.id, locationId: destination.id, movementType: 'TRANSFER_IN', quantityChange: input.quantity, note: `${transferNumber} from ${source.code}`, actorUserId: actorId, transferId: transfer.id },
+        ],
+      });
+      await tx.schoolAuditLog.create({
+        data: {
+          actorUserId: actorId,
+          action: 'inventory.transfer.create',
+          entityType: 'InventoryTransfer',
+          entityId: transfer.id,
+          metadata: {
+            transferNumber,
+            itemId: item.id,
+            itemName: item.name,
+            quantity: input.quantity,
+            fromLocationId: source.id,
+            fromLocationCode: source.code,
+            fromQuantity: sourceUpdated.quantity,
+            toLocationId: destination.id,
+            toLocationCode: destination.code,
+            toQuantity: destinationUpdated.quantity,
+            note: transfer.note,
+          },
+        },
+      });
+      return { transfer, fromQuantity: sourceUpdated.quantity, toQuantity: destinationUpdated.quantity };
     }));
   }
 
