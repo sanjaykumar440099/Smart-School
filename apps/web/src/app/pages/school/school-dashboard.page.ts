@@ -93,6 +93,7 @@ interface SchoolBrandingData {
           <a class="summary-card students-link" routerLink="/school/learning"><span>Homework &amp; learning</span><strong>Manage classwork →</strong></a>
           <a class="summary-card students-link" routerLink="/school/fees"><span>Fee management</span><strong>Manage invoices →</strong></a>
           @if (canManageCommunications) { <a class="summary-card students-link" routerLink="/school/communications"><span>Communications</span><strong>Open family inbox →</strong></a> }
+          @if (canViewAnalytics) { <a class="summary-card students-link" routerLink="/school/analytics"><span>Analytics &amp; reports</span><strong>Review school performance →</strong></a> }
           <a class="summary-card students-link" routerLink="/school/billing"><span>Subscription &amp; pricing</span><strong>View plan details →</strong></a>
         </section>
       }
@@ -247,6 +248,7 @@ export class SchoolDashboardPage implements OnInit {
   canManageTransport = false;
   canManageLibrary = false;
   canManageInventory = false;
+  canViewAnalytics = false;
   portalGuardians: PortalGuardian[] = [];
   portalLeaveRequests: PortalLeaveRequest[] = [];
   portalLinkForm = { guardianId: '', parentUserId: '' };
@@ -278,6 +280,7 @@ export class SchoolDashboardPage implements OnInit {
       this.canManageTransport = dashboard.permissions.includes('school:transport:manage') && dashboard.enabledModules.includes('transport');
       this.canManageLibrary = dashboard.permissions.includes('school:library:manage') && dashboard.enabledModules.includes('library');
       this.canManageInventory = dashboard.permissions.includes('school:inventory:manage') && dashboard.enabledModules.includes('inventory');
+      this.canViewAnalytics = dashboard.permissions.includes('school:analytics:read') && dashboard.enabledModules.includes('analytics');
       if (this.canManagePortal) await Promise.all([this.loadPortalGuardians(), this.loadPortalLeaveRequests()]);
       this.preview();
     } catch {

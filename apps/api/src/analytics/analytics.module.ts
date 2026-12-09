@@ -1,0 +1,13 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
+import { TenantDatabaseModule } from '../database/tenant-database.module.js';
+import { SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
+import { SchoolAnalyticsController } from './analytics.controller.js';
+import { SchoolAnalyticsService } from './analytics.service.js';
+
+@Module({
+  imports: [AuthModule, TenantDatabaseModule],
+  controllers: [SchoolAnalyticsController],
+  providers: [SchoolAnalyticsService, SchoolPermissionsGuard],
+})
+export class SchoolAnalyticsModule {}

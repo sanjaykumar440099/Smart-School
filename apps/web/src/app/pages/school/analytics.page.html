@@ -1,0 +1,96 @@
+<main class="analytics-shell">
+  <header class="analytics-header">
+    <div>
+      <p class="eyebrow">SCHOOL REPORTS</p>
+      <h1>Analytics &amp; reports</h1>
+      <p>Review attendance, fee collection, enrollment and examination performance.</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-outline-secondary" routerLink="/school/dashboard">Dashboard</a>
+      <button class="btn btn-outline-secondary" type="button" (click)="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <section class="report-toolbar" aria-label="Report controls">
+    <div class="range-presets" role="group" aria-label="Choose a report period">
+      <button class="btn btn-outline-secondary" type="button" (click)="setRange(30)">30 days</button>
+      <button class="btn btn-outline-secondary" type="button" (click)="setRange(90)">90 days</button>
+      <button class="btn btn-outline-secondary" type="button" (click)="setRange(365)">12 months</button>
+    </div>
+    <label>From<input class="form-control" type="date" name="reportFrom" [(ngModel)]="from" /></label>
+    <label>To<input class="form-control" type="date" name="reportTo" [(ngModel)]="to" /></label>
+    <button class="btn btn-primary" type="button" (click)="load()" [disabled]="loading">{{ loading ? 'Loading…' : 'Apply dates' }}</button>
+    <button class="btn btn-outline-secondary" type="button" (click)="downloadCsv()" [disabled]="!data || exporting">{{ exporting ? 'Preparing…' : 'Export CSV' }}</button>
+  </section>
+
+  @if (error) { <p class="notice error" role="alert">{{ error }}</p> }
+  @if (loading && !data) { <p class="notice" role="status">Loading school analytics…</p> }
+
+  @if (data) {
+    <p class="period-caption">Showing {{ data.period.from }} to {{ data.period.to }} · {{ data.period.days }} days · Academic year: {{ data.academicYear?.name ?? 'not configured' }}</p>
+
+    <section class="metric-grid" aria-label="School summary">
+      <article class="metric"><span>Active students</span><strong>{{ data.students.active | number }}</strong><small>{{ data.students.admissions }} admissions in period</small></article>
+      <article class="metric"><span>Active staff</span><strong>{{ data.staff.active | number }}</strong><small>Current active staff records</small></article>
+      <article class="metric"><span>Attendance rate</span><strong>{{ data.attendance.rate === null ? '—' : data.attendance.rate + '%' }}</strong><small>{{ data.attendance.eligible | number }} non-excused marks</small></article>
+      <article class="metric"><span>Net fee collection</span><strong>{{ currency(data.fees.collected) }}</strong><small>{{ data.fees.paymentsRecorded }} payments · after refunds</small></article>
+    </section>
+
+    <section class="report-grid">
+      <article class="report-panel attendance-panel">
+        <header><div><p class="eyebrow">ATTENDANCE</p><h2>Register summary</h2></div><strong>{{ data.attendance.rate === null ? 'No data' : data.attendance.rate + '%' }}</strong></header>
+        @if (data.attendance.eligible) {
+          <div class="attendance-meter" role="img" [attr.aria-label]="data.attendance.present + ' present, ' + data.attendance.late + ' late, ' + data.attendance.absent + ' absent attendance records'">
+            <span class="present" [style.width.%]="attendanceWidth(data.attendance.present)"></span>
+            <span class="late" [style.width.%]="attendanceWidth(data.attendance.late)"></span>
+            <span class="absent" [style.width.%]="attendanceWidth(data.attendance.absent)"></span>
+          </div>
+        } @else { <p class="empty-state">No attendance records in this period.</p> }
+        <dl class="legend-list">
+          <div><dt><i class="dot present-dot"></i>Present</dt><dd>{{ data.attendance.present | number }}</dd></div>
+          <div><dt><i class="dot late-dot"></i>Late</dt><dd>{{ data.attendance.late | number }}</dd></div>
+          <div><dt><i class="dot absent-dot"></i>Absent</dt><dd>{{ data.attendance.absent | number }}</dd></div>
+          <div><dt><i class="dot excused-dot"></i>Excused</dt><dd>{{ data.attendance.excused | number }}</dd></div>
+        </dl>
+        <p class="footnote">Attendance rate counts present and late records against present, late and absent records. Excused records are excluded.</p>
+      </article>
+
+      <article class="report-panel fees-panel">
+        <header><div><p class="eyebrow">FEES</p><h2>Collection and receivables</h2></div></header>
+        <div class="finance-highlight"><span>Net collection in period</span><strong>{{ currency(data.fees.collected) }}</strong></div>
+        <dl class="finance-list">
+          <div><dt>Refunds recorded</dt><dd>{{ currency(data.fees.refunds) }}</dd></div>
+          <div><dt>Outstanding balance</dt><dd>{{ currency(data.fees.outstanding) }}</dd></div>
+          <div><dt>Open invoices</dt><dd>{{ data.fees.outstandingInvoices | number }}</dd></div>
+          <div><dt>Overdue balance</dt><dd>{{ currency(data.fees.overdue) }}</dd></div>
+          <div><dt>Overdue invoices</dt><dd>{{ data.fees.overdueInvoices | number }}</dd></div>
+        </dl>
+        <p class="footnote">Balances use the current academic year when configured; otherwise, all open invoices are included.</p>
+      </article>
+
+      <article class="report-panel academic-panel">
+        <header><div><p class="eyebrow">ACADEMIC PERFORMANCE</p><h2>Completed examinations</h2></div></header>
+        <div class="exam-summary"><strong>{{ data.academics.completedExaminations | number }}</strong><span>completed</span></div>
+        @if (data.academics.averageScorePercent !== null) {
+          <div class="score-row"><span>Average scored mark</span><strong>{{ data.academics.averageScorePercent }}%</strong></div>
+          <div class="score-track" role="progressbar" aria-label="Average examination score" [attr.aria-valuenow]="data.academics.averageScorePercent" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="data.academics.averageScorePercent"></span></div>
+          <p class="footnote">{{ data.academics.scoredMarks | number }} scored student marks, normalized by each subject's maximum marks.</p>
+        } @else { <p class="empty-state">No scored marks are available{{ data.academicYear ? ' for ' + data.academicYear.name : '' }}.</p> }
+      </article>
+
+      <article class="report-panel enrollment-panel">
+        <header><div><p class="eyebrow">ENROLLMENT</p><h2>Students by class and section</h2></div></header>
+        @if (data.students.bySection.length) {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Class</th><th>Section</th><th>Active students</th></tr></thead>
+              <tbody>@for (section of data.students.bySection; track section.className + section.sectionName) {
+                <tr><td>{{ section.className }}</td><td>{{ section.sectionName }}</td><td>{{ section.students | number }}</td></tr>
+              }</tbody>
+            </table>
+          </div>
+        } @else { <p class="empty-state">Set a current academic year and enroll students to see this breakdown.</p> }
+      </article>
+    </section>
+  }
+</main>

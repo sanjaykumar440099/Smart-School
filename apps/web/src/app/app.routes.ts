@@ -101,6 +101,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/school/school-billing.page').then((page) => page.SchoolBillingPage),
   },
   {
+    path: 'school/analytics',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'school' },
+    loadComponent: () => import('./pages/school/analytics.page').then((page) => page.SchoolAnalyticsPage),
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./pages/welcome/welcome.page').then((page) => page.WelcomePage),
