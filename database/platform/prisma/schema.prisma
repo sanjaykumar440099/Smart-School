@@ -92,6 +92,7 @@ model School {
   databaseName          String               @unique @db.VarChar(63)
   databaseSecretRef     String               @unique @db.VarChar(200)
   databaseServerRef     String               @db.VarChar(120)
+  onboardingProfile     Json?                @db.JsonB
   createdAt             DateTime             @default(now()) @db.Timestamptz(6)
   updatedAt             DateTime             @updatedAt @db.Timestamptz(6)
   domains               SchoolDomain[]

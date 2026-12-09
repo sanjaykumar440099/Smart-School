@@ -200,6 +200,15 @@ export class SchoolRegistrationService {
             databaseSecretRef,
             databaseServerRef: 'local-postgres',
             status: 'PROVISIONING',
+            onboardingProfile: {
+              ...(input.schoolType ? { schoolType: input.schoolType } : {}),
+              ...(input.address ? { address: input.address } : {}),
+              ...(input.state ? { state: input.state } : {}),
+              ...(input.district ? { district: input.district } : {}),
+              ...(input.pinCode ? { pinCode: input.pinCode } : {}),
+              ...(input.academicSession ? { academicSession: input.academicSession } : {}),
+              ...(input.adminMobile ? { adminMobile: input.adminMobile } : {}),
+            },
             domains: {
               create: {
                 hostname,

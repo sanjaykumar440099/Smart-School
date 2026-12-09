@@ -1,5 +1,6 @@
 import {
   IsEmail,
+  IsIn,
   IsOptional,
   IsString,
   Matches,
@@ -40,4 +41,38 @@ export class RegisterSchoolDto {
   @MinLength(16)
   @MaxLength(256)
   adminInitialPassword?: string;
+
+  @IsOptional()
+  @IsIn(['PRIMARY', 'MIDDLE', 'HIGH', 'HIGHER_SECONDARY'])
+  schoolType?: 'PRIMARY' | 'MIDDLE' | 'HIGH' | 'HIGHER_SECONDARY';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  state?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  district?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4,10}$/)
+  pinCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}$/)
+  academicSession?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[+0-9()\- ]{7,20}$/)
+  adminMobile?: string;
 }

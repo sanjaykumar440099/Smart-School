@@ -30,17 +30,6 @@ interface SchoolGrowthBar {
   height: number;
 }
 
-interface RegistrationResult {
-  schoolId: string;
-  provisioningJobId: string;
-  status: string;
-  domainVerification?: {
-    recordName: string;
-    recordType: 'TXT';
-    recordValue: string;
-  };
-}
-
 const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
 
 @Component({
@@ -91,7 +80,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
           @if (error && stats) { <p class="error-banner" role="alert"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><span>{{ error }}</span><button type="button" aria-label="Dismiss error" (click)="error = ''"><i class="bi bi-x-lg" aria-hidden="true"></i></button></p> }
           <section class="welcome-row">
             <div><p class="eyebrow">SMART SCHOOL NETWORK</p><h2>Dashboard overview</h2><p>Welcome back, Admin. Here&#8217;s what&#8217;s happening across your schools.</p></div>
-            <a class="primary-action" href="#platform-registration"><i class="bi bi-plus-lg" aria-hidden="true"></i> Register a school</a>
+            <a class="primary-action" routerLink="/platform/schools/register"><i class="bi bi-plus-lg" aria-hidden="true"></i> Register a school</a>
           </section>
 
           @if (stats; as overview) {
@@ -120,7 +109,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
             </article>
             <aside class="network-card">
               <p class="network-kicker">LEARN &#183; GROW &#183; EXCEL</p><h3>Smart School</h3><p>One connected platform for every school.</p>
-              <a href="#platform-registration" class="network-action">Explore the platform <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+              <a routerLink="/platform/schools/register" class="network-action">Explore the platform <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
               <img class="campus-art" src="/assets/images/super-admin-campus-reference.png" alt="" />
             </aside>
           </section>
@@ -141,7 +130,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
             <article class="surface quick-actions-panel">
               <header class="panel-heading"><div><p class="eyebrow">SHORTCUTS</p><h3>Quick actions</h3></div></header>
               <div class="quick-actions">
-                <a class="quick-action add-action" href="#platform-registration"><i class="bi bi-building-add" aria-hidden="true"></i><span>Add school</span></a>
+                <a class="quick-action add-action" routerLink="/platform/schools/register"><i class="bi bi-building-add" aria-hidden="true"></i><span>Add school</span></a>
                 <a class="quick-action directory-action" href="#platform-schools"><i class="bi bi-card-list" aria-hidden="true"></i><span>Schools</span></a>
                 <a class="quick-action billing-action" routerLink="/platform/billing"><i class="bi bi-cash-stack" aria-hidden="true"></i><span>Billing</span></a>
                 <button class="quick-action refresh-action" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Refresh</span></button>
@@ -156,17 +145,9 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
               @else { <div class="school-directory d-grid mt-2">@for (school of visibleSchools; track school.id) { <article class="directory-row d-flex align-items-center gap-2 py-2 border-top"><span class="directory-avatar">{{ school.name.slice(0, 1).toUpperCase() }}</span><span class="directory-school flex-grow-1"><strong>{{ school.name }}</strong><small>{{ school.domains[0]?.hostname ?? school.slug }}</small></span><span class="directory-plan d-none d-lg-inline small text-secondary">{{ school.subscription?.plan?.name ?? 'No plan' }}</span><span class="status-chip" [class.active]="school.status === 'ACTIVE'">{{ school.status }}</span><time class="d-none d-lg-inline small text-secondary">{{ school.createdAt | date:'d MMM y':'UTC' }}</time></article> }</div> }
             </article>
             <article class="surface registration-panel" id="platform-registration">
-              <div class="registration-heading d-flex align-items-center gap-2"><span class="registration-icon flex-shrink-0" aria-hidden="true"><i class="bi bi-plus-lg"></i></span><div><p class="eyebrow">SCHOOL ONBOARDING</p><h3>Register a school</h3></div></div>
-              <p class="registration-intro">Create a school workspace and provision its isolated database.</p>
-              <form class="d-grid gap-2" (ngSubmit)="registerSchool()">
-                <label class="form-label small fw-semibold mb-0">School name<input class="form-control" name="name" required maxlength="160" [(ngModel)]="form.name" placeholder="e.g. Green Valley School" /></label>
-                <div class="row g-2"><label class="col-12 col-md-6 form-label small fw-semibold mb-0">Subdomain<input class="form-control" name="slug" required pattern="[a-z0-9-]+" [(ngModel)]="form.slug" placeholder="green-valley" /></label><label class="col-12 col-md-6 form-label small fw-semibold mb-0">School hostname<input class="form-control" name="hostname" required [(ngModel)]="form.hostname" placeholder="school.example.in" /></label></div>
-                <div class="row g-2"><label class="col-12 col-md-6 form-label small fw-semibold mb-0">Admin first name<input class="form-control" name="adminFirstName" required [(ngModel)]="form.adminFirstName" /></label><label class="col-12 col-md-6 form-label small fw-semibold mb-0">Admin last name<input class="form-control" name="adminLastName" required [(ngModel)]="form.adminLastName" /></label></div>
-                <label class="form-label small fw-semibold mb-0">School admin email<input class="form-control" name="adminEmail" type="email" required [(ngModel)]="form.adminEmail" /></label>
-                <label class="form-label small fw-semibold mb-0">Initial password <small class="fw-normal text-secondary">(16 characters minimum)</small><input class="form-control" name="adminInitialPassword" type="password" minlength="16" required [(ngModel)]="form.adminInitialPassword" autocomplete="new-password" /></label>
-                <button class="submit-button" type="submit" [disabled]="saving">{{ saving ? 'Registering&#8230;' : 'Register and provision' }} <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-              </form>
-              @if (registration) { <div class="result-card alert alert-success small" role="status"><strong>School registration {{ registration.status.toLowerCase() }}</strong><span>Provisioning job: {{ registration.provisioningJobId }}</span>@if (registration.domainVerification) { <small>Add the DNS TXT record to verify the school domain.</small><code>{{ registration.domainVerification.recordName }} TXT {{ registration.domainVerification.recordValue }}</code> }</div> }
+              <div class="registration-heading d-flex align-items-center gap-2"><span class="registration-icon flex-shrink-0" aria-hidden="true"><i class="bi bi-building-add"></i></span><div><p class="eyebrow">SCHOOL ONBOARDING</p><h3>Register a school</h3></div></div>
+              <p class="registration-intro">Follow the guided setup to create a school workspace, add its administrator and prepare a subscription quote.</p>
+              <a class="submit-button text-decoration-none" routerLink="/platform/schools/register">Start school registration <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
             </article>
           </section>
         </div>
@@ -363,21 +344,10 @@ export class PlatformDashboardPage implements OnInit {
   schools: SchoolSummary[] = [];
   recentSchools: SchoolSummary[] = [];
   schoolGrowth: SchoolGrowthBar[] = [];
-  registration: RegistrationResult | null = null;
   sidebarCollapsed = false;
   loading = false;
-  saving = false;
   error = '';
   schoolSearch = '';
-  form = {
-    name: '',
-    slug: '',
-    hostname: '',
-    adminFirstName: '',
-    adminLastName: '',
-    adminEmail: '',
-    adminInitialPassword: '',
-  };
 
   get newSchoolsInPeriod(): number {
     return this.schoolGrowth.reduce((total, month) => total + month.value, 0);
@@ -494,25 +464,6 @@ export class PlatformDashboardPage implements OnInit {
       return 'Could not reach the platform API. Check that the API server is running, then retry.';
     }
     return 'Some platform information could not be loaded. Retry in a moment.';
-  }
-
-  async registerSchool(): Promise<void> {
-    this.saving = true;
-    this.error = '';
-    this.registration = null;
-    try {
-      this.registration = await firstValueFrom(
-        this.http.post<RegistrationResult>('/api/v1/platform/schools', this.form, {
-          headers: { 'Idempotency-Key': crypto.randomUUID() },
-        }),
-      );
-      this.form.adminInitialPassword = '';
-      await this.load();
-    } catch {
-      this.error = 'School registration failed. Check the hostname, slug, admin email and password.';
-    } finally {
-      this.saving = false;
-    }
   }
 
   async logout(): Promise<void> {
