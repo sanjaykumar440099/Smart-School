@@ -29,33 +29,7 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
             <div><span class="feature-glyph">✓</span><small>Secure &amp;<br />reliable</small></div>
             <div><span class="feature-glyph">◎</span><small>Multi-language<br />support</small></div>
           </div>
-          <svg class="hero-campus" viewBox="0 0 780 480" role="img" aria-label="Illustration of students arriving at a school campus" fill="none">
-            <defs>
-              <linearGradient id="campusSky" x1="390" y1="0" x2="390" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#91C5FF"/><stop offset="1" stop-color="#E6F3FF"/></linearGradient>
-              <linearGradient id="campusGround" x1="390" y1="265" x2="390" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#C4E7C2"/><stop offset="1" stop-color="#78B87F"/></linearGradient>
-              <linearGradient id="campusBuilding" x1="515" y1="105" x2="515" y2="385" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDF7"/><stop offset="1" stop-color="#F0D6B6"/></linearGradient>
-              <filter id="campusShadow" x="270" y="73" width="468" height="340" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter>
-            </defs>
-            <path d="M0 0h780v480H0z" fill="url(#campusSky)"/>
-            <circle cx="667" cy="72" r="31" fill="#FFE49A"/>
-            <path d="M0 178c78-70 147-67 215-14 52 40 85 24 126-7 60-45 101-32 157 9 58 42 106 30 161-7 46-31 82-23 121 3v101H0V178Z" fill="#D2E8F7" opacity=".75"/>
-            <path d="M0 249c74-37 142-35 212 5 58 34 109 28 171-9 58-34 112-31 173 1 79 41 142 34 224-11v245H0V249Z" fill="#B5D8AE"/>
-            <ellipse cx="505" cy="394" rx="244" ry="34" fill="#426D69" opacity=".16" filter="url(#campusShadow)"/>
-            <path d="M274 375V177l230-91 230 91v198H274Z" fill="url(#campusBuilding)" stroke="#D1B89D" stroke-width="3"/>
-            <path d="m253 180 251-104 251 104H253Z" fill="#F5A33C"/>
-            <path d="m481 83 23-32 23 32" fill="#E8872F"/>
-            <path d="M462 103h42v67h-42z" fill="#FFF2DA"/>
-            <path d="M322 197h52v58h-52zm86 0h52v58h-52zm184 0h52v58h-52zm-270 85h52v58h-52zm86 0h52v58h-52zm98 0h52v58h-52zm86 0h52v58h-52z" fill="#90C4F1" stroke="#FFFDF7" stroke-width="8"/>
-            <path d="M478 264h63v111h-63z" fill="#4C75A4"/><path d="M500 315h19v60h-19z" fill="#F6C576"/>
-            <path d="M385 167h238" stroke="#D8C0A2" stroke-width="3"/><path d="M432 167v208m99-208v208" stroke="#D8C0A2" stroke-width="3"/>
-            <path d="M0 374c132-31 237-13 325 33 68 36 118 47 192 42 91-5 172-45 263-49v80H0v-106Z" fill="url(#campusGround)"/>
-            <path d="M0 427c145-19 257-2 361 34 105 37 243 25 419-29v48H0v-53Z" fill="#4C9A68" opacity=".63"/>
-            <g><path d="M78 375c-1-51 15-83 42-83 26 0 42 32 41 83" fill="#48A86D"/><circle cx="121" cy="281" r="37" fill="#5DBD7D"/><path d="M120 314v69" stroke="#856644" stroke-width="9" stroke-linecap="round"/></g>
-            <g><path d="M694 376c-1-45 13-72 36-72 23 0 37 27 36 72" fill="#3B9C68"/><circle cx="730" cy="275" r="32" fill="#59B97A"/><path d="M729 307v76" stroke="#856644" stroke-width="8" stroke-linecap="round"/></g>
-            <g transform="translate(264 273)"><path d="M18 94 24 35q21-23 45 0l8 59" fill="#EAF3FA"/><path d="M24 46 4 81l12 8 24-28m24-15 18 37-12 7-23-27" fill="#F2C7A0"/><path d="m27 40 33 2 12 54H22l5-56Z" fill="#2475C7"/><path d="m25 41 18 18 17-17" stroke="#163D73" stroke-width="5"/><path d="M31 94 24 158m38-64 11 64" stroke="#294A74" stroke-width="13" stroke-linecap="round"/><path d="M21 157H7m69 0h-13" stroke="#263A58" stroke-width="10" stroke-linecap="round"/><circle cx="47" cy="19" r="19" fill="#C9875D"/><path d="M28 19c2-18 13-27 27-20 8 4 11 11 10 20-8-3-19-9-25-15-1 7-5 12-12 15Z" fill="#27334A"/><path d="M20 44 3 94l17 6 20-40" fill="#EAF3FA"/><rect x="4" y="54" width="25" height="37" rx="8" transform="rotate(10 4 54)" fill="#F4A2AF"/><path d="M28 54h23v28H28z" fill="#F7C067"/></g>
-            <g transform="translate(396 292)"><path d="M17 80 20 30q22-20 45 0l8 50" fill="#F5EFF4"/><path d="M25 40 5 69l11 9 23-24m23-14 17 32-11 8-22-26" fill="#D79B79"/><path d="m23 36 37 1 12 44H19l4-45Z" fill="#E55F87"/><path d="M29 38 42 54l15-16" stroke="#A43260" stroke-width="5"/><path d="M28 79 22 142m39-63 11 63" stroke="#354F78" stroke-width="12" stroke-linecap="round"/><path d="M20 141H6m68 0H61" stroke="#293C59" stroke-width="9" stroke-linecap="round"/><circle cx="44" cy="17" r="18" fill="#D59773"/><path d="M27 18c0-15 10-25 22-23 11 1 17 11 14 23-8-2-15-7-23-15-2 8-6 12-13 15Z" fill="#302B37"/><path d="M24 38 8 78l15 6 20-34" fill="#F5EFF4"/><rect x="2" y="51" width="23" height="33" rx="7" transform="rotate(11 2 51)" fill="#315F98"/><path d="M25 48h25v32H25z" fill="#F6C46E"/></g>
-          </svg>
-          <div class="hero-wave"><span></span></div>
+          <img class="hero-campus" src="/assets/images/super-admin-campus-reference.png" alt="Students walking toward their school campus" />
         </div>
 
         <section class="login-panel">
@@ -71,7 +45,8 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
               <label class="input-label" for="platform-password">Password</label>
               <div class="input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" /></svg><input id="platform-password" name="password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" required [(ngModel)]="password" placeholder="Enter your password" /><button class="password-toggle" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword">{{ showPassword ? 'Hide' : 'Show' }}</button></div>
               @if (error) { <p class="auth-error" role="alert">{{ error }}</p> }
-              <div class="form-options"><label class="remember-option"><input type="checkbox" name="rememberEmail" [(ngModel)]="rememberEmail" /><span>Remember email</span></label><span class="recovery-hint">Need access? Contact your platform owner.</span></div>
+              <div class="form-options"><label class="remember-option"><input type="checkbox" name="rememberEmail" [(ngModel)]="rememberEmail" /><span>Remember email</span></label><button class="recovery-link" type="button" (click)="showRecoveryHelp = !showRecoveryHelp">Forgot password?</button></div>
+              @if (showRecoveryHelp) { <p class="recovery-hint" role="status">Super Admin access is managed by your platform owner. Contact them to reset your password.</p> }
               <button class="login-button" type="submit" [disabled]="busy"><span aria-hidden="true">↪</span>{{ busy ? 'Signing in…' : 'Login' }}</button>
             </form>
 
@@ -109,9 +84,7 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
     .feature-glyph { width:1.6rem; height:1.6rem; display:grid; place-items:center; color:#1878d4; font-size:1.25rem; font-weight:850; }
     .hero-features>div:nth-child(3) .feature-glyph { color:#0e9ba6; }
     .hero-features small { font-size:.61rem; font-weight:650; line-height:1.35; }
-    .hero-campus { position:absolute; z-index:1; right:-2.2rem; bottom:0; width:min(73%,52rem); height:68%; object-fit:contain; object-position:right bottom; }
-    .hero-wave { position:absolute; z-index:1; right:0; bottom:0; left:0; height:4.3rem; overflow:hidden; background:linear-gradient(105deg,#2459ad,#377de0); clip-path:polygon(0 28%,18% 78%,46% 81%,70% 100%,100% 69%,100% 100%,0 100%); }
-    .hero-wave span { position:absolute; inset:0; background:#f49a24; clip-path:polygon(57% 77%,75% 92%,100% 51%,100% 70%,77% 100%,58% 87%); }
+    .hero-campus { position:absolute; z-index:1; right:-.8rem; bottom:0; width:min(74%,56rem); height:76%; object-fit:cover; object-position:center bottom; -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 38%); mask-image:linear-gradient(90deg,transparent 0%,#000 38%); }
     .login-panel { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:clamp(1.5rem,4vw,3.5rem); background:linear-gradient(155deg,#fff 0%,#fff 66%,#f7f9ff 100%); }
     .login-card { width:min(100%,25rem); margin:auto 0; }
     .login-emblem { width:4.15rem; height:4.15rem; display:grid; place-items:center; margin:0 auto 1.05rem; border:7px solid #edf4ff; border-radius:50%; background:linear-gradient(145deg,#dceaff,#b5d2ff); color:#206bd0; box-shadow:0 5px 16px #306cc31b; }
@@ -135,6 +108,8 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
     .remember-option { display:flex; align-items:center; gap:.38rem; color:#344b70; font-size:.63rem; white-space:nowrap; cursor:pointer; }
     .remember-option input { width:.9rem; height:.9rem; margin:0; accent-color:#1f70d3; }
     .recovery-hint { max-width:12rem; color:#8795aa; font-size:.57rem; text-align:right; }
+    .recovery-link { padding:0; border:0; background:transparent; color:#176fd3; font:inherit; font-size:.62rem; cursor:pointer; }
+    .recovery-link:hover { text-decoration:underline; }
     .login-button { min-height:2.75rem; display:flex; align-items:center; justify-content:center; gap:.45rem; margin-top:.25rem; border:0; border-radius:.62rem; background:linear-gradient(100deg,#1767c8,#2379de); color:#fff; font:inherit; font-size:.78rem; font-weight:800; box-shadow:0 7px 16px #216dd233; cursor:pointer; transition:transform .15s,box-shadow .15s; }
     .login-button:hover { transform:translateY(-1px); box-shadow:0 10px 20px #216dd23d; }
     .login-button:disabled { opacity:.65; cursor:wait; transform:none; }
@@ -151,7 +126,7 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
     .login-panel footer { margin-top:auto; padding-top:2rem; color:#a1acbd; font-size:.55rem; }
     .login-panel footer span { padding:0 .25rem; color:#cfdae9; }
     @media(max-width:900px) { .auth-shell { grid-template-columns:minmax(0,1fr) minmax(22rem,.82fr); } .hero-panel { padding:2rem; } .hero-copy h1 { font-size:2.55rem; } .hero-campus { width:83%; height:63%; right:-3rem; } .hero-features { left:2rem; bottom:1.75rem; } .hero-features>div { padding:0 .4rem; } }
-    @media(max-width:700px) { .auth-page { display:block; padding:0; background:#f0f4fc; } .auth-shell { width:100%; min-height:100vh; grid-template-columns:1fr; border:0; border-radius:0; } .hero-panel { min-height:25rem; padding:1.45rem 1.3rem 1.2rem; } .brand-symbol { width:2.9rem; height:2.75rem; } .hero-brand strong { font-size:1.1rem; } .hero-brand small { font-size:.61rem; } .hero-copy { margin-top:2.2rem; } .hero-copy h1 { max-width:25rem; font-size:clamp(2rem,9vw,2.75rem); } .hero-description { max-width:18rem; font-size:.78rem; } .hero-campus { right:-3.8rem; width:88%; height:57%; opacity:.88; } .hero-features { left:1.1rem; right:1.1rem; bottom:1.3rem; grid-template-columns:repeat(4,1fr); } .hero-features>div { min-width:0; padding:0 .25rem; } .hero-features small { font-size:.52rem; } .feature-glyph { width:1.3rem; height:1.3rem; font-size:1rem; } .hero-wave { height:2.8rem; } .login-panel { min-height:31rem; padding:2rem 1.25rem 1.4rem; } .login-card { width:min(100%,27rem); } .login-panel footer { padding-top:1.5rem; } }
+    @media(max-width:700px) { .auth-page { display:block; padding:0; background:#f0f4fc; } .auth-shell { width:100%; min-height:100vh; grid-template-columns:1fr; border:0; border-radius:0; } .hero-panel { min-height:25rem; padding:1.45rem 1.3rem 1.2rem; } .brand-symbol { width:2.9rem; height:2.75rem; } .hero-brand strong { font-size:1.1rem; } .hero-brand small { font-size:.61rem; } .hero-copy { margin-top:2.2rem; } .hero-copy h1 { max-width:25rem; font-size:clamp(2rem,9vw,2.75rem); } .hero-description { max-width:18rem; font-size:.78rem; } .hero-campus { right:-3.8rem; width:88%; height:57%; opacity:.88; } .hero-features { left:1.1rem; right:1.1rem; bottom:1.3rem; grid-template-columns:repeat(4,1fr); } .hero-features>div { min-width:0; padding:0 .25rem; } .hero-features small { font-size:.52rem; } .feature-glyph { width:1.3rem; height:1.3rem; font-size:1rem; }  .login-panel { min-height:31rem; padding:2rem 1.25rem 1.4rem; } .login-card { width:min(100%,27rem); } .login-panel footer { padding-top:1.5rem; } }
     @media(max-width:380px) { .hero-panel { min-height:23rem; } .hero-copy { margin-top:1.7rem; } .hero-campus { height:53%; } .hero-features { bottom:1.1rem; } .hero-features small { font-size:.47rem; } .form-options { flex-direction:column; } .recovery-hint { max-width:none; text-align:left; } }
   `],
 })
@@ -165,6 +140,7 @@ export class PlatformLoginPage implements OnInit {
   busy = false;
   showPassword = false;
   rememberEmail = false;
+  showRecoveryHelp = false;
 
   ngOnInit(): void {
     try {

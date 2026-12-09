@@ -127,7 +127,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
             <aside class="network-card">
               <div class="network-glow"></div><p class="network-kicker">BUILT FOR BETTER LEARNING</p><h3>One platform.<br />Every school.</h3><p>Bring a new school into your connected network.</p>
               <a href="#platform-registration" class="network-action">Start onboarding <span aria-hidden="true">→</span></a>
-              <svg class="campus-art" viewBox="0 0 250 145" fill="none" aria-hidden="true"><path d="M10 136h230" stroke="#C8D8FB" stroke-width="3" stroke-linecap="round"/><path d="M61 130V71h128v59H61Z" fill="#F8FBFF"/><path d="m49 73 76-43 76 43H49Z" fill="#8BB8F7"/><path d="M112 49h26v21h-26z" fill="#F4AA47"/><path d="M71 83h24v21H71zm40 0h28v21h-28zm44 0h22v21h-22zm-84 31h24v16H71zm40 0h28v16h-28zm44 0h22v16h-22z" fill="#C4D9FC"/><path d="M116 105h19v25h-19z" fill="#527FC6"/><path d="M125 20v-9m-8 11 8-7 8 7" stroke="#F4AA47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 129c-1-16 5-27 14-27s15 11 14 27M205 129c-1-16 5-27 14-27s15 11 14 27" stroke="#56A676" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="98" r="13" fill="#6BC18A"/><circle cx="218" cy="98" r="13" fill="#6BC18A"/><path d="M18 123c-8-2-11-7-9-13 7 0 11 4 9 13Zm223 0c8-2 11-7 9-13-7 0-11 4-9 13Z" fill="#87CE9E"/></svg>
+              <img class="campus-art" src="/assets/images/super-admin-school-card-reference.png" alt="" />
             </aside>
           </section>
 
@@ -272,7 +272,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .network-card h3 { margin:0; color:#1b2f62; font-size:1.18rem; font-weight:850; line-height:1.13; letter-spacing:-.04em; }
     .network-card>p:not(.network-kicker) { max-width:13rem; margin:.45rem 0 .8rem; color:#6878a4; font-size:.6rem; line-height:1.5; }
     .network-action { display:inline-flex; align-items:center; gap:.6rem; min-height:1.85rem; padding:0 .62rem; border-radius:.48rem; background:#6859df; color:#fff; text-decoration:none; font-size:.56rem; font-weight:750; box-shadow:0 4px 10px #6154d53a; }
-    .campus-art { position:absolute; right:.15rem; bottom:.1rem; width:100%; max-height:5.3rem; }
+    .campus-art { position:absolute; right:.15rem; bottom:.1rem; width:100%; height:auto; max-height:6rem; object-fit:contain; object-position:right bottom; }
     .management-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(19rem,.75fr); gap:.8rem; align-items:start; }
     .schools-panel,.registration-panel { padding:1rem; }
     .panel-subtitle { display:block; margin-top:.25rem; color:#8a97ac; font-size:.57rem; }
