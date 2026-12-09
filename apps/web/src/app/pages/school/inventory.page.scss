@@ -9,3 +9,14 @@ app-school-inventory-page { display:block; }
 .inventory-directory { margin-top:.9rem; }.inventory-directory>header { margin-bottom:.7rem; }.low-stock-count { color:#9c241b; font-size:.75rem; font-weight:800; }.table-wrap { overflow:auto; }table { width:100%; border-collapse:collapse; font-size:.78rem; }th,td { padding:.6rem .45rem; border-top:1px solid rgba(100,116,139,.12); text-align:left; white-space:nowrap; }th { color:var(--ss-muted); font-size:.68rem; text-transform:uppercase; }td small,.movement-list small { display:block; margin-top:.18rem; color:var(--ss-muted); font-size:.72rem; }.low-stock-row { background:#fff9e9; }.movement-list article { display:grid; grid-template-columns:1fr auto auto minmax(5rem,auto); padding:.6rem 0; border-top:1px solid rgba(100,116,139,.1); font-size:.76rem; }.movement-list time { color:var(--ss-muted); font-size:.7rem; }.movement-list .negative { color:#9c241b; }.inventory-footnote { margin-top:.9rem; font-size:.74rem; }
 @media(max-width:900px) { .movement-form { grid-template-columns:repeat(2,minmax(0,1fr))!important; }.movement-list article { grid-template-columns:1fr auto; } }
 @media(max-width:600px) { .inventory-header { align-items:flex-start; flex-direction:column; }.inventory-stats { grid-template-columns:repeat(2,1fr); }.inventory-forms,.form-row,.movement-form { grid-template-columns:1fr!important; }.wide { grid-column:auto; }.movement-list article { grid-template-columns:1fr auto; } }
+.purchase-line,.receipt-form { display:grid; gap:.55rem; padding:.7rem; border:1px solid rgba(100,116,139,.14); border-radius:.7rem; background:rgba(148,163,184,.045); }
+.purchase-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+.remove-line { justify-self:start; }
+.purchase-order-list { display:grid; gap:.7rem; }
+.purchase-order-card { min-width:0; padding:.9rem; border:1px solid rgba(100,116,139,.15); border-radius:.8rem; }
+.purchase-order-card>header { display:flex; justify-content:space-between; gap:.8rem; }
+.purchase-order-card small { display:block; margin-top:.2rem; color:var(--ss-muted); font-size:.72rem; }
+.order-status { align-self:flex-start; padding:.25rem .5rem; border-radius:999px; color:#785300; background:#fff3d1; font-size:.65rem; font-weight:800; }
+.order-status.complete { color:#176b42; background:#eaf8f0; }.order-status.cancelled { color:#9c241b; background:#fff0ee; }
+.receipt-form { margin-top:.8rem; }.receipt-form h3 { margin:0; font-size:.95rem; font-weight:800; }
+@media(max-width:600px) { .purchase-order-card>header { align-items:flex-start; flex-direction:column; } }

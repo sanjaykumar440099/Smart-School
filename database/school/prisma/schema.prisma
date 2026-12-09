@@ -186,6 +186,13 @@ enum InventoryMovementType {
   ADJUSTMENT
 }
 
+enum InventoryPurchaseOrderStatus {
+  ORDERED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
 model SchoolDatabaseMetadata {
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
@@ -979,6 +986,7 @@ model InventoryItem {
   updatedAt    DateTime          @updatedAt @db.Timestamptz(6)
   stocks       InventoryStock[]
   movements    InventoryMovement[]
+  purchaseOrderLines InventoryPurchaseOrderLine[]
 
   @@index([isActive, category, name])
 }
@@ -993,6 +1001,7 @@ model InventoryLocation {
   updatedAt DateTime          @updatedAt @db.Timestamptz(6)
   stocks    InventoryStock[]
   movements InventoryMovement[]
+  purchaseOrders InventoryPurchaseOrder[]
 
   @@index([isActive, name])
 }
@@ -1024,4 +1033,58 @@ model InventoryMovement {
   @@index([itemId, createdAt])
   @@index([locationId, createdAt])
   @@index([movementType, createdAt])
+}
+
+model InventorySupplier {
+  id          String                  @id @default(uuid()) @db.Uuid
+  code        String                  @unique @db.VarChar(32)
+  name        String                  @db.VarChar(160)
+  contactName String?                 @db.VarChar(120)
+  email       String?                 @db.VarChar(254)
+  phone       String?                 @db.VarChar(40)
+  address     String?                 @db.VarChar(500)
+  isActive    Boolean                 @default(true)
+  createdBy   String                  @db.Uuid
+  createdAt   DateTime                @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime                @updatedAt @db.Timestamptz(6)
+  orders      InventoryPurchaseOrder[]
+
+  @@index([isActive, name])
+}
+
+model InventoryPurchaseOrder {
+  id          String                       @id @default(uuid()) @db.Uuid
+  orderNumber String                       @unique @db.VarChar(40)
+  supplierId  String                       @db.Uuid
+  locationId  String                       @db.Uuid
+  status      InventoryPurchaseOrderStatus @default(ORDERED)
+  expectedAt  DateTime?                    @db.Date
+  notes       String?                      @db.VarChar(500)
+  createdBy   String                       @db.Uuid
+  orderedAt   DateTime                     @default(now()) @db.Timestamptz(6)
+  receivedAt  DateTime?                    @db.Timestamptz(6)
+  cancelledAt DateTime?                    @db.Timestamptz(6)
+  createdAt   DateTime                     @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime                     @updatedAt @db.Timestamptz(6)
+  supplier    InventorySupplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  location    InventoryLocation            @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  lines       InventoryPurchaseOrderLine[]
+
+  @@index([status, orderedAt])
+  @@index([supplierId, orderedAt])
+  @@index([locationId, status])
+}
+
+model InventoryPurchaseOrderLine {
+  id               String                 @id @default(uuid()) @db.Uuid
+  purchaseOrderId  String                 @db.Uuid
+  itemId           String                 @db.Uuid
+  orderedQuantity  Int
+  receivedQuantity Int                    @default(0)
+  unitCost         Decimal?               @db.Decimal(12, 2)
+  purchaseOrder    InventoryPurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  item             InventoryItem          @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@unique([purchaseOrderId, itemId])
+  @@index([itemId, purchaseOrderId])
 }
