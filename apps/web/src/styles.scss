@@ -88,12 +88,6 @@ body:has(.platform-layout) ion-router-outlet {
   overflow: visible;
 }
 
-body.app-document-scroll .platform-layout,
-body:has(.platform-layout) .platform-layout {
-  height: auto !important;
-  overflow: visible !important;
-}
-
 body.app-document-scroll .ion-page,
 body:has(.platform-layout) .ion-page {
   position: relative !important;

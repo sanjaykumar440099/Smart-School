@@ -1,6 +1,6 @@
 import { DatePipe, DOCUMENT } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom, TimeoutError, timeout } from 'rxjs';
@@ -175,7 +175,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
   `,
   styles: [`
     :host { display:block; min-height:100vh; color:#122449; font-family:Poppins,system-ui,sans-serif; letter-spacing:.018em; }
-    .platform-layout { --rail-width:204px; min-height:100vh; height:100vh; height:100dvh; overflow-x:hidden; overflow-y:auto; overscroll-behavior-y:contain; background:#f2f5fc; }
+    .platform-layout { --rail-width:204px; min-height:0; height:100vh; height:100dvh; overflow-x:hidden; overflow-y:auto; overscroll-behavior-y:contain; background:#f2f5fc; }
     .platform-layout.sidebar-collapsed { --rail-width:72px; }
     .platform-sidebar { position:sticky; top:0; z-index:4; width:var(--rail-width); flex:0 0 var(--rail-width); height:100vh; display:flex; flex-direction:column; overflow:hidden; padding:1rem .7rem .75rem; background:linear-gradient(165deg,#0e2043 0%,#102b5b 65%,#173c79 100%); color:#eaf1ff; box-shadow:8px 0 30px #142d561a; transition:width .22s ease,flex-basis .22s ease; }
     .sidebar-top { display:flex; align-items:center; justify-content:center; padding:.2rem .15rem 1.1rem; }
@@ -355,6 +355,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
 })
 export class PlatformDashboardPage implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
   private readonly document = inject(DOCUMENT);
@@ -449,9 +450,11 @@ export class PlatformDashboardPage implements OnInit {
         this.http.get<PlatformStats>('/api/v1/platform/dashboard').pipe(timeout({ first: 8_000 })),
       ).then((stats) => {
         this.stats = stats;
+        this.changeDetector.markForCheck();
       }).catch((error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 401) sessionInvalid = true;
         else requestErrors.push(this.describeLoadError(error));
+        this.changeDetector.markForCheck();
       });
 
       const schoolsRequest = firstValueFrom(
@@ -462,9 +465,11 @@ export class PlatformDashboardPage implements OnInit {
           .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
           .slice(0, 4);
         this.schoolGrowth = this.buildSchoolGrowth(schoolList.items);
+        this.changeDetector.markForCheck();
       }).catch((error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 401) sessionInvalid = true;
         else requestErrors.push(this.describeLoadError(error));
+        this.changeDetector.markForCheck();
       });
 
       await Promise.all([statsRequest, schoolsRequest]);
@@ -474,8 +479,10 @@ export class PlatformDashboardPage implements OnInit {
         return;
       }
       this.error = requestErrors[0] ?? '';
+      this.changeDetector.markForCheck();
     } finally {
       this.loading = false;
+      this.changeDetector.markForCheck();
     }
   }
 
