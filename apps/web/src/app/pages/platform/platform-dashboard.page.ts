@@ -37,11 +37,24 @@ interface RegistrationResult {
   selector: 'app-platform-dashboard-page',
   imports: [FormsModule, RouterLink],
   template: `
-    <main class="platform-shell">
-      <header class="platform-header">
-        <div><p class="eyebrow">Smart School platform</p><h1>Super Admin</h1></div>
-        <div class="header-actions"><a class="btn btn-outline-primary" routerLink="/platform/billing">Plans &amp; revenue</a><button class="btn btn-outline-secondary" (click)="logout()">Sign out</button></div>
-      </header>
+    <main class="platform-layout">
+      <aside class="platform-sidebar">
+        <a class="platform-brand" routerLink="/platform/dashboard"><span class="platform-mark" aria-hidden="true">S</span><span><strong>Smart School</strong><small>Platform Console</small></span></a>
+        <p class="nav-heading">PLATFORM</p>
+        <nav aria-label="Platform navigation">
+          <a href="#platform-top" class="selected"><span aria-hidden="true">⌂</span> Dashboard</a>
+          <a href="#platform-schools"><span aria-hidden="true">▦</span> Schools</a>
+          <a routerLink="/platform/billing"><span aria-hidden="true">₹</span> Plans &amp; revenue</a>
+        </nav>
+        <button class="sidebar-signout" (click)="logout()"><span aria-hidden="true">↪</span> Sign out</button>
+      </aside>
+
+      <section class="platform-main">
+        <header class="platform-header" id="platform-top">
+          <div><p class="eyebrow">Smart School platform</p><h1>Super Admin Dashboard</h1><small>Manage schools and platform activity</small></div>
+          <div class="admin-identity"><span>SA</span><strong>Super Admin</strong></div>
+        </header>
+        <div class="platform-content">
 
       @if (error) { <p class="alert alert-danger" role="alert">{{ error }}</p> }
       @if (stats) {
@@ -54,7 +67,7 @@ interface RegistrationResult {
       }
 
       <section class="content-grid">
-        <article class="panel schools-panel">
+        <article class="panel schools-panel" id="platform-schools">
           <div class="panel-heading"><div><p class="eyebrow">Platform administration</p><h2>Schools</h2></div><button class="btn btn-sm btn-outline-primary" (click)="load()">Refresh</button></div>
           @if (!schools.length) { <p class="muted">No schools have been registered yet.</p> }
           @for (school of schools; track school.id) {
@@ -93,22 +106,40 @@ interface RegistrationResult {
           }
         </article>
       </section>
+        </div>
+      </section>
     </main>
   `,
   styles: [`
-    .platform-shell { min-height:100%; padding:clamp(1rem,4vw,3rem); background:var(--ss-background); color:var(--ss-ink); }
+    .platform-layout { min-height:100vh; display:grid; grid-template-columns:238px minmax(0,1fr); background:#f4f6fb; color:#142344; }
+    .platform-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; padding:1.1rem .85rem .8rem; background:#082e66; color:#edf4ff; }
+    .platform-brand { display:flex; align-items:center; gap:.65rem; min-height:3.2rem; padding:.2rem .3rem 1.25rem; color:#fff; text-decoration:none; }
+    .platform-mark { width:2.5rem; height:2.5rem; display:grid; place-items:center; border-radius:.75rem; background:#d9e8ff; color:#144484; font-size:1.2rem; font-weight:850; }
+    .platform-brand strong,.platform-brand small { display:block; }
+    .platform-brand strong { font-size:.88rem; font-weight:750; }
+    .platform-brand small { margin-top:.15rem; color:#9db9e2; font-size:.66rem; }
+    .nav-heading { margin:.35rem .65rem .55rem; color:#89aad9; font-size:.62rem; font-weight:800; letter-spacing:.14em; }
+    .platform-sidebar nav { display:grid; gap:.25rem; }
+    .platform-sidebar nav a { min-height:2.45rem; display:flex; align-items:center; gap:.7rem; padding:0 .7rem; border-radius:.55rem; color:#c4d6f1; text-decoration:none; font-size:.76rem; }
+    .platform-sidebar nav a>span { width:1.15rem; color:#b4cef1; text-align:center; font-size:.95rem; }
+    .platform-sidebar nav a:hover,.platform-sidebar nav a.selected { background:#1c68c8; color:#fff; font-weight:750; }
+    .sidebar-signout { min-height:2.7rem; display:flex; align-items:center; gap:.7rem; margin-top:auto; padding:.5rem .65rem .1rem; border:0; border-top:1px solid #285084; background:transparent; color:#e8f2ff; text-align:left; font:inherit; font-size:.76rem; cursor:pointer; }
+    .platform-main { min-width:0; }
     .platform-header,.panel-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
-    .header-actions { display:flex; gap:.5rem; }
-    .platform-header { max-width:78rem; margin:0 auto 1.5rem; }
+    .platform-header { min-height:4.7rem; padding:.75rem clamp(1.2rem,3vw,2.8rem); border-bottom:1px solid #e7ebf3; background:#fff; }
+    .platform-header small { display:block; margin-top:.2rem; color:#7887a0; font-size:.66rem; }
+    .admin-identity { display:flex; align-items:center; gap:.5rem; color:#203654; font-size:.72rem; }
+    .admin-identity span { width:2rem; height:2rem; display:grid; place-items:center; border-radius:50%; background:#163d78; color:#fff; font-size:.68rem; font-weight:800; }
+    .platform-content { width:min(100%,1500px); margin:auto; padding:clamp(1.1rem,2.6vw,2.3rem); }
     h1,h2 { margin:0; font-weight:800; }
-    h1 { font-size:clamp(1.5rem,3vw,2.2rem); } h2 { font-size:1.3rem; }
-    .eyebrow { margin:0 0 .4rem; color:var(--ss-secondary); font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
-    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); gap:.85rem; max-width:78rem; margin:0 auto 1rem; }
-    .stats-grid article,.panel { border:1px solid rgba(100,116,139,.15); border-radius:1rem; background:var(--ss-header); box-shadow:0 .8rem 2.4rem rgba(15,23,42,.05); }
-    .stats-grid article { padding:1rem 1.15rem; display:grid; gap:.65rem; }
-    .stats-grid span,.muted { color:var(--ss-muted); font-size:.84rem; }
-    .stats-grid strong { font-size:1.5rem; }
-    .content-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(20rem,.9fr); gap:1rem; max-width:78rem; margin:auto; align-items:start; }
+    h1 { font-size:1.1rem; } h2 { font-size:1.15rem; }
+    .eyebrow { margin:0 0 .25rem; color:#2768bd; font-size:.64rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; margin:0 0 1rem; }
+    .stats-grid article,.panel { border:1px solid #e4e9f2; border-radius:.85rem; background:#fff; box-shadow:0 .6rem 1.8rem rgba(19,43,84,.05); }
+    .stats-grid article { min-height:5.5rem; padding:1rem; display:grid; align-content:center; gap:.45rem; }
+    .stats-grid span,.muted { color:#75839a; font-size:.72rem; }
+    .stats-grid strong { color:#142c50; font-size:1.45rem; }
+    .content-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(20rem,.9fr); gap:1rem; align-items:start; }
     .panel { padding:clamp(1rem,2.5vw,1.5rem); }
     .school-row { display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding:1rem 0; border-bottom:1px solid rgba(100,116,139,.12); }
     .school-row div { display:grid; gap:.3rem; } .school-row span { color:var(--ss-muted); font-size:.82rem; }
@@ -118,11 +149,12 @@ interface RegistrationResult {
     label { display:grid; gap:.35rem; font-size:.8rem; font-weight:650; }
     .form-control { min-width:0; padding:.65rem .7rem; }
     .form-row { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
-    .btn-primary { background:var(--ss-primary); border-color:var(--ss-primary); }
+    .btn-primary { background:#1464c5; border-color:#1464c5; }
     .result-card { display:grid; gap:.55rem; margin-top:1rem; padding:1rem; border-radius:.8rem; background:color-mix(in srgb,var(--ss-secondary) 9%,var(--ss-header)); font-size:.85rem; }
     .result-card code { overflow-wrap:anywhere; color:var(--ss-ink); }
-    @media(max-width:800px) { .content-grid { grid-template-columns:1fr; } }
-    @media(max-width:480px) { .form-row { grid-template-columns:1fr; } }
+    @media(max-width:1000px) { .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .content-grid { grid-template-columns:1fr; } }
+    @media(max-width:850px) { .platform-layout { grid-template-columns:1fr; } .platform-sidebar { position:static; height:auto; padding:.7rem .85rem; } .platform-brand { min-height:2.6rem; padding:0 .2rem .65rem; } .platform-mark { width:2rem; height:2rem; } .nav-heading { display:none; } .platform-sidebar nav { display:flex; gap:.25rem; overflow-x:auto; } .platform-sidebar nav a { min-height:2.2rem; flex:0 0 auto; white-space:nowrap; } .sidebar-signout { position:absolute; top:.78rem; right:.8rem; min-height:2rem; margin:0; padding:.25rem .45rem; border:1px solid #285084; border-radius:.5rem; } }
+    @media(max-width:560px) { .platform-content { padding:1rem .8rem; } .stats-grid { gap:.55rem; } .stats-grid article { padding:.75rem; } .stats-grid span { font-size:.65rem; } .stats-grid strong { font-size:1.2rem; } .form-row { grid-template-columns:1fr; } }
   `],
 })
 export class PlatformDashboardPage implements OnInit {
