@@ -71,6 +71,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/school/transport.page').then((page) => page.SchoolTransportPage),
   },
   {
+    path: 'school/library',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'school' },
+    loadComponent: () => import('./pages/school/library.page').then((page) => page.SchoolLibraryPage),
+  },
+  {
     path: 'platform/dashboard',
     canActivate: [sessionGuard],
     data: { sessionKind: 'platform' },

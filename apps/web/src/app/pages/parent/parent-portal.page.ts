@@ -102,6 +102,13 @@ interface ParentTransportAllocation {
   dropoffStop: { name: string; scheduledTime: string; address: string | null };
 }
 
+interface ParentLibraryLoan {
+  id: string;
+  dueDate: string;
+  student: { id: string };
+  copy: { accessionNumber: string; book: { title: string; author: string; category: string | null } };
+}
+
 @Component({
   selector: 'app-parent-portal-page',
   imports: [CurrencyPipe, DatePipe, FormsModule],
@@ -187,6 +194,15 @@ interface ParentTransportAllocation {
               </section>
             }
 
+            @if (libraryAvailable) {
+              <section class="portal-card family-library-card">
+                <div class="card-heading"><div><p class="eyebrow">SCHOOL LIBRARY</p><h3>Borrowed books</h3></div><span>{{ libraryLoansFor(child.student.id).length }} active</span></div>
+                @if (!libraryLoansFor(child.student.id).length) { <p class="empty-copy">This child has no books checked out.</p> }
+                <div class="family-library-list">@for (loan of libraryLoansFor(child.student.id); track loan.id) { <article><div><strong>{{ loan.copy.book.title }}</strong><small>{{ loan.copy.book.author }} · Copy {{ loan.copy.accessionNumber }}</small></div><div [class.overdue]="isLibraryLoanOverdue(loan)"><span>{{ isLibraryLoanOverdue(loan) ? 'Overdue' : 'Due' }}</span><strong>{{ loan.dueDate | date:'d MMM y':'UTC' }}</strong></div></article> }</div>
+                <p class="portal-note">Contact the school library to renew or return a book.</p>
+              </section>
+            }
+
             <section class="stats-grid" aria-label="Student summary">
               <article><span>Attendance records · 30 days</span><strong>{{ attendanceCount(child) }}</strong><small>{{ child.attendance.summary['PRESENT'] || 0 }} present · {{ child.attendance.summary['ABSENT'] || 0 }} absent</small></article>
               <article><span>Outstanding fees</span><strong>{{ child.fees.outstanding | currency:'INR':'symbol':'1.0-2' }}</strong><small>{{ child.fees.invoices.length }} recent invoice{{ child.fees.invoices.length === 1 ? '' : 's' }}</small></article>
@@ -263,6 +279,8 @@ export class ParentPortalPage implements OnInit {
   communication: FamilyCommunicationData | null = null;
   transportByStudent: Record<string, ParentTransportAllocation> = {};
   transportAvailable = false;
+  libraryByStudent: Record<string, ParentLibraryLoan[]> = {};
+  libraryAvailable = false;
   selectedStudentId = '';
   selectedThreadId = '';
   familyThreadMessages: FamilyThreadMessage[] = [];
@@ -304,6 +322,7 @@ export class ParentPortalPage implements OnInit {
       this.family = family;
       this.communication = communication;
       await this.loadTransport();
+      await this.loadLibrary();
       if (!this.children.some(({ student }) => student.id === this.selectedStudentId)) this.selectedStudentId = this.children[0]?.student.id ?? '';
       if (!communication.threads.some(({ id }) => id === this.selectedThreadId)) this.selectedThreadId = communication.threads[0]?.id ?? '';
       if (this.selectedThreadId) await this.loadFamilyThreadMessages(this.selectedThreadId);
@@ -318,6 +337,14 @@ export class ParentPortalPage implements OnInit {
     return this.transportByStudent[studentId];
   }
 
+  libraryLoansFor(studentId: string): ParentLibraryLoan[] {
+    return this.libraryByStudent[studentId] ?? [];
+  }
+
+  isLibraryLoanOverdue(loan: ParentLibraryLoan): boolean {
+    return loan.dueDate.slice(0, 10) < this.today;
+  }
+
   private async loadTransport(): Promise<void> {
     try {
       const response = await firstValueFrom(this.http.get<{ items: ParentTransportAllocation[] }>('/api/v1/school/transport/portal'));
@@ -326,6 +353,20 @@ export class ParentPortalPage implements OnInit {
     } catch {
       this.transportAvailable = false;
       this.transportByStudent = {};
+    }
+  }
+
+  private async loadLibrary(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.http.get<{ items: ParentLibraryLoan[] }>('/api/v1/school/library/portal'));
+      this.libraryAvailable = true;
+      this.libraryByStudent = response.items.reduce<Record<string, ParentLibraryLoan[]>>((items, loan) => {
+        (items[loan.student.id] ??= []).push(loan);
+        return items;
+      }, {});
+    } catch {
+      this.libraryAvailable = false;
+      this.libraryByStudent = {};
     }
   }
 

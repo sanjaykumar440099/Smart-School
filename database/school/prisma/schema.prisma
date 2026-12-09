@@ -173,6 +173,13 @@ enum StudentTransportAllocationStatus {
   ENDED
 }
 
+enum LibraryCopyStatus {
+  AVAILABLE
+  LOANED
+  LOST
+  REPAIR
+}
+
 model SchoolDatabaseMetadata {
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
@@ -275,6 +282,7 @@ model Student {
   learningSubmissions LearningSubmission[]
   leaveRequests      StudentLeaveRequest[]
   transportAllocations StudentTransportAllocation[]
+  libraryLoans      LibraryLoan[]
 
   @@index([lastName, firstName])
   @@index([status, admittedAt])
@@ -904,4 +912,50 @@ model StudentTransportAllocation {
   @@unique([studentId, academicYearId])
   @@index([routeId, academicYearId, status])
   @@index([studentId, status])
+}
+
+model LibraryBook {
+  id        String        @id @default(uuid()) @db.Uuid
+  title     String        @db.VarChar(200)
+  author    String        @db.VarChar(120)
+  publisher String?       @db.VarChar(120)
+  isbn      String?       @unique @db.VarChar(20)
+  category  String?       @db.VarChar(80)
+  createdBy String        @db.Uuid
+  createdAt DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(6)
+  copies    LibraryCopy[]
+
+  @@index([title, author])
+  @@index([category, title])
+}
+
+model LibraryCopy {
+  id              String           @id @default(uuid()) @db.Uuid
+  bookId          String           @db.Uuid
+  accessionNumber String           @unique @db.VarChar(40)
+  status          LibraryCopyStatus @default(AVAILABLE)
+  createdAt       DateTime         @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime         @updatedAt @db.Timestamptz(6)
+  book            LibraryBook      @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  loans           LibraryLoan[]
+
+  @@index([bookId, status])
+}
+
+model LibraryLoan {
+  id          String       @id @default(uuid()) @db.Uuid
+  copyId      String       @db.Uuid
+  studentId   String       @db.Uuid
+  dueDate     DateTime     @db.Date
+  checkedOutAt DateTime    @default(now()) @db.Timestamptz(6)
+  returnedAt  DateTime?    @db.Timestamptz(6)
+  issuedBy    String       @db.Uuid
+  returnedBy  String?      @db.Uuid
+  copy        LibraryCopy  @relation(fields: [copyId], references: [id], onDelete: Restrict)
+  student     Student      @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@index([studentId, returnedAt, dueDate])
+  @@index([copyId, returnedAt])
+  @@index([returnedAt, dueDate])
 }

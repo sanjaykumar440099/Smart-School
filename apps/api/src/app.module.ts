@@ -19,6 +19,7 @@ import { LearningModule } from './learning/learning.module.js';
 import { ParentPortalModule } from './parent-portal/parent-portal.module.js';
 import { CommunicationsModule } from './communications/communications.module.js';
 import { TransportModule } from './transport/transport.module.js';
+import { LibraryModule } from './library/library.module.js';
 
 @Module({
   controllers: [HealthController],
@@ -55,6 +56,7 @@ import { TransportModule } from './transport/transport.module.js';
     ParentPortalModule,
     CommunicationsModule,
     TransportModule,
+    LibraryModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

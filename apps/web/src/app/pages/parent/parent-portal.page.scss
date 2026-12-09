@@ -121,5 +121,11 @@ app-parent-portal-page {
     .transport-details a { color:var(--ss-primary); text-decoration:none; }
     @media (max-width:760px) { .transport-details { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:420px) { .transport-details { grid-template-columns:1fr; } }
+    .family-library-card { margin-top:1rem; }
+    .family-library-list { display:grid; }
+    .family-library-list article { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.65rem 0; border-top:1px solid rgba(100,116,139,.1); }
+    .family-library-list small,.family-library-list article>div:last-child span { display:block; margin-top:.2rem; color:var(--ss-muted); font-size:.73rem; }
+    .family-library-list article>div:last-child { text-align:right; }
+    .family-library-list article>div:last-child.overdue strong { color:#9c241b; }
     @media (max-width:760px) { .communications-grid { grid-template-columns:1fr; } .communications-title { align-items:flex-start; flex-direction:column; } }
 }
