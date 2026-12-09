@@ -94,6 +94,14 @@ interface FamilyThreadMessage {
   isMine: boolean;
 }
 
+interface ParentTransportAllocation {
+  student: { id: string };
+  academicYear: { name: string };
+  route: { code: string; name: string; vehicle: { registrationNumber: string; vehicleType: string }; driver: { firstName: string; lastName: string; phone: string }; };
+  pickupStop: { name: string; scheduledTime: string; address: string | null };
+  dropoffStop: { name: string; scheduledTime: string; address: string | null };
+}
+
 @Component({
   selector: 'app-parent-portal-page',
   imports: [CurrencyPipe, DatePipe, FormsModule],
@@ -169,6 +177,16 @@ interface FamilyThreadMessage {
               <span class="status-chip">{{ child.student.status }}</span>
             </section>
 
+            @if (transportAvailable) {
+              <section class="portal-card transport-card">
+                <div class="card-heading"><div><p class="eyebrow">SCHOOL TRANSPORT</p><h3>Route and pickup details</h3></div>@if (transportFor(child.student.id); as transport) { <span>{{ transport.academicYear.name }}</span> }</div>
+                @if (transportFor(child.student.id); as transport) {
+                  <div class="transport-details"><div><strong>{{ transport.route.code }} · {{ transport.route.name }}</strong><small>{{ transport.route.vehicle.vehicleType }} · {{ transport.route.vehicle.registrationNumber }}</small></div><div><span>Pickup</span><strong>{{ transport.pickupStop.name }} · {{ transport.pickupStop.scheduledTime }}</strong>@if (transport.pickupStop.address) { <small>{{ transport.pickupStop.address }}</small> }</div><div><span>Drop-off</span><strong>{{ transport.dropoffStop.name }} · {{ transport.dropoffStop.scheduledTime }}</strong>@if (transport.dropoffStop.address) { <small>{{ transport.dropoffStop.address }}</small> }</div><div><span>Driver</span><strong>{{ transport.route.driver.firstName }} {{ transport.route.driver.lastName }}</strong><a [href]="'tel:' + transport.route.driver.phone">{{ transport.route.driver.phone }}</a></div></div>
+                } @else { <p class="empty-copy">No current transport allocation is assigned for this child.</p> }
+                <p class="portal-note">Times follow the school’s published route schedule. Contact the school office to report a change.</p>
+              </section>
+            }
+
             <section class="stats-grid" aria-label="Student summary">
               <article><span>Attendance records · 30 days</span><strong>{{ attendanceCount(child) }}</strong><small>{{ child.attendance.summary['PRESENT'] || 0 }} present · {{ child.attendance.summary['ABSENT'] || 0 }} absent</small></article>
               <article><span>Outstanding fees</span><strong>{{ child.fees.outstanding | currency:'INR':'symbol':'1.0-2' }}</strong><small>{{ child.fees.invoices.length }} recent invoice{{ child.fees.invoices.length === 1 ? '' : 's' }}</small></article>
@@ -243,6 +261,8 @@ export class ParentPortalPage implements OnInit {
   private readonly router = inject(Router);
   family: FamilyPortalData | null = null;
   communication: FamilyCommunicationData | null = null;
+  transportByStudent: Record<string, ParentTransportAllocation> = {};
+  transportAvailable = false;
   selectedStudentId = '';
   selectedThreadId = '';
   familyThreadMessages: FamilyThreadMessage[] = [];
@@ -283,6 +303,7 @@ export class ParentPortalPage implements OnInit {
       ]);
       this.family = family;
       this.communication = communication;
+      await this.loadTransport();
       if (!this.children.some(({ student }) => student.id === this.selectedStudentId)) this.selectedStudentId = this.children[0]?.student.id ?? '';
       if (!communication.threads.some(({ id }) => id === this.selectedThreadId)) this.selectedThreadId = communication.threads[0]?.id ?? '';
       if (this.selectedThreadId) await this.loadFamilyThreadMessages(this.selectedThreadId);
@@ -290,6 +311,21 @@ export class ParentPortalPage implements OnInit {
       this.error = this.apiMessage(error) ?? 'Family records could not be loaded. Refresh the page or contact the school office.';
     } finally {
       this.loading = false;
+    }
+  }
+
+  transportFor(studentId: string): ParentTransportAllocation | undefined {
+    return this.transportByStudent[studentId];
+  }
+
+  private async loadTransport(): Promise<void> {
+    try {
+      const response = await firstValueFrom(this.http.get<{ items: ParentTransportAllocation[] }>('/api/v1/school/transport/portal'));
+      this.transportAvailable = true;
+      this.transportByStudent = Object.fromEntries(response.items.map((item) => [item.student.id, item]));
+    } catch {
+      this.transportAvailable = false;
+      this.transportByStudent = {};
     }
   }
 

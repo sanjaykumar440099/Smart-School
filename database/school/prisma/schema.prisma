@@ -146,6 +146,33 @@ enum CommunicationThreadStatus {
   CLOSED
 }
 
+enum TransportVehicleType {
+  BUS
+  VAN
+  OTHER
+}
+
+enum TransportVehicleStatus {
+  ACTIVE
+  MAINTENANCE
+  RETIRED
+}
+
+enum TransportDriverStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum TransportRouteStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum StudentTransportAllocationStatus {
+  ACTIVE
+  ENDED
+}
+
 model SchoolDatabaseMetadata {
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
@@ -193,6 +220,7 @@ model AcademicYear {
   examinations     Examination[]
   learningTasks    LearningTask[]
   learningMaterials LearningMaterial[]
+  transportAllocations StudentTransportAllocation[]
 
   @@index([isCurrent, startDate])
 }
@@ -246,6 +274,7 @@ model Student {
   feeInvoices     FeeInvoice[]
   learningSubmissions LearningSubmission[]
   leaveRequests      StudentLeaveRequest[]
+  transportAllocations StudentTransportAllocation[]
 
   @@index([lastName, firstName])
   @@index([status, admittedAt])
@@ -786,4 +815,93 @@ model SchoolNotification {
 
   @@unique([userId, dedupeKey])
   @@index([userId, readAt, createdAt])
+}
+
+model TransportVehicle {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  registrationNumber String                 @unique @db.VarChar(24)
+  vehicleType        TransportVehicleType
+  make               String?                @db.VarChar(80)
+  model              String?                @db.VarChar(80)
+  capacity            Int
+  status             TransportVehicleStatus @default(ACTIVE)
+  createdAt          DateTime               @default(now()) @db.Timestamptz(6)
+  updatedAt          DateTime               @updatedAt @db.Timestamptz(6)
+  route              TransportRoute?
+
+  @@index([status, vehicleType])
+}
+
+model TransportDriver {
+  id               String                @id @default(uuid()) @db.Uuid
+  employeeNumber   String                @unique @db.VarChar(40)
+  firstName        String                @db.VarChar(80)
+  lastName         String                @db.VarChar(80)
+  phone            String                @unique @db.VarChar(24)
+  licenseNumber    String                @unique @db.VarChar(64)
+  licenseExpiresOn DateTime              @db.Date
+  status           TransportDriverStatus @default(ACTIVE)
+  createdAt        DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime              @updatedAt @db.Timestamptz(6)
+  route            TransportRoute?
+
+  @@index([status, lastName, firstName])
+  @@index([licenseExpiresOn, status])
+}
+
+model TransportRoute {
+  id          String              @id @default(uuid()) @db.Uuid
+  code        String              @unique @db.VarChar(32)
+  name        String              @db.VarChar(120)
+  description String?             @db.VarChar(1000)
+  vehicleId   String              @unique @db.Uuid
+  driverId    String              @unique @db.Uuid
+  status      TransportRouteStatus @default(ACTIVE)
+  createdBy   String              @db.Uuid
+  createdAt   DateTime            @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(6)
+  vehicle     TransportVehicle   @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  driver      TransportDriver    @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  stops       TransportStop[]
+  allocations StudentTransportAllocation[]
+
+  @@index([status, name])
+}
+
+model TransportStop {
+  id                String                     @id @default(uuid()) @db.Uuid
+  routeId           String                     @db.Uuid
+  name              String                     @db.VarChar(120)
+  sequence          Int
+  scheduledTime     String                     @db.VarChar(5)
+  address           String?                    @db.VarChar(500)
+  route             TransportRoute             @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  pickupAllocations StudentTransportAllocation[] @relation("TransportPickupStop")
+  dropoffAllocations StudentTransportAllocation[] @relation("TransportDropoffStop")
+
+  @@unique([routeId, sequence])
+}
+
+model StudentTransportAllocation {
+  id            String                           @id @default(uuid()) @db.Uuid
+  studentId     String                           @db.Uuid
+  academicYearId String                           @db.Uuid
+  routeId       String                           @db.Uuid
+  pickupStopId  String                           @db.Uuid
+  dropoffStopId String                           @db.Uuid
+  status        StudentTransportAllocationStatus @default(ACTIVE)
+  startDate     DateTime                         @db.Date
+  endDate       DateTime?                        @db.Date
+  createdBy     String                           @db.Uuid
+  createdAt     DateTime                         @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime                         @updatedAt @db.Timestamptz(6)
+  student       Student                          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  academicYear  AcademicYear                    @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  route         TransportRoute                   @relation(fields: [routeId], references: [id], onDelete: Restrict)
+  pickupStop    TransportStop                    @relation("TransportPickupStop", fields: [pickupStopId], references: [id], onDelete: Restrict)
+  dropoffStop   TransportStop                    @relation("TransportDropoffStop", fields: [dropoffStopId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, academicYearId])
+  @@index([routeId, academicYearId, status])
+  @@index([studentId, status])
 }

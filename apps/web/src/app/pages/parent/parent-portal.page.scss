@@ -114,5 +114,12 @@ app-parent-portal-page {
     .family-notification button strong { font-size:.76rem; }
     .family-notification>span { color:var(--ss-primary); font-size:.6rem; }
     .text-button { border:0; padding:.3rem; background:transparent; color:var(--ss-primary); font-size:.75rem; font-weight:750; }
+    .transport-card { margin-top:1rem; }
+    .transport-details { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; }
+    .transport-details>div { display:grid; align-content:start; gap:.25rem; padding:.75rem; border-radius:.7rem; background:color-mix(in srgb,var(--ss-background) 70%,white); }
+    .transport-details span,.transport-details small,.transport-details a { color:var(--ss-muted); font-size:.76rem; }
+    .transport-details a { color:var(--ss-primary); text-decoration:none; }
+    @media (max-width:760px) { .transport-details { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:420px) { .transport-details { grid-template-columns:1fr; } }
     @media (max-width:760px) { .communications-grid { grid-template-columns:1fr; } .communications-title { align-items:flex-start; flex-direction:column; } }
 }

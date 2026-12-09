@@ -80,6 +80,7 @@ interface SchoolBrandingData {
 
       @if (school) {
         <section class="summary-grid" aria-label="School overview">
+          @if (canManageTransport) { <a class="summary-card students-link" routerLink="/school/transport"><span>Student transport</span><strong>Manage routes and allocations</strong></a> }
           <article class="summary-card"><span>Account status</span><strong>{{ school.status }}</strong></article>
           <article class="summary-card"><span>Your role</span><strong>{{ role }}</strong></article>
           <article class="summary-card"><span>Enabled modules</span><strong>{{ enabledModules.length }}</strong></article>
@@ -241,6 +242,7 @@ export class SchoolDashboardPage implements OnInit {
   members: SchoolMemberRow[] = [];
   canManagePortal = false;
   canManageCommunications = false;
+  canManageTransport = false;
   portalGuardians: PortalGuardian[] = [];
   portalLeaveRequests: PortalLeaveRequest[] = [];
   portalLinkForm = { guardianId: '', parentUserId: '' };
@@ -269,6 +271,7 @@ export class SchoolDashboardPage implements OnInit {
       if (this.canManageMembers) await this.loadMembers();
       this.canManagePortal = dashboard.permissions.includes('school:portal:manage') && dashboard.enabledModules.includes('portal');
       this.canManageCommunications = dashboard.permissions.includes('school:communications:manage') && dashboard.enabledModules.includes('communications');
+      this.canManageTransport = dashboard.permissions.includes('school:transport:manage') && dashboard.enabledModules.includes('transport');
       if (this.canManagePortal) await Promise.all([this.loadPortalGuardians(), this.loadPortalLeaveRequests()]);
       this.preview();
     } catch {

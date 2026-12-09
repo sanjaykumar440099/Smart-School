@@ -16,6 +16,7 @@ const MODULES = [
   { code: 'learning', displayName: 'Homework and learning' },
   { code: 'portal', displayName: 'Parent and student portal' },
   { code: 'communications', displayName: 'School communications' },
+  { code: 'transport', displayName: 'Student transport' },
 ];
 const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:dashboard:read', description: 'View the school dashboard and overview.' },
@@ -44,8 +45,10 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:communications:read', description: 'View school announcements, calendar events, messages, and notifications.' },
   { code: 'school:communications:message', description: 'Start or reply to parent-school message threads.' },
   { code: 'school:communications:manage', description: 'Publish announcements, manage calendar events, and respond to parent messages.' },
+  { code: 'school:transport:read', description: 'View school transport routes and linked student transport details.' },
+  { code: 'school:transport:manage', description: 'Manage transport vehicles, drivers, routes, stops, and student allocations.' },
 ];
-const PARENT_PORTAL_PERMISSION_CODES = ['school:portal:read', 'school:communications:read', 'school:communications:message'];
+const PARENT_PORTAL_PERMISSION_CODES = ['school:portal:read', 'school:communications:read', 'school:communications:message', 'school:transport:read'];
 const SCHOOL_FINANCE_PERMISSION_CODES = [
   'school:dashboard:read',
   'school:fees:read',
