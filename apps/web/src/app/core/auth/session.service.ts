@@ -1,6 +1,6 @@
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 
 export type SessionKind = 'platform' | 'school';
 
@@ -31,19 +31,19 @@ export class SessionService {
 
   async loginPlatform(email: string, password: string): Promise<void> {
     const tokens = await firstValueFrom(
-      this.http.post<TokenPair>('/api/v1/auth/platform/login', { email, password }),
+      this.http.post<TokenPair>('/api/v1/auth/platform/login', { email, password }).pipe(timeout({ first: 15_000 })),
     );
     this.current.set({ ...tokens, kind: 'platform', expiresAt: Date.now() + tokens.expiresIn * 1000 });
   }
 
   async loginSchool(email: string, password: string): Promise<void> {
     const tokens = await firstValueFrom(
-      this.http.post<TokenPair>('/api/v1/auth/school/login', { email, password }),
+      this.http.post<TokenPair>('/api/v1/auth/school/login', { email, password }).pipe(timeout({ first: 15_000 })),
     );
     const sessionResponse = await firstValueFrom(
       this.http.post<{ user: { schoolId: string; role: string } }>('/api/v1/auth/school/session', {}, {
         headers: { Authorization: `Bearer ${tokens.accessToken}` },
-      }),
+      }).pipe(timeout({ first: 15_000 })),
     );
     this.current.set({ ...tokens, kind: 'school', schoolId: sessionResponse.user.schoolId, role: sessionResponse.user.role, expiresAt: Date.now() + tokens.expiresIn * 1000 });
   }
@@ -60,7 +60,7 @@ export class SessionService {
     if (!session) return Promise.resolve(false);
     const endpoint = session.kind === 'platform' ? 'platform' : 'school';
     this.refreshInFlight = firstValueFrom(
-      this.refreshHttp.post<TokenPair>(`/api/v1/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }),
+      this.refreshHttp.post<TokenPair>(`/api/v1/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }).pipe(timeout({ first: 15_000 })),
     ).then((tokens) => {
       if (this.current() !== session) return false;
       this.current.set({ ...session, ...tokens, expiresAt: Date.now() + tokens.expiresIn * 1000 });
@@ -80,7 +80,7 @@ export class SessionService {
     if (!session) return;
     const endpoint = session.kind === 'platform' ? 'platform' : 'school';
     await firstValueFrom(
-      this.http.post(`/api/v1/auth/${endpoint}/logout`, { refreshToken: session.refreshToken }),
+      this.http.post(`/api/v1/auth/${endpoint}/logout`, { refreshToken: session.refreshToken }).pipe(timeout({ first: 15_000 })),
     ).catch(() => undefined);
   }
 

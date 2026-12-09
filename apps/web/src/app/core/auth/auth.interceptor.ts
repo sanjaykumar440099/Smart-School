@@ -1,11 +1,13 @@
 import { inject } from '@angular/core';
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { catchError, from, switchMap, throwError } from 'rxjs';
+import { catchError, from, switchMap, throwError, timeout } from 'rxjs';
 import { SessionService } from './session.service';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const session = inject(SessionService);
-  if (/\/api\/v1\/auth\/(platform|school)\/(login|refresh|logout)$/.test(request.url)) return next(request);
+  if (/\/api\/v1\/auth\/(platform|school)\/(login|refresh|logout)$/.test(request.url)) {
+    return next(request).pipe(timeout({ first: 15_000 }));
+  }
 
   return from(session.refreshIfNeeded()).pipe(switchMap(() => {
     const accessToken = session.accessToken();
@@ -29,5 +31,5 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         }));
       }));
     }));
-  }));
+  }), timeout({ first: 15_000 }));
 };
