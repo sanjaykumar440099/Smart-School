@@ -18,6 +18,7 @@ const MODULES = [
   { code: 'communications', displayName: 'School communications' },
   { code: 'transport', displayName: 'Student transport' },
   { code: 'library', displayName: 'Library' },
+  { code: 'inventory', displayName: 'Inventory' },
 ];
 const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:dashboard:read', description: 'View the school dashboard and overview.' },
@@ -50,6 +51,8 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:transport:manage', description: 'Manage transport vehicles, drivers, routes, stops, and student allocations.' },
   { code: 'school:library:read', description: 'View the school library catalog and linked student loans.' },
   { code: 'school:library:manage', description: 'Manage library books, copies, loans, and returns.' },
+  { code: 'school:inventory:read', description: 'View school supply stock, storage locations, and movement history.' },
+  { code: 'school:inventory:manage', description: 'Manage inventory items, locations, receipts, issues, and stock adjustments.' },
 ];
 const PARENT_PORTAL_PERMISSION_CODES = ['school:portal:read', 'school:communications:read', 'school:communications:message', 'school:transport:read', 'school:library:read'];
 const SCHOOL_FINANCE_PERMISSION_CODES = [

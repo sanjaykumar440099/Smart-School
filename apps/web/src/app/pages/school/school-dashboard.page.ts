@@ -81,6 +81,7 @@ interface SchoolBrandingData {
       @if (school) {
         <section class="summary-grid" aria-label="School overview">
           @if (canManageLibrary) { <a class="summary-card students-link" routerLink="/school/library"><span>Library</span><strong>Manage catalog and loans</strong></a> }
+          @if (canManageInventory) { <a class="summary-card students-link" routerLink="/school/inventory"><span>Inventory</span><strong>Track stock and movements</strong></a> }
           @if (canManageTransport) { <a class="summary-card students-link" routerLink="/school/transport"><span>Student transport</span><strong>Manage routes and allocations</strong></a> }
           <article class="summary-card"><span>Account status</span><strong>{{ school.status }}</strong></article>
           <article class="summary-card"><span>Your role</span><strong>{{ role }}</strong></article>
@@ -245,6 +246,7 @@ export class SchoolDashboardPage implements OnInit {
   canManageCommunications = false;
   canManageTransport = false;
   canManageLibrary = false;
+  canManageInventory = false;
   portalGuardians: PortalGuardian[] = [];
   portalLeaveRequests: PortalLeaveRequest[] = [];
   portalLinkForm = { guardianId: '', parentUserId: '' };
@@ -275,6 +277,7 @@ export class SchoolDashboardPage implements OnInit {
       this.canManageCommunications = dashboard.permissions.includes('school:communications:manage') && dashboard.enabledModules.includes('communications');
       this.canManageTransport = dashboard.permissions.includes('school:transport:manage') && dashboard.enabledModules.includes('transport');
       this.canManageLibrary = dashboard.permissions.includes('school:library:manage') && dashboard.enabledModules.includes('library');
+      this.canManageInventory = dashboard.permissions.includes('school:inventory:manage') && dashboard.enabledModules.includes('inventory');
       if (this.canManagePortal) await Promise.all([this.loadPortalGuardians(), this.loadPortalLeaveRequests()]);
       this.preview();
     } catch {

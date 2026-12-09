@@ -180,6 +180,12 @@ enum LibraryCopyStatus {
   REPAIR
 }
 
+enum InventoryMovementType {
+  RECEIPT
+  ISSUE
+  ADJUSTMENT
+}
+
 model SchoolDatabaseMetadata {
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
@@ -958,4 +964,64 @@ model LibraryLoan {
   @@index([studentId, returnedAt, dueDate])
   @@index([copyId, returnedAt])
   @@index([returnedAt, dueDate])
+}
+
+model InventoryItem {
+  id           String            @id @default(uuid()) @db.Uuid
+  sku          String?           @unique @db.VarChar(40)
+  name         String            @db.VarChar(160)
+  category     String?           @db.VarChar(80)
+  unit         String            @db.VarChar(40)
+  reorderLevel Int               @default(0)
+  isActive     Boolean           @default(true)
+  createdBy    String            @db.Uuid
+  createdAt    DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(6)
+  stocks       InventoryStock[]
+  movements    InventoryMovement[]
+
+  @@index([isActive, category, name])
+}
+
+model InventoryLocation {
+  id        String            @id @default(uuid()) @db.Uuid
+  code      String            @unique @db.VarChar(32)
+  name      String            @unique @db.VarChar(120)
+  isActive  Boolean           @default(true)
+  createdBy String            @db.Uuid
+  createdAt DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime          @updatedAt @db.Timestamptz(6)
+  stocks    InventoryStock[]
+  movements InventoryMovement[]
+
+  @@index([isActive, name])
+}
+
+model InventoryStock {
+  itemId     String           @db.Uuid
+  locationId String           @db.Uuid
+  quantity   Int              @default(0)
+  updatedAt  DateTime         @updatedAt @db.Timestamptz(6)
+  item       InventoryItem    @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  location   InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@id([itemId, locationId])
+  @@index([locationId, quantity])
+}
+
+model InventoryMovement {
+  id             String                @id @default(uuid()) @db.Uuid
+  itemId         String                @db.Uuid
+  locationId     String                @db.Uuid
+  movementType   InventoryMovementType
+  quantityChange Int
+  note           String?               @db.VarChar(500)
+  actorUserId    String                @db.Uuid
+  createdAt      DateTime              @default(now()) @db.Timestamptz(6)
+  item           InventoryItem         @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  location       InventoryLocation     @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  @@index([itemId, createdAt])
+  @@index([locationId, createdAt])
+  @@index([movementType, createdAt])
 }
