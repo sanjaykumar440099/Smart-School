@@ -47,6 +47,9 @@ export interface AnalyticsSummary {
     completedExaminations: number;
     scoredMarks: number;
     averageScorePercent: number | null;
+    bySubject: { subject: string; scoredMarks: number; averageScorePercent: number }[];
+    bySection: { className: string; sectionName: string; scoredMarks: number; averageScorePercent: number }[];
+    examinationTrend: { examination: string; completedOn: string; scoredMarks: number; averageScorePercent: number | null }[];
   };
 }
 
@@ -124,7 +127,7 @@ export async function buildSchoolAnalyticsSummary(
     refunds,
     outstandingInvoices,
     overdueInvoices,
-    completedExaminations,
+    completedExamRows,
     completedSchedules,
     sectionEnrollments,
   ] = await Promise.all([
@@ -156,10 +159,22 @@ export async function buildSchoolAnalyticsSummary(
       _sum: { totalAmount: true, paidAmount: true },
       _count: { _all: true },
     }),
-    client.examination.count({ where: { ...yearFilter, status: 'COMPLETED' } }),
+    client.examination.findMany({
+      where: { ...yearFilter, status: 'COMPLETED' },
+      select: { id: true, name: true, endDate: true },
+      orderBy: [{ endDate: 'asc' }, { name: 'asc' }],
+    }),
     client.examSchedule.findMany({
       where: { examination: { is: { ...yearFilter, status: 'COMPLETED' } } },
-      select: { id: true, maximumMarks: true },
+      select: {
+        id: true,
+        examinationId: true,
+        subjectId: true,
+        sectionId: true,
+        maximumMarks: true,
+        subject: { select: { name: true } },
+        section: { select: { name: true, schoolClass: { select: { name: true } } } },
+      },
     }),
     academicYear
       ? client.studentEnrollment.groupBy({
@@ -199,7 +214,7 @@ export async function buildSchoolAnalyticsSummary(
   }
 
   const attendanceEligible = attendanceCounts.present + attendanceCounts.late + attendanceCounts.absent;
-  const averageScore = averageScorePercent(marksBySchedule, completedSchedules);
+  const academicPerformance = buildAcademicPerformance(completedExamRows, completedSchedules, marksBySchedule);
   const invoiceBalance = (total: unknown, paid: unknown) => Math.max(0, Number(total ?? 0) - Number(paid ?? 0));
   const sectionById = new Map(sections.map((section) => [section.id, section]));
   const bySection = sectionEnrollments
@@ -232,9 +247,8 @@ export async function buildSchoolAnalyticsSummary(
       overdueInvoices: overdueInvoices._count._all,
     },
     academics: {
-      completedExaminations,
-      scoredMarks: averageScore.scoredMarks,
-      averageScorePercent: averageScore.averagePercent,
+      completedExaminations: completedExamRows.length,
+      ...academicPerformance,
     },
   };
 }
@@ -263,33 +277,112 @@ export function analyticsSummaryCsv(summary: AnalyticsSummary): string {
     [],
     ['Class', 'Section', 'Active students'],
     ...summary.students.bySection.map((row) => [row.className, row.sectionName, row.students]),
+    [],
+    ['Academic performance by subject'],
+    ['Subject', 'Scored marks', 'Average score (%)'],
+    ...summary.academics.bySubject.map((row) => [row.subject, row.scoredMarks, row.averageScorePercent]),
+    [],
+    ['Academic performance by class section'],
+    ['Class', 'Section', 'Scored marks', 'Average score (%)'],
+    ...summary.academics.bySection.map((row) => [row.className, row.sectionName, row.scoredMarks, row.averageScorePercent]),
+    [],
+    ['Recent examination performance'],
+    ['Examination', 'Completed on', 'Scored marks', 'Average score (%)'],
+    ...summary.academics.examinationTrend.map((row) => [row.examination, row.completedOn, row.scoredMarks, row.averageScorePercent ?? 'No scored marks']),
   ];
   return rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
 
 function csvCell(value: string | number): string {
-  return `"${String(value).replaceAll('"', '""')}"`;
+  const text = typeof value === 'string' && /^[\s\u0000-\u001f]*[=+\-@]/.test(value) ? `'${value}` : String(value);
+  return `"${text.replaceAll('"', '""')}"`;
 }
 
-function averageScorePercent(
+interface ScoreAccumulator {
+  weightedPercentTotal: number;
+  scoredMarks: number;
+}
+
+function buildAcademicPerformance(
+  examinations: { id: string; name: string; endDate: Date }[],
+  schedules: {
+    id: string;
+    examinationId: string;
+    subjectId: string;
+    sectionId: string;
+    maximumMarks: unknown;
+    subject: { name: string };
+    section: { name: string; schoolClass: { name: string } };
+  }[],
   marks: { scheduleId: string; _avg: { marks: unknown }; _count: { _all: number } }[],
-  schedules: { id: string; maximumMarks: unknown }[],
 ) {
-  const maximumBySchedule = new Map(schedules.map(({ id, maximumMarks }) => [id, Number(maximumMarks)]));
-  let weightedPercentTotal = 0;
-  let scoredMarks = 0;
+  const schedulesById = new Map(schedules.map((schedule) => [schedule.id, schedule]));
+  const subjects = new Map<string, ScoreAccumulator & { subject: string }>();
+  const sections = new Map<string, ScoreAccumulator & { className: string; sectionName: string }>();
+  const examinationsById = new Map(examinations.map((examination) => [
+    examination.id,
+    { examination: examination.name, completedOn: examination.endDate.toISOString().slice(0, 10), weightedPercentTotal: 0, scoredMarks: 0 },
+  ]));
+  let overall: ScoreAccumulator = { weightedPercentTotal: 0, scoredMarks: 0 };
 
   for (const result of marks) {
-    const maximum = maximumBySchedule.get(result.scheduleId) ?? 0;
+    const schedule = schedulesById.get(result.scheduleId);
+    const maximum = Number(schedule?.maximumMarks ?? 0);
     const average = Number(result._avg.marks ?? 0);
-    if (maximum <= 0 || result._count._all === 0) continue;
-    weightedPercentTotal += (average / maximum) * 100 * result._count._all;
-    scoredMarks += result._count._all;
+    const count = result._count._all;
+    if (!schedule || maximum <= 0 || count <= 0 || !Number.isFinite(average)) continue;
+
+    const weightedPercent = (average / maximum) * 100 * count;
+    overall.weightedPercentTotal += weightedPercent;
+    overall.scoredMarks += count;
+
+    const subject = subjects.get(schedule.subjectId) ?? { subject: schedule.subject.name, weightedPercentTotal: 0, scoredMarks: 0 };
+    subject.weightedPercentTotal += weightedPercent;
+    subject.scoredMarks += count;
+    subjects.set(schedule.subjectId, subject);
+
+    const section = sections.get(schedule.sectionId) ?? {
+      className: schedule.section.schoolClass.name,
+      sectionName: schedule.section.name,
+      weightedPercentTotal: 0,
+      scoredMarks: 0,
+    };
+    section.weightedPercentTotal += weightedPercent;
+    section.scoredMarks += count;
+    sections.set(schedule.sectionId, section);
+
+    const examination = examinationsById.get(schedule.examinationId);
+    if (examination) {
+      examination.weightedPercentTotal += weightedPercent;
+      examination.scoredMarks += count;
+    }
   }
 
+  const average = (score: ScoreAccumulator) => score.scoredMarks
+    ? Number((score.weightedPercentTotal / score.scoredMarks).toFixed(1))
+    : null;
+  const examinationTrend = [...examinationsById.values()].slice(-12).map((exam) => ({
+    examination: exam.examination,
+    completedOn: exam.completedOn,
+    scoredMarks: exam.scoredMarks,
+    averageScorePercent: average(exam),
+  }));
+
   return {
-    scoredMarks,
-    averagePercent: scoredMarks ? Number((weightedPercentTotal / scoredMarks).toFixed(1)) : null,
+    scoredMarks: overall.scoredMarks,
+    averageScorePercent: average(overall),
+    bySubject: [...subjects.values()]
+      .map((score) => ({ subject: score.subject, scoredMarks: score.scoredMarks, averageScorePercent: average(score)! }))
+      .sort((left, right) => right.averageScorePercent - left.averageScorePercent || left.subject.localeCompare(right.subject)),
+    bySection: [...sections.values()]
+      .map((score) => ({
+        className: score.className,
+        sectionName: score.sectionName,
+        scoredMarks: score.scoredMarks,
+        averageScorePercent: average(score)!,
+      }))
+      .sort((left, right) => left.className.localeCompare(right.className) || left.sectionName.localeCompare(right.sectionName)),
+    examinationTrend,
   };
 }
 

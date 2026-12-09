@@ -13,7 +13,14 @@ interface AnalyticsSummary {
   staff: { active: number };
   attendance: { present: number; late: number; absent: number; excused: number; eligible: number; rate: number | null };
   fees: { collected: number; refunds: number; paymentsRecorded: number; outstanding: number; outstandingInvoices: number; overdue: number; overdueInvoices: number };
-  academics: { completedExaminations: number; scoredMarks: number; averageScorePercent: number | null };
+  academics: {
+    completedExaminations: number;
+    scoredMarks: number;
+    averageScorePercent: number | null;
+    bySubject: { subject: string; scoredMarks: number; averageScorePercent: number }[];
+    bySection: { className: string; sectionName: string; scoredMarks: number; averageScorePercent: number }[];
+    examinationTrend: { examination: string; completedOn: string; scoredMarks: number; averageScorePercent: number | null }[];
+  };
 }
 
 interface ScheduledReportRun {
@@ -361,6 +368,18 @@ export class SchoolAnalyticsPage implements OnInit {
         [],
         ['Class', 'Section', 'Active students'],
         ...this.data.students.bySection.map((row) => [row.className, row.sectionName, row.students]),
+        [],
+        ['Academic performance by subject'],
+        ['Subject', 'Scored marks', 'Average score (%)'],
+        ...this.data.academics.bySubject.map((row) => [row.subject, row.scoredMarks, row.averageScorePercent]),
+        [],
+        ['Academic performance by class section'],
+        ['Class', 'Section', 'Scored marks', 'Average score (%)'],
+        ...this.data.academics.bySection.map((row) => [row.className, row.sectionName, row.scoredMarks, row.averageScorePercent]),
+        [],
+        ['Recent examination performance'],
+        ['Examination', 'Completed on', 'Scored marks', 'Average score (%)'],
+        ...this.data.academics.examinationTrend.map((row) => [row.examination, row.completedOn, row.scoredMarks, row.averageScorePercent ?? 'No scored marks']),
       ];
       const csv = rows.map((row) => row.map((value) => this.csvCell(value)).join(',')).join('\r\n');
       const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
@@ -384,7 +403,8 @@ export class SchoolAnalyticsPage implements OnInit {
   }
 
   private csvCell(value: string | number): string {
-    return `"${String(value).replaceAll('"', '""')}"`;
+    const text = typeof value === 'string' && /^[\s\u0000-\u001f]*[=+\-@]/.test(value) ? `'${value}` : String(value);
+    return `"${text.replaceAll('"', '""')}"`;
   }
 
   private daysAgo(days: number, from = new Date()): Date {

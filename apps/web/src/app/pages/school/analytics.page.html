@@ -115,6 +115,45 @@
           <div class="score-track" role="progressbar" aria-label="Average examination score" [attr.aria-valuenow]="data.academics.averageScorePercent" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="data.academics.averageScorePercent"></span></div>
           <p class="footnote">{{ data.academics.scoredMarks | number }} scored student marks, normalized by each subject's maximum marks.</p>
         } @else { <p class="empty-state">No scored marks are available{{ data.academicYear ? ' for ' + data.academicYear.name : '' }}.</p> }
+        <p class="footnote">Breakdowns cover completed examinations in {{ data.academicYear ? 'the current academic year' : 'all academic years because none is configured' }}; the selected date range applies to attendance and finance reports.</p>
+        <div class="performance-grid">
+          <section class="performance-breakdown" aria-labelledby="subject-performance-title">
+            <h3 id="subject-performance-title">By subject</h3>
+            @if (data.academics.bySubject.length) {
+              <div class="table-wrap"><table>
+                <thead><tr><th>Subject</th><th>Marks</th><th>Average</th></tr></thead>
+                <tbody>@for (row of data.academics.bySubject; track row.subject) {
+                  <tr><td>{{ row.subject }}</td><td>{{ row.scoredMarks | number }}</td><td>{{ row.averageScorePercent }}%</td></tr>
+                }</tbody>
+              </table></div>
+            } @else { <p class="empty-state">No scored subject results yet.</p> }
+          </section>
+
+          <section class="performance-breakdown" aria-labelledby="section-performance-title">
+            <h3 id="section-performance-title">By class section</h3>
+            @if (data.academics.bySection.length) {
+              <div class="table-wrap"><table>
+                <thead><tr><th>Class / section</th><th>Marks</th><th>Average</th></tr></thead>
+                <tbody>@for (row of data.academics.bySection; track row.className + row.sectionName) {
+                  <tr><td>{{ row.className }} · {{ row.sectionName }}</td><td>{{ row.scoredMarks | number }}</td><td>{{ row.averageScorePercent }}%</td></tr>
+                }</tbody>
+              </table></div>
+            } @else { <p class="empty-state">No scored section results yet.</p> }
+          </section>
+
+          <section class="performance-breakdown" aria-labelledby="exam-trend-title">
+            <h3 id="exam-trend-title">Recent examination trend</h3>
+            @if (data.academics.examinationTrend.length) {
+              <div class="table-wrap"><table>
+                <thead><tr><th>Examination</th><th>Completed</th><th>Average</th></tr></thead>
+                <tbody>@for (row of data.academics.examinationTrend; track row.examination + row.completedOn) {
+                  <tr><td>{{ row.examination }}</td><td>{{ row.completedOn }}</td><td>{{ row.averageScorePercent === null ? '—' : row.averageScorePercent + '%' }}</td></tr>
+                }</tbody>
+              </table></div>
+            } @else { <p class="empty-state">No completed examinations yet.</p> }
+            <p class="footnote">Showing up to the 12 most recently completed examinations.</p>
+          </section>
+        </div>
       </article>
 
       <article class="report-panel enrollment-panel">

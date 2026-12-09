@@ -91,6 +91,12 @@ th:last-child,td:last-child { text-align:right; font-variant-numeric:tabular-num
 .insight-evidence { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.65rem; }
 .insight-evidence>span { display:grid; gap:.1rem; padding:.4rem .55rem; border-radius:.5rem; background:rgba(100,116,139,.08); font-size:.68rem; }
 .insight-evidence small { color:var(--ss-muted); font-size:.64rem; }
+.academic-panel { grid-column:1/-1; }
+.performance-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin-top:1rem; }
+.performance-breakdown h3 { margin:0 0 .45rem; font-size:.85rem; }
+.performance-breakdown th:not(:first-child),.performance-breakdown td:not(:first-child) { text-align:right; }
+@media(max-width:850px) { .performance-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:620px) { .performance-grid { grid-template-columns:1fr; } }
 @media(max-width:850px) { .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.report-toolbar { align-items:stretch; }.report-toolbar label { flex:1 1 9rem; } }
 @media(max-width:850px) { .schedule-layout { grid-template-columns:1fr; } }
 @media(max-width:620px) { .analytics-header { align-items:flex-start; flex-direction:column; }.header-actions { width:100%; }.range-presets { width:100%; }.report-toolbar { gap:.6rem; }.report-toolbar button { flex:1 1 auto; }.report-grid { grid-template-columns:1fr; }.schedules-heading { align-items:flex-start; flex-direction:column; }.schedule-fields { grid-template-columns:1fr; }.run-row { align-items:flex-start; flex-direction:column; } }
