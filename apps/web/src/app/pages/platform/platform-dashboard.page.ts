@@ -47,63 +47,61 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
   selector: 'app-platform-dashboard-page',
   imports: [DatePipe, FormsModule, RouterLink],
   template: `
-    <main class="platform-layout" [class.sidebar-collapsed]="sidebarCollapsed">
+    <main class="platform-layout d-flex" [class.sidebar-collapsed]="sidebarCollapsed">
       <aside class="platform-sidebar" aria-label="Platform navigation">
         <div class="sidebar-top">
           <a class="platform-brand" routerLink="/platform/dashboard" aria-label="Smart School platform dashboard">
-            <span class="platform-mark" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none"><path d="M24 7 3.5 17.5 24 28l20.5-10.5L24 7Z" fill="currentColor"/><path d="M10 23v10.5c8.2 7.1 19.8 7.1 28 0V23L24 32l-14-9Z" fill="currentColor"/><path d="M43 19v12" stroke="#ffb342" stroke-width="3" stroke-linecap="round"/><path d="m24 3 2.1 3.8 4.2.6-3 2.9.7 4.1-4-2-3.8 2 .7-4.1-3-2.9 4.1-.6L24 3Z" fill="#ffb342"/></svg>
-            </span>
+            <span class="platform-mark" aria-hidden="true"><i class="bi bi-book-half"></i><i class="bi bi-stars brand-sparkle"></i></span>
             <span class="brand-copy"><strong>Smart <em>School</em></strong><small>PLATFORM CONSOLE</small></span>
           </a>
           <button class="sidebar-toggle" type="button" (click)="toggleSidebar()" [attr.aria-expanded]="!sidebarCollapsed" aria-controls="platform-nav" [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" [title]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
           </button>
         </div>
 
         <div class="sidebar-group">
           <p class="nav-caption">WORKSPACE</p>
           <nav id="platform-nav">
-            <a class="nav-link active" href="#platform-dashboard" title="Dashboard"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" /></svg></span><span class="nav-label">Dashboard</span></a>
-            <a class="nav-link" href="#platform-schools" title="Schools"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-5h6v5M8 10h.01M12 10h.01M16 10h.01" /></svg></span><span class="nav-label">Schools</span><span class="nav-count">{{ stats?.totalSchools ?? schools.length }}</span></a>
-            <a class="nav-link" routerLink="/platform/billing" title="Plans and revenue"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 10h16M8 15h3" /></svg></span><span class="nav-label">Plans &amp; revenue</span><span class="nav-chevron">↗</span></a>
+            <a class="nav-link active" href="#platform-dashboard" title="Dashboard"><span class="nav-icon"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i></span><span class="nav-label">Dashboard</span></a>
+            <a class="nav-link" href="#platform-schools" title="Schools"><span class="nav-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span><span class="nav-label">Schools</span><span class="nav-count">{{ stats?.totalSchools ?? schools.length }}</span></a>
+            <a class="nav-link" routerLink="/platform/billing" title="Plans and revenue"><span class="nav-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span><span class="nav-label">Plans &amp; revenue</span><i class="bi bi-arrow-up-right nav-chevron" aria-hidden="true"></i></a>
           </nav>
         </div>
 
         <div class="sidebar-bottom">
-          <div class="sidebar-footnote"><span class="footnote-mark">◈</span><span class="nav-label">Platform control center</span></div>
-          <button class="sidebar-signout" type="button" (click)="logout()" title="Sign out"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M16 16l5-4-5-4M21 12H9" /></svg></span><span class="nav-label">Sign out</span></button>
+          <div class="sidebar-footnote"><i class="bi bi-stars footnote-mark" aria-hidden="true"></i><span class="nav-label">Platform control center</span></div>
+          <button class="sidebar-signout" type="button" (click)="logout()" title="Sign out"><span class="nav-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span><span class="nav-label">Sign out</span></button>
         </div>
       </aside>
 
       <section class="platform-main">
         <header class="topbar" id="platform-dashboard">
           <div class="topbar-title"><span class="topbar-kicker">SMART SCHOOL / PLATFORM</span><h1>Super Admin Dashboard</h1></div>
-          <div class="topbar-user"><span class="user-avatar">SA</span><span><strong>Super Admin</strong><small>Platform owner</small></span><span class="user-menu-mark" aria-hidden="true">⌄</span></div>
+          <div class="topbar-user"><span class="user-avatar">SA</span><span><strong>Super Admin</strong><small>Platform owner</small></span><i class="bi bi-chevron-down user-menu-mark" aria-hidden="true"></i></div>
         </header>
 
-        <div class="page-content">
+        <div class="page-content container-fluid">
           @if (error) { <p class="error-banner" role="alert"><span>{{ error }}</span><button type="button" aria-label="Dismiss error" (click)="error = ''">×</button></p> }
 
           <section class="welcome-row">
             <div><p class="eyebrow">PLATFORM AT A GLANCE</p><h2>Welcome back, Admin</h2><p>Here’s what’s happening across your school network.</p></div>
-            <a class="primary-action" href="#platform-registration"><span aria-hidden="true">＋</span> Register a school</a>
+            <a class="primary-action" href="#platform-registration"><i class="bi bi-plus-lg" aria-hidden="true"></i> Register a school</a>
           </section>
 
           @if (stats; as overview) {
-            <section class="stats-grid" aria-label="Platform overview">
-              <article class="stat-card schools-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-5h6v5M8 10h.01M12 10h.01M16 10h.01" /></svg></span><div><small>Registered schools</small><strong>{{ overview.totalSchools }}</strong><span class="stat-caption">Across the Smart School network</span></div></article>
-              <article class="stat-card active-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /><circle cx="12" cy="12" r="9" /></svg></span><div><small>Active schools</small><strong>{{ overview.activeSchools }}</strong><span class="stat-caption">Ready for school operations</span></div></article>
-              <article class="stat-card provisioning-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8" /><circle cx="12" cy="12" r="4" /></svg></span><div><small>Provisioning</small><strong>{{ overview.provisioning }}</strong><span class="stat-caption">School setup in progress</span></div></article>
-              <article class="stat-card issue-stat"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3h.01" /><path d="m10.3 3.8-8 14A2 2 0 0 0 4 20.7h16a2 2 0 0 0 1.7-2.9l-8-14a2 2 0 0 0-3.4 0Z" /></svg></span><div><small>Needs attention</small><strong>{{ overview.failedProvisioning }}</strong><span class="stat-caption">Provisioning issues to review</span></div></article>
+            <section class="stats-grid row g-3" aria-label="Platform overview">
+              <div class="col-12 col-md-6 col-xl-3"><article class="stat-card schools-stat"><span class="stat-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span><div><small>Registered schools</small><strong>{{ overview.totalSchools }}</strong><span class="stat-caption">Across the Smart School network</span></div></article></div>
+              <div class="col-12 col-md-6 col-xl-3"><article class="stat-card active-stat"><span class="stat-icon"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span><div><small>Active schools</small><strong>{{ overview.activeSchools }}</strong><span class="stat-caption">Ready for school operations</span></div></article></div>
+              <div class="col-12 col-md-6 col-xl-3"><article class="stat-card provisioning-stat"><span class="stat-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span><div><small>Provisioning</small><strong>{{ overview.provisioning }}</strong><span class="stat-caption">School setup in progress</span></div></article></div>
+              <div class="col-12 col-md-6 col-xl-3"><article class="stat-card issue-stat"><span class="stat-icon"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i></span><div><small>Needs attention</small><strong>{{ overview.failedProvisioning }}</strong><span class="stat-caption">Provisioning issues to review</span></div></article></div>
             </section>
           } @else {
             <section class="loading-card" role="status">Loading platform overview…</section>
           }
 
-          <section class="dashboard-grid" aria-label="School network overview">
-            <article class="surface growth-panel">
-              <header class="panel-heading"><div><p class="eyebrow">SCHOOL GROWTH</p><h3>New school registrations</h3></div><span class="period-chip">Last 6 months <b>⌄</b></span></header>
+          <section class="dashboard-grid row g-3" aria-label="School network overview">
+            <article class="surface growth-panel col-12 col-xl-5">
+              <header class="panel-heading"><div><p class="eyebrow">SCHOOL GROWTH</p><h3>New school registrations</h3></div><span class="period-chip">Last 6 months <i class="bi bi-chevron-down" aria-hidden="true"></i></span></header>
               <div class="chart-summary"><strong>{{ newSchoolsInPeriod }}</strong><span>schools registered in this period</span></div>
               <div class="bar-chart" role="img" aria-label="School registrations by month for the last six months">
                 @for (bar of schoolGrowth; track bar.key) {
@@ -113,28 +111,28 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
               <div class="chart-footnote"><span class="chart-legend-dot"></span>Schools created by month <span class="chart-footnote-note">Based on platform registration dates</span></div>
             </article>
 
-            <article class="surface recent-panel">
-              <header class="panel-heading"><div><p class="eyebrow">LATEST ONBOARDING</p><h3>Recent schools</h3></div><a href="#platform-schools" class="text-link">View all <span aria-hidden="true">→</span></a></header>
+            <article class="surface recent-panel col-12 col-xl-4">
+              <header class="panel-heading"><div><p class="eyebrow">LATEST ONBOARDING</p><h3>Recent schools</h3></div><a href="#platform-schools" class="text-link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></header>
               @if (recentSchools.length) {
                 <div class="recent-list">
                   @for (school of recentSchools; track school.id) {
                     <article class="recent-school"><span class="school-avatar">{{ school.name.slice(0, 1).toUpperCase() }}</span><span class="recent-school-info"><strong>{{ school.name }}</strong><small>{{ school.domains[0]?.hostname ?? school.slug }}</small></span><span class="status-chip" [class.active]="school.status === 'ACTIVE'">{{ school.status }}</span></article>
                   }
                 </div>
-              } @else { <div class="empty-recent"><span aria-hidden="true">▦</span><strong>No schools yet</strong><small>Registered schools will appear here.</small></div> }
+              } @else { <div class="empty-recent"><i class="bi bi-buildings" aria-hidden="true"></i><strong>No schools yet</strong><small>Registered schools will appear here.</small></div> }
             </article>
 
-            <aside class="network-card">
+            <aside class="network-card col-12 col-xl-3">
               <div class="network-glow"></div><p class="network-kicker">BUILT FOR BETTER LEARNING</p><h3>One platform.<br />Every school.</h3><p>Bring a new school into your connected network.</p>
-              <a href="#platform-registration" class="network-action">Start onboarding <span aria-hidden="true">→</span></a>
+              <a href="#platform-registration" class="network-action">Start onboarding <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
               <img class="campus-art" src="/assets/images/super-admin-school-card-reference.png" alt="" />
             </aside>
           </section>
 
-          <section class="management-grid" id="platform-schools">
-            <article class="surface schools-panel">
-              <header class="panel-heading"><div><p class="eyebrow">NETWORK DIRECTORY</p><h3>All schools</h3><small class="panel-subtitle">School accounts registered on the platform</small></div><button class="quiet-button" type="button" (click)="load()" [disabled]="loading">{{ loading ? 'Refreshing…' : 'Refresh' }} <span aria-hidden="true">↻</span></button></header>
-              @if (!schools.length) { <div class="empty-directory"><span aria-hidden="true">▦</span><strong>No schools registered yet</strong><small>Register a school to start provisioning its workspace.</small></div> }
+          <section class="management-grid row g-3" id="platform-schools">
+            <article class="surface schools-panel col-12 col-xl-7">
+              <header class="panel-heading"><div><p class="eyebrow">NETWORK DIRECTORY</p><h3>All schools</h3><small class="panel-subtitle">School accounts registered on the platform</small></div><button class="quiet-button" type="button" (click)="load()" [disabled]="loading">{{ loading ? 'Refreshing…' : 'Refresh' }} <i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></header>
+              @if (!schools.length) { <div class="empty-directory"><i class="bi bi-buildings" aria-hidden="true"></i><strong>No schools registered yet</strong><small>Register a school to start provisioning its workspace.</small></div> }
               @else {
                 <div class="school-directory">
                   @for (school of schools; track school.id) {
@@ -144,16 +142,16 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
               }
             </article>
 
-            <article class="surface registration-panel" id="platform-registration">
-              <div class="registration-heading"><span class="registration-icon" aria-hidden="true">＋</span><div><p class="eyebrow">SCHOOL ONBOARDING</p><h3>Register a school</h3></div></div>
+            <article class="surface registration-panel col-12 col-xl-5" id="platform-registration">
+              <div class="registration-heading"><span class="registration-icon" aria-hidden="true"><i class="bi bi-plus-lg"></i></span><div><p class="eyebrow">SCHOOL ONBOARDING</p><h3>Register a school</h3></div></div>
               <p class="registration-intro">Create a school workspace and provision its isolated database.</p>
               <form (ngSubmit)="registerSchool()">
                 <label>School name<input class="form-control" name="name" required maxlength="160" [(ngModel)]="form.name" placeholder="e.g. Green Valley School" /></label>
-                <div class="form-row"><label>Subdomain<input class="form-control" name="slug" required pattern="[a-z0-9-]+" [(ngModel)]="form.slug" placeholder="green-valley" /></label><label>School hostname<input class="form-control" name="hostname" required [(ngModel)]="form.hostname" placeholder="school.example.in" /></label></div>
-                <div class="form-row"><label>Admin first name<input class="form-control" name="adminFirstName" required [(ngModel)]="form.adminFirstName" /></label><label>Admin last name<input class="form-control" name="adminLastName" required [(ngModel)]="form.adminLastName" /></label></div>
+                <div class="row g-2"><label class="col-12 col-md-6">Subdomain<input class="form-control" name="slug" required pattern="[a-z0-9-]+" [(ngModel)]="form.slug" placeholder="green-valley" /></label><label class="col-12 col-md-6">School hostname<input class="form-control" name="hostname" required [(ngModel)]="form.hostname" placeholder="school.example.in" /></label></div>
+                <div class="row g-2"><label class="col-12 col-md-6">Admin first name<input class="form-control" name="adminFirstName" required [(ngModel)]="form.adminFirstName" /></label><label class="col-12 col-md-6">Admin last name<input class="form-control" name="adminLastName" required [(ngModel)]="form.adminLastName" /></label></div>
                 <label>School admin email<input class="form-control" name="adminEmail" type="email" required [(ngModel)]="form.adminEmail" /></label>
                 <label>Initial password <small>(16 characters minimum)</small><input class="form-control" name="adminInitialPassword" type="password" minlength="16" required [(ngModel)]="form.adminInitialPassword" autocomplete="new-password" /></label>
-                <button class="submit-button" type="submit" [disabled]="saving">{{ saving ? 'Registering…' : 'Register and provision' }} <span aria-hidden="true">→</span></button>
+                <button class="submit-button" type="submit" [disabled]="saving">{{ saving ? 'Registering…' : 'Register and provision' }} <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
               </form>
               @if (registration) { <div class="result-card" role="status"><strong>School registration {{ registration.status.toLowerCase() }}</strong><span>Provisioning job: {{ registration.provisioningJobId }}</span>@if (registration.domainVerification) { <small>Add the DNS TXT record to verify the school domain.</small><code>{{ registration.domainVerification.recordName }} TXT {{ registration.domainVerification.recordValue }}</code> }</div> }
             </article>
@@ -164,21 +162,22 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
   `,
   styles: [`
     :host { display:block; min-height:100vh; }
-    .platform-layout { --rail-width:264px; min-height:100vh; display:grid; grid-template-columns:var(--rail-width) minmax(0,1fr); background:#f1f5fc; color:#142445; transition:grid-template-columns .22s ease; }
+    .platform-layout { --rail-width:264px; min-height:100vh; background:#f1f5fc; color:#142445; }
     .platform-layout.sidebar-collapsed { --rail-width:82px; }
-    .platform-sidebar { position:sticky; top:0; z-index:3; height:100vh; display:flex; flex-direction:column; overflow:hidden; padding:1rem .85rem .8rem; background:linear-gradient(165deg,#162444 0%,#1d3157 60%,#233b67 100%); color:#e9effb; box-shadow:8px 0 28px #182c4c12; }
+    .platform-sidebar { position:sticky; top:0; z-index:3; width:var(--rail-width); flex:0 0 var(--rail-width); height:100vh; display:flex; flex-direction:column; overflow:hidden; padding:1rem .85rem .8rem; background:linear-gradient(165deg,#162444 0%,#1d3157 60%,#233b67 100%); color:#e9effb; box-shadow:8px 0 28px #182c4c12; transition:width .22s ease,flex-basis .22s ease; }
     .sidebar-top { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.2rem .15rem 1.8rem; }
     .platform-brand { min-width:0; display:flex; align-items:center; gap:.65rem; color:#fff; text-decoration:none; }
-    .platform-mark { width:2.55rem; height:2.55rem; flex:0 0 2.55rem; display:grid; place-items:center; border-radius:.8rem; background:#fff; color:#1468cf; box-shadow:0 5px 16px #071a3b4a; }
-    .platform-mark svg { width:2.05rem; height:2.05rem; }
+    .platform-mark { position:relative; width:2.55rem; height:2.55rem; flex:0 0 2.55rem; display:grid; place-items:center; border-radius:.8rem; background:#fff; color:#1468cf; box-shadow:0 5px 16px #071a3b4a; }
+    .platform-mark>.bi { font-size:1.75rem; line-height:1; }
+    .platform-mark .brand-sparkle { position:absolute; top:.18rem; right:.33rem; color:#f4a426; font-size:.62rem; }
     .brand-copy { min-width:0; display:grid; gap:.22rem; }
     .brand-copy strong { color:#fff; font-size:.96rem; font-weight:800; letter-spacing:-.04em; white-space:nowrap; }
     .brand-copy em { color:#ffb342; font-style:normal; }
     .brand-copy small { color:#9baecc; font-size:.55rem; font-weight:750; letter-spacing:.15em; }
     .sidebar-toggle { width:1.85rem; height:1.85rem; flex:0 0 1.85rem; display:grid; place-items:center; border:1px solid #ffffff24; border-radius:.55rem; background:#ffffff0d; color:#ced8eb; cursor:pointer; transition:background .15s,color .15s; }
     .sidebar-toggle:hover { background:#ffffff1c; color:#fff; }
-    .sidebar-toggle svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
-    .sidebar-collapsed .sidebar-toggle svg { transform:rotate(180deg); }
+    .sidebar-toggle .bi { font-size:.9rem; transition:transform .2s; }
+    .sidebar-collapsed .sidebar-toggle .bi { transform:rotate(180deg); }
     .sidebar-group { min-height:0; }
     .nav-caption { margin:0 .7rem .6rem; color:#8294b4; font-size:.57rem; font-weight:800; letter-spacing:.16em; }
     .platform-sidebar nav { display:grid; gap:.34rem; }
@@ -186,7 +185,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .nav-link:hover { background:#ffffff10; color:#fff; transform:translateX(2px); }
     .nav-link.active { background:linear-gradient(105deg,#2077e7,#318afa); color:#fff; box-shadow:0 7px 18px #1471ed43; }
     .nav-icon { width:1.25rem; height:1.25rem; flex:0 0 1.25rem; display:grid; place-items:center; color:#b7c5df; }
-    .nav-icon svg { width:1.14rem; height:1.14rem; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+    .nav-icon .bi { font-size:1rem; line-height:1; }
     .nav-link.active .nav-icon { color:#fff; }
     .nav-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .nav-count { min-width:1.35rem; margin-left:auto; padding:.15rem .35rem; border-radius:.4rem; background:#ffffff13; color:#c4d5f1; font-size:.63rem; text-align:center; }
@@ -203,7 +202,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .sidebar-collapsed .nav-link,.sidebar-collapsed .sidebar-signout { justify-content:center; padding:0; }
     .sidebar-collapsed .nav-icon { width:1.35rem; height:1.35rem; flex-basis:1.35rem; }
     .sidebar-collapsed .sidebar-signout { border-color:transparent; background:transparent; }
-    .platform-main { min-width:0; }
+    .platform-main { min-width:0; flex:1 1 0; }
     .topbar { min-height:5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem clamp(1.2rem,3vw,2.5rem); border-bottom:1px solid #e3eaf5; background:#fff; }
     .topbar-kicker { color:#8290a9; font-size:.57rem; font-weight:750; letter-spacing:.12em; }
     .topbar h1 { margin:.22rem 0 0; color:#142548; font-size:1.15rem; font-weight:800; letter-spacing:-.035em; }
@@ -219,11 +218,11 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .welcome-row h2 { margin:0; color:#17294c; font-size:1.34rem; font-weight:800; letter-spacing:-.04em; }
     .welcome-row p:last-child { margin:.25rem 0 0; color:#7d8ba4; font-size:.72rem; }
     .primary-action,.submit-button { min-height:2.55rem; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; padding:0 1rem; border:0; border-radius:.65rem; background:linear-gradient(105deg,#176bd0,#308af2); color:#fff; text-decoration:none; font:inherit; font-size:.7rem; font-weight:750; box-shadow:0 6px 15px #2678e12c; cursor:pointer; }
-    .primary-action>span { font-size:1.1rem; line-height:1; }
-    .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin-bottom:1rem; }
+    .stats-grid { margin-bottom:1rem; }
+    .stat-card { height:100%; }
     .stat-card { min-width:0; min-height:6.2rem; display:flex; align-items:center; gap:.8rem; padding:.9rem; border:1px solid #e5ebf5; border-radius:.86rem; background:#fff; box-shadow:0 5px 18px #1a386509; }
     .stat-icon { width:2.65rem; height:2.65rem; flex:0 0 2.65rem; display:grid; place-items:center; border-radius:.78rem; background:#e9f1ff; color:#2577e5; }
-    .stat-icon svg { width:1.35rem; height:1.35rem; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+    .stat-icon .bi { font-size:1.2rem; line-height:1; }
     .active-stat .stat-icon { background:#e5f8ef; color:#0aa66b; }
     .provisioning-stat .stat-icon { background:#f0eaff; color:#8250e8; }
     .issue-stat .stat-icon { background:#fff2df; color:#ed9b19; }
@@ -231,13 +230,13 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .stat-card small { color:#74819a; font-size:.64rem; }
     .stat-card strong { color:#182b4e; font-size:1.35rem; font-weight:850; letter-spacing:-.035em; }
     .stat-caption { overflow:hidden; color:#97a2b3; text-overflow:ellipsis; white-space:nowrap; font-size:.55rem; }
-    .dashboard-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(17rem,.95fr) minmax(13rem,.73fr); gap:.8rem; align-items:stretch; margin-bottom:1rem; }
+    .dashboard-grid { margin-bottom:1rem; }
     .surface { min-width:0; border:1px solid #e4eaf4; border-radius:.9rem; background:#fff; box-shadow:0 6px 22px #1a386509; }
     .growth-panel,.recent-panel { padding:1rem; }
     .panel-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:.8rem; }
     .panel-heading h3 { margin:0; color:#1d3155; font-size:.9rem; font-weight:800; letter-spacing:-.02em; }
     .period-chip { padding:.36rem .5rem; border:1px solid #e3eaf5; border-radius:.5rem; color:#566b8e; font-size:.57rem; white-space:nowrap; }
-    .period-chip b { margin-left:.5rem; color:#93a2ba; font-weight:500; }
+    .period-chip .bi { margin-left:.5rem; color:#93a2ba; }
     .chart-summary { display:flex; align-items:baseline; gap:.5rem; margin:1rem 0 .5rem; }
     .chart-summary strong { color:#1b3767; font-size:1.55rem; font-weight:850; letter-spacing:-.04em; }
     .chart-summary span { color:#8a97ac; font-size:.6rem; }
@@ -262,7 +261,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .status-chip { max-width:5.8rem; overflow:hidden; padding:.25rem .38rem; border-radius:999px; background:#f1f3f7; color:#647188; font-size:.49rem; font-weight:800; text-overflow:ellipsis; white-space:nowrap; }
     .status-chip.active { background:#e8f7ef; color:#178151; }
     .empty-recent { min-height:9.2rem; display:grid; align-content:center; justify-items:center; gap:.3rem; color:#98a5b7; text-align:center; }
-    .empty-recent>span { color:#6f9bd4; font-size:1.5rem; }
+    .empty-recent>.bi { color:#6f9bd4; font-size:1.5rem; }
     .empty-recent strong { color:#526580; font-size:.72rem; }
     .empty-recent small { font-size:.57rem; }
     .network-card { position:relative; min-width:0; overflow:hidden; padding:1rem; border:1px solid #dce5ff; border-radius:.9rem; background:linear-gradient(150deg,#f0efff 0%,#e5eaff 55%,#dbe7ff 100%); box-shadow:0 6px 22px #273d8110; }
@@ -273,12 +272,12 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .network-card>p:not(.network-kicker) { max-width:13rem; margin:.45rem 0 .8rem; color:#6878a4; font-size:.6rem; line-height:1.5; }
     .network-action { display:inline-flex; align-items:center; gap:.6rem; min-height:1.85rem; padding:0 .62rem; border-radius:.48rem; background:#6859df; color:#fff; text-decoration:none; font-size:.56rem; font-weight:750; box-shadow:0 4px 10px #6154d53a; }
     .campus-art { position:absolute; right:.15rem; bottom:.1rem; width:100%; height:auto; max-height:6rem; object-fit:contain; object-position:right bottom; }
-    .management-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(19rem,.75fr); gap:.8rem; align-items:start; }
+    .management-grid { align-items:stretch; }
     .schools-panel,.registration-panel { padding:1rem; }
     .panel-subtitle { display:block; margin-top:.25rem; color:#8a97ac; font-size:.57rem; }
     .quiet-button { min-height:1.9rem; padding:0 .55rem; border:1px solid #e2e9f4; border-radius:.48rem; background:#fff; color:#536985; font:inherit; font-size:.57rem; font-weight:700; cursor:pointer; }
     .quiet-button:disabled { opacity:.6; cursor:wait; }
-    .quiet-button span { margin-left:.2rem; color:#4388e3; font-size:.76rem; }
+    .quiet-button .bi { margin-left:.2rem; color:#4388e3; }
     .school-directory { display:grid; margin-top:.75rem; }
     .directory-row { min-width:0; min-height:3.25rem; display:grid; grid-template-columns:auto minmax(8rem,1fr) minmax(5rem,.55fr) auto auto; align-items:center; gap:.7rem; border-top:1px solid #edf1f7; }
     .directory-avatar { background:#f0edff; color:#7656ca; }
@@ -289,7 +288,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .directory-plan { color:#65758e; font-size:.56rem; }
     .directory-row time { color:#8c98ab; font-size:.53rem; white-space:nowrap; }
     .empty-directory { min-height:8rem; display:grid; align-content:center; justify-items:center; gap:.35rem; color:#90a0b8; text-align:center; }
-    .empty-directory>span { color:#5d91d8; font-size:1.6rem; }
+    .empty-directory>.bi { color:#5d91d8; font-size:1.6rem; }
     .empty-directory strong { color:#4b607e; font-size:.75rem; }
     .empty-directory small { font-size:.59rem; }
     .registration-heading { display:flex; align-items:center; gap:.65rem; }
@@ -303,7 +302,6 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .form-control { width:100%; min-width:0; min-height:2.15rem; padding:.48rem .6rem; border:1px solid #dfe6f0; border-radius:.48rem; background:#fbfcfe; color:#2a3e62; font:inherit; font-size:.6rem; outline:none; }
     .form-control:focus { border-color:#75a9ed; background:#fff; box-shadow:0 0 0 3px #2c7de51a; }
     .form-control::placeholder { color:#a5afc0; }
-    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:.55rem; }
     .submit-button { width:100%; min-height:2.35rem; margin-top:.12rem; font-size:.62rem; }
     .submit-button:disabled { opacity:.65; cursor:wait; }
     .result-card { display:grid; gap:.38rem; margin-top:.75rem; padding:.7rem; border:1px solid #d8eadd; border-radius:.58rem; background:#f2faf4; color:#45624e; font-size:.58rem; }
@@ -312,11 +310,10 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .error-banner { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:0 0 .8rem; padding:.7rem .85rem; border:1px solid #f2d0cc; border-radius:.65rem; background:#fff5f3; color:#a8463d; font-size:.68rem; }
     .error-banner button { width:1.5rem; height:1.5rem; border:0; background:transparent; color:inherit; font-size:1rem; cursor:pointer; }
     .loading-card { min-height:5rem; display:grid; place-items:center; margin-bottom:1rem; border:1px dashed #c9d8ec; border-radius:.85rem; color:#71839e; font-size:.7rem; }
-    @media(max-width:1380px) { .dashboard-grid { grid-template-columns:minmax(0,1.1fr) minmax(16rem,.9fr); } .network-card { grid-column:1/-1; min-height:10rem; } .campus-art { right:.8rem; bottom:-.1rem; width:15rem; max-height:8.3rem; } .network-card>p:not(.network-kicker) { max-width:16rem; } }
-    @media(max-width:1050px) { .management-grid { grid-template-columns:1fr; } .registration-panel form { grid-template-columns:1fr 1fr; align-items:end; } .registration-panel form>label:first-child,.registration-panel form>label:nth-last-of-type(1),.submit-button { grid-column:1/-1; } }
-    @media(max-width:820px) { .platform-layout,.platform-layout.sidebar-collapsed { --rail-width:1fr; grid-template-columns:1fr; } .platform-sidebar { position:relative; height:auto; overflow:visible; padding:.65rem .8rem .55rem; } .sidebar-top { padding:0 0 .55rem; } .sidebar-toggle { display:none; } .platform-sidebar nav { display:flex; gap:.25rem; overflow-x:auto; padding:.1rem 0; } .nav-caption { display:none; } .nav-link { min-height:2.25rem; flex:0 0 auto; padding:0 .62rem; font-size:.65rem; } .nav-count,.nav-chevron { display:none; } .sidebar-bottom { position:absolute; top:.72rem; right:.8rem; margin:0; } .sidebar-footnote { display:none; } .sidebar-signout { min-height:1.95rem; padding:0 .55rem; border:1px solid #ffffff22; border-radius:.5rem; font-size:.62rem; } .platform-layout.sidebar-collapsed .brand-copy,.platform-layout.sidebar-collapsed .nav-caption,.platform-layout.sidebar-collapsed .nav-label { display:initial; } .platform-layout.sidebar-collapsed .nav-link { justify-content:flex-start; padding:0 .62rem; } }
-    @media(max-width:650px) { .page-content { padding:1rem .75rem; } .topbar { min-height:4.3rem; padding:.65rem .8rem; } .topbar-kicker { font-size:.5rem; } .topbar h1 { font-size:.95rem; } .topbar-user>span:nth-child(2),.user-menu-mark { display:none; } .user-avatar { width:2rem; height:2rem; } .welcome-row { align-items:flex-start; flex-direction:column; } .welcome-row h2 { font-size:1.17rem; } .primary-action { min-height:2.25rem; } .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; } .stat-card { min-height:5.4rem; gap:.55rem; padding:.65rem; } .stat-icon { width:2.15rem; height:2.15rem; flex-basis:2.15rem; } .stat-icon svg { width:1.1rem; height:1.1rem; } .stat-card small { font-size:.56rem; } .stat-card strong { font-size:1.15rem; } .stat-caption { font-size:.49rem; } .dashboard-grid { grid-template-columns:1fr; } .network-card { grid-column:auto; min-height:12rem; } .campus-art { width:13rem; max-height:7.2rem; } .directory-row { grid-template-columns:auto minmax(0,1fr) auto; gap:.45rem; padding:.35rem 0; } .directory-plan { display:none; } .directory-row time { display:none; } .directory-row .status-chip { justify-self:end; } .registration-panel form { grid-template-columns:1fr; } .registration-panel form>label:first-child,.registration-panel form>label:nth-last-of-type(1),.submit-button { grid-column:auto; } }
-    @media(max-width:420px) { .sidebar-signout .nav-label { display:none; } .sidebar-signout { width:2rem; justify-content:center; padding:0; } .platform-sidebar { padding-right:3.2rem; } .topbar { gap:.45rem; } .bar-chart { gap:.25rem; } .chart-footnote-note { font-size:.45rem; } .form-row { grid-template-columns:1fr; } }
+    @media(max-width:1380px) { .campus-art { right:.8rem; bottom:-.1rem; width:15rem; max-height:8.3rem; } .network-card>p:not(.network-kicker) { max-width:16rem; } }
+    @media(max-width:820px) { .platform-layout,.platform-layout.sidebar-collapsed { display:block!important; } .platform-sidebar { width:100%; height:auto; position:relative; overflow:visible; padding:.65rem .8rem .55rem; } .sidebar-top { padding:0 0 .55rem; } .sidebar-toggle { display:none; } .platform-sidebar nav { display:flex; gap:.25rem; overflow-x:auto; padding:.1rem 0; } .nav-caption { display:none; } .nav-link { min-height:2.25rem; flex:0 0 auto; padding:0 .62rem; font-size:.65rem; } .nav-count,.nav-chevron { display:none; } .sidebar-bottom { position:absolute; top:.72rem; right:.8rem; margin:0; } .sidebar-footnote { display:none; } .sidebar-signout { min-height:1.95rem; padding:0 .55rem; border:1px solid #ffffff22; border-radius:.5rem; font-size:.62rem; } .platform-layout.sidebar-collapsed .brand-copy,.platform-layout.sidebar-collapsed .nav-caption,.platform-layout.sidebar-collapsed .nav-label { display:initial; } .platform-layout.sidebar-collapsed .nav-link { justify-content:flex-start; padding:0 .62rem; } }
+    @media(max-width:650px) { .page-content { padding:1rem .75rem; } .topbar { min-height:4.3rem; padding:.65rem .8rem; } .topbar-kicker { font-size:.5rem; } .topbar h1 { font-size:.95rem; } .topbar-user>span:nth-child(2),.user-menu-mark { display:none; } .user-avatar { width:2rem; height:2rem; } .welcome-row { align-items:flex-start; flex-direction:column; } .welcome-row h2 { font-size:1.17rem; } .primary-action { min-height:2.25rem; } .stat-card { min-height:5.4rem; gap:.55rem; padding:.65rem; } .stat-icon { width:2.15rem; height:2.15rem; flex-basis:2.15rem; } .stat-icon .bi { font-size:1.05rem; } .stat-card small { font-size:.56rem; } .stat-card strong { font-size:1.15rem; } .stat-caption { font-size:.49rem; } .network-card { min-height:12rem; } .campus-art { width:13rem; max-height:7.2rem; } .directory-row { grid-template-columns:auto minmax(0,1fr) auto; gap:.45rem; padding:.35rem 0; } .directory-plan { display:none; } .directory-row time { display:none; } .directory-row .status-chip { justify-self:end; } }
+    @media(max-width:420px) { .sidebar-signout .nav-label { display:none; } .sidebar-signout { width:2rem; justify-content:center; padding:0; } .platform-sidebar { padding-right:3.2rem; } .topbar { gap:.45rem; } .bar-chart { gap:.25rem; } .chart-footnote-note { font-size:.45rem; } }
   `],
 })
 export class PlatformDashboardPage implements OnInit {

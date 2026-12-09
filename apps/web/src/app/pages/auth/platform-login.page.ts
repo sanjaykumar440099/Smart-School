@@ -11,12 +11,12 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
   imports: [FormsModule, RouterLink],
   template: `
     <main class="auth-page">
-      <section class="auth-shell" aria-label="Smart School Super Admin sign in">
-        <div class="hero-panel">
+      <section class="auth-shell row g-0" aria-label="Smart School Super Admin sign in">
+        <div class="hero-panel col-12 col-lg-7 col-xl-8">
           <div class="hero-wash"></div>
           <a class="hero-brand" routerLink="/" aria-label="Smart School home">
-            <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M5 18.5 24 9l19 9.5L24 28 5 18.5Z"/><path d="M12 23v9.5c6.4 6 17.6 6 24 0V23l-12 6-12-6Z"/><path d="M42 20v11"/></svg><i>✦</i></span>
-            <span><strong>Smart <em>School</em></strong><small>Manage · Connect · Grow</small></span>
+            <span class="brand-symbol" aria-hidden="true"><i class="bi bi-book-half"></i><i class="bi bi-stars brand-sparkle"></i></span>
+            <span><strong>Smart <em>School</em></strong><small>Manage &#183; Connect &#183; Grow</small></span>
           </a>
           <div class="hero-copy">
             <p class="hero-kicker"><span></span> THE SCHOOL NETWORK, REIMAGINED</p>
@@ -24,37 +24,37 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
             <p class="hero-description">A complete school management platform for a smarter tomorrow.</p>
           </div>
           <div class="hero-features" aria-label="Platform features">
-            <div><span class="feature-glyph">▦</span><small>Multi-school<br />management</small></div>
-            <div><span class="feature-glyph">⌁</span><small>Powerful<br />insights</small></div>
-            <div><span class="feature-glyph">✓</span><small>Secure &amp;<br />reliable</small></div>
-            <div><span class="feature-glyph">◎</span><small>Multi-language<br />support</small></div>
+            <div><i class="bi bi-buildings-fill feature-glyph" aria-hidden="true"></i><small>Multi-school<br />management</small></div>
+            <div><i class="bi bi-graph-up-arrow feature-glyph" aria-hidden="true"></i><small>Powerful<br />insights</small></div>
+            <div><i class="bi bi-shield-check feature-glyph" aria-hidden="true"></i><small>Secure &amp;<br />reliable</small></div>
+            <div><i class="bi bi-globe2 feature-glyph" aria-hidden="true"></i><small>Multi-language<br />support</small></div>
           </div>
           <img class="hero-campus" src="/assets/images/super-admin-campus-reference.png" alt="Students walking toward their school campus" />
         </div>
 
-        <section class="login-panel">
+        <section class="login-panel col-12 col-lg-5 col-xl-4">
           <div class="login-card">
-            <div class="login-emblem" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4a20 20 0 1 0 0 40 20 20 0 0 0 0-40Z"/><circle cx="24" cy="18" r="7"/><path d="M11 37c2-7 7-11 13-11s11 4 13 11"/><path d="m8 11 2-3m30 3-2-3"/></svg></div>
+            <div class="login-emblem" aria-hidden="true"><i class="bi bi-person-gear"></i></div>
             <p class="login-kicker">PLATFORM ADMINISTRATION</p>
             <h2>Super Admin Login</h2>
             <p class="login-subtitle">Access your Smart School platform</p>
 
             <form (ngSubmit)="submit()">
               <label class="input-label" for="platform-email">Email address</label>
-              <div class="input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7" /></svg><input id="platform-email" name="email" type="email" autocomplete="username" required [(ngModel)]="email" placeholder="Enter your email address" /></div>
+              <div class="input-wrap"><i class="bi bi-envelope" aria-hidden="true"></i><input id="platform-email" name="email" type="email" autocomplete="username" required [(ngModel)]="email" placeholder="Enter your email address" /></div>
               <label class="input-label" for="platform-password">Password</label>
-              <div class="input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" /></svg><input id="platform-password" name="password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" required [(ngModel)]="password" placeholder="Enter your password" /><button class="password-toggle" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword">{{ showPassword ? 'Hide' : 'Show' }}</button></div>
+              <div class="input-wrap"><i class="bi bi-lock" aria-hidden="true"></i><input id="platform-password" name="password" [type]="showPassword ? 'text' : 'password'" autocomplete="current-password" required [(ngModel)]="password" placeholder="Enter your password" /><button class="password-toggle" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'" [attr.aria-pressed]="showPassword"><i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword" aria-hidden="true"></i></button></div>
               @if (error) { <p class="auth-error" role="alert">{{ error }}</p> }
               <div class="form-options"><label class="remember-option"><input type="checkbox" name="rememberEmail" [(ngModel)]="rememberEmail" /><span>Remember email</span></label><button class="recovery-link" type="button" (click)="showRecoveryHelp = !showRecoveryHelp">Forgot password?</button></div>
               @if (showRecoveryHelp) { <p class="recovery-hint" role="status">Super Admin access is managed by your platform owner. Contact them to reset your password.</p> }
-              <button class="login-button" type="submit" [disabled]="busy"><span aria-hidden="true">↪</span>{{ busy ? 'Signing in…' : 'Login' }}</button>
+              <button class="login-button" type="submit" [disabled]="busy"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>{{ busy ? 'Signing in&#8230;' : 'Login' }}</button>
             </form>
 
             <div class="login-divider"><span></span><small>OR</small><span></span></div>
-            <a class="school-login-link" routerLink="/login"><span aria-hidden="true">⌂</span> School administrator sign in</a>
-            <p class="secure-note"><span aria-hidden="true">◈</span> Secure access for authorized platform administrators</p>
+            <a class="school-login-link" routerLink="/login"><i class="bi bi-house-door" aria-hidden="true"></i> School administrator sign in</a>
+            <p class="secure-note"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Secure access for authorized platform administrators</p>
           </div>
-          <footer>© 2026 Smart School <span>·</span> Platform operations</footer>
+          <footer>&#169; 2026 Smart School <span>&#183;</span> Platform operations</footer>
         </section>
       </section>
     </main>
@@ -62,14 +62,13 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
   styles: [`
     :host { display:block; min-height:100vh; }
     .auth-page { min-height:100vh; display:grid; place-items:center; padding:clamp(.6rem,2vw,1.5rem); background:radial-gradient(circle at 8% 8%,#d8e7ff 0,transparent 34%),#eef3fc; color:#14274d; }
-    .auth-shell { width:min(100%,1560px); min-height:min(880px,calc(100vh - 2.2rem)); display:grid; grid-template-columns:minmax(0,1.18fr) minmax(25rem,.82fr); overflow:hidden; border:1px solid #d6dfef; border-radius:1.35rem; background:#fff; box-shadow:0 18px 55px #203a641c; }
+    .auth-shell { width:min(100%,1560px); min-height:min(880px,calc(100vh - 2.2rem)); overflow:hidden; border:1px solid #d6dfef; border-radius:1.35rem; background:#fff; box-shadow:0 18px 55px #203a641c; }
     .hero-panel { min-height:620px; position:relative; overflow:hidden; isolation:isolate; padding:clamp(1.6rem,5vw,4rem); background:linear-gradient(135deg,#eaf3ff 0%,#d7e9ff 45%,#acd2ff 100%); }
     .hero-wash { position:absolute; z-index:-1; inset:0; background:radial-gradient(ellipse at 13% 42%,#ffffffd9 0%,#ffffff7a 31%,transparent 64%),linear-gradient(115deg,transparent 45%,#61a6f544 100%); }
     .hero-brand { position:relative; z-index:2; display:inline-flex; align-items:center; gap:.85rem; color:#163568; text-decoration:none; }
     .brand-symbol { position:relative; width:3.65rem; height:3.35rem; display:grid; place-items:center; color:#1763c0; }
-    .brand-symbol svg { width:100%; height:100%; fill:currentColor; }
-    .brand-symbol svg path:last-child { fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; }
-    .brand-symbol i { position:absolute; top:-.35rem; left:1.45rem; color:#f19a22; font-size:1.05rem; font-style:normal; }
+    .brand-symbol>.bi-book-half { font-size:3rem; line-height:1; }
+    .brand-symbol .brand-sparkle { position:absolute; top:-.12rem; right:.22rem; color:#f19a22; font-size:1rem; }
     .hero-brand strong { display:block; color:#153b7b; font-size:1.42rem; font-weight:850; letter-spacing:-.055em; }
     .hero-brand em { color:#eb8c1b; font-style:normal; }
     .hero-brand small { display:block; margin-top:.08rem; color:#344b6e; font-size:.72rem; font-weight:650; letter-spacing:.01em; }
@@ -81,17 +80,14 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
     .hero-features { position:absolute; z-index:2; left:clamp(1.6rem,5vw,4rem); bottom:clamp(2.2rem,6vw,4rem); display:grid; grid-template-columns:repeat(4,minmax(4rem,1fr)); gap:0; }
     .hero-features>div { min-width:4.2rem; display:grid; justify-items:center; gap:.4rem; padding:0 .65rem; border-right:1px solid #4787c62e; color:#193c72; text-align:center; }
     .hero-features>div:last-child { border-right:0; }
-    .feature-glyph { width:1.6rem; height:1.6rem; display:grid; place-items:center; color:#1878d4; font-size:1.25rem; font-weight:850; }
+    .feature-glyph { width:1.6rem; height:1.6rem; display:grid; place-items:center; color:#1878d4; font-size:1.25rem; }
     .hero-features>div:nth-child(3) .feature-glyph { color:#0e9ba6; }
     .hero-features small { font-size:.61rem; font-weight:650; line-height:1.35; }
     .hero-campus { position:absolute; z-index:1; right:-.8rem; bottom:0; width:min(74%,56rem); height:76%; object-fit:cover; object-position:center bottom; -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 38%); mask-image:linear-gradient(90deg,transparent 0%,#000 38%); }
     .login-panel { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:clamp(1.5rem,4vw,3.5rem); background:linear-gradient(155deg,#fff 0%,#fff 66%,#f7f9ff 100%); }
     .login-card { width:min(100%,25rem); margin:auto 0; }
     .login-emblem { width:4.15rem; height:4.15rem; display:grid; place-items:center; margin:0 auto 1.05rem; border:7px solid #edf4ff; border-radius:50%; background:linear-gradient(145deg,#dceaff,#b5d2ff); color:#206bd0; box-shadow:0 5px 16px #306cc31b; }
-    .login-emblem svg { width:2.5rem; height:2.5rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-    .login-emblem svg circle:first-child { fill:#2978dd; stroke:none; }
-    .login-emblem svg circle:nth-child(2) { fill:#fff; stroke:none; }
-    .login-emblem svg path { stroke:#2368c4; }
+    .login-emblem>.bi { font-size:2rem; line-height:1; }
     .login-kicker { margin:0 0 .32rem; color:#5380bd; font-size:.59rem; font-weight:850; letter-spacing:.16em; text-align:center; }
     .login-card h2 { margin:0; color:#102b5e; font-size:1.65rem; font-weight:850; letter-spacing:-.045em; text-align:center; }
     .login-subtitle { margin:.32rem 0 1.5rem; color:#607393; font-size:.8rem; text-align:center; }
@@ -99,7 +95,7 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
     .input-label { margin:.35rem 0 0; color:#334c74; font-size:.68rem; font-weight:700; }
     .input-wrap { min-width:0; min-height:2.85rem; display:flex; align-items:center; gap:.7rem; padding:0 .8rem; border:1px solid #dce5f1; border-radius:.62rem; background:#fff; box-shadow:0 2px 6px #213c6410; transition:border-color .15s,box-shadow .15s; }
     .input-wrap:focus-within { border-color:#6a9ce2; box-shadow:0 0 0 3px #3b82f61c; }
-    .input-wrap>svg { width:1.15rem; height:1.15rem; flex:0 0 1.15rem; fill:none; stroke:#294b7e; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .input-wrap>.bi { width:1.15rem; flex:0 0 1.15rem; color:#294b7e; font-size:1rem; text-align:center; }
     .input-wrap input { width:100%; min-width:0; min-height:2.7rem; border:0; outline:0; background:transparent; color:#253d64; font:inherit; font-size:.75rem; }
     .input-wrap input::placeholder { color:#96a4ba; }
     .password-toggle { flex:0 0 auto; padding:.28rem .38rem; border:0; border-radius:.35rem; background:transparent; color:#3371c1; font:inherit; font-size:.58rem; font-weight:750; cursor:pointer; }
@@ -113,20 +109,20 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
     .login-button { min-height:2.75rem; display:flex; align-items:center; justify-content:center; gap:.45rem; margin-top:.25rem; border:0; border-radius:.62rem; background:linear-gradient(100deg,#1767c8,#2379de); color:#fff; font:inherit; font-size:.78rem; font-weight:800; box-shadow:0 7px 16px #216dd233; cursor:pointer; transition:transform .15s,box-shadow .15s; }
     .login-button:hover { transform:translateY(-1px); box-shadow:0 10px 20px #216dd23d; }
     .login-button:disabled { opacity:.65; cursor:wait; transform:none; }
-    .login-button>span { font-size:.92rem; }
+    .login-button>.bi { font-size:.9rem; }
     .auth-error { margin:.25rem 0; color:#b53d37; font-size:.65rem; line-height:1.4; }
     .login-divider { display:flex; align-items:center; gap:.7rem; margin:1.1rem 0 .8rem; color:#9ba7ba; }
     .login-divider span { height:1px; flex:1; background:#e5eaf2; }
     .login-divider small { font-size:.58rem; }
     .school-login-link { min-height:2.6rem; display:flex; align-items:center; justify-content:center; gap:.5rem; border:1px solid #e0e8f3; border-radius:.58rem; color:#35557f; text-decoration:none; font-size:.65rem; font-weight:700; }
     .school-login-link:hover { border-color:#a8c5eb; background:#f7faff; }
-    .school-login-link>span { color:#2d76d2; font-size:1rem; }
+    .school-login-link>.bi { color:#2d76d2; font-size:1rem; }
     .secure-note { display:flex; align-items:center; justify-content:center; gap:.35rem; margin:1rem 0 0; color:#8c99ad; font-size:.56rem; text-align:center; }
-    .secure-note span { color:#38a579; font-size:.8rem; }
+    .secure-note>.bi { color:#38a579; font-size:.8rem; }
     .login-panel footer { margin-top:auto; padding-top:2rem; color:#a1acbd; font-size:.55rem; }
     .login-panel footer span { padding:0 .25rem; color:#cfdae9; }
-    @media(max-width:900px) { .auth-shell { grid-template-columns:minmax(0,1fr) minmax(22rem,.82fr); } .hero-panel { padding:2rem; } .hero-copy h1 { font-size:2.55rem; } .hero-campus { width:83%; height:63%; right:-3rem; } .hero-features { left:2rem; bottom:1.75rem; } .hero-features>div { padding:0 .4rem; } }
-    @media(max-width:700px) { .auth-page { display:block; padding:0; background:#f0f4fc; } .auth-shell { width:100%; min-height:100vh; grid-template-columns:1fr; border:0; border-radius:0; } .hero-panel { min-height:25rem; padding:1.45rem 1.3rem 1.2rem; } .brand-symbol { width:2.9rem; height:2.75rem; } .hero-brand strong { font-size:1.1rem; } .hero-brand small { font-size:.61rem; } .hero-copy { margin-top:2.2rem; } .hero-copy h1 { max-width:25rem; font-size:clamp(2rem,9vw,2.75rem); } .hero-description { max-width:18rem; font-size:.78rem; } .hero-campus { right:-3.8rem; width:88%; height:57%; opacity:.88; } .hero-features { left:1.1rem; right:1.1rem; bottom:1.3rem; grid-template-columns:repeat(4,1fr); } .hero-features>div { min-width:0; padding:0 .25rem; } .hero-features small { font-size:.52rem; } .feature-glyph { width:1.3rem; height:1.3rem; font-size:1rem; }  .login-panel { min-height:31rem; padding:2rem 1.25rem 1.4rem; } .login-card { width:min(100%,27rem); } .login-panel footer { padding-top:1.5rem; } }
+    @media(max-width:991px) { .auth-page { display:block; } .auth-shell { width:100%; min-height:100vh; } .hero-panel { min-height:34rem; } .login-panel { min-height:36rem; } }
+    @media(max-width:700px) { .auth-page { display:block; padding:0; background:#f0f4fc; } .auth-shell { border:0; border-radius:0; } .hero-panel { min-height:25rem; padding:1.45rem 1.3rem 1.2rem; } .brand-symbol { width:2.9rem; height:2.75rem; } .brand-symbol>.bi-book-half { font-size:2.4rem; } .hero-brand strong { font-size:1.1rem; } .hero-brand small { font-size:.61rem; } .hero-copy { margin-top:2.2rem; } .hero-copy h1 { max-width:25rem; font-size:clamp(2rem,9vw,2.75rem); } .hero-description { max-width:18rem; font-size:.78rem; } .hero-campus { right:-3.8rem; width:88%; height:57%; opacity:.88; } .hero-features { left:1.1rem; right:1.1rem; bottom:1.3rem; grid-template-columns:repeat(4,1fr); } .hero-features>div { min-width:0; padding:0 .25rem; } .hero-features small { font-size:.52rem; } .feature-glyph { width:1.3rem; height:1.3rem; font-size:1rem; }  .login-panel { min-height:31rem; padding:2rem 1.25rem 1.4rem; } .login-card { width:min(100%,27rem); } .login-panel footer { padding-top:1.5rem; } }
     @media(max-width:380px) { .hero-panel { min-height:23rem; } .hero-copy { margin-top:1.7rem; } .hero-campus { height:53%; } .hero-features { bottom:1.1rem; } .hero-features small { font-size:.47rem; } .form-options { flex-direction:column; } .recovery-hint { max-width:none; text-align:left; } }
   `],
 })
