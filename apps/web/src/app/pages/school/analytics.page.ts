@@ -42,6 +42,30 @@ interface ScheduledReport {
   runs: ScheduledReportRun[];
 }
 
+interface AnalyticsInsightEvidence {
+  id: string;
+  label: string;
+  current: number;
+  previous: number | null;
+  unit: 'percent' | 'count' | 'INR';
+}
+
+interface AnalyticsInsight {
+  category: 'strength' | 'attention' | 'opportunity';
+  title: string;
+  summary: string;
+  recommendation: string;
+  evidence: AnalyticsInsightEvidence[];
+}
+
+interface AnalyticsInsightsResponse {
+  period: { from: string; to: string; days: number };
+  comparisonPeriod: { from: string; to: string };
+  insights: AnalyticsInsight[];
+  disclaimer: string;
+  message?: string;
+}
+
 @Component({
   selector: 'app-school-analytics-page',
   imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
@@ -67,6 +91,11 @@ export class SchoolAnalyticsPage implements OnInit {
   downloadingRunId: string | null = null;
   scheduleError = '';
   scheduleSuccess = '';
+  aiInsightsEnabled = false;
+  aiInsightsStatusLoaded = false;
+  aiInsightsLoading = false;
+  aiInsightsError = '';
+  aiInsights?: AnalyticsInsightsResponse;
   readonly weekdays = [
     { value: 0, label: 'Sunday' }, { value: 1, label: 'Monday' }, { value: 2, label: 'Tuesday' },
     { value: 3, label: 'Wednesday' }, { value: 4, label: 'Thursday' }, { value: 5, label: 'Friday' }, { value: 6, label: 'Saturday' },
@@ -94,6 +123,7 @@ export class SchoolAnalyticsPage implements OnInit {
     void this.load();
     void this.loadSchedules();
     void this.loadSchedulePermissions();
+    void this.loadAiInsightsStatus();
   }
 
   async loadSchedulePermissions(): Promise<void> {
@@ -107,6 +137,8 @@ export class SchoolAnalyticsPage implements OnInit {
 
   async load(): Promise<void> {
     this.error = '';
+    this.aiInsights = undefined;
+    this.aiInsightsError = '';
     if (!this.from || !this.to || this.from > this.to) {
       this.error = 'Choose a valid date range.';
       return;
@@ -122,6 +154,40 @@ export class SchoolAnalyticsPage implements OnInit {
     } finally {
       this.loading = false;
     }
+  }
+
+  async loadAiInsightsStatus(): Promise<void> {
+    this.aiInsightsStatusLoaded = false;
+    try {
+      const status = await firstValueFrom(this.http.get<{ enabled: boolean }>('/api/v1/school/analytics/insights/status'));
+      this.aiInsightsEnabled = status.enabled;
+    } catch {
+      this.aiInsightsEnabled = false;
+    } finally {
+      this.aiInsightsStatusLoaded = true;
+    }
+  }
+
+  async generateAiInsights(): Promise<void> {
+    if (!this.aiInsightsEnabled || this.aiInsightsLoading || !this.data) return;
+    this.aiInsightsLoading = true;
+    this.aiInsightsError = '';
+    this.aiInsights = undefined;
+    try {
+      this.aiInsights = await firstValueFrom(this.http.get<AnalyticsInsightsResponse>('/api/v1/school/analytics/insights', {
+        params: { from: this.from, to: this.to, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' },
+      }));
+    } catch {
+      this.aiInsightsError = 'Insights could not be generated. Try again later.';
+    } finally {
+      this.aiInsightsLoading = false;
+    }
+  }
+
+  formatInsightValue(evidence: AnalyticsInsightEvidence, value: number): string {
+    if (evidence.unit === 'INR') return this.currency(value);
+    if (evidence.unit === 'percent') return `${value.toFixed(1)}%`;
+    return new Intl.NumberFormat('en-IN').format(value);
   }
 
   setRange(days: number): void {

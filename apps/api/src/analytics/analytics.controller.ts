@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
@@ -7,6 +8,7 @@ import { CreateScheduledReportDto } from './dto/create-scheduled-report.dto.js';
 import { AnalyticsQueryDto } from './dto/analytics-query.dto.js';
 import { UpdateScheduledReportDto } from './dto/update-scheduled-report.dto.js';
 import { SchoolAnalyticsService } from './analytics.service.js';
+import { SchoolAnalyticsInsightsService } from './analytics-insights.service.js';
 import { SchoolScheduledReportsService } from './scheduled-reports.service.js';
 
 @ApiTags('Analytics')
@@ -18,6 +20,7 @@ import { SchoolScheduledReportsService } from './scheduled-reports.service.js';
 export class SchoolAnalyticsController {
   constructor(
     private readonly analytics: SchoolAnalyticsService,
+    private readonly insights: SchoolAnalyticsInsightsService,
     private readonly scheduledReports: SchoolScheduledReportsService,
   ) {}
 
@@ -25,6 +28,19 @@ export class SchoolAnalyticsController {
   @ApiOperation({ summary: 'Get tenant-scoped school analytics for a date range' })
   summary(@Query() query: AnalyticsQueryDto, @Req() request: AuthenticatedSchoolRequest) {
     return this.analytics.summary(request.schoolUser.schoolId, query);
+  }
+
+  @Get('insights/status')
+  @ApiOperation({ summary: 'Check whether AI analytics insights are enabled' })
+  insightStatus() {
+    return this.insights.status();
+  }
+
+  @Get('insights')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Generate evidence-linked insights from aggregate school metrics' })
+  generateInsights(@Query() query: AnalyticsQueryDto, @Req() request: AuthenticatedSchoolRequest) {
+    return this.insights.generate(request.schoolUser.schoolId, query);
   }
 
   @Get('schedules')

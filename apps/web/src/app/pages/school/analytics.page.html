@@ -36,6 +36,45 @@
       <article class="metric"><span>Net fee collection</span><strong>{{ currency(data.fees.collected) }}</strong><small>{{ data.fees.paymentsRecorded }} payments · after refunds</small></article>
     </section>
 
+    @if (aiInsightsStatusLoaded) {
+      <section class="report-panel ai-insights" aria-labelledby="ai-insights-title">
+        <header>
+          <div><p class="eyebrow">PERFORMANCE ANALYSIS</p><h2 id="ai-insights-title">AI-powered insights</h2></div>
+          @if (aiInsightsEnabled) {
+            <button class="btn btn-primary" type="button" (click)="generateAiInsights()" [disabled]="aiInsightsLoading || loading">
+              {{ aiInsightsLoading ? 'Analyzing...' : 'Generate insights' }}
+            </button>
+          }
+        </header>
+        @if (!aiInsightsEnabled) {
+          <p class="empty-state">AI insights are not enabled for this deployment.</p>
+        } @else {
+          <p class="ai-privacy-note">Generating insights sends aggregate school metrics for the selected period and the previous equal-length period to the configured AI provider. Student, staff, class and section names or individual records are excluded. Suggestions are advisory; verify the evidence before acting.</p>
+          @if (aiInsightsError) { <p class="notice error" role="alert">{{ aiInsightsError }}</p> }
+          @if (aiInsightsLoading) { <p class="notice" role="status">Comparing the selected period with {{ data.period.days }} previous days...</p> }
+          @if (aiInsights; as generated) {
+            <p class="insights-period">{{ generated.period.from }} to {{ generated.period.to }} compared with {{ generated.comparisonPeriod.from }} to {{ generated.comparisonPeriod.to }}</p>
+            @if (generated.message) { <p class="empty-state">{{ generated.message }}</p> }
+            @for (insight of generated.insights; track $index) {
+              <article class="ai-insight-card" [class.attention]="insight.category === 'attention'">
+                <span class="insight-category">{{ insight.category }}</span>
+                <h3>{{ insight.title }}</h3>
+                <p>{{ insight.summary }}</p>
+                <p class="insight-action"><strong>Suggested next step:</strong> {{ insight.recommendation }}</p>
+                <div class="insight-evidence">
+                  @for (fact of insight.evidence; track fact.id) {
+                    <span><strong>{{ fact.label }}</strong> {{ formatInsightValue(fact, fact.current) }}
+                      @if (fact.previous !== null) { <small>previously {{ formatInsightValue(fact, fact.previous) }}</small> }
+                    </span>
+                  }
+                </div>
+              </article>
+            }
+          }
+        }
+      </section>
+    }
+
     <section class="report-grid">
       <article class="report-panel attendance-panel">
         <header><div><p class="eyebrow">ATTENDANCE</p><h2>Register summary</h2></div><strong>{{ data.attendance.rate === null ? 'No data' : data.attendance.rate + '%' }}</strong></header>
