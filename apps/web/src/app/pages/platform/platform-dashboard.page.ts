@@ -314,6 +314,45 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     @media(max-width:820px) { .platform-layout,.platform-layout.sidebar-collapsed { display:block!important; } .platform-sidebar { width:100%; height:auto; position:relative; overflow:visible; padding:.65rem .8rem .55rem; } .sidebar-top { padding:0 0 .55rem; } .sidebar-toggle { display:none; } .platform-sidebar nav { display:flex; gap:.25rem; overflow-x:auto; padding:.1rem 0; } .nav-caption { display:none; } .nav-link { min-height:2.25rem; flex:0 0 auto; padding:0 .62rem; font-size:.65rem; } .nav-count,.nav-chevron { display:none; } .sidebar-bottom { position:absolute; top:.72rem; right:.8rem; margin:0; } .sidebar-footnote { display:none; } .sidebar-signout { min-height:1.95rem; padding:0 .55rem; border:1px solid #ffffff22; border-radius:.5rem; font-size:.62rem; } .platform-layout.sidebar-collapsed .brand-copy,.platform-layout.sidebar-collapsed .nav-caption,.platform-layout.sidebar-collapsed .nav-label { display:initial; } .platform-layout.sidebar-collapsed .nav-link { justify-content:flex-start; padding:0 .62rem; } }
     @media(max-width:650px) { .page-content { padding:1rem .75rem; } .topbar { min-height:4.3rem; padding:.65rem .8rem; } .topbar-kicker { font-size:.5rem; } .topbar h1 { font-size:.95rem; } .topbar-user>span:nth-child(2),.user-menu-mark { display:none; } .user-avatar { width:2rem; height:2rem; } .welcome-row { align-items:flex-start; flex-direction:column; } .welcome-row h2 { font-size:1.17rem; } .primary-action { min-height:2.25rem; } .stat-card { min-height:5.4rem; gap:.55rem; padding:.65rem; } .stat-icon { width:2.15rem; height:2.15rem; flex-basis:2.15rem; } .stat-icon .bi { font-size:1.05rem; } .stat-card small { font-size:.56rem; } .stat-card strong { font-size:1.15rem; } .stat-caption { font-size:.49rem; } .network-card { min-height:12rem; } .campus-art { width:13rem; max-height:7.2rem; } .directory-row { grid-template-columns:auto minmax(0,1fr) auto; gap:.45rem; padding:.35rem 0; } .directory-plan { display:none; } .directory-row time { display:none; } .directory-row .status-chip { justify-self:end; } }
     @media(max-width:420px) { .sidebar-signout .nav-label { display:none; } .sidebar-signout { width:2rem; justify-content:center; padding:0; } .platform-sidebar { padding-right:3.2rem; } .topbar { gap:.45rem; } .bar-chart { gap:.25rem; } .chart-footnote-note { font-size:.45rem; } }
+    .platform-layout { background:radial-gradient(ellipse at 92% 5%,#e5efff 0,transparent 30%),#f3f6fc; font-family:Poppins,system-ui,sans-serif; }
+    .platform-sidebar { background:linear-gradient(168deg,#101e3a 0%,#172d52 62%,#203966 100%); box-shadow:10px 0 35px #1b315018; }
+    .nav-link { min-height:2.9rem; font-size:.79rem; }
+    .nav-link.active { background:linear-gradient(105deg,#1769df,#438ff5); box-shadow:0 10px 22px #1268e24d; }
+    .topbar { min-height:5.4rem; background:#ffffffed; box-shadow:0 5px 20px #1a386506; }
+    .topbar h1 { font-size:1.28rem; }
+    .page-content { padding:clamp(1.25rem,2.5vw,2.25rem); }
+    .welcome-row h2 { font-size:1.55rem; }
+    .primary-action,.submit-button { min-height:2.75rem; padding:0 1.15rem; border-radius:.75rem; font-size:.76rem; box-shadow:0 9px 20px #2678e137; }
+    .stat-card { position:relative; min-height:7.4rem; overflow:hidden; gap:1rem; padding:1.05rem; border-color:#e4eaf4; border-radius:1rem; box-shadow:0 10px 28px #1b38670b; transition:transform .18s ease,box-shadow .18s ease; }
+    .stat-card:hover { transform:translateY(-3px); box-shadow:0 16px 34px #1b386718; }
+    .stat-card::after { position:absolute; top:-3.25rem; right:-2.8rem; width:8rem; height:8rem; border-radius:50%; background:#eaf2ff; content:''; }
+    .active-stat::after { background:#eaf8f0; }
+    .provisioning-stat::after { background:#f2edff; }
+    .issue-stat::after { background:#fff4e5; }
+    .stat-icon { position:relative; z-index:1; width:3.1rem; height:3.1rem; flex-basis:3.1rem; border-radius:1rem; background:linear-gradient(145deg,#277deb,#1259c5); color:#fff; box-shadow:0 8px 16px #1769d532; }
+    .active-stat .stat-icon { background:linear-gradient(145deg,#20bc83,#07875b); color:#fff; box-shadow:0 8px 16px #07875b30; }
+    .provisioning-stat .stat-icon { background:linear-gradient(145deg,#9a70fa,#7040d5); color:#fff; box-shadow:0 8px 16px #7040d530; }
+    .issue-stat .stat-icon { background:linear-gradient(145deg,#ffbc45,#e68a17); color:#fff; box-shadow:0 8px 16px #e68a1730; }
+    .stat-icon .bi { font-size:1.35rem; }
+    .stat-card>div { position:relative; z-index:1; }
+    .stat-card small { font-size:.7rem; }
+    .stat-card strong { font-size:1.55rem; }
+    .stat-caption { font-size:.59rem; }
+    .surface { border-color:#e4eaf4; border-radius:1rem; box-shadow:0 10px 28px #1b38670b; }
+    .growth-panel,.recent-panel,.schools-panel,.registration-panel { padding:1.15rem; }
+    .panel-heading h3,.registration-heading h3 { font-size:1rem; }
+    .network-card { min-height:100%; padding:1.2rem; border-color:#244980; border-radius:1rem; background:linear-gradient(150deg,#162c54 0%,#1e4784 58%,#357fe1 100%); box-shadow:0 14px 30px #183c7824; }
+    .network-kicker { color:#a9cbff; }
+    .network-card h3 { color:#fff; font-size:1.35rem; }
+    .network-card>p:not(.network-kicker) { color:#d3e2fc; font-size:.67rem; }
+    .network-action { min-height:2.1rem; border:1px solid #ffffff35; background:#ffffff1b; font-size:.62rem; backdrop-filter:blur(8px); }
+    .campus-art { right:.2rem; bottom:.15rem; width:96%; max-height:7rem; }
+    .registration-icon { width:2.5rem; height:2.5rem; border-radius:.78rem; font-size:1.3rem; }
+    .registration-intro { font-size:.67rem; }
+    .registration-panel form { gap:.75rem; }
+    .registration-panel label { gap:.38rem; font-size:.65rem; }
+    .registration-panel .form-control { min-height:2.5rem; border-radius:.62rem; background:#fbfcff; font-size:.68rem; }
+    @media(max-width:650px) { .topbar h1 { font-size:1.02rem; } .welcome-row h2 { font-size:1.28rem; } .stat-card { min-height:6.4rem; } .network-card { min-height:13rem; } .campus-art { width:13rem; max-height:7.2rem; } }
   `],
 })
 export class PlatformDashboardPage implements OnInit {

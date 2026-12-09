@@ -9,6 +9,14 @@
 @use './app/pages/school/transport.page.scss';
 @use './app/pages/school/library.page.scss';
 @use './app/pages/school/inventory.page.scss';
+@font-face {
+  font-family: 'bootstrap-icons';
+  src: url('/assets/fonts/bootstrap-icons.woff2') format('woff2');
+  font-style: normal;
+  font-weight: normal;
+  font-display: block;
+}
+
 :root {
   color-scheme: light;
   --ss-primary: #3a5bdc;

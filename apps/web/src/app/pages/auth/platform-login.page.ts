@@ -124,6 +124,43 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
     @media(max-width:991px) { .auth-page { display:block; } .auth-shell { width:100%; min-height:100vh; } .hero-panel { min-height:34rem; } .login-panel { min-height:36rem; } }
     @media(max-width:700px) { .auth-page { display:block; padding:0; background:#f0f4fc; } .auth-shell { border:0; border-radius:0; } .hero-panel { min-height:25rem; padding:1.45rem 1.3rem 1.2rem; } .brand-symbol { width:2.9rem; height:2.75rem; } .brand-symbol>.bi-book-half { font-size:2.4rem; } .hero-brand strong { font-size:1.1rem; } .hero-brand small { font-size:.61rem; } .hero-copy { margin-top:2.2rem; } .hero-copy h1 { max-width:25rem; font-size:clamp(2rem,9vw,2.75rem); } .hero-description { max-width:18rem; font-size:.78rem; } .hero-campus { right:-3.8rem; width:88%; height:57%; opacity:.88; } .hero-features { left:1.1rem; right:1.1rem; bottom:1.3rem; grid-template-columns:repeat(4,1fr); } .hero-features>div { min-width:0; padding:0 .25rem; } .hero-features small { font-size:.52rem; } .feature-glyph { width:1.3rem; height:1.3rem; font-size:1rem; }  .login-panel { min-height:31rem; padding:2rem 1.25rem 1.4rem; } .login-card { width:min(100%,27rem); } .login-panel footer { padding-top:1.5rem; } }
     @media(max-width:380px) { .hero-panel { min-height:23rem; } .hero-copy { margin-top:1.7rem; } .hero-campus { height:53%; } .hero-features { bottom:1.1rem; } .hero-features small { font-size:.47rem; } .form-options { flex-direction:column; } .recovery-hint { max-width:none; text-align:left; } }
+    .auth-page { background:radial-gradient(ellipse at 5% 10%,#d8e8ff 0,transparent 34%),radial-gradient(ellipse at 94% 85%,#e4eaff 0,transparent 32%),#eef3fc; }
+    .auth-shell { border-color:#cbd8ec; border-radius:1.55rem; box-shadow:0 28px 75px #15356824,0 3px 12px #1535680a; }
+    .hero-panel { background:linear-gradient(135deg,#e7f1ff 0%,#d2e5ff 48%,#a9cefa 100%); }
+    .hero-wash { background:radial-gradient(ellipse at 12% 42%,#ffffffeb 0%,#ffffff89 33%,transparent 67%),linear-gradient(115deg,transparent 40%,#2c78cd2b 100%); }
+    .hero-panel::after { position:absolute; z-index:3; right:0; bottom:0; left:0; height:.45rem; background:linear-gradient(90deg,#1c5cba 0%,#3585e5 62%,#f39c24 62%,#f39c24 100%); content:''; }
+    .brand-symbol { width:4rem; height:3.7rem; }
+    .brand-symbol>.bi-book-half { font-size:3.45rem; filter:drop-shadow(0 5px 6px #1857a32a); }
+    .hero-brand strong { font-size:1.58rem; }
+    .hero-copy { margin-top:clamp(2.8rem,7vh,6rem); }
+    .hero-copy h1 { font-size:clamp(2.55rem,4.4vw,4.15rem); }
+    .hero-description { max-width:27rem; font-size:clamp(1rem,1.5vw,1.18rem); }
+    .hero-features { left:clamp(1.6rem,5vw,4rem); right:auto; bottom:clamp(2rem,5vw,3.5rem); padding:.85rem .3rem; border:1px solid #ffffffa8; border-radius:1rem; background:#ffffffad; box-shadow:0 14px 35px #173c6a1b; backdrop-filter:blur(12px); }
+    .hero-features>div { min-width:5.3rem; padding:0 .8rem; }
+    .feature-glyph { font-size:1.42rem; }
+    .hero-features small { font-size:.67rem; }
+    .hero-campus { width:min(78%,58rem); }
+    .login-panel { position:relative; border-left:1px solid #edf1f7; background:radial-gradient(ellipse at 100% 0%,#edf4ff 0,transparent 36%),linear-gradient(155deg,#fff 0%,#fff 66%,#f5f8ff 100%); }
+    .login-card { width:min(100%,26rem); padding:clamp(1.35rem,2.3vw,2rem); border:1px solid #e4ebf5; border-radius:1.2rem; background:#ffffffed; box-shadow:0 18px 45px #173b6d12; }
+    .login-emblem { width:4.5rem; height:4.5rem; margin-bottom:1.25rem; border-width:5px; box-shadow:0 9px 22px #306cc329; }
+    .login-emblem>.bi { font-size:2.2rem; }
+    .login-kicker { font-size:.62rem; }
+    .login-card h2 { font-size:clamp(1.7rem,2vw,1.95rem); }
+    .login-subtitle { margin-bottom:1.65rem; font-size:.86rem; }
+    form { gap:.55rem; }
+    .input-label { margin-top:.45rem; font-size:.73rem; }
+    .input-wrap { min-height:3.15rem; gap:.78rem; padding:0 .9rem; border-color:#d8e3f1; border-radius:.72rem; }
+    .input-wrap input { min-height:3rem; font-size:.8rem; }
+    .input-wrap>.bi { font-size:1.08rem; }
+    .password-toggle { width:2rem; height:2rem; border-radius:.55rem; font-size:.9rem; }
+    .form-options { margin:.6rem 0 .25rem; }
+    .remember-option,.recovery-link { font-size:.68rem; }
+    .login-button { min-height:3rem; margin-top:.4rem; border-radius:.72rem; font-size:.83rem; box-shadow:0 10px 22px #216dd23b; }
+    .school-login-link { min-height:2.85rem; border-radius:.68rem; font-size:.7rem; }
+    .secure-note { margin-top:1.15rem; font-size:.61rem; }
+    .login-panel footer { color:#7c8ba1; font-size:.62rem; }
+    @media(max-width:700px) { .brand-symbol { width:2.9rem; height:2.75rem; } .brand-symbol>.bi-book-half { font-size:2.4rem; } .hero-campus { right:-3.8rem; width:88%; height:57%; opacity:.88; } }
+    @media(max-width:700px) { .auth-shell { border-radius:0; } .hero-panel { min-height:25rem; } .hero-copy { margin-top:2.2rem; } .hero-copy h1 { font-size:clamp(2rem,9vw,2.75rem); } .hero-description { font-size:.78rem; } .hero-features { bottom:1.3rem; left:1.1rem; right:1.1rem; padding:.55rem .15rem; } .hero-features>div { min-width:0; padding:0 .25rem; } .hero-features small { font-size:.52rem; } .feature-glyph { width:1.3rem; height:1.3rem; font-size:1rem; } .login-panel { min-height:31rem; border-left:0; } .login-card { width:min(100%,27rem); padding:1.35rem; } }
   `],
 })
 export class PlatformLoginPage implements OnInit {
