@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { firstValueFrom, TimeoutError } from 'rxjs';
+import { firstValueFrom, TimeoutError, timeout } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 
 interface PlatformStats {
@@ -442,31 +442,51 @@ export class PlatformDashboardPage implements OnInit {
   async load(): Promise<void> {
     this.loading = true;
     this.error = '';
+    const requestErrors: string[] = [];
+    let sessionInvalid = false;
     try {
-      const [stats, schoolList] = await Promise.all([
-        firstValueFrom(this.http.get<PlatformStats>('/api/v1/platform/dashboard')),
-        firstValueFrom(this.http.get<{ items: SchoolSummary[] }>('/api/v1/platform/schools')),
-      ]);
-      this.stats = stats;
-      this.schools = schoolList.items;
-      this.recentSchools = [...schoolList.items]
-        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
-        .slice(0, 4);
-      this.schoolGrowth = this.buildSchoolGrowth(schoolList.items);
-    } catch (error: unknown) {
-      if (error instanceof HttpErrorResponse && error.status === 401) {
+      const statsRequest = firstValueFrom(
+        this.http.get<PlatformStats>('/api/v1/platform/dashboard').pipe(timeout({ first: 8_000 })),
+      ).then((stats) => {
+        this.stats = stats;
+      }).catch((error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 401) sessionInvalid = true;
+        else requestErrors.push(this.describeLoadError(error));
+      });
+
+      const schoolsRequest = firstValueFrom(
+        this.http.get<{ items: SchoolSummary[] }>('/api/v1/platform/schools').pipe(timeout({ first: 8_000 })),
+      ).then((schoolList) => {
+        this.schools = schoolList.items;
+        this.recentSchools = [...schoolList.items]
+          .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+          .slice(0, 4);
+        this.schoolGrowth = this.buildSchoolGrowth(schoolList.items);
+      }).catch((error: unknown) => {
+        if (error instanceof HttpErrorResponse && error.status === 401) sessionInvalid = true;
+        else requestErrors.push(this.describeLoadError(error));
+      });
+
+      await Promise.all([statsRequest, schoolsRequest]);
+      if (sessionInvalid) {
         this.sessions.clear();
         await this.router.navigateByUrl('/platform/login');
         return;
       }
-      this.error = error instanceof TimeoutError
-        ? 'The platform API did not respond within 15 seconds. Check that it is running, then retry.'
-        : error instanceof HttpErrorResponse && error.status === 0
-          ? 'Could not reach the platform API. Check that the API server is running, then retry.'
-          : 'Platform information could not be loaded. Retry in a moment.';
+      this.error = requestErrors[0] ?? '';
     } finally {
       this.loading = false;
     }
+  }
+
+  private describeLoadError(error: unknown): string {
+    if (error instanceof TimeoutError) {
+      return 'The platform API did not respond within 8 seconds. Check that it is running, then retry.';
+    }
+    if (error instanceof HttpErrorResponse && error.status === 0) {
+      return 'Could not reach the platform API. Check that the API server is running, then retry.';
+    }
+    return 'Some platform information could not be loaded. Retry in a moment.';
   }
 
   async registerSchool(): Promise<void> {
