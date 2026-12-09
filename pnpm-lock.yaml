@@ -227,6 +227,9 @@ importers:
       '@smart-school/database-clients':
         specifier: workspace:*
         version: link:../../packages/database-clients
+      '@smart-school/reporting':
+        specifier: workspace:*
+        version: link:../../packages/reporting
       '@smart-school/secret-store':
         specifier: workspace:*
         version: link:../../packages/secret-store
@@ -397,6 +400,9 @@ importers:
       '@smart-school/database-clients':
         specifier: workspace:*
         version: link:../../packages/database-clients
+      '@smart-school/reporting':
+        specifier: workspace:*
+        version: link:../../packages/reporting
       '@smart-school/secret-store':
         specifier: workspace:*
         version: link:../../packages/secret-store
@@ -467,6 +473,16 @@ importers:
       '@prisma/client':
         specifier: ^7.10.1
         version: 7.10.1(prisma@7.10.1(@types/node@24.19.4)(@types/react@19.3.3)(magicast@0.5.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(typescript@6.0.3)
+    devDependencies:
+      typescript:
+        specifier: ^6.0.2
+        version: 6.0.3
+
+  packages/reporting:
+    dependencies:
+      '@smart-school/database-clients':
+        specifier: workspace:*
+        version: link:../database-clients
     devDependencies:
       typescript:
         specifier: ^6.0.2

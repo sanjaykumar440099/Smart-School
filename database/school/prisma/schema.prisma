@@ -146,6 +146,18 @@ enum CommunicationThreadStatus {
   CLOSED
 }
 
+enum ScheduledReportFrequency {
+  WEEKLY
+  MONTHLY
+}
+
+enum ScheduledReportRunStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
 enum TransportVehicleType {
   BUS
   VAN
@@ -1115,4 +1127,44 @@ model InventoryPurchaseOrderLine {
 
   @@unique([purchaseOrderId, itemId])
   @@index([itemId, purchaseOrderId])
+}
+
+model ScheduledReport {
+  id               String                    @id @default(uuid()) @db.Uuid
+  name             String                    @db.VarChar(120)
+  frequency        ScheduledReportFrequency
+  reportPeriodDays Int                       @default(30)
+  dayOfWeek        Int?
+  dayOfMonth       Int?
+  timeOfDay        String                    @db.VarChar(5)
+  timezone         String                    @db.VarChar(64)
+  isActive         Boolean                   @default(true)
+  nextRunAt        DateTime                  @db.Timestamptz(6)
+  lastRunAt        DateTime?                 @db.Timestamptz(6)
+  createdBy        String                    @db.Uuid
+  createdAt        DateTime                  @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime                  @updatedAt @db.Timestamptz(6)
+  runs             ScheduledReportRun[]
+
+  @@index([isActive, nextRunAt])
+  @@index([createdBy, createdAt])
+}
+
+model ScheduledReportRun {
+  id               String                    @id @default(uuid()) @db.Uuid
+  scheduledReportId String                   @db.Uuid
+  status           ScheduledReportRunStatus  @default(QUEUED)
+  periodStart      DateTime                  @db.Date
+  periodEnd        DateTime                  @db.Date
+  fileName         String?                   @db.VarChar(255)
+  csvContent       String?                   @db.Text
+  errorCode        String?                   @db.VarChar(80)
+  errorMessage     String?                   @db.VarChar(500)
+  queuedAt         DateTime                  @default(now()) @db.Timestamptz(6)
+  startedAt        DateTime?                 @db.Timestamptz(6)
+  completedAt      DateTime?                 @db.Timestamptz(6)
+  scheduledReport  ScheduledReport           @relation(fields: [scheduledReportId], references: [id], onDelete: Cascade)
+
+  @@index([scheduledReportId, queuedAt])
+  @@index([status, queuedAt])
 }

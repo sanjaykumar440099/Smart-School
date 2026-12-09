@@ -35,6 +35,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@smart-school/database-clients": "workspace:*",
+    "@smart-school/reporting": "workspace:*",
     "@smart-school/secret-store": "workspace:*",
     "argon2": "^0.45.2",
     "class-transformer": "0.5.1",

@@ -4,10 +4,11 @@ import { TenantDatabaseModule } from '../database/tenant-database.module.js';
 import { SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { SchoolAnalyticsController } from './analytics.controller.js';
 import { SchoolAnalyticsService } from './analytics.service.js';
+import { SchoolScheduledReportsService } from './scheduled-reports.service.js';
 
 @Module({
   imports: [AuthModule, TenantDatabaseModule],
   controllers: [SchoolAnalyticsController],
-  providers: [SchoolAnalyticsService, SchoolPermissionsGuard],
+  providers: [SchoolAnalyticsService, SchoolScheduledReportsService, SchoolPermissionsGuard],
 })
 export class SchoolAnalyticsModule {}

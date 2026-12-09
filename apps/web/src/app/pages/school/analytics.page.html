@@ -93,4 +93,80 @@
       </article>
     </section>
   }
+
+  <section class="schedules-section" aria-labelledby="scheduled-reports-title">
+    <header class="schedules-heading">
+      <div><p class="eyebrow">AUTOMATED REPORTS</p><h2 id="scheduled-reports-title">Scheduled reports</h2></div>
+      <p>Completed CSV reports stay available here for 180 days.</p>
+    </header>
+    @if (scheduleError) { <p class="notice error" role="alert">{{ scheduleError }}</p> }
+    @if (scheduleSuccess) { <p class="notice success" role="status">{{ scheduleSuccess }}</p> }
+
+    <div class="schedule-layout" [class.read-only]="!canManageSchedules">
+      @if (canManageSchedules) { <form class="report-panel schedule-form" (ngSubmit)="createSchedule()">
+        <h3>Create a report schedule</h3>
+        <label>Schedule name<input class="form-control" name="scheduleName" required maxlength="120" [(ngModel)]="scheduleForm.name" /></label>
+        <div class="schedule-fields">
+          <label>Frequency
+            <select class="form-select" name="scheduleFrequency" [(ngModel)]="scheduleForm.frequency" (change)="frequencyChanged()">
+              <option value="WEEKLY">Weekly</option><option value="MONTHLY">Monthly</option>
+            </select>
+          </label>
+          <label>Report period
+            <select class="form-select" name="schedulePeriod" [(ngModel)]="scheduleForm.reportPeriodDays">
+              <option [ngValue]="7">Last 7 days</option><option [ngValue]="30">Last 30 days</option><option [ngValue]="90">Last 90 days</option>
+            </select>
+          </label>
+        </div>
+        <div class="schedule-fields">
+          @if (scheduleForm.frequency === 'WEEKLY') {
+            <label>Run on
+              <select class="form-select" name="scheduleWeekday" [(ngModel)]="scheduleForm.dayOfWeek">
+                @for (day of weekdays; track day.value) { <option [ngValue]="day.value">{{ day.label }}</option> }
+              </select>
+            </label>
+          } @else {
+            <label>Day of month
+              <select class="form-select" name="scheduleMonthday" [(ngModel)]="scheduleForm.dayOfMonth">
+                @for (day of monthDays; track day) { <option [ngValue]="day">{{ day }}</option> }
+              </select>
+            </label>
+          }
+          <label>Local time<input class="form-control" type="time" name="scheduleTime" required [(ngModel)]="scheduleForm.timeOfDay" /></label>
+        </div>
+        <p class="footnote">Time zone: {{ scheduleForm.timezone }}. Reports contain aggregated school metrics and class totals.</p>
+        <button class="btn btn-primary" type="submit" [disabled]="scheduleSaving || !scheduleForm.name.trim()">{{ scheduleSaving ? 'Creating…' : 'Create schedule' }}</button>
+      </form> }
+
+      <div class="schedule-list">
+        @if (schedulesLoading) { <p class="notice" role="status">Loading report schedules…</p> }
+        @if (!schedulesLoading && !schedules.length) { <p class="notice empty-schedules">No report schedules yet.</p> }
+        @for (schedule of schedules; track schedule.id) {
+          <article class="report-panel schedule-card">
+            <header>
+              <div><h3>{{ schedule.name }}</h3><p>{{ schedule.frequency === 'WEEKLY' ? 'Weekly' : 'Monthly' }} · last {{ schedule.reportPeriodDays }} days · {{ schedule.timeOfDay }} {{ schedule.timezone }}</p></div>
+              <span class="schedule-state" [class.paused]="!schedule.isActive">{{ schedule.isActive ? 'Active' : 'Paused' }}</span>
+            </header>
+            <p class="next-run">{{ schedule.isActive ? 'Next run' : 'Paused' }}{{ schedule.isActive ? ': ' + (schedule.nextRunAt | date:'medium':schedule.timezone) : '' }}</p>
+            @if (canManageSchedules) { <div class="schedule-actions">
+              <button class="btn btn-outline-secondary" type="button" (click)="runScheduleNow(schedule)" [disabled]="!schedule.isActive || scheduleActionId === schedule.id">Run now</button>
+              <button class="btn btn-outline-secondary" type="button" (click)="toggleSchedule(schedule)" [disabled]="scheduleActionId === schedule.id">{{ schedule.isActive ? 'Pause' : 'Resume' }}</button>
+            </div> }
+            <div class="run-history">
+              <h4>Recent runs</h4>
+              @if (!schedule.runs.length) { <p class="empty-state">No runs yet.</p> }
+              @for (run of schedule.runs; track run.id) {
+                <div class="run-row">
+                  <div><strong>{{ run.status }}</strong><small>{{ run.periodStart | date:'mediumDate':'UTC' }} – {{ run.periodEnd | date:'mediumDate':'UTC' }}</small>
+                    @if (run.status === 'FAILED' && run.errorMessage) { <small class="run-error">{{ run.errorMessage }}</small> }
+                  </div>
+                  @if (run.status === 'SUCCEEDED') { <button class="btn btn-outline-secondary" type="button" (click)="downloadScheduledRun(schedule, run)" [disabled]="downloadingRunId === run.id">{{ downloadingRunId === run.id ? 'Preparing…' : 'Download CSV' }}</button> }
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
 </main>

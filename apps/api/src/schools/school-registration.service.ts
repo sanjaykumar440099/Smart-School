@@ -55,6 +55,7 @@ const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:inventory:read', description: 'View school supply stock, storage locations, and movement history.' },
   { code: 'school:inventory:manage', description: 'Manage inventory items, locations, receipts, issues, and stock adjustments.' },
   { code: 'school:analytics:read', description: 'View school-wide analytics and reports.' },
+  { code: 'school:analytics:manage', description: 'Manage scheduled school analytics reports.' },
 ];
 const PARENT_PORTAL_PERMISSION_CODES = ['school:portal:read', 'school:communications:read', 'school:communications:message', 'school:transport:read', 'school:library:read'];
 const SCHOOL_FINANCE_PERMISSION_CODES = [

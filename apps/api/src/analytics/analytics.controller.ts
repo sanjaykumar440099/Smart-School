@@ -1,9 +1,13 @@
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
+import { CreateScheduledReportDto } from './dto/create-scheduled-report.dto.js';
 import { AnalyticsQueryDto } from './dto/analytics-query.dto.js';
+import { UpdateScheduledReportDto } from './dto/update-scheduled-report.dto.js';
 import { SchoolAnalyticsService } from './analytics.service.js';
+import { SchoolScheduledReportsService } from './scheduled-reports.service.js';
 
 @ApiTags('Analytics')
 @ApiBearerAuth()
@@ -12,11 +16,60 @@ import { SchoolAnalyticsService } from './analytics.service.js';
 @RequirePermissions('school:analytics:read')
 @Controller('school/analytics')
 export class SchoolAnalyticsController {
-  constructor(private readonly analytics: SchoolAnalyticsService) {}
+  constructor(
+    private readonly analytics: SchoolAnalyticsService,
+    private readonly scheduledReports: SchoolScheduledReportsService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get tenant-scoped school analytics for a date range' })
   summary(@Query() query: AnalyticsQueryDto, @Req() request: AuthenticatedSchoolRequest) {
     return this.analytics.summary(request.schoolUser.schoolId, query);
+  }
+
+  @Get('schedules')
+  @ApiOperation({ summary: 'List scheduled analytics reports and recent runs' })
+  schedules(@Req() request: AuthenticatedSchoolRequest) {
+    return this.scheduledReports.list(request.schoolUser.schoolId);
+  }
+
+  @Post('schedules')
+  @RequirePermissions('school:analytics:manage')
+  @ApiOperation({ summary: 'Create a weekly or monthly analytics report schedule' })
+  createSchedule(@Body() input: CreateScheduledReportDto, @Req() request: AuthenticatedSchoolRequest) {
+    return this.scheduledReports.create(request.schoolUser.schoolId, request.schoolUser.id, input);
+  }
+
+  @Patch('schedules/:reportId')
+  @RequirePermissions('school:analytics:manage')
+  @ApiOperation({ summary: 'Pause or resume an analytics report schedule' })
+  setScheduleActive(
+    @Param('reportId', ParseUUIDPipe) reportId: string,
+    @Body() input: UpdateScheduledReportDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.scheduledReports.setActive(request.schoolUser.schoolId, reportId, input.isActive);
+  }
+
+  @Post('schedules/:reportId/run')
+  @RequirePermissions('school:analytics:manage')
+  @ApiOperation({ summary: 'Queue an immediate scheduled analytics report run' })
+  runNow(@Param('reportId', ParseUUIDPipe) reportId: string, @Req() request: AuthenticatedSchoolRequest) {
+    return this.scheduledReports.runNow(request.schoolUser.schoolId, reportId);
+  }
+
+  @Get('schedules/:reportId/runs/:runId/download')
+  @ApiOperation({ summary: 'Download a completed analytics report as CSV' })
+  async downloadRun(
+    @Param('reportId', ParseUUIDPipe) reportId: string,
+    @Param('runId', ParseUUIDPipe) runId: string,
+    @Req() request: AuthenticatedSchoolRequest,
+    @Res() response: Response,
+  ) {
+    const result = await this.scheduledReports.download(request.schoolUser.schoolId, reportId, runId);
+    const fileName = result.fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    response.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    response.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+    response.send(`\uFEFF${result.csvContent}`);
   }
 }

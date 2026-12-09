@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,9 +16,35 @@ interface AnalyticsSummary {
   academics: { completedExaminations: number; scoredMarks: number; averageScorePercent: number | null };
 }
 
+interface ScheduledReportRun {
+  id: string;
+  status: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED';
+  periodStart: string;
+  periodEnd: string;
+  fileName: string | null;
+  errorMessage: string | null;
+  queuedAt: string;
+  completedAt: string | null;
+}
+
+interface ScheduledReport {
+  id: string;
+  name: string;
+  frequency: 'WEEKLY' | 'MONTHLY';
+  reportPeriodDays: number;
+  dayOfWeek: number | null;
+  dayOfMonth: number | null;
+  timeOfDay: string;
+  timezone: string;
+  isActive: boolean;
+  nextRunAt: string;
+  lastRunAt: string | null;
+  runs: ScheduledReportRun[];
+}
+
 @Component({
   selector: 'app-school-analytics-page',
-  imports: [DecimalPipe, FormsModule, RouterLink],
+  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
   templateUrl: './analytics.page.html',
   styleUrl: './analytics.page.scss',
 })
@@ -33,9 +59,50 @@ export class SchoolAnalyticsPage implements OnInit {
   loading = false;
   exporting = false;
   error = '';
+  canManageSchedules = false;
+  schedules: ScheduledReport[] = [];
+  schedulesLoading = false;
+  scheduleSaving = false;
+  scheduleActionId: string | null = null;
+  downloadingRunId: string | null = null;
+  scheduleError = '';
+  scheduleSuccess = '';
+  readonly weekdays = [
+    { value: 0, label: 'Sunday' }, { value: 1, label: 'Monday' }, { value: 2, label: 'Tuesday' },
+    { value: 3, label: 'Wednesday' }, { value: 4, label: 'Thursday' }, { value: 5, label: 'Friday' }, { value: 6, label: 'Saturday' },
+  ];
+  readonly monthDays = Array.from({ length: 28 }, (_, index) => index + 1);
+  scheduleForm: {
+    name: string;
+    frequency: 'WEEKLY' | 'MONTHLY';
+    reportPeriodDays: number;
+    dayOfWeek: number;
+    dayOfMonth: number;
+    timeOfDay: string;
+    timezone: string;
+  } = {
+    name: 'Weekly school overview',
+    frequency: 'WEEKLY',
+    reportPeriodDays: 7,
+    dayOfWeek: 1,
+    dayOfMonth: 1,
+    timeOfDay: '08:00',
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+  };
 
   ngOnInit(): void {
     void this.load();
+    void this.loadSchedules();
+    void this.loadSchedulePermissions();
+  }
+
+  async loadSchedulePermissions(): Promise<void> {
+    try {
+      const dashboard = await firstValueFrom(this.http.get<{ permissions: string[] }>('/api/v1/school/dashboard'));
+      this.canManageSchedules = dashboard.permissions.includes('school:analytics:manage');
+    } catch {
+      this.canManageSchedules = false;
+    }
   }
 
   async load(): Promise<void> {
@@ -62,6 +129,100 @@ export class SchoolAnalyticsPage implements OnInit {
     this.to = this.localDate(end);
     this.from = this.localDate(this.daysAgo(days - 1, end));
     void this.load();
+  }
+
+  frequencyChanged(): void {
+    this.scheduleForm.reportPeriodDays = this.scheduleForm.frequency === 'WEEKLY' ? 7 : 30;
+  }
+
+  async loadSchedules(): Promise<void> {
+    this.schedulesLoading = true;
+    this.scheduleError = '';
+    try {
+      this.schedules = await firstValueFrom(this.http.get<ScheduledReport[]>('/api/v1/school/analytics/schedules'));
+    } catch {
+      this.scheduleError = 'Scheduled reports could not be loaded. Check your access and try again.';
+    } finally {
+      this.schedulesLoading = false;
+    }
+  }
+
+  async createSchedule(): Promise<void> {
+    this.scheduleError = '';
+    this.scheduleSuccess = '';
+    this.scheduleSaving = true;
+    try {
+      const payload = {
+        name: this.scheduleForm.name.trim(),
+        frequency: this.scheduleForm.frequency,
+        reportPeriodDays: this.scheduleForm.reportPeriodDays,
+        dayOfWeek: this.scheduleForm.frequency === 'WEEKLY' ? this.scheduleForm.dayOfWeek : undefined,
+        dayOfMonth: this.scheduleForm.frequency === 'MONTHLY' ? this.scheduleForm.dayOfMonth : undefined,
+        timeOfDay: this.scheduleForm.timeOfDay,
+        timezone: this.scheduleForm.timezone,
+      };
+      await firstValueFrom(this.http.post('/api/v1/school/analytics/schedules', payload));
+      this.scheduleSuccess = 'Report schedule created.';
+      await this.loadSchedules();
+    } catch {
+      this.scheduleError = 'The report schedule could not be created. Check the schedule details and try again.';
+    } finally {
+      this.scheduleSaving = false;
+    }
+  }
+
+  async toggleSchedule(schedule: ScheduledReport): Promise<void> {
+    this.scheduleActionId = schedule.id;
+    this.scheduleError = '';
+    this.scheduleSuccess = '';
+    try {
+      await firstValueFrom(this.http.patch(`/api/v1/school/analytics/schedules/${schedule.id}`, { isActive: !schedule.isActive }));
+      this.scheduleSuccess = schedule.isActive ? 'Report schedule paused.' : 'Report schedule resumed.';
+      await this.loadSchedules();
+    } catch {
+      this.scheduleError = 'The report schedule could not be updated.';
+    } finally {
+      this.scheduleActionId = null;
+    }
+  }
+
+  async runScheduleNow(schedule: ScheduledReport): Promise<void> {
+    this.scheduleActionId = schedule.id;
+    this.scheduleError = '';
+    this.scheduleSuccess = '';
+    try {
+      await firstValueFrom(this.http.post(`/api/v1/school/analytics/schedules/${schedule.id}/run`, {}));
+      this.scheduleSuccess = 'Report queued. It will appear in history after processing.';
+      await this.loadSchedules();
+    } catch {
+      this.scheduleError = 'The report could not be queued. Check whether another run is already in progress.';
+    } finally {
+      this.scheduleActionId = null;
+    }
+  }
+
+  async downloadScheduledRun(schedule: ScheduledReport, run: ScheduledReportRun): Promise<void> {
+    this.downloadingRunId = run.id;
+    this.scheduleError = '';
+    try {
+      const blob = await firstValueFrom(this.http.get(
+        `/api/v1/school/analytics/schedules/${schedule.id}/runs/${run.id}/download`,
+        { responseType: 'blob' },
+      ));
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = run.fileName || `school-analytics-${run.periodStart}-to-${run.periodEnd}.csv`;
+      anchor.hidden = true;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
+    } catch {
+      this.scheduleError = 'The report file could not be downloaded.';
+    } finally {
+      this.downloadingRunId = null;
+    }
   }
 
   attendanceWidth(count: number): number {
