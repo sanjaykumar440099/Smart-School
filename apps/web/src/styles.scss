@@ -52,7 +52,17 @@ body {
   min-height: 100vh;
 }
 
-body.app-document-scroll {
+html:has(.platform-layout),
+body.app-document-scroll,
+body:has(.platform-layout) {
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body.app-document-scroll,
+body:has(.platform-layout) {
   position: static !important;
   width: 100%;
   max-width: none;
@@ -66,7 +76,9 @@ body.app-document-scroll {
 }
 
 body.app-document-scroll ion-app,
-body.app-document-scroll ion-router-outlet {
+body.app-document-scroll ion-router-outlet,
+body:has(.platform-layout) ion-app,
+body:has(.platform-layout) ion-router-outlet {
   position: relative;
   inset: auto;
   display: block;
@@ -76,7 +88,14 @@ body.app-document-scroll ion-router-outlet {
   overflow: visible;
 }
 
-body.app-document-scroll .ion-page {
+body.app-document-scroll .platform-layout,
+body:has(.platform-layout) .platform-layout {
+  height: auto !important;
+  overflow: visible !important;
+}
+
+body.app-document-scroll .ion-page,
+body:has(.platform-layout) .ion-page {
   position: relative !important;
   inset: auto !important;
   display: block !important;

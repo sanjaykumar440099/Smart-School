@@ -175,7 +175,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
   `,
   styles: [`
     :host { display:block; min-height:100vh; color:#122449; font-family:Poppins,system-ui,sans-serif; letter-spacing:.018em; }
-    .platform-layout { --rail-width:204px; min-height:100vh; background:#f2f5fc; }
+    .platform-layout { --rail-width:204px; min-height:100vh; height:100vh; height:100dvh; overflow-x:hidden; overflow-y:auto; overscroll-behavior-y:contain; background:#f2f5fc; }
     .platform-layout.sidebar-collapsed { --rail-width:72px; }
     .platform-sidebar { position:sticky; top:0; z-index:4; width:var(--rail-width); flex:0 0 var(--rail-width); height:100vh; display:flex; flex-direction:column; overflow:hidden; padding:1rem .7rem .75rem; background:linear-gradient(165deg,#0e2043 0%,#102b5b 65%,#173c79 100%); color:#eaf1ff; box-shadow:8px 0 30px #142d561a; transition:width .22s ease,flex-basis .22s ease; }
     .sidebar-top { display:flex; align-items:center; justify-content:center; padding:.2rem .15rem 1.1rem; }
