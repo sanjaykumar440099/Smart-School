@@ -19,6 +19,8 @@ interface AnalyticsSummary {
 interface ScheduledReportRun {
   id: string;
   status: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED';
+  emailStatus: 'NOT_REQUESTED' | 'PENDING' | 'SENT' | 'FAILED';
+  emailSentAt: string | null;
   periodStart: string;
   periodEnd: string;
   fileName: string | null;
@@ -36,6 +38,7 @@ interface ScheduledReport {
   dayOfMonth: number | null;
   timeOfDay: string;
   timezone: string;
+  emailDeliveryEnabled: boolean;
   isActive: boolean;
   nextRunAt: string;
   lastRunAt: string | null;
@@ -91,6 +94,7 @@ export class SchoolAnalyticsPage implements OnInit {
   downloadingRunId: string | null = null;
   scheduleError = '';
   scheduleSuccess = '';
+  emailDeliveryAvailable = false;
   aiInsightsEnabled = false;
   aiInsightsStatusLoaded = false;
   aiInsightsLoading = false;
@@ -109,6 +113,7 @@ export class SchoolAnalyticsPage implements OnInit {
     dayOfMonth: number;
     timeOfDay: string;
     timezone: string;
+    emailDeliveryEnabled: boolean;
   } = {
     name: 'Weekly school overview',
     frequency: 'WEEKLY',
@@ -117,6 +122,7 @@ export class SchoolAnalyticsPage implements OnInit {
     dayOfMonth: 1,
     timeOfDay: '08:00',
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+    emailDeliveryEnabled: false,
   };
 
   ngOnInit(): void {
@@ -124,6 +130,7 @@ export class SchoolAnalyticsPage implements OnInit {
     void this.loadSchedules();
     void this.loadSchedulePermissions();
     void this.loadAiInsightsStatus();
+    void this.loadEmailDeliveryCapabilities();
   }
 
   async loadSchedulePermissions(): Promise<void> {
@@ -213,6 +220,15 @@ export class SchoolAnalyticsPage implements OnInit {
     }
   }
 
+  async loadEmailDeliveryCapabilities(): Promise<void> {
+    try {
+      const capabilities = await firstValueFrom(this.http.get<{ emailDeliveryAvailable: boolean }>('/api/v1/school/analytics/schedules/email-capabilities'));
+      this.emailDeliveryAvailable = capabilities.emailDeliveryAvailable;
+    } catch {
+      this.emailDeliveryAvailable = false;
+    }
+  }
+
   async createSchedule(): Promise<void> {
     this.scheduleError = '';
     this.scheduleSuccess = '';
@@ -226,6 +242,7 @@ export class SchoolAnalyticsPage implements OnInit {
         dayOfMonth: this.scheduleForm.frequency === 'MONTHLY' ? this.scheduleForm.dayOfMonth : undefined,
         timeOfDay: this.scheduleForm.timeOfDay,
         timezone: this.scheduleForm.timezone,
+        emailDeliveryEnabled: this.emailDeliveryAvailable && this.scheduleForm.emailDeliveryEnabled,
       };
       await firstValueFrom(this.http.post('/api/v1/school/analytics/schedules', payload));
       this.scheduleSuccess = 'Report schedule created.';
@@ -247,6 +264,23 @@ export class SchoolAnalyticsPage implements OnInit {
       await this.loadSchedules();
     } catch {
       this.scheduleError = 'The report schedule could not be updated.';
+    } finally {
+      this.scheduleActionId = null;
+    }
+  }
+
+  async toggleScheduleEmail(schedule: ScheduledReport): Promise<void> {
+    const enabled = !schedule.emailDeliveryEnabled;
+    if (enabled && !this.emailDeliveryAvailable) return;
+    this.scheduleActionId = schedule.id;
+    this.scheduleError = '';
+    this.scheduleSuccess = '';
+    try {
+      await firstValueFrom(this.http.patch(`/api/v1/school/analytics/schedules/${schedule.id}/email-delivery`, { emailDeliveryEnabled: enabled }));
+      this.scheduleSuccess = enabled ? 'Report-ready email enabled.' : 'Report-ready email disabled.';
+      await this.loadSchedules();
+    } catch {
+      this.scheduleError = 'The report email setting could not be updated.';
     } finally {
       this.scheduleActionId = null;
     }

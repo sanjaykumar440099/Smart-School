@@ -1,4 +1,4 @@
-import { IsIn, IsInt, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 
 export class CreateScheduledReportDto {
   @IsString()
@@ -31,4 +31,8 @@ export class CreateScheduledReportDto {
   @IsString()
   @MaxLength(64)
   timezone!: string;
+
+  @IsOptional()
+  @IsBoolean()
+  emailDeliveryEnabled?: boolean;
 }

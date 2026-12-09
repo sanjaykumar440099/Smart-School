@@ -173,6 +173,12 @@
           }
           <label>Local time<input class="form-control" type="time" name="scheduleTime" required [(ngModel)]="scheduleForm.timeOfDay" /></label>
         </div>
+        @if (emailDeliveryAvailable) {
+          <label class="email-opt-in"><input type="checkbox" name="scheduleEmail" [(ngModel)]="scheduleForm.emailDeliveryEnabled" /> Email me a report-ready notice</label>
+          <p class="footnote">The notice goes only to the account that created this schedule. It has no report data or attachment; downloads still require sign-in.</p>
+        } @else {
+          <p class="footnote">Email delivery is not configured for this environment.</p>
+        }
         <p class="footnote">Time zone: {{ scheduleForm.timezone }}. Reports contain aggregated school metrics and class totals.</p>
         <button class="btn btn-primary" type="submit" [disabled]="scheduleSaving || !scheduleForm.name.trim()">{{ scheduleSaving ? 'Creating…' : 'Create schedule' }}</button>
       </form> }
@@ -187,6 +193,12 @@
               <span class="schedule-state" [class.paused]="!schedule.isActive">{{ schedule.isActive ? 'Active' : 'Paused' }}</span>
             </header>
             <p class="next-run">{{ schedule.isActive ? 'Next run' : 'Paused' }}{{ schedule.isActive ? ': ' + (schedule.nextRunAt | date:'medium':schedule.timezone) : '' }}</p>
+            @if (canManageSchedules) {
+              <p class="email-setting">Report-ready email: {{ schedule.emailDeliveryEnabled ? 'on' : 'off' }}</p>
+              <button class="btn btn-outline-secondary email-toggle" type="button" (click)="toggleScheduleEmail(schedule)" [disabled]="scheduleActionId === schedule.id || (!schedule.emailDeliveryEnabled && !emailDeliveryAvailable)">
+                {{ schedule.emailDeliveryEnabled ? 'Turn off email' : emailDeliveryAvailable ? 'Turn on email' : 'Email unavailable' }}
+              </button>
+            }
             @if (canManageSchedules) { <div class="schedule-actions">
               <button class="btn btn-outline-secondary" type="button" (click)="runScheduleNow(schedule)" [disabled]="!schedule.isActive || scheduleActionId === schedule.id">Run now</button>
               <button class="btn btn-outline-secondary" type="button" (click)="toggleSchedule(schedule)" [disabled]="scheduleActionId === schedule.id">{{ schedule.isActive ? 'Pause' : 'Resume' }}</button>
@@ -198,6 +210,7 @@
                 <div class="run-row">
                   <div><strong>{{ run.status }}</strong><small>{{ run.periodStart | date:'mediumDate':'UTC' }} – {{ run.periodEnd | date:'mediumDate':'UTC' }}</small>
                     @if (run.status === 'FAILED' && run.errorMessage) { <small class="run-error">{{ run.errorMessage }}</small> }
+                    @if (run.emailStatus !== 'NOT_REQUESTED') { <small class="email-status">Email notice: {{ run.emailStatus }}</small> }
                   </div>
                   @if (run.status === 'SUCCEEDED') { <button class="btn btn-outline-secondary" type="button" (click)="downloadScheduledRun(schedule, run)" [disabled]="downloadingRunId === run.id">{{ downloadingRunId === run.id ? 'Preparing…' : 'Download CSV' }}</button> }
                 </div>

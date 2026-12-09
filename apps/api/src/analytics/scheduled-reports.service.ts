@@ -5,6 +5,15 @@ import type { CreateScheduledReportDto } from './dto/create-scheduled-report.dto
 
 const MAX_ACTIVE_SCHEDULES_PER_SCHOOL = 20;
 
+function isMailDeliveryConfigured(): boolean {
+  const transport = (process.env.MAIL_TRANSPORT ?? (process.env.NODE_ENV === 'production' ? '' : 'file')).trim().toLowerCase();
+  const from = process.env.MAIL_FROM?.trim();
+  if (transport === 'file') return process.env.NODE_ENV !== 'production';
+  if (transport === 'smtp') return Boolean(from && process.env.SMTP_URL?.trim());
+  if (transport === 'resend') return Boolean(from && process.env.RESEND_API_KEY?.trim());
+  return false;
+}
+
 @Injectable()
 export class SchoolScheduledReportsService {
   constructor(private readonly tenantDatabases: TenantDatabaseClientManager) {}
@@ -24,6 +33,8 @@ export class SchoolScheduledReportsService {
               periodEnd: true,
               fileName: true,
               errorMessage: true,
+              emailStatus: true,
+              emailSentAt: true,
               queuedAt: true,
               completedAt: true,
             },
@@ -33,9 +44,16 @@ export class SchoolScheduledReportsService {
     );
   }
 
+  emailCapabilities() {
+    return { emailDeliveryAvailable: isMailDeliveryConfigured() };
+  }
+
   async create(schoolId: string, actorUserId: string, input: CreateScheduledReportDto) {
     if (!input.name.trim()) {
       throw new BadRequestException({ code: 'INVALID_REPORT_SCHEDULE', message: 'Enter a name for the report schedule.' });
+    }
+    if (input.emailDeliveryEnabled && !isMailDeliveryConfigured()) {
+      throw new BadRequestException({ code: 'REPORT_EMAIL_NOT_CONFIGURED', message: 'Report email delivery is not configured for this deployment.' });
     }
     const rule = this.toRule(input);
     const now = new Date();
@@ -60,6 +78,7 @@ export class SchoolScheduledReportsService {
           dayOfMonth: input.frequency === 'MONTHLY' ? input.dayOfMonth : null,
           timeOfDay: input.timeOfDay,
           timezone: input.timezone,
+          emailDeliveryEnabled: input.emailDeliveryEnabled ?? false,
           nextRunAt,
           createdBy: actorUserId,
         },
@@ -82,6 +101,18 @@ export class SchoolScheduledReportsService {
         }
       }
       return client.scheduledReport.update({ where: { id: reportId }, data: { isActive, nextRunAt } });
+    });
+  }
+
+  async setEmailDelivery(schoolId: string, reportId: string, emailDeliveryEnabled: boolean) {
+    if (emailDeliveryEnabled && !isMailDeliveryConfigured()) {
+      throw new BadRequestException({ code: 'REPORT_EMAIL_NOT_CONFIGURED', message: 'Report email delivery is not configured for this deployment.' });
+    }
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      const report = await client.scheduledReport.findUnique({ where: { id: reportId } });
+      if (!report) throw new NotFoundException({ code: 'REPORT_SCHEDULE_NOT_FOUND', message: 'The report schedule was not found.' });
+      if (report.emailDeliveryEnabled === emailDeliveryEnabled) return report;
+      return client.scheduledReport.update({ where: { id: reportId }, data: { emailDeliveryEnabled } });
     });
   }
 

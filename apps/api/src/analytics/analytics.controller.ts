@@ -7,6 +7,7 @@ import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth
 import { CreateScheduledReportDto } from './dto/create-scheduled-report.dto.js';
 import { AnalyticsQueryDto } from './dto/analytics-query.dto.js';
 import { UpdateScheduledReportDto } from './dto/update-scheduled-report.dto.js';
+import { UpdateScheduledReportEmailDto } from './dto/update-scheduled-report-email.dto.js';
 import { SchoolAnalyticsService } from './analytics.service.js';
 import { SchoolAnalyticsInsightsService } from './analytics-insights.service.js';
 import { SchoolScheduledReportsService } from './scheduled-reports.service.js';
@@ -49,6 +50,12 @@ export class SchoolAnalyticsController {
     return this.scheduledReports.list(request.schoolUser.schoolId);
   }
 
+  @Get('schedules/email-capabilities')
+  @ApiOperation({ summary: 'Check whether report-ready emails can be delivered' })
+  scheduleEmailCapabilities() {
+    return this.scheduledReports.emailCapabilities();
+  }
+
   @Post('schedules')
   @RequirePermissions('school:analytics:manage')
   @ApiOperation({ summary: 'Create a weekly or monthly analytics report schedule' })
@@ -65,6 +72,17 @@ export class SchoolAnalyticsController {
     @Req() request: AuthenticatedSchoolRequest,
   ) {
     return this.scheduledReports.setActive(request.schoolUser.schoolId, reportId, input.isActive);
+  }
+
+  @Patch('schedules/:reportId/email-delivery')
+  @RequirePermissions('school:analytics:manage')
+  @ApiOperation({ summary: 'Enable or disable report-ready email notifications' })
+  setScheduleEmailDelivery(
+    @Param('reportId', ParseUUIDPipe) reportId: string,
+    @Body() input: UpdateScheduledReportEmailDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.scheduledReports.setEmailDelivery(request.schoolUser.schoolId, reportId, input.emailDeliveryEnabled);
   }
 
   @Post('schedules/:reportId/run')

@@ -1,14 +1,19 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { MailError, Mailer } from '@nestjs/mail';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient as SchoolPrismaClient } from '@smart-school/database-clients/school';
 import { analyticsSummaryCsv, buildSchoolAnalyticsSummary, localDateString, resolveAnalyticsPeriod, shiftDate } from '@smart-school/reporting/analytics';
 import { nextScheduledReportAt } from '@smart-school/reporting/schedules';
 import { LocalEncryptedSecretStore } from '@smart-school/secret-store';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
+import { isReportMailConfigured } from './mail-transport.js';
 
 const PAGE_SIZE = 50;
 const MAX_RUNS_PER_SCHOOL_PER_POLL = 4;
 const REPORT_RETENTION_DAYS = 180;
+const MAX_EMAIL_DELIVERIES_PER_SCHOOL_PER_POLL = 10;
+const EMAIL_DELIVERY_LEASE_MS = 10 * 60_000;
+const MAX_EMAIL_DELIVERY_ATTEMPTS = 5;
 
 @Injectable()
 export class ScheduledReportPollerService implements OnModuleInit, OnModuleDestroy {
@@ -19,7 +24,10 @@ export class ScheduledReportPollerService implements OnModuleInit, OnModuleDestr
   private stopped = false;
   private readonly lastRetentionCleanupBySchool = new Map<string, number>();
 
-  constructor(private readonly platform: PlatformPrismaService) {}
+  constructor(
+    private readonly platform: PlatformPrismaService,
+    private readonly mailer: Mailer,
+  ) {}
 
   onModuleInit(): void {
     this.timer = setInterval(() => void this.poll(), 30_000);
@@ -86,6 +94,7 @@ export class ScheduledReportPollerService implements OnModuleInit, OnModuleDestr
         const completed = await this.runOneDueReport(client);
         if (!completed) break;
       }
+      await this.processPendingReportEmails(schoolId, client);
     } finally {
       await client.$disconnect();
     }
@@ -164,7 +173,16 @@ export class ScheduledReportPollerService implements OnModuleInit, OnModuleDestr
       const fileName = `school-analytics-${period.from}-to-${period.to}.csv`;
       await client.scheduledReportRun.update({
         where: { id: run.id },
-        data: { status: 'SUCCEEDED', fileName, csvContent, completedAt: new Date(), errorCode: null, errorMessage: null },
+        data: {
+          status: 'SUCCEEDED',
+          fileName,
+          csvContent,
+          completedAt: new Date(),
+          errorCode: null,
+          errorMessage: null,
+          emailStatus: schedule.emailDeliveryEnabled ? 'PENDING' : 'NOT_REQUESTED',
+          nextEmailAttemptAt: schedule.emailDeliveryEnabled ? new Date() : null,
+        },
       });
       return true;
     } catch {
@@ -180,5 +198,124 @@ export class ScheduledReportPollerService implements OnModuleInit, OnModuleDestr
       this.logger.warn(`Scheduled report run ${run.id} failed for school database.`);
       return true;
     }
+  }
+
+  private async processPendingReportEmails(schoolId: string, client: SchoolPrismaClient): Promise<void> {
+    const due = await client.scheduledReportRun.findMany({
+      where: {
+        status: 'SUCCEEDED',
+        emailStatus: 'PENDING',
+        nextEmailAttemptAt: { lte: new Date() },
+      },
+      orderBy: [{ nextEmailAttemptAt: 'asc' }, { id: 'asc' }],
+      take: MAX_EMAIL_DELIVERIES_PER_SCHOOL_PER_POLL,
+      select: { id: true },
+    });
+
+    for (const candidate of due) {
+      const now = new Date();
+      const claim = await client.scheduledReportRun.updateMany({
+        where: {
+          id: candidate.id,
+          status: 'SUCCEEDED',
+          emailStatus: 'PENDING',
+          nextEmailAttemptAt: { lte: now },
+        },
+        data: {
+          emailAttempts: { increment: 1 },
+          nextEmailAttemptAt: new Date(now.getTime() + EMAIL_DELIVERY_LEASE_MS),
+        },
+      });
+      if (claim.count !== 1) continue;
+
+      const run = await client.scheduledReportRun.findUnique({
+        where: { id: candidate.id },
+        select: {
+          id: true,
+          emailAttempts: true,
+          scheduledReport: { select: { createdBy: true, emailDeliveryEnabled: true } },
+        },
+      });
+      if (!run) continue;
+
+      if (!run.scheduledReport.emailDeliveryEnabled) {
+        await this.finishEmailDelivery(client, run.id, 'FAILED', 'EMAIL_NOT_ENABLED');
+        continue;
+      }
+      if (!isReportMailConfigured()) {
+        await this.finishEmailDelivery(client, run.id, 'FAILED', 'MAIL_NOT_CONFIGURED');
+        continue;
+      }
+
+      const membership = await this.platform.schoolMembership.findFirst({
+        where: {
+          schoolId,
+          platformUserId: run.scheduledReport.createdBy,
+          status: 'ACTIVE',
+          platformUser: { is: { isActive: true } },
+          role: {
+            is: {
+              permissions: {
+                some: { permission: { is: { code: 'school:analytics:read' } } },
+              },
+            },
+          },
+        },
+        select: { platformUser: { select: { email: true } } },
+      });
+      const email = membership?.platformUser.email;
+      if (!email) {
+        await this.finishEmailDelivery(client, run.id, 'FAILED', 'RECIPIENT_ACCESS_REVOKED');
+        continue;
+      }
+
+      try {
+        const result = await this.mailer.send({
+          to: email,
+          subject: 'Your school analytics report is ready',
+          text: 'A scheduled analytics report is ready in your Smart School account. Sign in and open School Reports → Analytics & reports to review the run and download its CSV. The report is not attached to this email.',
+          idempotencyKey: `school-analytics-run-${run.id}`,
+          retry: false,
+        });
+        if (!result.accepted.includes(email)) throw new Error('MAIL_RECIPIENT_NOT_ACCEPTED');
+        await this.finishEmailDelivery(client, run.id, 'SENT');
+      } catch (error) {
+        const permanentFailure = error instanceof MailError && error.permanent;
+        const exhausted = run.emailAttempts >= MAX_EMAIL_DELIVERY_ATTEMPTS;
+        const errorCode = permanentFailure ? 'EMAIL_REJECTED' : exhausted ? 'EMAIL_ATTEMPTS_EXHAUSTED' : 'EMAIL_TEMPORARY_FAILURE';
+        if (permanentFailure || exhausted) {
+          await this.finishEmailDelivery(client, run.id, 'FAILED', errorCode);
+        } else {
+          const retryDelays = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000];
+          const delay = retryDelays[Math.min(run.emailAttempts - 1, retryDelays.length - 1)];
+          await client.scheduledReportRun.update({
+            where: { id: run.id },
+            data: {
+              emailStatus: 'PENDING',
+              emailErrorCode: errorCode,
+              nextEmailAttemptAt: new Date(Date.now() + delay),
+            },
+          });
+        }
+        this.logger.warn(`Report-ready email for run ${run.id} was not delivered (${errorCode}).`);
+      }
+    }
+  }
+
+  private async finishEmailDelivery(
+    client: SchoolPrismaClient,
+    runId: string,
+    status: 'SENT' | 'FAILED',
+    errorCode?: string,
+  ): Promise<void> {
+    await client.scheduledReportRun.update({
+      where: { id: runId },
+      data: {
+        emailStatus: status,
+        emailSentAt: status === 'SENT' ? new Date() : null,
+        emailErrorCode: errorCode ?? null,
+        nextEmailAttemptAt: null,
+      },
+    });
   }
 }

@@ -158,6 +158,13 @@ enum ScheduledReportRunStatus {
   FAILED
 }
 
+enum ScheduledReportEmailStatus {
+  NOT_REQUESTED
+  PENDING
+  SENT
+  FAILED
+}
+
 enum TransportVehicleType {
   BUS
   VAN
@@ -1138,6 +1145,7 @@ model ScheduledReport {
   dayOfMonth       Int?
   timeOfDay        String                    @db.VarChar(5)
   timezone         String                    @db.VarChar(64)
+  emailDeliveryEnabled Boolean                @default(false)
   isActive         Boolean                   @default(true)
   nextRunAt        DateTime                  @db.Timestamptz(6)
   lastRunAt        DateTime?                 @db.Timestamptz(6)
@@ -1160,6 +1168,11 @@ model ScheduledReportRun {
   csvContent       String?                   @db.Text
   errorCode        String?                   @db.VarChar(80)
   errorMessage     String?                   @db.VarChar(500)
+  emailStatus      ScheduledReportEmailStatus @default(NOT_REQUESTED)
+  emailAttempts    Int                       @default(0)
+  nextEmailAttemptAt DateTime?                @db.Timestamptz(6)
+  emailSentAt      DateTime?                 @db.Timestamptz(6)
+  emailErrorCode   String?                   @db.VarChar(80)
   queuedAt         DateTime                  @default(now()) @db.Timestamptz(6)
   startedAt        DateTime?                 @db.Timestamptz(6)
   completedAt      DateTime?                 @db.Timestamptz(6)
@@ -1167,4 +1180,5 @@ model ScheduledReportRun {
 
   @@index([scheduledReportId, queuedAt])
   @@index([status, queuedAt])
+  @@index([emailStatus, nextEmailAttemptAt])
 }
