@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
@@ -18,11 +19,14 @@ export interface AuthSession extends TokenPair {
   expiresAt: number;
 }
 
+const SESSION_STORAGE_KEY = 'smart-school.auth-session.v1';
+
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly http = inject(HttpClient);
   private readonly refreshHttp = new HttpClient(inject(HttpBackend));
-  private readonly current = signal<AuthSession | null>(null);
+  private readonly document = inject(DOCUMENT);
+  private readonly current = signal<AuthSession | null>(this.readStoredSession());
   private refreshInFlight: Promise<boolean> | null = null;
 
   readonly session = this.current.asReadonly();
@@ -33,7 +37,7 @@ export class SessionService {
     const tokens = await firstValueFrom(
       this.http.post<TokenPair>('/api/v1/auth/platform/login', { email, password }).pipe(timeout({ first: 15_000 })),
     );
-    this.current.set({ ...tokens, kind: 'platform', expiresAt: Date.now() + tokens.expiresIn * 1000 });
+    this.setSession({ ...tokens, kind: 'platform', expiresAt: Date.now() + tokens.expiresIn * 1000 });
   }
 
   async loginSchool(email: string, password: string): Promise<void> {
@@ -45,7 +49,7 @@ export class SessionService {
         headers: { Authorization: `Bearer ${tokens.accessToken}` },
       }).pipe(timeout({ first: 15_000 })),
     );
-    this.current.set({ ...tokens, kind: 'school', schoolId: sessionResponse.user.schoolId, role: sessionResponse.user.role, expiresAt: Date.now() + tokens.expiresIn * 1000 });
+    this.setSession({ ...tokens, kind: 'school', schoolId: sessionResponse.user.schoolId, role: sessionResponse.user.role, expiresAt: Date.now() + tokens.expiresIn * 1000 });
   }
 
   async refreshIfNeeded(): Promise<boolean> {
@@ -63,7 +67,7 @@ export class SessionService {
       this.refreshHttp.post<TokenPair>(`/api/v1/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }).pipe(timeout({ first: 15_000 })),
     ).then((tokens) => {
       if (this.current() !== session) return false;
-      this.current.set({ ...session, ...tokens, expiresAt: Date.now() + tokens.expiresIn * 1000 });
+      this.setSession({ ...session, ...tokens, expiresAt: Date.now() + tokens.expiresIn * 1000 });
       return true;
     }).catch(() => {
       if (this.current() === session) this.clear();
@@ -76,7 +80,7 @@ export class SessionService {
 
   async logout(): Promise<void> {
     const session = this.current();
-    this.current.set(null);
+    this.clear();
     if (!session) return;
     const endpoint = session.kind === 'platform' ? 'platform' : 'school';
     await firstValueFrom(
@@ -86,5 +90,60 @@ export class SessionService {
 
   clear(): void {
     this.current.set(null);
+    this.removeStoredSession();
+  }
+
+  private setSession(session: AuthSession): void {
+    this.current.set(session);
+    try {
+      this.sessionStorage()?.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    } catch {
+      // Keep the in-memory session if browser storage is unavailable.
+    }
+  }
+
+  private readStoredSession(): AuthSession | null {
+    try {
+      const stored = this.sessionStorage()?.getItem(SESSION_STORAGE_KEY);
+      if (!stored) return null;
+
+      const value: unknown = JSON.parse(stored);
+      if (!value || typeof value !== 'object') return null;
+      const session = value as Partial<AuthSession>;
+      const valid =
+        (session.kind === 'platform' || session.kind === 'school') &&
+        typeof session.accessToken === 'string' &&
+        session.accessToken.length > 0 &&
+        typeof session.refreshToken === 'string' &&
+        session.refreshToken.length > 0 &&
+        session.tokenType === 'Bearer' &&
+        typeof session.expiresIn === 'number' &&
+        Number.isFinite(session.expiresIn) &&
+        typeof session.expiresAt === 'number' &&
+        Number.isFinite(session.expiresAt) &&
+        (session.kind !== 'school' || (typeof session.schoolId === 'string' && typeof session.role === 'string'));
+
+      if (valid) return session as AuthSession;
+      this.removeStoredSession();
+    } catch {
+      this.removeStoredSession();
+    }
+    return null;
+  }
+
+  private removeStoredSession(): void {
+    try {
+      this.sessionStorage()?.removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      // Session clearing must still work when browser storage is unavailable.
+    }
+  }
+
+  private sessionStorage(): Storage | null {
+    try {
+      return this.document.defaultView?.sessionStorage ?? null;
+    } catch {
+      return null;
+    }
   }
 }
