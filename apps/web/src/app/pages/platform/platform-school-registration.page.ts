@@ -1,10 +1,10 @@
-import { CurrencyPipe, DecimalPipe, DOCUMENT } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { SessionService } from '../../core/auth/session.service';
+import { PlatformShell } from './platform-shell';
 
 type SchoolType = 'PRIMARY' | 'MIDDLE' | 'HIGH' | 'HIGHER_SECONDARY';
 type BillingInterval = 'MONTHLY' | 'HALF_YEARLY' | 'ANNUAL';
@@ -33,22 +33,16 @@ interface RegistrationResult {
   domainVerification?: { recordName: string; recordType: 'TXT'; recordValue: string };
 }
 
-const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
-
 @Component({
   selector: 'app-platform-school-registration-page',
-  imports: [CurrencyPipe, DecimalPipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, DecimalPipe, FormsModule, RouterLink, PlatformShell],
   templateUrl: './platform-school-registration.page.html',
   styleUrl: './platform-school-registration.page.scss',
 })
 export class PlatformSchoolRegistrationPage implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly changeDetector = inject(ChangeDetectorRef);
-  private readonly router = inject(Router);
-  private readonly sessions = inject(SessionService);
-  private readonly document = inject(DOCUMENT);
   private objectUrl = '';
-  sidebarCollapsed = false;
   step = 1;
   saving = false;
   plansLoading = true;
@@ -90,25 +84,11 @@ export class PlatformSchoolRegistrationPage implements OnInit, OnDestroy {
   };
 
   ngOnInit(): void {
-    try {
-      this.sidebarCollapsed = this.document.defaultView?.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
-    } catch {
-      this.sidebarCollapsed = false;
-    }
     void this.loadPlans();
   }
 
   ngOnDestroy(): void {
     this.releasePreview();
-  }
-
-  toggleSidebar(): void {
-    this.sidebarCollapsed = !this.sidebarCollapsed;
-    try {
-      this.document.defaultView?.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(this.sidebarCollapsed));
-    } catch {
-      // Keep the current layout if browser storage is unavailable.
-    }
   }
 
   suggestSlug(name: string): void {
@@ -254,11 +234,6 @@ export class PlatformSchoolRegistrationPage implements OnInit, OnDestroy {
       this.saving = false;
       this.changeDetector.markForCheck();
     }
-  }
-
-  async logout(): Promise<void> {
-    await this.sessions.logout();
-    await this.router.navigateByUrl('/platform/login');
   }
 
   private registrationError(error: unknown): string {

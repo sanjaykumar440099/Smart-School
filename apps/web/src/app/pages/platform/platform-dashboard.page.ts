@@ -1,8 +1,9 @@
-import { DatePipe, DOCUMENT } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectorRef, Component, inject, linkedSignal, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { PlatformShell } from './platform-shell';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom, TimeoutError, timeout } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 
@@ -30,56 +31,16 @@ interface SchoolGrowthBar {
   height: number;
 }
 
-const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
-
 @Component({
   selector: 'app-platform-dashboard-page',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, PlatformShell, RouterLink],
   template: `
-    <main class="platform-layout d-flex" [class.sidebar-collapsed]="sidebarCollapsed">
-      <aside class="platform-sidebar" aria-label="Platform navigation">
-        <div class="sidebar-top">
-          <a class="platform-brand" routerLink="/platform/dashboard" aria-label="Smart School platform dashboard">
-            <span class="platform-mark" aria-hidden="true"><i class="bi bi-book-half"></i><i class="bi bi-stars brand-sparkle"></i></span>
-            <span class="brand-copy"><strong>Smart <em>School</em></strong><small>SUPER ADMIN</small></span>
-          </a>
-        </div>
-        <div class="sidebar-profile"><span class="profile-avatar">SA</span><span class="profile-copy"><strong>Super Admin</strong><small>Platform owner</small></span><i class="bi bi-chevron-down" aria-hidden="true"></i></div>
-        <div class="sidebar-group">
-          <p class="nav-caption">WORKSPACE</p>
-          <nav id="platform-nav">
-            <a class="nav-link active" routerLink="/platform/dashboard" fragment="platform-dashboard" title="Dashboard"><span class="nav-icon"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i></span><span class="nav-label">Dashboard</span></a>
-            <a class="nav-link" routerLink="/platform/dashboard" fragment="platform-schools" title="Schools"><span class="nav-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span><span class="nav-label">Schools</span><span class="nav-count">{{ stats?.totalSchools ?? schools.length }}</span></a>
-            <a class="nav-link" routerLink="/platform/billing" title="Plans and revenue"><span class="nav-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span><span class="nav-label">Plans &amp; revenue</span></a>
-            <a class="nav-link" routerLink="/platform/dashboard" fragment="platform-health" title="Platform health"><span class="nav-icon"><i class="bi bi-activity" aria-hidden="true"></i></span><span class="nav-label">Platform health</span></a>
-            <a class="nav-link" routerLink="/platform/dashboard" fragment="platform-subscriptions" title="Subscriptions"><span class="nav-icon"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i></span><span class="nav-label">Subscriptions</span></a>
-          </nav>
-        </div>
-        <div class="sidebar-bottom">
-          <div class="sidebar-footnote"><i class="bi bi-shield-check footnote-mark" aria-hidden="true"></i><span class="nav-label">Platform control center</span></div>
-          <button class="sidebar-signout" type="button" (click)="logout()" title="Sign out"><span class="nav-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span><span class="nav-label">Sign out</span></button>
-        </div>
-      </aside>
-
-      <section class="platform-main">
-        <header class="topbar" id="platform-dashboard">
-          <h1 class="visually-hidden">Super Admin Dashboard</h1>
-          <div class="topbar-start">
-            <button class="sidebar-toggle" type="button" (click)="toggleSidebar()" [attr.aria-expanded]="!sidebarCollapsed" aria-controls="platform-nav" [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'" [title]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"><i class="bi bi-list" aria-hidden="true"></i></button>
-            <label class="global-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="schoolSearch" [(ngModel)]="schoolSearch" [ngModelOptions]="{standalone: true}" placeholder="Search schools..." aria-label="Search schools" /></label>
-          </div>
-          <div class="topbar-end">
-            <a class="notification-button" routerLink="/platform/dashboard" fragment="platform-health" [attr.aria-label]="'Platform alerts: ' + (stats?.failedProvisioning ?? 0) + ' provisioning issues'"><i class="bi bi-bell" aria-hidden="true"></i>@if ((stats?.failedProvisioning ?? 0) > 0) { <span class="notification-indicator"></span> }</a>
-            <span class="topbar-separator" aria-hidden="true"></span>
-            <span class="period-chip"><i class="bi bi-calendar3" aria-hidden="true"></i> Last 6 months</span>
-            <div class="topbar-user"><span class="user-avatar">SA</span><span><strong>Super Admin</strong><small>Platform owner</small></span><i class="bi bi-chevron-down user-menu-mark" aria-hidden="true"></i></div>
-          </div>
-        </header>
-
+    <app-platform-shell [(search)]="schoolSearch" [schoolCount]="stats?.totalSchools ?? schools.length" [alertCount]="stats?.failedProvisioning ?? 0">
+      <main class="platform-layout" id="platform-dashboard">
         <div class="page-content container-fluid">
           @if (error && stats) { <p class="error-banner" role="alert"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><span>{{ error }}</span><button type="button" aria-label="Dismiss error" (click)="error = ''"><i class="bi bi-x-lg" aria-hidden="true"></i></button></p> }
           <section class="welcome-row">
-            <div><p class="eyebrow">SMART SCHOOL NETWORK</p><h2>Dashboard overview</h2><p>Welcome back, Admin. Here&#8217;s what&#8217;s happening across your schools.</p></div>
+            <div><p class="eyebrow">SMART SCHOOL NETWORK</p><h1>Dashboard overview</h1><p>Welcome back, Admin. Here&#8217;s what&#8217;s happening across your schools.</p></div>
             <a class="primary-action" routerLink="/platform/schools/register"><i class="bi bi-plus-lg" aria-hidden="true"></i> Register a school</a>
           </section>
 
@@ -151,75 +112,13 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
             </article>
           </section>
         </div>
-      </section>
-    </main>
+      </main>
+    </app-platform-shell>
   `,
   styles: [`
     :host { display:block; min-height:100vh; color:#122449; font-family:Poppins,system-ui,sans-serif; letter-spacing:.018em; }
-    .platform-layout { --rail-width:204px; min-height:100vh; min-height:100dvh; overflow:visible; background:#f2f5fc; }
-    .platform-layout.sidebar-collapsed { --rail-width:72px; }
-    .platform-sidebar { position:sticky; top:0; z-index:4; align-self:flex-start; width:var(--rail-width); flex:0 0 var(--rail-width); height:100vh; height:100dvh; display:flex; flex-direction:column; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:1rem .7rem .75rem; background:linear-gradient(165deg,#0e2043 0%,#102b5b 65%,#173c79 100%); color:#eaf1ff; box-shadow:8px 0 30px #142d561a; transition:width .22s ease,flex-basis .22s ease; }
-    .sidebar-top { display:flex; align-items:center; justify-content:center; padding:.2rem .15rem 1.1rem; }
-    .platform-brand { min-width:0; display:flex; align-items:center; gap:.65rem; color:#fff; text-decoration:none; }
-    .platform-mark { position:relative; width:2.35rem; height:2.35rem; flex:0 0 2.35rem; display:grid; place-items:center; border:1px solid #ffffff75; border-radius:.72rem; background:#ffffff13; color:#fff; }
-    .platform-mark>.bi { font-size:1.65rem; line-height:1; }
-    .brand-sparkle { position:absolute; top:.05rem; right:.12rem; color:#ffb529; font-size:0.85rem; }
-    .brand-copy { min-width:0; display:grid; gap:.08rem; }
-    .brand-copy strong { color:#fff; font-size:1.01rem; font-weight:800; letter-spacing:-.04em; white-space:nowrap; }
-    .brand-copy em { color:#ffb42d; font-style:normal; }
-    .brand-copy small { color:#9cb2d7; font-size:0.84rem; font-weight:750; letter-spacing:.14em; }
-    .sidebar-profile { min-width:0; display:flex; align-items:center; gap:.55rem; margin:0 .1rem 1.3rem; padding:.65rem .55rem; border:1px solid #ffffff19; border-radius:.75rem; background:#ffffff0b; }
-    .profile-avatar { width:2.1rem; height:2.1rem; flex:0 0 2.1rem; display:grid; place-items:center; border:2px solid #ffffff48; border-radius:50%; background:linear-gradient(140deg,#6b7ce7,#a86ff0); color:#fff; font-size:0.85rem; font-weight:850; }
-    .profile-copy { min-width:0; flex:1; display:grid; gap:.13rem; }
-    .profile-copy strong { overflow:hidden; color:#fff; text-overflow:ellipsis; white-space:nowrap; font-size:0.9rem; }
-    .profile-copy small { color:#aabbd8; font-size:0.84rem; }
-    .sidebar-profile>.bi { color:#9aafd0; font-size:0.95rem; }
-    .nav-caption { margin:0 .6rem .55rem; color:#7894bd; font-size:0.87rem; font-weight:850; letter-spacing:.16em; }
-    .platform-sidebar nav { display:grid; gap:.28rem; }
-    .platform-sidebar .nav-link { min-height:2.45rem; position:relative; display:flex; align-items:center; gap:.65rem; padding:0 .65rem; border:1px solid transparent; border-radius:.62rem; color:#c5d3e9; text-decoration:none; font-size:0.96rem; font-weight:600; transition:background .16s,color .16s,transform .16s; }
-    .platform-sidebar .nav-link:hover { background:#ffffff12; color:#fff; transform:translateX(2px); }
-    .platform-sidebar .nav-link.active { border-color:#ffffff1a; background:linear-gradient(105deg,#1674ed,#2d8bff); color:#fff; box-shadow:0 8px 18px #1471ed39; }
-    .nav-icon { width:1.15rem; height:1.15rem; flex:0 0 1.15rem; display:grid; place-items:center; color:#abc2e5; }
-    .nav-icon .bi { font-size:1.05rem; line-height:1; }
-    .nav-link.active .nav-icon { color:#fff; }
-    .nav-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .nav-count { min-width:1.25rem; margin-left:auto; padding:.12rem .28rem; border-radius:.38rem; background:#ffffff17; color:#dce8fb; font-size:0.9rem; text-align:center; }
-    .sidebar-bottom { display:grid; gap:.5rem; margin-top:auto; }
-    .sidebar-footnote { min-height:2.15rem; display:flex; align-items:center; gap:.5rem; padding:0 .55rem; border:1px solid #ffffff13; border-radius:.58rem; color:#a9bfde; font-size:0.87rem; }
-    .footnote-mark { width:.85rem; flex:0 0 .85rem; color:#9fceff; font-size:0.83rem; text-align:center; }
-    .sidebar-signout { min-height:2.25rem; display:flex; align-items:center; gap:.65rem; padding:0 .65rem; border:1px solid #ffffff14; border-radius:.6rem; background:#ffffff08; color:#d4e0f1; text-align:left; font:inherit; font-size:0.95rem; cursor:pointer; }
-    .sidebar-signout:hover { border-color:#fc718144; background:#fc718318; color:#ffd5d5; }
-    .sidebar-collapsed .sidebar-top { padding-bottom:1rem; }
-    .sidebar-collapsed .platform-brand { justify-content:center; }
-    .sidebar-collapsed .brand-copy,.sidebar-collapsed .sidebar-profile,.sidebar-collapsed .nav-caption,.sidebar-collapsed .nav-label,.sidebar-collapsed .nav-count,.sidebar-collapsed .sidebar-footnote { display:none; }
-    .sidebar-collapsed .platform-sidebar nav { gap:.45rem; }
-    .sidebar-collapsed .platform-sidebar .nav-link,.sidebar-collapsed .sidebar-signout { justify-content:center; padding:0; }
-    .sidebar-collapsed .nav-icon { width:1.25rem; height:1.25rem; flex-basis:1.25rem; }
-    .sidebar-collapsed .sidebar-signout { border-color:transparent; background:transparent; }
-    .platform-main { min-width:0; flex:1 1 0; }
-    .topbar { min-height:4.15rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.55rem clamp(1rem,2vw,1.7rem); border-bottom:1px solid #e4eaf4; background:#fff; box-shadow:0 3px 14px #152d5307; }
-    .topbar-start,.topbar-end { min-width:0; display:flex; align-items:center; gap:.75rem; }
-    .sidebar-toggle { width:2.15rem; height:2.15rem; flex:0 0 2.15rem; display:grid; place-items:center; border:1px solid #e4eaf4; border-radius:.62rem; background:#fff; color:#31527f; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
-    .sidebar-toggle:hover { border-color:#b9d1f3; background:#f2f7ff; color:#166bd2; }
-    .sidebar-toggle .bi { font-size:1.15rem; }
-    .global-search { width:min(31vw,23rem); min-width:13rem; min-height:2.35rem; display:flex; align-items:center; gap:.55rem; padding:0 .7rem; border:1px solid #e0e8f3; border-radius:.66rem; background:#fafcff; color:#6780a5; }
-    .global-search>.bi { font-size:0.86rem; }
-    .global-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#243b61; font:inherit; font-size:0.9rem; }
-    .global-search input::placeholder { color:#94a3b8; }
-    .global-search kbd { flex:0 0 auto; padding:.13rem .28rem; border:1px solid #e4eaf2; border-radius:.3rem; background:#fff; color:#99a5b7; font-size:0.83rem; }
-    .topbar-end { gap:.7rem; }
-    .notification-button { width:2.2rem; height:2.2rem; position:relative; display:grid; place-items:center; border:1px solid #e5ebf4; border-radius:50%; background:#fff; color:#35527b; text-decoration:none; cursor:pointer; }
-    .notification-button>.bi { font-size:1.05rem; }
-    .notification-indicator { position:absolute; top:.38rem; right:.4rem; width:.42rem; height:.42rem; border:2px solid #fff; border-radius:50%; background:#f04e59; }
-    .topbar-separator { height:1.7rem; border-left:1px solid #e6ebf3; }
     .period-chip { display:inline-flex; align-items:center; gap:.42rem; padding:.48rem .62rem; border:1px solid #e1e8f2; border-radius:.58rem; background:#fff; color:#435a7d; font-size:0.81rem; white-space:nowrap; }
     .period-chip>.bi { color:#6685b2; }
-    .topbar-user { display:flex; align-items:center; gap:.45rem; padding:.2rem .1rem .2rem .35rem; color:#344766; }
-    .user-avatar { width:2rem; height:2rem; display:grid; place-items:center; border:2px solid #e1e7ff; border-radius:50%; background:linear-gradient(135deg,#6868de,#9275f4); color:#fff; font-size:0.85rem; font-weight:800; }
-    .topbar-user>span:nth-child(2) { display:grid; gap:.08rem; }
-    .topbar-user strong { font-size:0.86rem; }
-    .topbar-user small { color:#8996aa; font-size:0.83rem; }
-    .user-menu-mark { color:#8391a8; font-size:0.89rem; }
     .page-content { width:min(100%,1680px); margin:0 auto; padding:1.05rem clamp(1rem,2vw,1.65rem) 1.5rem; }
     .welcome-row { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin:0 0 .95rem; }
     .stats-grid,.dashboard-grid,.insights-grid,.management-grid { display:grid; gap:1rem; margin:0 0 1rem; }
@@ -228,7 +127,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .insights-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
     .management-grid { grid-template-columns:minmax(0,7fr) minmax(0,5fr); align-items:stretch; }
     .eyebrow { margin:0 0 .22rem; color:#3976c6; font-size:0.87rem; font-weight:850; letter-spacing:.14em; }
-    .welcome-row h2 { margin:0; color:#17294c; font-size:1.28rem; font-weight:800; letter-spacing:-.01em; }
+    .welcome-row h1 { margin:0; color:#17294c; font-size:1.28rem; font-weight:800; letter-spacing:-.01em; }
     .welcome-row p:last-child { margin:.22rem 0 0; color:#7d8ba4; font-size:0.92rem; }
     .primary-action,.submit-button { min-height:2.35rem; display:inline-flex; align-items:center; justify-content:center; gap:.42rem; padding:0 .85rem; border:0; border-radius:.62rem; background:linear-gradient(105deg,#176bd0,#308af2); color:#fff; text-decoration:none; font:inherit; font-size:0.9rem; font-weight:750; box-shadow:0 6px 15px #2678e12c; cursor:pointer; transition:transform .16s,box-shadow .16s; }
     .primary-action:hover,.submit-button:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 9px 18px #2678e13b; color:#fff; }
@@ -330,8 +229,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     .error-banner { display:flex; align-items:center; gap:.55rem; margin:0 0 .65rem; padding:.55rem .65rem; border:1px solid #f2d0cc; border-radius:.55rem; background:#fff5f3; color:#a8463d; font-size:0.81rem; }
     .error-banner>span { flex:1; }
     .error-banner button { width:1.35rem; height:1.35rem; display:grid; place-items:center; border:0; background:transparent; color:inherit; cursor:pointer; }
-    @media(max-width:900px) { .platform-layout,.platform-layout.sidebar-collapsed { display:block!important; } .platform-sidebar { position:relative; width:100%; height:auto; overflow:visible; padding:.65rem .8rem; } .sidebar-top { justify-content:flex-start; padding:0 0 .55rem; } .sidebar-profile { display:none; } .sidebar-bottom { position:absolute; top:.62rem; right:.8rem; margin:0; } .sidebar-footnote { display:none; } .platform-sidebar nav { display:flex; gap:.25rem; overflow-x:auto; padding:.1rem 0; } .nav-caption { display:none; } .platform-sidebar .nav-link { min-height:2.15rem; flex:0 0 auto; padding:0 .55rem; font-size:0.86rem; } .nav-count { display:none; } .sidebar-collapsed .brand-copy,.sidebar-collapsed .nav-label { display:initial; } .sidebar-collapsed .platform-sidebar .nav-link { justify-content:flex-start; padding:0 .55rem; } .sidebar-signout { min-height:1.85rem; padding:0 .5rem; border:1px solid #ffffff25; border-radius:.45rem; font-size:0.8rem; } .sidebar-toggle { width:1.95rem; height:1.95rem; } }
-    @media(max-width:380px) { .topbar-end { gap:.25rem; } .period-chip { max-width:2rem; overflow:hidden; white-space:nowrap; } .topbar-start { flex:1; } .global-search { min-width:0; } .quick-actions { gap:.22rem; } .quick-action { font-size:0.83rem; } }
+    @media(max-width:380px) { .quick-actions { gap:.22rem; } .quick-action { font-size:0.83rem; } }
   `],
 })
 export class PlatformDashboardPage implements OnInit {
@@ -339,23 +237,23 @@ export class PlatformDashboardPage implements OnInit {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
-  private readonly document = inject(DOCUMENT);
+  private readonly route = inject(ActivatedRoute);
+  private readonly query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
   stats: PlatformStats | null = null;
   statsLoading = false;
   schools: SchoolSummary[] = [];
   recentSchools: SchoolSummary[] = [];
   schoolGrowth: SchoolGrowthBar[] = [];
-  sidebarCollapsed = false;
   loading = false;
   error = '';
-  schoolSearch = '';
+  readonly schoolSearch = linkedSignal(() => this.query().get('search') ?? '');
 
   get newSchoolsInPeriod(): number {
     return this.schoolGrowth.reduce((total, month) => total + month.value, 0);
   }
 
   get visibleSchools(): SchoolSummary[] {
-    const query = this.schoolSearch.trim().toLocaleLowerCase();
+    const query = this.schoolSearch().trim().toLocaleLowerCase();
     if (!query) return this.schools;
     return this.schools.filter((school) =>
       [school.name, school.slug, ...school.domains.map((domain) => domain.hostname)]
@@ -394,21 +292,7 @@ export class PlatformDashboardPage implements OnInit {
   }
 
   ngOnInit(): void {
-    try {
-      this.sidebarCollapsed = this.document.defaultView?.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
-    } catch {
-      this.sidebarCollapsed = false;
-    }
     void this.load();
-  }
-
-  toggleSidebar(): void {
-    this.sidebarCollapsed = !this.sidebarCollapsed;
-    try {
-      this.document.defaultView?.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(this.sidebarCollapsed));
-    } catch {
-      // The sidebar remains usable when browser storage is unavailable.
-    }
   }
 
   async load(): Promise<void> {
@@ -473,11 +357,6 @@ export class PlatformDashboardPage implements OnInit {
       return 'Could not reach the platform API. Check that the API server is running, then retry.';
     }
     return 'Some platform information could not be loaded. Retry in a moment.';
-  }
-
-  async logout(): Promise<void> {
-    await this.sessions.logout();
-    await this.router.navigateByUrl('/platform/login');
   }
 
   private buildSchoolGrowth(schools: SchoolSummary[]): SchoolGrowthBar[] {

@@ -1,40 +1,10 @@
-<main class="registration-app" [class.sidebar-collapsed]="sidebarCollapsed">
-  <aside class="sidebar" aria-label="Platform navigation">
-    <a class="brand" routerLink="/platform/dashboard" aria-label="Smart School dashboard">
-      <span class="brand-mark"><i class="bi bi-book-half"></i><i class="bi bi-stars brand-star"></i></span>
-      <span class="brand-wordmark"><strong>Smart <em>School</em></strong><small>Manage · Connect · Grow</small></span>
-    </a>
-
-    <div class="profile-switch"><span class="profile-avatar">SA</span><span class="profile-name"><strong>Super Admin</strong><small>Platform owner</small></span><i class="bi bi-chevron-down"></i></div>
-
-    <p class="nav-caption">WORKSPACE</p>
-    <nav class="side-nav">
-      <a routerLink="/platform/dashboard" title="Dashboard"><i class="bi bi-house-door-fill"></i><span>Dashboard</span></a>
-      <a routerLink="/platform/schools/register" class="active" title="Schools"><i class="bi bi-buildings-fill"></i><span>Schools</span><i class="bi bi-chevron-right nav-tail"></i></a>
-      <a routerLink="/platform/billing" title="Plans and revenue"><i class="bi bi-cash-coin"></i><span>Plans &amp; revenue</span></a>
-      <a routerLink="/platform/dashboard" fragment="platform-health" title="Platform health"><i class="bi bi-activity"></i><span>Platform health</span></a>
-      <a routerLink="/platform/dashboard" fragment="platform-subscriptions" title="Subscriptions"><i class="bi bi-pie-chart-fill"></i><span>Subscriptions</span></a>
-      <a routerLink="/platform/dashboard" fragment="platform-schools" title="Reports"><i class="bi bi-bar-chart-line-fill"></i><span>Reports</span></a>
-      <a routerLink="/platform/billing" title="Settings"><i class="bi bi-gear-fill"></i><span>Settings</span></a>
-    </nav>
-
-    <div class="sidebar-promo">
+<app-platform-shell>
+    <div sidebarPromo class="sidebar-promo">
       <p>Empowering education for a <strong>brighter future</strong></p>
       <img src="/assets/images/super-admin-school-card-reference.png" alt="Illustration of a school campus" />
     </div>
 
-    <button class="sign-out" type="button" (click)="logout()"><i class="bi bi-box-arrow-right"></i><span>Sign out</span></button>
-  </aside>
-
-  <section class="main-column">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="sidebar-toggle" type="button" (click)="toggleSidebar()" [attr.aria-expanded]="!sidebarCollapsed" [attr.aria-label]="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"><i class="bi bi-list"></i></button>
-        <label class="search-field"><i class="bi bi-search"></i><input type="search" placeholder="Search schools, users..." aria-label="Search schools and users" /></label>
-      </div>
-      <div class="topbar-right"><button class="notification-button" type="button" aria-label="Notifications"><i class="bi bi-bell"></i><span>3</span></button><span class="topbar-divider"></span><div class="admin-menu"><span class="admin-avatar">SA</span><span><strong>Super Admin</strong><small>Platform owner</small></span><i class="bi bi-chevron-down"></i></div></div>
-    </header>
-
+  <main class="registration-app">
     <section class="hero-banner" aria-labelledby="page-title">
       <div class="hero-copy"><span class="hero-icon"><i class="bi bi-buildings-fill"></i></span><div><p class="eyebrow">SCHOOL ONBOARDING</p><h1 id="page-title">Register School</h1><p>Add a new school to the Smart School platform</p></div></div>
       <img class="hero-campus" src="/assets/images/super-admin-campus-reference.png" alt="School campus" />
@@ -166,5 +136,5 @@
         </form>
       }
     </div>
-  </section>
-</main>
+  </main>
+</app-platform-shell>

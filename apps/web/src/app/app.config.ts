@@ -1,3 +1,4 @@
+import { DOCUMENT, ViewportScroller } from '@angular/common';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
@@ -25,6 +26,12 @@ export function initializeSmartSchoolApp(): Promise<void> {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideAppInitializer(() => {
+      const document = inject(DOCUMENT);
+      inject(ViewportScroller).setOffset(() => [
+        0, document.querySelector<HTMLElement>('app-platform-shell .toolbar')?.offsetHeight ?? 0,
+      ]);
+    }),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideRouter(routes, withInMemoryScrolling({
       anchorScrolling: 'enabled',

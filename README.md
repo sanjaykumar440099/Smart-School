@@ -112,7 +112,7 @@ python scripts/generate-module-status-docx.py
 
 - `apps/mobile` â€” separate Ionic/Angular parent and teacher app (`ionic serve`)
 
-- `apps/web` — Angular, Ionic, Capacitor, Bootstrap, and runtime English/Hindi UI
+- `apps/web` — Angular web administration with Bootstrap and runtime English/Hindi UI
 - `apps/api` — NestJS platform API
 - `apps/worker` — background job process
 - `packages/database-clients` — shared generated platform and school Prisma clients

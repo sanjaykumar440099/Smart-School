@@ -1,0 +1,47 @@
+<div class="workspace" [class.compact]="collapsed()" [class.menu-open]="menuOpen()"
+     (keydown.escape)="menuOpen() && closeMenu(mobileToggle)">
+  <header class="toolbar">
+    <button class="icon-button desktop-toggle" type="button" (click)="toggleRail()"
+            aria-controls="platform-navigation" [attr.aria-expanded]="!collapsed()"
+            [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <button #mobileToggle class="icon-button mobile-toggle" type="button" (click)="menuOpen.set(!menuOpen())"
+            aria-controls="platform-navigation" [attr.aria-expanded]="menuOpen()" aria-label="Navigation menu">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <form role="search" (submit)="findSchools($event)">
+      <button type="submit" aria-label="Find schools"><i class="bi bi-search" aria-hidden="true"></i></button>
+      <input #field type="search" [value]="search()" (input)="search.set(field.value)"
+             placeholder="Search schools…" aria-label="Search schools" />
+    </form>
+    <a class="icon-button alerts" routerLink="/platform/dashboard" fragment="platform-health"
+       (click)="menuOpen.set(false)" [attr.aria-label]="alertCount() ? 'Platform health, ' + alertCount() + ' provisioning issues' : 'Platform health'">
+      <i class="bi bi-bell" aria-hidden="true"></i>
+      @if (alertCount() > 0) { <span class="indicator"></span> }
+    </a>
+    <span class="identity"><span class="avatar" aria-hidden="true">SA</span><span class="identity-name">Super Admin</span></span>
+  </header>
+
+  <aside id="platform-navigation" aria-label="Platform sidebar">
+    <a class="brand" routerLink="/platform/dashboard" aria-label="Smart School dashboard" (click)="menuOpen.set(false)">
+      <i class="bi bi-book-half" aria-hidden="true"></i><span>Smart <em>School</em></span>
+    </a>
+    <nav aria-label="Platform navigation">
+      @for (link of links; track link.label) {
+        <a [routerLink]="link.path" [fragment]="link.fragment" routerLinkActive="selected"
+           [routerLinkActiveOptions]="activeOptions" ariaCurrentWhenActive="location"
+           (click)="menuOpen.set(false)" [attr.aria-label]="link.label" [title]="link.label">
+          <i class="bi" [class]="link.icon" aria-hidden="true"></i><span>{{ link.label }}</span>
+          @if (link.fragment === 'platform-schools' && schoolCount() !== null) { <small>{{ schoolCount() }}</small> }
+        </a>
+      }
+    </nav>
+    <div class="promo"><ng-content select="[sidebarPromo]" /></div>
+    <button class="sign-out" type="button" aria-label="Sign out" title="Sign out" (click)="logout()">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span>
+    </button>
+  </aside>
+
+  <div class="content"><ng-content /></div>
+</div>
