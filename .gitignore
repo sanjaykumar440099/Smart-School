@@ -34,3 +34,11 @@ test-results/
 Thumbs.db
 packages/database-clients/generated/
 apps/api/src/generated/
+
+# Local project tools and reference files
+/.agents/
+/.claude/
+/.windsurf/
+/docs/ui-gallery/
+/prompt-school.txt
+/skills-lock.json
