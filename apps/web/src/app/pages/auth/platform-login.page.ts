@@ -3,7 +3,6 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { NavController } from '@ionic/angular';
 import { TimeoutError } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 
@@ -139,7 +138,6 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
 export class PlatformLoginPage implements OnInit {
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
-  private readonly nav = inject(NavController);
   private readonly document = inject(DOCUMENT);
   email = '';
   password = '';
@@ -177,7 +175,7 @@ export class PlatformLoginPage implements OnInit {
 
     this.persistEmailPreference();
     try {
-      const navigated = await this.nav.navigateRoot('/platform/dashboard', { replaceUrl: true });
+      const navigated = await this.router.navigateByUrl('/platform/dashboard', { replaceUrl: true });
       if (!navigated || !this.router.url.startsWith('/platform/dashboard')) {
         this.error = 'Sign-in succeeded, but the dashboard route was blocked. Reload the page and try again.';
       }

@@ -48,11 +48,11 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
         <div class="sidebar-group">
           <p class="nav-caption">WORKSPACE</p>
           <nav id="platform-nav">
-            <a class="nav-link active" href="#platform-dashboard" title="Dashboard"><span class="nav-icon"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i></span><span class="nav-label">Dashboard</span></a>
-            <a class="nav-link" href="#platform-schools" title="Schools"><span class="nav-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span><span class="nav-label">Schools</span><span class="nav-count">{{ stats?.totalSchools ?? schools.length }}</span></a>
+            <a class="nav-link active" routerLink="/platform/dashboard" fragment="platform-dashboard" title="Dashboard"><span class="nav-icon"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i></span><span class="nav-label">Dashboard</span></a>
+            <a class="nav-link" routerLink="/platform/dashboard" fragment="platform-schools" title="Schools"><span class="nav-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span><span class="nav-label">Schools</span><span class="nav-count">{{ stats?.totalSchools ?? schools.length }}</span></a>
             <a class="nav-link" routerLink="/platform/billing" title="Plans and revenue"><span class="nav-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span><span class="nav-label">Plans &amp; revenue</span></a>
-            <a class="nav-link" href="#platform-health" title="Platform health"><span class="nav-icon"><i class="bi bi-activity" aria-hidden="true"></i></span><span class="nav-label">Platform health</span></a>
-            <a class="nav-link" href="#platform-subscriptions" title="Subscriptions"><span class="nav-icon"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i></span><span class="nav-label">Subscriptions</span></a>
+            <a class="nav-link" routerLink="/platform/dashboard" fragment="platform-health" title="Platform health"><span class="nav-icon"><i class="bi bi-activity" aria-hidden="true"></i></span><span class="nav-label">Platform health</span></a>
+            <a class="nav-link" routerLink="/platform/dashboard" fragment="platform-subscriptions" title="Subscriptions"><span class="nav-icon"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i></span><span class="nav-label">Subscriptions</span></a>
           </nav>
         </div>
         <div class="sidebar-bottom">
@@ -69,7 +69,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
             <label class="global-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="schoolSearch" [(ngModel)]="schoolSearch" [ngModelOptions]="{standalone: true}" placeholder="Search schools..." aria-label="Search schools" /></label>
           </div>
           <div class="topbar-end">
-            <a class="notification-button" href="#platform-health" [attr.aria-label]="'Platform alerts: ' + (stats?.failedProvisioning ?? 0) + ' provisioning issues'"><i class="bi bi-bell" aria-hidden="true"></i>@if ((stats?.failedProvisioning ?? 0) > 0) { <span class="notification-indicator"></span> }</a>
+            <a class="notification-button" routerLink="/platform/dashboard" fragment="platform-health" [attr.aria-label]="'Platform alerts: ' + (stats?.failedProvisioning ?? 0) + ' provisioning issues'"><i class="bi bi-bell" aria-hidden="true"></i>@if ((stats?.failedProvisioning ?? 0) > 0) { <span class="notification-indicator"></span> }</a>
             <span class="topbar-separator" aria-hidden="true"></span>
             <span class="period-chip"><i class="bi bi-calendar3" aria-hidden="true"></i> Last 6 months</span>
             <div class="topbar-user"><span class="user-avatar">SA</span><span><strong>Super Admin</strong><small>Platform owner</small></span><i class="bi bi-chevron-down user-menu-mark" aria-hidden="true"></i></div>
@@ -103,7 +103,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
               <div class="chart-footnote"><span class="chart-legend-dot"></span>Schools created by month <span class="chart-footnote-note">Based on platform registration dates</span></div>
             </article>
             <article class="surface recent-panel">
-              <header class="panel-heading"><div><p class="eyebrow">LATEST ONBOARDING</p><h3>Recent schools</h3></div><a href="#platform-schools" class="text-link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></header>
+              <header class="panel-heading"><div><p class="eyebrow">LATEST ONBOARDING</p><h3>Recent schools</h3></div><a routerLink="/platform/dashboard" fragment="platform-schools" class="text-link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></header>
               @if (recentSchools.length) { <div class="recent-list">@for (school of recentSchools; track school.id) { <article class="recent-school"><span class="school-avatar">{{ school.name.slice(0, 1).toUpperCase() }}</span><span class="recent-school-info"><strong>{{ school.name }}</strong><small>{{ school.domains[0]?.hostname ?? school.slug }}</small></span><span class="status-chip" [class.active]="school.status === 'ACTIVE'">{{ school.status }}</span></article> }</div> }
               @else { <div class="empty-recent"><i class="bi bi-buildings" aria-hidden="true"></i><strong>No schools yet</strong><small>Registered schools will appear here.</small></div> }
             </article>
@@ -131,7 +131,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
               <header class="panel-heading"><div><p class="eyebrow">SHORTCUTS</p><h3>Quick actions</h3></div></header>
               <div class="quick-actions">
                 <a class="quick-action add-action" routerLink="/platform/schools/register"><i class="bi bi-building-add" aria-hidden="true"></i><span>Add school</span></a>
-                <a class="quick-action directory-action" href="#platform-schools"><i class="bi bi-card-list" aria-hidden="true"></i><span>Schools</span></a>
+                <a class="quick-action directory-action" routerLink="/platform/dashboard" fragment="platform-schools"><i class="bi bi-card-list" aria-hidden="true"></i><span>Schools</span></a>
                 <a class="quick-action billing-action" routerLink="/platform/billing"><i class="bi bi-cash-stack" aria-hidden="true"></i><span>Billing</span></a>
                 <button class="quick-action refresh-action" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Refresh</span></button>
               </div>
@@ -158,7 +158,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
     :host { display:block; min-height:100vh; color:#122449; font-family:Poppins,system-ui,sans-serif; letter-spacing:.018em; }
     .platform-layout { --rail-width:204px; min-height:100vh; min-height:100dvh; overflow:visible; background:#f2f5fc; }
     .platform-layout.sidebar-collapsed { --rail-width:72px; }
-    .platform-sidebar { position:sticky; top:0; z-index:4; align-self:flex-start; width:var(--rail-width); flex:0 0 var(--rail-width); height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; padding:1rem .7rem .75rem; background:linear-gradient(165deg,#0e2043 0%,#102b5b 65%,#173c79 100%); color:#eaf1ff; box-shadow:8px 0 30px #142d561a; transition:width .22s ease,flex-basis .22s ease; }
+    .platform-sidebar { position:sticky; top:0; z-index:4; align-self:flex-start; width:var(--rail-width); flex:0 0 var(--rail-width); height:100vh; height:100dvh; display:flex; flex-direction:column; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:1rem .7rem .75rem; background:linear-gradient(165deg,#0e2043 0%,#102b5b 65%,#173c79 100%); color:#eaf1ff; box-shadow:8px 0 30px #142d561a; transition:width .22s ease,flex-basis .22s ease; }
     .sidebar-top { display:flex; align-items:center; justify-content:center; padding:.2rem .15rem 1.1rem; }
     .platform-brand { min-width:0; display:flex; align-items:center; gap:.65rem; color:#fff; text-decoration:none; }
     .platform-mark { position:relative; width:2.35rem; height:2.35rem; flex:0 0 2.35rem; display:grid; place-items:center; border:1px solid #ffffff75; border-radius:.72rem; background:#ffffff13; color:#fff; }

@@ -1,7 +1,6 @@
-<ion-content [fullscreen]="true">
-  <main class="welcome-shell">
+<main class="welcome-shell">
     <header class="welcome-header container-fluid">
-      <a class="brand-lockup" href="/" aria-label="{{ branding.schoolName() }} home">
+      <a class="brand-lockup" routerLink="/" aria-label="{{ branding.schoolName() }} home">
         @if (branding.branding().logoUrl) {
           <img class="brand-logo" [src]="branding.branding().logoUrl" [alt]="branding.schoolName()" />
         } @else {
@@ -60,5 +59,4 @@
       <span>{{ 'WELCOME.FOOTER' | translate }}</span>
       <span class="footer-mark">{{ branding.schoolName() }}</span>
     </footer>
-  </main>
-</ion-content>
+</main>

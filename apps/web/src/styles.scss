@@ -27,76 +27,36 @@
   --ss-sidebar: #eef1fb;
   --ss-ink: #1b2435;
   --ss-muted: #66728a;
-  --ion-font-family: Poppins, system-ui, sans-serif;
-
-  --ion-color-primary: var(--ss-primary);
-  --ion-color-primary-rgb: 58, 91, 220;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #3350c2;
-  --ion-color-primary-tint: #4e6be0;
 }
 
-html,
+html {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
 body {
   width: 100%;
   min-width: 320px;
-  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto;
   margin: 0;
+  overflow: visible;
   background: var(--ss-background);
   color: var(--ss-ink);
   font-family: Poppins, system-ui, sans-serif;
 }
 
-body {
-  min-height: 100vh;
-}
-
-html:has(.platform-layout),
-body.app-document-scroll,
-body:has(.platform-layout) {
-  height: auto !important;
-  max-height: none !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-}
-
-body.app-document-scroll,
-body:has(.platform-layout) {
-  position: static !important;
-  width: 100%;
-  max-width: none;
-  height: auto !important;
-  max-height: none !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  transform: none !important;
-  touch-action: pan-y;
-  overscroll-behavior-y: auto;
-}
-
-body.app-document-scroll ion-app,
-body.app-document-scroll ion-router-outlet,
-body:has(.platform-layout) ion-app,
-body:has(.platform-layout) ion-router-outlet {
-  position: relative;
-  inset: auto;
+app-root {
   display: block;
-  width: 100%;
-  height: auto;
   min-height: 100vh;
-  overflow: visible;
-}
-
-body.app-document-scroll .ion-page,
-body:has(.platform-layout) .ion-page {
-  position: relative !important;
-  inset: auto !important;
-  display: block !important;
-  min-height: 100vh;
-  height: auto !important;
-  overflow: visible !important;
-  contain: none !important;
+  min-height: 100dvh;
 }
 
 :root[data-theme='dark'] .welcome-panel {

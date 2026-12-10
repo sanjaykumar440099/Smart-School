@@ -25,7 +25,6 @@ export class TenantBrandingService {
     const branding = this.normalize(input);
     const root = this.document.documentElement;
     const darkMode = branding.themeMode === 'dark';
-    const primaryRgb = this.parseRgb(branding.primaryColor);
     const primaryForeground = this.bestForeground(branding.primaryColor);
 
     this.current.set(branding);
@@ -48,12 +47,6 @@ export class TenantBrandingService {
     );
     root.style.setProperty('--ss-ink', darkMode ? '#f5f7fc' : '#1b2435');
     root.style.setProperty('--ss-muted', darkMode ? '#b6c0d1' : '#66728a');
-    root.style.setProperty('--ion-color-primary', branding.primaryColor);
-    root.style.setProperty('--ion-color-primary-rgb', primaryRgb.join(', '));
-    root.style.setProperty('--ion-color-primary-contrast', primaryForeground);
-    root.style.setProperty('--ion-color-primary-contrast-rgb', this.parseRgb(primaryForeground).join(', '));
-    root.style.setProperty('--ion-color-primary-shade', this.scale(primaryRgb, 0.9));
-    root.style.setProperty('--ion-color-primary-tint', this.mix(branding.primaryColor, '#ffffff', 0.1));
     root.style.colorScheme = branding.themeMode;
     this.document.title = branding.browserTitle;
     if (branding.faviconUrl) {
@@ -122,10 +115,6 @@ export class TenantBrandingService {
     const whiteContrast = 1.05 / (luminance + 0.05);
     const blackContrast = (luminance + 0.05) / 0.05;
     return whiteContrast >= blackContrast ? '#ffffff' : '#111827';
-  }
-
-  private scale(rgb: [number, number, number], factor: number): string {
-    return `#${rgb.map((channel) => Math.round(channel * factor).toString(16).padStart(2, '0')).join('')}`;
   }
 
   private mix(color: string, target: string, targetWeight: number): string {

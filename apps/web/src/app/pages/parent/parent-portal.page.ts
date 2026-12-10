@@ -2,7 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 
@@ -111,11 +111,11 @@ interface ParentLibraryLoan {
 
 @Component({
   selector: 'app-parent-portal-page',
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
   template: `
     <main class="portal-shell">
       <header class="portal-header">
-        <a class="brand-mark" href="/">Smart School</a>
+        <a class="brand-mark" routerLink="/">Smart School</a>
         <button class="btn btn-outline-secondary" type="button" (click)="logout()">Sign out</button>
       </header>
 

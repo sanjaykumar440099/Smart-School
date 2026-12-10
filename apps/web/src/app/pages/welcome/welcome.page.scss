@@ -4,10 +4,11 @@
 }
 
 .welcome-shell {
-  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   background:
     radial-gradient(circle at 88% 18%, rgba(63, 101, 212, 0.08), transparent 28rem),
     var(--ss-background);

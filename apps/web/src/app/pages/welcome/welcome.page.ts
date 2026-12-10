@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { IonContent } from '@ionic/angular';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
@@ -10,7 +9,7 @@ import { TenantBrandingService } from '../../core/tenant/tenant-branding.service
 
 @Component({
   selector: 'app-welcome-page',
-  imports: [IonContent, RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './welcome.page.html',
   styleUrl: './welcome.page.scss',
 })
