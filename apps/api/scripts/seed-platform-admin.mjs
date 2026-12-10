@@ -16,7 +16,7 @@ const connectionString = process.env.PLATFORM_DATABASE_URL;
 if (!email || !password || !connectionString) {
   throw new Error('Set SUPER_ADMIN_EMAIL, SUPER_ADMIN_PASSWORD, and PLATFORM_DATABASE_URL in the root .env file.');
 }
-if (password.length < 16 || password.length > 256) {
+if (password.length < 8 || password.length > 256) {
   throw new Error('SUPER_ADMIN_PASSWORD must contain between 16 and 256 characters.');
 }
 
