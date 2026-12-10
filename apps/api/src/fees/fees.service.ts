@@ -29,6 +29,35 @@ const INVOICE_DETAIL_INCLUDE = {
   adjustments: { orderBy: { createdAt: 'desc' as const } },
 } satisfies Prisma.FeeInvoiceInclude;
 
+interface ExistingPaymentRequest {
+  invoiceId: string;
+  amount: { toNumber(): number } | number;
+  method: string;
+  referenceNumber: string | null;
+  note: string | null;
+}
+
+export function assertMatchingFeePaymentRetry(
+  previous: ExistingPaymentRequest,
+  invoiceId: string,
+  input: RecordFeePaymentDto,
+): void {
+  if (previous.invoiceId !== invoiceId) {
+    throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used for a different invoice.' });
+  }
+  const previousAmount = typeof previous.amount === 'number' ? previous.amount : previous.amount.toNumber();
+  const expectedReference = input.referenceNumber?.trim() || null;
+  const expectedNote = input.note?.trim() || null;
+  if (
+    Math.round(previousAmount * 100) !== Math.round(input.amount * 100)
+    || previous.method !== input.method
+    || previous.referenceNumber !== expectedReference
+    || previous.note !== expectedNote
+  ) {
+    throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used with different payment details.' });
+  }
+}
+
 @Injectable()
 export class FeesService {
   constructor(private readonly tenantDatabases: TenantDatabaseClientManager) {}
@@ -438,14 +467,14 @@ export class FeesService {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`fee-payment:${idempotencyKey}`}))`;
       const previous = await tx.feePayment.findUnique({ where: { idempotencyKey }, include: { invoice: true } });
       if (previous) {
-        if (previous.invoiceId !== invoiceId) throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used for a different invoice.' });
+        assertMatchingFeePaymentRetry(previous, invoiceId, input);
         return { ...this.paymentDto(previous), outstanding: this.moneyNumber(previous.invoice.totalAmount) - this.moneyNumber(previous.invoice.paidAmount), duplicate: true };
       }
 
       await tx.$queryRaw`SELECT "id" FROM "FeeInvoice" WHERE "id" = ${invoiceId} FOR UPDATE`;
       const racedRequest = await tx.feePayment.findUnique({ where: { idempotencyKey }, include: { invoice: true } });
       if (racedRequest) {
-        if (racedRequest.invoiceId !== invoiceId) throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used for a different invoice.' });
+        assertMatchingFeePaymentRetry(racedRequest, invoiceId, input);
         return { ...this.paymentDto(racedRequest), outstanding: this.moneyNumber(racedRequest.invoice.totalAmount) - this.moneyNumber(racedRequest.invoice.paidAmount), duplicate: true };
       }
       const invoice = await tx.feeInvoice.findUnique({ where: { id: invoiceId } });

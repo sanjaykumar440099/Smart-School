@@ -10,13 +10,20 @@ interface CachedClient {
   activeUses: number;
 }
 
+interface PendingClient {
+  promise: Promise<CachedClient>;
+  waiters: number;
+}
+
 @Injectable()
 export class TenantDatabaseClientManager implements OnModuleInit, OnModuleDestroy {
   private readonly secrets = new LocalEncryptedSecretStore();
   private readonly clients = new Map<string, CachedClient>();
-  private readonly pending = new Map<string, Promise<CachedClient>>();
+  private readonly pending = new Map<string, PendingClient>();
   private readonly maximumClients = this.readPositiveInteger('TENANT_DB_CLIENT_LIMIT', 10);
   private readonly idleTimeoutMilliseconds = this.readPositiveInteger('TENANT_DB_IDLE_TIMEOUT_MS', 600_000);
+  private capacityQueue: Promise<void> = Promise.resolve();
+  private reservedSlots = 0;
   private cleanupTimer?: NodeJS.Timeout;
 
   constructor(private readonly platformPrisma: PlatformPrismaService) {}
@@ -52,13 +59,16 @@ export class TenantDatabaseClientManager implements OnModuleInit, OnModuleDestro
 
     let opening = this.pending.get(schoolId);
     if (!opening) {
-      opening = Promise.resolve().then(() => this.openWithCapacity(schoolId));
+      const newOpening: PendingClient = { promise: Promise.resolve(null as never), waiters: 1 };
+      newOpening.promise = Promise.resolve().then(() => this.openWithCapacity(schoolId, newOpening));
+      opening = newOpening;
       this.pending.set(schoolId, opening);
+    } else {
+      opening.waiters += 1;
     }
 
     try {
-      const entry = await opening;
-      entry.activeUses += 1;
+      const entry = await opening.promise;
       entry.lastUsedAt = Date.now();
       return entry;
     } finally {
@@ -66,16 +76,16 @@ export class TenantDatabaseClientManager implements OnModuleInit, OnModuleDestro
     }
   }
 
-  private async openWithCapacity(schoolId: string): Promise<CachedClient> {
+  private async openWithCapacity(schoolId: string, opening: PendingClient): Promise<CachedClient> {
+    const releaseSlot = await this.reserveSlot();
     try {
-      await this.makeCapacity();
-      return await this.openSchoolClient(schoolId);
+      return await this.openSchoolClient(schoolId, opening);
     } finally {
-      this.pending.delete(schoolId);
+      releaseSlot();
     }
   }
 
-  private async openSchoolClient(schoolId: string): Promise<CachedClient> {
+  private async openSchoolClient(schoolId: string, opening: PendingClient): Promise<CachedClient> {
     const school = await this.platformPrisma.school.findFirst({
       where: { id: schoolId, status: 'ACTIVE' },
       select: { databaseSecretRef: true },
@@ -98,22 +108,41 @@ export class TenantDatabaseClientManager implements OnModuleInit, OnModuleDestro
       throw new ServiceUnavailableException({ code: 'SCHOOL_DATABASE_UNAVAILABLE', message: 'The school database is unavailable.' });
     }
 
-    const entry: CachedClient = { client, lastUsedAt: Date.now(), activeUses: 0 };
+    const entry: CachedClient = { client, lastUsedAt: Date.now(), activeUses: opening.waiters };
     this.clients.set(schoolId, entry);
     return entry;
   }
 
-  private async makeCapacity(): Promise<void> {
-    while (this.clients.size + this.pending.size > this.maximumClients) {
-      const idle = [...this.clients.entries()]
-        .filter(([, entry]) => entry.activeUses === 0)
-        .sort((left, right) => left[1].lastUsedAt - right[1].lastUsedAt)[0];
-      if (!idle) {
-        throw new ServiceUnavailableException({ code: 'TENANT_CONNECTION_LIMIT', message: 'The tenant database connection limit has been reached.' });
+  private async reserveSlot(): Promise<() => void> {
+    const previous = this.capacityQueue;
+    let unlock!: () => void;
+    this.capacityQueue = new Promise<void>((resolve) => { unlock = resolve; });
+    await previous;
+
+    try {
+      while (this.clients.size + this.reservedSlots >= this.maximumClients) {
+        const idle = [...this.clients.entries()]
+          .filter(([, entry]) => entry.activeUses === 0)
+          .sort((left, right) => left[1].lastUsedAt - right[1].lastUsedAt)[0];
+        if (!idle) {
+          throw new ServiceUnavailableException({ code: 'TENANT_CONNECTION_LIMIT', message: 'The tenant database connection limit has been reached.' });
+        }
+        const [schoolId, entry] = idle;
+        this.clients.delete(schoolId);
+        await entry.client.$disconnect();
       }
-      const [schoolId, entry] = idle;
-      this.clients.delete(schoolId);
-      await entry.client.$disconnect();
+
+      this.reservedSlots += 1;
+      unlock();
+      let released = false;
+      return () => {
+        if (released) return;
+        released = true;
+        this.reservedSlots -= 1;
+      };
+    } catch (error) {
+      unlock();
+      throw error;
     }
   }
 

@@ -4,6 +4,9 @@ import { resolve } from 'node:path';
 
 export class LocalEncryptedSecretStore {
   constructor(options = {}) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('LocalEncryptedSecretStore is disabled in production; configure a managed secret-store adapter.');
+    }
     this.directory = resolve(options.directory ?? process.env.LOCAL_SECRET_DIRECTORY ?? resolve(process.cwd(), '../../.local-secrets'));
     const encodedKey = options.key ?? process.env.DATABASE_SECRET_ENCRYPTION_KEY;
     const key = encodedKey ? Buffer.from(encodedKey, 'base64') : Buffer.alloc(0);

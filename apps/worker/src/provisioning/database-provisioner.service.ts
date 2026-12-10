@@ -37,7 +37,7 @@ export class DatabaseProvisionerService {
       }),
       this.platformPrisma.provisioningJob.update({
         where: { id: jobId },
-        data: { status: 'SUCCEEDED', finishedAt: new Date(), errorCode: null, errorMessage: null },
+        data: { status: 'SUCCEEDED', heartbeatAt: null, finishedAt: new Date(), errorCode: null, errorMessage: null },
       }),
     ]);
   }
@@ -89,16 +89,32 @@ export class DatabaseProvisionerService {
     const root = resolve(process.cwd(), '../..');
     const prismaCli = resolve(root, 'node_modules/prisma/build/index.js');
     await new Promise<void>((resolvePromise, reject) => {
+      let diagnostic = '';
       const child = spawn(process.execPath, [prismaCli, 'migrate', 'deploy', '--config', 'prisma.school.config.ts'], {
           cwd: root,
           env: { ...process.env, SCHOOL_DATABASE_URL: connectionString },
-          stdio: 'ignore',
+          stdio: ['ignore', 'pipe', 'pipe'],
           windowsHide: true,
         });
+      const collectDiagnostic = (chunk: Buffer) => {
+        diagnostic = `${diagnostic}${chunk.toString('utf8')}`.slice(-4_000);
+      };
+      child.stdout?.on('data', collectDiagnostic);
+      child.stderr?.on('data', collectDiagnostic);
       child.once('error', reject);
       child.once('close', (code) => {
         if (code === 0) resolvePromise();
-        else reject(new Error(`School migration exited with code ${String(code)}.`));
+        else {
+          const ansiEscape = new RegExp(String.fromCharCode(27) + '\\[[0-?]*[ -/]*[@-~]', 'g');
+          const detail = diagnostic
+            .replace(ansiEscape, '')
+            .replace(/postgres(?:ql)?:\/\/[^\s/@]+:[^\s/@]+@/gi, 'postgresql://[redacted]@')
+            .replace(/password\s*[=:]\s*[^,\s]+/gi, 'password=[redacted]')
+            .replace(/[\r\n\t]+/g, ' ')
+            .trim()
+            .slice(-2_000);
+          reject(new Error(`School migration exited with code ${String(code)}.${detail ? ` ${detail}` : ''}`));
+        }
       });
     });
   }

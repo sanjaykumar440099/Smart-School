@@ -15,12 +15,19 @@ export class ProvisioningPollerService implements OnModuleInit, OnModuleDestroy 
   ) {}
 
   async onModuleInit(): Promise<void> {
-    const staleBefore = new Date(Date.now() - 10 * 60_000);
+    const staleBefore = new Date(Date.now() - 2 * 60_000);
     await this.prisma.provisioningJob.updateMany({
-      where: { status: 'RUNNING', startedAt: { lt: staleBefore } },
+      where: {
+        status: 'RUNNING',
+        OR: [
+          { heartbeatAt: { lt: staleBefore } },
+          { heartbeatAt: null, startedAt: { lt: staleBefore } },
+        ],
+      },
       data: {
         status: 'QUEUED',
         queuedAt: new Date(),
+        heartbeatAt: null,
         errorCode: 'WORKER_RESTART_RECOVERY',
         errorMessage: 'A previous worker stopped before completing this job.',
       },
@@ -58,10 +65,17 @@ export class ProvisioningPollerService implements OnModuleInit, OnModuleDestroy 
     const now = new Date();
     const claimed = await this.prisma.provisioningJob.updateMany({
       where: { id: job.id, status: 'QUEUED' },
-      data: { status: 'RUNNING', attemptCount: { increment: 1 }, startedAt: now },
+      data: { status: 'RUNNING', attemptCount: { increment: 1 }, startedAt: now, heartbeatAt: now },
     });
     if (claimed.count !== 1) return;
 
+    const heartbeat = setInterval(() => {
+      void this.prisma.provisioningJob.updateMany({
+        where: { id: job.id, status: 'RUNNING' },
+        data: { heartbeatAt: new Date() },
+      }).catch(() => this.logger.warn(`Could not refresh provisioning heartbeat for job ${job.id}.`));
+    }, 30_000);
+    heartbeat.unref();
     try {
       await this.provisioner.provision(job.school, job.id);
       this.logger.log(`School database provisioned for job ${job.id}.`);
@@ -75,20 +89,24 @@ export class ProvisioningPollerService implements OnModuleInit, OnModuleDestroy 
         data: {
           status: canRetry ? 'QUEUED' : 'FAILED',
           queuedAt: canRetry ? new Date(Date.now() + delayMilliseconds) : now,
+          heartbeatAt: null,
           finishedAt: canRetry ? null : now,
           errorCode: 'DATABASE_PROVISIONING_FAILED',
           errorMessage: `Provisioning attempt failed: ${detail}`.slice(0, 500),
         },
       });
       this.logger.error(`School database provisioning failed for job ${job.id}; attempt ${attempt}: ${detail}`);
+    } finally {
+      clearInterval(heartbeat);
     }
   }
 
   private safeError(error: unknown): string {
     const message = error instanceof Error ? error.message : 'Unknown provisioning failure.';
-    return message
+    const sanitized = message
       .replace(/postgres(?:ql)?:\/\/[^\s/@]+:[^\s/@]+@/gi, 'postgresql://[redacted]@')
       .replace(/password\s*[=:]\s*[^,\s]+/gi, 'password=[redacted]')
-      .slice(0, 300);
+      .replace(/[\r\n\t]+/g, ' ');
+    return sanitized.length > 300 ? `…${sanitized.slice(-299)}` : sanitized;
   }
 }

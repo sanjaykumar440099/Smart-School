@@ -1,3 +1,4 @@
+import { Transform } from 'class-transformer';
 import { IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class CreateSchoolMemberDto {
@@ -5,21 +6,24 @@ export class CreateSchoolMemberDto {
   @MaxLength(320)
   email!: string;
 
-  @IsOptional()
   @IsString()
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @MinLength(1)
   @MaxLength(100)
   firstName!: string;
 
   @IsString()
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
   @MinLength(1)
   @MaxLength(100)
   lastName!: string;
 
   @IsString()
-  @MinLength(12)
+  @IsOptional()
+  @Transform(({ value }) => typeof value === 'string' && value.trim() === '' ? undefined : value)
+  @MinLength(16)
   @MaxLength(128)
-  initialPassword!: string;
+  initialPassword?: string;
 
   @IsString()
   @Matches(/^[A-Z][A-Z0-9_]{1,63}$/)

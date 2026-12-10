@@ -155,13 +155,13 @@ try {
   const deadline = Date.now() + 180_000;
   let job;
   while (Date.now() < deadline) {
-    job = await platform.provisioningJob.findUnique({ where: { id: jobId }, select: { status: true, errorCode: true } });
+    job = await platform.provisioningJob.findUnique({ where: { id: jobId }, select: { status: true, errorCode: true, errorMessage: true } });
     if (job?.status === 'SUCCEEDED' || job?.status === 'FAILED') break;
     await new Promise((resolvePromise) => setTimeout(resolvePromise, 1_000));
   }
   if (job?.status !== 'SUCCEEDED') {
     const state = job?.status ?? 'MISSING';
-    throw new Error(`School provisioning did not succeed; final job state: ${state}, code: ${job?.errorCode ?? 'none'}.`);
+    throw new Error(`School provisioning did not succeed; final job state: ${state}, code: ${job?.errorCode ?? 'none'}, detail: ${job?.errorMessage ?? 'none'}.`);
   }
 
   const school = await platform.school.findUniqueOrThrow({
@@ -298,9 +298,7 @@ try {
       await platform.school.deleteMany({ where: { id: schoolId } });
     }
     if (schoolAdminUserId) await platform.platformUser.deleteMany({ where: { id: schoolAdminUserId } });
-    await platform.platformUser.deleteMany({
-      where: { email: { startsWith: 'school-admin-', endsWith: '@example.test' } },
-    });
+    else if (schoolAdminEmail) await platform.platformUser.deleteMany({ where: { email: schoolAdminEmail } });
     if (platformUserId) await platform.platformUser.deleteMany({ where: { id: platformUserId } });
   }
   await platform.$disconnect();

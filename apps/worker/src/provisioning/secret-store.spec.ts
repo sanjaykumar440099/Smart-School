@@ -43,4 +43,16 @@ describe('LocalEncryptedSecretStore', () => {
 
     await expect(store.get(secretReference)).rejects.toThrow();
   });
+
+  it('refuses to use the local secret store in production', () => {
+    const previousEnvironment = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      expect(() => new LocalEncryptedSecretStore({ directory, key: randomBytes(32).toString('base64') }))
+        .toThrow(/disabled in production/i);
+    } finally {
+      if (previousEnvironment === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousEnvironment;
+    }
+  });
 });

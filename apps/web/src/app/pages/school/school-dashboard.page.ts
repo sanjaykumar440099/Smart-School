@@ -154,7 +154,7 @@ interface SchoolBrandingData {
             <label>Email<input class="form-control" type="email" name="memberEmail" required maxlength="320" [(ngModel)]="memberForm.email" /></label>
             <div class="settings-row"><label>First name<input class="form-control" name="memberFirstName" required maxlength="100" [(ngModel)]="memberForm.firstName" /></label><label>Last name<input class="form-control" name="memberLastName" required maxlength="100" [(ngModel)]="memberForm.lastName" /></label></div>
             <label>School role<select class="form-select" name="memberRole" [(ngModel)]="memberForm.roleCode"><option value="FINANCE_CLERK">Finance Clerk</option><option value="PARENT">Parent</option><option value="TEACHER">Teacher</option><option value="SCHOOL_ADMIN">School Admin</option></select></label>
-            <label>Initial password <span class="field-hint">Required for a new account; existing accounts keep their current password.</span><input class="form-control" type="password" name="memberPassword" minlength="12" maxlength="128" [(ngModel)]="memberForm.initialPassword" autocomplete="new-password" /></label>
+            <label>Initial password <span class="field-hint">Required for a new account; existing accounts keep their current password. Use at least 16 characters.</span><input class="form-control" type="password" name="memberPassword" minlength="16" maxlength="128" [(ngModel)]="memberForm.initialPassword" autocomplete="new-password" /></label>
             @if (memberSuccess) { <p class="success-message" role="status">{{ memberSuccess }}</p> }
             <button class="btn btn-primary" type="submit" [disabled]="memberSaving">{{ memberSaving ? 'Adding…' : 'Add member' }}</button>
           </form>

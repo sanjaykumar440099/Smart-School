@@ -52,6 +52,3 @@ ALTER TABLE "StudentAttendance" ADD CONSTRAINT "StudentAttendance_academicYearId
 
 -- AddForeignKey
 ALTER TABLE "StudentAttendance" ADD CONSTRAINT "StudentAttendance_sectionId_fkey" FOREIGN KEY ("sectionId") REFERENCES "Section"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "StaffAttendance" ADD CONSTRAINT "StaffAttendance_staffMemberId_fkey" FOREIGN KEY ("staffMemberId") REFERENCES "StaffMember"("id") ON DELETE CASCADE ON UPDATE CASCADE;

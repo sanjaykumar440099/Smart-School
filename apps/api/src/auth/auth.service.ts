@@ -20,6 +20,8 @@ export interface TokenPair {
 
 @Injectable()
 export class AuthService {
+  private dummyHashPromise?: Promise<string>;
+
   constructor(
     private readonly prisma: PlatformPrismaService,
     private readonly jwt: JwtService,
@@ -242,8 +244,14 @@ export class AuthService {
   }
 
   private async verifyDummyHash(password: string): Promise<boolean> {
-    const dummyHash = this.config.get<string>('DUMMY_ARGON2_HASH');
-    const hash = dummyHash ?? (await argon2.hash(randomBytes(32), { type: argon2.argon2id }));
+    const configuredHash = this.config.get<string>('DUMMY_ARGON2_HASH')?.trim();
+    const hash = configuredHash || await (this.dummyHashPromise ??= argon2.hash(randomBytes(32), {
+      type: argon2.argon2id,
+      memoryCost: 65_536,
+      timeCost: 3,
+      parallelism: 1,
+      hashLength: 32,
+    }));
     return argon2.verify(hash, password).catch(() => false);
   }
 

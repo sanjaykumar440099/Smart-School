@@ -270,10 +270,12 @@ model ProvisioningJob {
   errorMessage      String?              @db.VarChar(500)
   queuedAt          DateTime             @default(now()) @db.Timestamptz(6)
   startedAt         DateTime?            @db.Timestamptz(6)
+  heartbeatAt       DateTime?            @db.Timestamptz(6)
   finishedAt        DateTime?            @db.Timestamptz(6)
   school            School               @relation(fields: [schoolId], references: [id], onDelete: Cascade)
 
   @@index([status, queuedAt])
+  @@index([status, heartbeatAt])
   @@index([schoolId, queuedAt])
 }
 
