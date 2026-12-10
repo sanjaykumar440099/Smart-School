@@ -90,7 +90,7 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
               <article class="stat-card provisioning-stat"><span class="stat-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span><div><small>Onboarding</small><strong>{{ overview.provisioning }}</strong><span class="stat-caption">School setup in progress</span></div></article>
               <article class="stat-card issue-stat"><span class="stat-icon"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i></span><div><small>Needs attention</small><strong>{{ overview.failedProvisioning }}</strong><span class="stat-caption">Provisioning issues to review</span></div></article>
             </section>
-          } @else if (loading) { <section class="loading-card" role="status"><span class="loading-spinner" aria-hidden="true"></span>Loading platform overview&#8230;</section> }
+          } @else if (statsLoading) { <section class="loading-card" role="status"><span class="loading-spinner" aria-hidden="true"></span>Loading platform overview&#8230;</section> }
           @else { <section class="load-error" role="alert"><i class="bi bi-cloud-slash-fill" aria-hidden="true"></i><div><strong>Platform overview unavailable</strong><span>{{ error || 'The dashboard data could not be loaded.' }}</span></div><button class="btn btn-sm btn-outline-primary" type="button" (click)="load()">Retry <i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></section> }
 
           <section class="dashboard-grid" aria-label="School network overview">
@@ -156,9 +156,9 @@ const SIDEBAR_STORAGE_KEY = 'smart-school.platform-sidebar-collapsed';
   `,
   styles: [`
     :host { display:block; min-height:100vh; color:#122449; font-family:Poppins,system-ui,sans-serif; letter-spacing:.018em; }
-    .platform-layout { --rail-width:204px; min-height:0; height:100vh; height:100dvh; overflow-x:hidden; overflow-y:auto; overscroll-behavior-y:contain; background:#f2f5fc; }
+    .platform-layout { --rail-width:204px; min-height:100vh; min-height:100dvh; overflow:visible; background:#f2f5fc; }
     .platform-layout.sidebar-collapsed { --rail-width:72px; }
-    .platform-sidebar { position:sticky; top:0; z-index:4; width:var(--rail-width); flex:0 0 var(--rail-width); height:100vh; display:flex; flex-direction:column; overflow:hidden; padding:1rem .7rem .75rem; background:linear-gradient(165deg,#0e2043 0%,#102b5b 65%,#173c79 100%); color:#eaf1ff; box-shadow:8px 0 30px #142d561a; transition:width .22s ease,flex-basis .22s ease; }
+    .platform-sidebar { position:sticky; top:0; z-index:4; align-self:flex-start; width:var(--rail-width); flex:0 0 var(--rail-width); height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; padding:1rem .7rem .75rem; background:linear-gradient(165deg,#0e2043 0%,#102b5b 65%,#173c79 100%); color:#eaf1ff; box-shadow:8px 0 30px #142d561a; transition:width .22s ease,flex-basis .22s ease; }
     .sidebar-top { display:flex; align-items:center; justify-content:center; padding:.2rem .15rem 1.1rem; }
     .platform-brand { min-width:0; display:flex; align-items:center; gap:.65rem; color:#fff; text-decoration:none; }
     .platform-mark { position:relative; width:2.35rem; height:2.35rem; flex:0 0 2.35rem; display:grid; place-items:center; border:1px solid #ffffff75; border-radius:.72rem; background:#ffffff13; color:#fff; }
@@ -341,6 +341,7 @@ export class PlatformDashboardPage implements OnInit {
   private readonly sessions = inject(SessionService);
   private readonly document = inject(DOCUMENT);
   stats: PlatformStats | null = null;
+  statsLoading = false;
   schools: SchoolSummary[] = [];
   recentSchools: SchoolSummary[] = [];
   schoolGrowth: SchoolGrowthBar[] = [];
@@ -412,6 +413,7 @@ export class PlatformDashboardPage implements OnInit {
 
   async load(): Promise<void> {
     this.loading = true;
+    this.statsLoading = this.stats === null;
     this.error = '';
     const requestErrors: string[] = [];
     let sessionInvalid = false;
@@ -423,7 +425,14 @@ export class PlatformDashboardPage implements OnInit {
         this.changeDetector.markForCheck();
       }).catch((error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 401) sessionInvalid = true;
-        else requestErrors.push(this.describeLoadError(error));
+        else {
+          const message = this.describeLoadError(error);
+          requestErrors.push(message);
+          this.error = message;
+        }
+        this.changeDetector.markForCheck();
+      }).finally(() => {
+        this.statsLoading = false;
         this.changeDetector.markForCheck();
       });
 
@@ -445,7 +454,7 @@ export class PlatformDashboardPage implements OnInit {
       await Promise.all([statsRequest, schoolsRequest]);
       if (sessionInvalid) {
         this.sessions.clear();
-        await this.router.navigateByUrl('/platform/login');
+        void this.router.navigateByUrl('/platform/login');
         return;
       }
       this.error = requestErrors[0] ?? '';
