@@ -1,10 +1,10 @@
+import { PlatformNavigationState } from './platform-navigation-state';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { PlatformShell } from './platform-shell';
 
 type SchoolType = 'PRIMARY' | 'MIDDLE' | 'HIGH' | 'HIGHER_SECONDARY';
 type BillingInterval = 'MONTHLY' | 'HALF_YEARLY' | 'ANNUAL';
@@ -35,11 +35,12 @@ interface RegistrationResult {
 
 @Component({
   selector: 'app-platform-school-registration-page',
-  imports: [CurrencyPipe, DecimalPipe, FormsModule, RouterLink, PlatformShell],
+  imports: [CurrencyPipe, DecimalPipe, FormsModule, RouterLink],
   templateUrl: './platform-school-registration.page.html',
   styleUrl: './platform-school-registration.page.scss',
 })
 export class PlatformSchoolRegistrationPage implements OnInit, OnDestroy {
+  private readonly navigation = inject(PlatformNavigationState);
   private readonly http = inject(HttpClient);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private objectUrl = '';
@@ -203,6 +204,7 @@ export class PlatformSchoolRegistrationPage implements OnInit, OnDestroy {
         }, { headers: { 'Idempotency-Key': this.registrationIdempotencyKey ||= crypto.randomUUID() } }),
       );
       this.result = registration;
+      void this.navigation.refresh().catch(() => undefined);
       this.registrationIdempotencyKey = '';
       this.form.adminInitialPassword = '';
       this.form.confirmPassword = '';

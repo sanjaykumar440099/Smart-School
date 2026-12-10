@@ -1,3 +1,4 @@
+import { PlatformNavigationState } from './platform-navigation-state';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
@@ -17,7 +18,7 @@ describe('PlatformDashboardPage', () => {
     await TestBed.configureTestingModule({
       imports: [PlatformDashboardPage],
       providers: [
-        provideRouter([]),
+        provideRouter([]), PlatformNavigationState,
         { provide: HttpClient, useValue: { get: vi.fn(() => NEVER) } },
         { provide: SessionService, useValue: { clear: vi.fn() } },
       ],

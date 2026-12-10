@@ -5,7 +5,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom, Observable } from 'rxjs';
-import { PlatformShell } from '../platform-shell';
 import { consoleError } from './console-error';
 
 const colors = { primaryColor: 'Primary', secondaryColor: 'Secondary', accentColor: 'Accent', backgroundColor: 'Background', headerColor: 'Header', sidebarColor: 'Sidebar' };
@@ -29,7 +28,7 @@ interface Ledger {
 const emptyStatement = () => ({ statementRef: '', statementDate: '', schoolAmount: '', platformFee: '' });
 const newMerchant = (): Merchant => ({ provider: 'CASHFREE', stage: 'DRAFT', merchantRef: '' });
 @Component({
-  selector: 'app-school-workspace', imports: [PlatformShell, RouterLink, FormsModule, DatePipe, CurrencyPipe],
+  selector: 'app-school-workspace', imports: [RouterLink, FormsModule, DatePipe, CurrencyPipe],
   templateUrl: './school-workspace.html', styleUrl: './console.scss',
 })
 export class SchoolWorkspace {

@@ -5,7 +5,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { PlatformShell } from '../platform-shell';
 
 import { consoleError } from './console-error';
 
@@ -34,7 +33,7 @@ interface Result {
 }
 const emptyUser = () => ({ email: '', firstName: '', lastName: '', password: '' });
 @Component({
-  selector: 'app-console-index', imports: [PlatformShell, RouterLink, FormsModule, DatePipe, CurrencyPipe],
+  selector: 'app-console-index', imports: [RouterLink, FormsModule, DatePipe, CurrencyPipe],
   templateUrl: './console-index.html', styleUrl: './console.scss',
 })
 export class ConsoleIndex {

@@ -1,13 +1,18 @@
 import { DOCUMENT, ViewportScroller } from '@angular/common';
-import { Component, inject, input, model, signal } from '@angular/core';
-import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { IsActiveMatchOptions, NavigationEnd, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { SessionService } from '../../core/auth/session.service';
+
+import { PlatformNavigationState } from './platform-navigation-state';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 
 const SIDEBAR_KEY = 'smart-school.platform-sidebar-collapsed';
 
 @Component({
   selector: 'app-platform-shell',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  providers: [PlatformNavigationState],
   templateUrl: './platform-shell.html',
   styleUrl: './platform-shell.scss',
 })
@@ -17,9 +22,10 @@ export class PlatformShell {
   private readonly viewport = inject(ViewportScroller);
   private readonly sessions = inject(SessionService);
 
-  readonly search = model('');
-  readonly alertCount = input(0);
-  readonly schoolCount = input<number | null>(null);
+  private readonly navigation = inject(PlatformNavigationState);
+  readonly search = this.navigation.search;
+  readonly alertCount = computed(() => this.navigation.overview()?.failedProvisioning ?? 0);
+  readonly schoolCount = computed(() => this.navigation.overview()?.totalSchools ?? null);
   readonly collapsed = signal(this.readPreference());
   readonly menuOpen = signal(false);
   readonly activeOptions: IsActiveMatchOptions = {
@@ -37,6 +43,12 @@ export class PlatformShell {
     { label: 'Settings', icon: 'bi-sliders', path: '/platform/settings' },
     { label: 'Subscriptions', icon: 'bi-pie-chart-fill', path: '/platform/dashboard', fragment: 'platform-subscriptions' },
   ];
+
+  constructor() {
+    void this.navigation.refresh().catch(() => undefined);
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.menuOpen.set(false));
+  }
 
   toggleRail(): void {
     this.collapsed.update(value => !value);

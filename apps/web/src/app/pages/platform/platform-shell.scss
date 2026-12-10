@@ -89,11 +89,11 @@ nav a.selected { background: #176fdf; color: white; }
 nav small { margin-left: auto; }
 .sign-out { margin-top: auto; border: 1px solid #ffffff30; color: inherit; background: transparent; }
 .content { grid-area: 2 / 2; min-width: 0; }
-.promo:empty { display: none; }
+
 
 @media (min-width: 901px) {
   .compact { --rail-width: 4.5rem; }
-  .compact .promo { display: none; }
+
   .compact :is(.brand, nav a, .sign-out) { justify-content: center; }
   .compact :is(.brand span, nav span, nav small, .sign-out span) { display: none; }
 }
@@ -102,7 +102,7 @@ nav small { margin-left: auto; }
   .workspace { --toolbar-height: 3.75rem; grid-template-columns: minmax(0, 1fr); }
   .toolbar, .content { grid-column: 1; }
   .desktop-toggle { display: none; }
-  .promo { display: none; }
+
   .mobile-toggle { display: grid; }
   aside {
     display: none;

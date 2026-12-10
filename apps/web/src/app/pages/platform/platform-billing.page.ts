@@ -4,7 +4,6 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { PlatformShell } from './platform-shell';
 
 interface PricingPlan {
   code: string;
@@ -50,9 +49,8 @@ interface BillingOverview {
 
 @Component({
   selector: 'app-platform-billing-page',
-  imports: [CurrencyPipe, DecimalPipe, FormsModule, RouterLink, PlatformShell],
+  imports: [CurrencyPipe, DecimalPipe, FormsModule, RouterLink],
   template: `
-    <app-platform-shell>
     <main class="billing-shell">
       <header class="page-header"><div><a routerLink="/platform/dashboard" class="back-link">← Platform dashboard</a><p class="eyebrow">COMMERCIAL MODEL · PROPOSED PILOT PRICING</p><h1>Plans &amp; revenue</h1><p class="intro">Manage the proposed school plans and review illustrative subscription revenue.</p></div></header>
       @if (error) { <div class="error-banner" role="alert">{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }
@@ -72,7 +70,6 @@ interface BillingOverview {
         <section class="section-card school-list"><div class="section-title"><div><p class="eyebrow">SCHOOL BILLING SETUP</p><h2>Recent schools &amp; plan quotes</h2><a routerLink="/platform/schools">Browse all schools</a><p>Creating a quote records a proposed plan only. It does not issue an invoice or charge the school.</p></div><button class="button secondary" type="button" (click)="load()">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>SCHOOL</th><th>STATUS</th><th>PLAN</th><th>TERM</th><th>QUOTE / PRICE</th><th></th></tr></thead><tbody>@if (!overview.schools.length) { <tr><td colspan="6" class="empty">No schools registered yet.</td></tr> } @for (school of overview.schools; track school.id) { <tr><td><a [routerLink]="['/platform/schools',school.id]">{{ school.name }}</a><small>{{ school.domains[0]?.hostname || 'Domain pending' }}</small></td><td><span class="status-chip" [class.active]="school.status === 'ACTIVE'">{{ school.status }}</span></td><td>{{ school.subscription?.plan?.name || 'Not assigned' }}<small>{{ school.subscription?.status || 'No quote' }}</small></td><td>{{ school.subscription ? intervalLabel(school.subscription.billingInterval) : '—' }}</td><td>{{ school.subscription?.quotedPrice !== null && school.subscription?.quotedPrice !== undefined ? (school.subscription.quotedPrice | currency:'INR':'symbol':'1.0-0':'en-IN') : '—' }}</td><td><button class="button tiny" type="button" [disabled]="school.status !== 'ACTIVE' || (school.subscription && school.subscription.status !== 'PENDING_PAYMENT')" (click)="openQuote(school)">{{ school.subscription?.status === 'PENDING_PAYMENT' ? 'Edit quote' : school.subscription ? 'Assigned' : 'Create quote' }}</button></td></tr> }</tbody></table></div></section>
       }
     </main>
-    </app-platform-shell>
 
     @if (quoteSchool) { <div class="backdrop" (click)="quoteSchool = null" role="presentation"><section class="quote-dialog" role="dialog" aria-modal="true" aria-labelledby="quote-title" (click)="$event.stopPropagation()"><header><div><p class="eyebrow">NON-BINDING PRICE QUOTE</p><h2 id="quote-title">{{ quoteSchool.name }}</h2><p>Select a proposed school plan and billing term.</p></div><button type="button" class="close" aria-label="Close" (click)="quoteSchool = null">×</button></header><form (ngSubmit)="createQuote()"><label>Plan<select name="quotePlan" required [(ngModel)]="quotePlanCode"><option value="">Choose a plan</option>@for (plan of overview?.plans ?? []; track plan.code) { <option [value]="plan.code">{{ plan.name }} · up to {{ plan.studentLimit }} students</option> }</select></label><label>Billing interval<select name="quoteInterval" required [(ngModel)]="quoteInterval"><option value="MONTHLY">Monthly</option><option value="HALF_YEARLY">Half-yearly</option><option value="ANNUAL">Yearly</option></select></label>@if (selectedPlan; as plan) { <div class="quote-amount"><span>Proposed price</span><b>{{ quotePrice(plan) | currency:'INR':'symbol':'1.0-0':'en-IN' }}</b><small>Excludes applicable taxes. No payment will be collected.</small></div> }<footer><button type="button" class="button secondary" (click)="quoteSchool = null">Cancel</button><button type="submit" class="button primary" [disabled]="quoteSaving || !quotePlanCode">{{ quoteSaving ? 'Saving…' : 'Save pending quote' }}</button></footer></form></section></div> }
   `,

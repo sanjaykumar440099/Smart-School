@@ -1,21 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, inject, linkedSignal, OnInit } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { PlatformShell } from './platform-shell';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom, TimeoutError, timeout } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 
-interface PlatformStats {
-  totalSchools: number;
-  inactiveSchools: number;
-  subscriptions: { active: number; pending: number; other: number };
-  growth: Omit<SchoolGrowthBar, 'height'>[];
-  activeSchools: number;
-  provisioning: number;
-  failedProvisioning: number;
-}
+import { PlatformNavigationState, type PlatformStats } from './platform-navigation-state';
 
 interface SchoolSummary {
   id: string;
@@ -36,9 +26,8 @@ interface SchoolGrowthBar {
 
 @Component({
   selector: 'app-platform-dashboard-page',
-  imports: [DatePipe, PlatformShell, RouterLink],
+  imports: [DatePipe, RouterLink],
   template: `
-    <app-platform-shell [(search)]="schoolSearch" [schoolCount]="stats?.totalSchools ?? schools.length" [alertCount]="stats?.failedProvisioning ?? 0">
       <main class="platform-layout" id="platform-dashboard">
         <div class="page-content container-fluid">
           @if (error && stats) { <p class="error-banner" role="alert"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i><span>{{ error }}</span><button type="button" aria-label="Dismiss error" (click)="error = ''"><i class="bi bi-x-lg" aria-hidden="true"></i></button></p> }
@@ -116,7 +105,6 @@ interface SchoolGrowthBar {
           </section>
         </div>
       </main>
-    </app-platform-shell>
   `,
   styles: [`
     :host { display:block; min-height:100vh; color:#122449; font-family:Poppins,system-ui,sans-serif; letter-spacing:.018em; }
@@ -240,8 +228,7 @@ export class PlatformDashboardPage implements OnInit {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
-  private readonly route = inject(ActivatedRoute);
-  private readonly query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
+  private readonly navigation = inject(PlatformNavigationState);
   stats: PlatformStats | null = null;
   statsLoading = false;
   schools: SchoolSummary[] = [];
@@ -249,7 +236,7 @@ export class PlatformDashboardPage implements OnInit {
   schoolGrowth: SchoolGrowthBar[] = [];
   loading = false;
   error = '';
-  readonly schoolSearch = linkedSignal(() => this.query().get('search') ?? '');
+  readonly schoolSearch = this.navigation.search;
 
   get newSchoolsInPeriod(): number {
     return this.schoolGrowth.reduce((total, month) => total + month.value, 0);
@@ -306,9 +293,7 @@ export class PlatformDashboardPage implements OnInit {
     const requestErrors: string[] = [];
     let sessionInvalid = false;
     try {
-      const statsRequest = firstValueFrom(
-        this.http.get<PlatformStats>('/api/v1/platform/dashboard').pipe(timeout({ first: 8_000 })),
-      ).then((stats) => {
+      const statsRequest = this.navigation.refresh().then((stats) => {
         this.stats = stats;
         const months = stats.growth ?? [];
         const maximum = Math.max(1, ...months.map(month => month.value));

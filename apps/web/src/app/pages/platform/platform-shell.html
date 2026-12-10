@@ -37,11 +37,10 @@
         </a>
       }
     </nav>
-    <div class="promo"><ng-content select="[sidebarPromo]" /></div>
     <button class="sign-out" type="button" aria-label="Sign out" title="Sign out" (click)="logout()">
       <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span>
     </button>
   </aside>
 
-  <div class="content"><ng-content /></div>
+  <div class="content"><router-outlet /></div>
 </div>
