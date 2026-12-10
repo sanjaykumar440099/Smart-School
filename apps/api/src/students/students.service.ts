@@ -185,12 +185,13 @@ export class StudentsService {
 
       try {
         return await client.$transaction(async (tx) => {
-          await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`student-cap:${schoolId}`}))`;
+          await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${`student-cap:${schoolId}`}))`;
           const subscription = await this.platformPrisma.schoolSubscription.findUnique({
             where: { schoolId },
-            select: { status: true, plan: { select: { studentLimit: true } } },
+            select: { status: true, endsAt: true, trialEndsAt: true, plan: { select: { studentLimit: true } } },
           });
-          if (subscription && !ADMISSION_ALLOWED_SUBSCRIPTION_STATUSES.has(subscription.status)) {
+          const accessEnd = subscription?.status === 'TRIAL' ? subscription.trialEndsAt : subscription?.endsAt;
+          if (subscription && (!ADMISSION_ALLOWED_SUBSCRIPTION_STATUSES.has(subscription.status) || (accessEnd && accessEnd <= new Date()))) {
             throw new ConflictException({ code: 'SUBSCRIPTION_INACTIVE', message: 'New admissions are disabled while this school subscription is inactive.' });
           }
           const studentLimit = subscription?.plan.studentLimit ?? DEFAULT_STUDENT_LIMIT;

@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { resolveTxt } from 'node:dns/promises';
 import { Injectable, BadRequestException, ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { domainToASCII } from 'node:url';
@@ -122,17 +122,22 @@ export class SchoolRegistrationService {
       throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REQUIRED', message: 'A valid Idempotency-Key header is required.' });
     }
 
+    const key = process.env.JWT_ACCESS_SECRET;
+    if (!key) throw new ServiceUnavailableException('Registration signing key is unavailable.');
+    const fields = Object.entries(input).filter(([, value]) => value !== undefined).sort(([a], [b]) => a.localeCompare(b));
+    const requestFingerprint = createHmac('sha256', key).update(JSON.stringify([actorUserId, fields])).digest('hex');
     const existingJob = await this.prisma.provisioningJob.findUnique({
       where: { idempotencyKey },
-      select: { id: true, schoolId: true, status: true },
+      select: { id: true, schoolId: true, status: true, requestFingerprint: true },
     });
     if (existingJob) {
-      const domainVerification = await this.issueDomainChallenge(existingJob.schoolId, actorUserId);
+      if (existingJob.requestFingerprint !== requestFingerprint) {
+        throw new ConflictException('This registration key was already used. Review the existing school before starting another registration.');
+      }
       return {
         schoolId: existingJob.schoolId,
         provisioningJobId: existingJob.id,
         status: existingJob.status,
-        domainVerification,
       };
     }
 
@@ -144,6 +149,14 @@ export class SchoolRegistrationService {
     const verificationToken = randomBytes(32).toString('base64url');
     const verificationTokenHash = this.hash(verificationToken);
     const adminEmail = input.adminEmail.trim().toLowerCase();
+    const passwordHash = input.adminInitialPassword ? await argon2.hash(input.adminInitialPassword, {
+      type: argon2.argon2id,
+      memoryCost: 65_536,
+      timeCost: 3,
+      parallelism: 1,
+      hashLength: 32,
+    }) : null;
+
 
     try {
       await this.prisma.$transaction(async (tx) => {
@@ -168,16 +181,9 @@ export class SchoolRegistrationService {
           throw new ConflictException({ code: 'ADMIN_EMAIL_IN_USE', message: 'The admin email is already a platform account.' });
         }
         if (!existingUser) {
-          if (!input.adminInitialPassword) {
+          if (!passwordHash) {
             throw new ConflictException({ code: 'ADMIN_PASSWORD_REQUIRED', message: 'Provide an initial password for a new school admin.' });
           }
-          const passwordHash = await argon2.hash(input.adminInitialPassword, {
-            type: argon2.argon2id,
-            memoryCost: 65_536,
-            timeCost: 3,
-            parallelism: 1,
-            hashLength: 32,
-          });
           const user = await tx.platformUser.create({
             data: {
               email: adminEmail,
@@ -271,7 +277,7 @@ export class SchoolRegistrationService {
           },
         });
         await tx.provisioningJob.create({
-          data: { id: jobId, schoolId, idempotencyKey },
+          data: { id: jobId, schoolId, idempotencyKey, requestFingerprint },
         });
         await tx.platformAuditLog.create({
           data: {
@@ -283,9 +289,15 @@ export class SchoolRegistrationService {
             metadata: { hostname, provisioningJobId: jobId },
           },
         });
-      });
+      }, { timeout: 30_000 });
     } catch (error) {
       if (this.isUniqueConstraintError(error)) {
+        const replay = await this.prisma.provisioningJob.findUnique({
+          where: { idempotencyKey }, select: { id: true, schoolId: true, status: true, requestFingerprint: true },
+        });
+        if (replay?.requestFingerprint === requestFingerprint) {
+          return { schoolId: replay.schoolId, provisioningJobId: replay.id, status: replay.status };
+        }
         throw new ConflictException({ code: 'SCHOOL_CONFLICT', message: 'The school slug, hostname, or administrator is already registered.' });
       }
       throw error;
@@ -328,12 +340,13 @@ export class SchoolRegistrationService {
       });
     if (!isVerified) throw new ConflictException({ code: 'DOMAIN_OWNERSHIP_NOT_PROVEN', message: 'The DNS verification record did not match.' });
 
-    await this.prisma.$transaction([
-      this.prisma.schoolDomain.update({
-        where: { id: domainId },
+    await this.prisma.$transaction(async tx => {
+      const updated = await tx.schoolDomain.updateMany({
+        where: { id: domainId, schoolId, verifiedAt: null, verificationTokenHash: domain.verificationTokenHash },
         data: { verifiedAt: new Date(), verificationTokenHash: null },
-      }),
-      this.prisma.platformAuditLog.create({
+      });
+      if (!updated.count) throw new ConflictException('The verification challenge changed. Verify the latest DNS record.');
+      await tx.platformAuditLog.create({
         data: {
           actorUserId,
           schoolId,
@@ -342,14 +355,14 @@ export class SchoolRegistrationService {
           entityId: domainId,
           metadata: { hostname: domain.hostname },
         },
-      }),
-    ]);
+      });
+    });
     return { verified: true, hostname: domain.hostname };
   }
 
-  async issueDomainChallenge(schoolId: string, actorUserId: string) {
+  async issueDomainChallenge(schoolId: string, actorUserId: string, domainId?: string) {
     const domain = await this.prisma.schoolDomain.findFirst({
-      where: { schoolId, isPrimary: true },
+      where: { schoolId, ...(domainId ? { id: domainId } : { isPrimary: true }) },
       select: { id: true, hostname: true, verifiedAt: true },
     });
     if (!domain) throw new NotFoundException({ code: 'SCHOOL_DOMAIN_NOT_FOUND', message: 'Primary school domain was not found.' });
@@ -358,7 +371,7 @@ export class SchoolRegistrationService {
     const token = randomBytes(32).toString('base64url');
     await this.prisma.$transaction([
       this.prisma.schoolDomain.update({
-        where: { id: domain.id },
+        where: { id: domain.id, schoolId, verifiedAt: null },
         data: { verificationTokenHash: this.hash(token) },
       }),
       this.prisma.platformAuditLog.create({
@@ -381,7 +394,7 @@ export class SchoolRegistrationService {
     };
   }
 
-  private normalizeHostname(input: string): string {
+  normalizeHostname(input: string): string {
     const candidate = input.trim().replace(/\.$/, '').toLowerCase();
     const hostname = domainToASCII(candidate);
     const labelPattern = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';

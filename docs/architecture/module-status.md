@@ -6,6 +6,12 @@
 
 The latest Phase 13 mobile app update is included as `module-status.docx` alongside this Markdown source. Earlier phase snapshots are retained for reference.
 
+## Super Admin web update, 10 December 2026
+
+Sign in through the Angular web app at `/platform/login`. **Schools** opens the searchable directory. Open a school to manage its access, branding, domain ownership, enabled modules, subscription term and merchant onboarding. **System health** shows provisioning attempts. **Platform users** manages administrator access. **Audit history** shows the actor and school for administrative changes.
+
+For reconciliation, verify the merchant against its provider records in the school's **Finance** tab. Enter the provider statement reference, date, net school payout and platform fee in INR. **Financial reports** lists pending statements and accepts a bank or provider transfer reference after settlement. Recorded transfers contribute to settled platform fees. This workflow records evidence already obtained from the provider. Live checkout, automatic statement ingestion and money movement require a separate gateway integration.
+
 ## Status legend
 
 - **Implemented** — working code exists and has been verified locally.

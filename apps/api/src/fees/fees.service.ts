@@ -166,7 +166,7 @@ export class FeesService {
       try {
         return await client.$transaction(async (tx) => {
           const scopeKey = `fee-structure:${year.id}:${category.id}:${normalizedName.toLocaleLowerCase('en-US')}`;
-          await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${scopeKey}))`;
+          await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${scopeKey}))`;
           const matchingStructures = await tx.feeStructure.findMany({
             where: {
               academicYearId: year.id,
@@ -337,7 +337,7 @@ export class FeesService {
     const amountCents = this.cents(input.amount) * (input.direction === 'CREDIT' ? -1 : 1);
 
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => client.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`fee-adjustment:${idempotencyKey}`}))`;
+      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${`fee-adjustment:${idempotencyKey}`}))`;
       const previous = await tx.feeInvoiceAdjustment.findUnique({ where: { idempotencyKey }, include: { invoice: true } });
       if (previous) {
         if (previous.invoiceId !== invoiceId) throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used for a different invoice.' });
@@ -464,7 +464,7 @@ export class FeesService {
   async recordPayment(schoolId: string, actorUserId: string, invoiceId: string, idempotencyKey: string, input: RecordFeePaymentDto) {
     this.validateIdempotencyKey(idempotencyKey);
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => client.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`fee-payment:${idempotencyKey}`}))`;
+      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${`fee-payment:${idempotencyKey}`}))`;
       const previous = await tx.feePayment.findUnique({ where: { idempotencyKey }, include: { invoice: true } });
       if (previous) {
         assertMatchingFeePaymentRetry(previous, invoiceId, input);
@@ -512,7 +512,7 @@ export class FeesService {
     const reason = input.reason.trim();
     if (reason.length < 3) throw new BadRequestException({ code: 'REFUND_REASON_REQUIRED', message: 'Enter a clear reason for the refund request.' });
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => client.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`fee-refund-request:${idempotencyKey}`}))`;
+      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${`fee-refund-request:${idempotencyKey}`}))`;
       const previous = await tx.feeRefundRequest.findUnique({ where: { idempotencyKey } });
       if (previous) {
         if (previous.paymentId !== paymentId) throw new ConflictException({ code: 'IDEMPOTENCY_KEY_REUSED', message: 'This request key was already used for a different payment.' });

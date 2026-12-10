@@ -27,10 +27,14 @@ export class PlatformShell {
   };
   readonly links = [
     { label: 'Dashboard', icon: 'bi-grid-1x2-fill', path: '/platform/dashboard' },
-    { label: 'Schools', icon: 'bi-buildings-fill', path: '/platform/dashboard', fragment: 'platform-schools' },
+    { label: 'Schools', icon: 'bi-buildings-fill', path: '/platform/schools' },
     { label: 'Register school', icon: 'bi-building-add', path: '/platform/schools/register' },
     { label: 'Plans & revenue', icon: 'bi-cash-coin', path: '/platform/billing' },
-    { label: 'Platform health', icon: 'bi-activity', path: '/platform/dashboard', fragment: 'platform-health' },
+    { label: 'Platform health', icon: 'bi-activity', path: '/platform/health' },
+    { label: 'Financial reports', icon: 'bi-receipt', path: '/platform/finance' },
+    { label: 'Platform users', icon: 'bi-people', path: '/platform/users' },
+    { label: 'Audit history', icon: 'bi-clock-history', path: '/platform/audit' },
+    { label: 'Settings', icon: 'bi-sliders', path: '/platform/settings' },
     { label: 'Subscriptions', icon: 'bi-pie-chart-fill', path: '/platform/dashboard', fragment: 'platform-subscriptions' },
   ];
 
@@ -59,12 +63,11 @@ export class PlatformShell {
   findSchools(event: SubmitEvent): void {
     event.preventDefault();
     this.menuOpen.set(false);
-    const target = this.router.createUrlTree(['/platform/dashboard'], {
+    const target = this.router.createUrlTree(['/platform/schools'], {
       queryParams: { search: this.search().trim() || null },
-      fragment: 'platform-schools',
     });
     if (this.router.serializeUrl(target) === this.router.url) {
-      this.viewport.scrollToAnchor('platform-schools');
+      this.viewport.scrollToPosition([0, 0]);
     } else {
       void this.router.navigateByUrl(target);
     }

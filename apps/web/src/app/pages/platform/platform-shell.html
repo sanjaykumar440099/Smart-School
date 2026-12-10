@@ -15,7 +15,7 @@
       <input #field type="search" [value]="search()" (input)="search.set(field.value)"
              placeholder="Search schools…" aria-label="Search schools" />
     </form>
-    <a class="icon-button alerts" routerLink="/platform/dashboard" fragment="platform-health"
+    <a class="icon-button alerts" routerLink="/platform/health"
        (click)="menuOpen.set(false)" [attr.aria-label]="alertCount() ? 'Platform health, ' + alertCount() + ' provisioning issues' : 'Platform health'">
       <i class="bi bi-bell" aria-hidden="true"></i>
       @if (alertCount() > 0) { <span class="indicator"></span> }
@@ -33,7 +33,7 @@
            [routerLinkActiveOptions]="activeOptions" ariaCurrentWhenActive="location"
            (click)="menuOpen.set(false)" [attr.aria-label]="link.label" [title]="link.label">
           <i class="bi" [class]="link.icon" aria-hidden="true"></i><span>{{ link.label }}</span>
-          @if (link.fragment === 'platform-schools' && schoolCount() !== null) { <small>{{ schoolCount() }}</small> }
+          @if (link.path === '/platform/schools' && schoolCount() !== null) { <small>{{ schoolCount() }}</small> }
         </a>
       }
     </nav>

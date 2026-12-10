@@ -100,6 +100,8 @@ model School {
   memberships           SchoolMembership[]
   roles                 SchoolRole[]
   modules               SchoolModule[]
+  merchantOnboarding    SchoolMerchantOnboarding?
+  settlements           ProviderSettlement[]
   subscription          SchoolSubscription?
   provisioningJobs      ProvisioningJob[]
   auditEvents           PlatformAuditLog[]   @relation("AuditSchool")
@@ -264,6 +266,7 @@ model ProvisioningJob {
   id                String               @id @default(uuid()) @db.Uuid
   schoolId          String               @db.Uuid
   idempotencyKey    String               @unique @db.VarChar(128)
+  requestFingerprint String?              @db.VarChar(64)
   status            ProvisioningJobStatus @default(QUEUED)
   attemptCount      Int                  @default(0)
   errorCode         String?              @db.VarChar(80)
@@ -332,4 +335,32 @@ model PlatformConfig {
   key        String   @id @db.VarChar(120)
   value      Json
   updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model SchoolMerchantOnboarding {
+  schoolId      String   @id @db.Uuid
+  provider      String   @db.VarChar(32)
+  stage         String   @db.VarChar(32)
+  merchantRef   String?  @db.VarChar(100)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(6)
+  school        School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+}
+
+model ProviderSettlement {
+  id              String   @id @default(uuid()) @db.Uuid
+  schoolId        String   @db.Uuid
+  school          School   @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  provider        String   @db.VarChar(20)
+  merchantRef     String   @db.VarChar(100)
+  statementRef    String   @db.VarChar(100)
+  statementDate   DateTime @db.Date
+  schoolAmount    Decimal  @db.Decimal(14,2)
+  platformFee     Decimal  @db.Decimal(14,2)
+  settledAt       DateTime? @db.Date
+  transferRef     String?  @db.VarChar(100)
+  createdAt       DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([provider, merchantRef, statementRef])
+  @@index([schoolId, statementDate])
+  @@index([settledAt])
 }

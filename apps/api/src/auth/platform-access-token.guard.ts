@@ -1,3 +1,4 @@
+import { isUUID } from 'class-validator';
 import {
   CanActivate,
   ExecutionContext,
@@ -39,7 +40,7 @@ export class PlatformAccessTokenGuard implements CanActivate {
       throw this.unauthorized();
     }
 
-    if (payload.use !== 'access' || payload.role !== 'SUPER_ADMIN' || payload.schoolId) throw this.unauthorized();
+    if (!isUUID(payload.sub) || payload.use !== 'access' || payload.role !== 'SUPER_ADMIN' || payload.schoolId) throw this.unauthorized();
     const user = await this.prisma.platformUser.findFirst({
       where: { id: payload.sub, platformRole: 'SUPER_ADMIN', isActive: true },
       select: { id: true, email: true, platformRole: true },

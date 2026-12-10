@@ -1,0 +1,251 @@
+import { randomUUID } from 'node:crypto';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import * as argon2 from 'argon2';
+import type { Prisma } from '@smart-school/database-clients/platform';
+import { PlatformPrismaService } from '../database/platform-prisma.service.js';
+import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
+import { SchoolRegistrationService } from './school-registration.service.js';
+import type { AuditQuery, ConfirmTransferDto, SettlementStatementDto, CreateOperatorDto, DirectoryQuery, MerchantDto, SchoolAccessDto, SubscriptionTermDto, TrialDefaultDto } from './dto/console.dto.js';
+
+const PAGE = 25;
+const operatorFields = { id: true, email: true, firstName: true, lastName: true, isActive: true, lastLoginAt: true } as const;
+const windowFor = ({ page }: DirectoryQuery) => ({ skip: (page - 1) * PAGE, take: PAGE });
+const fold = (search: string) => ({ contains: search.trim(), mode: 'insensitive' as const });
+
+@Injectable()
+export class PlatformConsoleService {
+  constructor(private readonly db: PlatformPrismaService, private readonly tenants: TenantDatabaseClientManager, private readonly schools: SchoolRegistrationService) {}
+
+  async directory(q: DirectoryQuery) {
+    const term = fold(q.search);
+    const where = { OR: [{ name: term }, { slug: term }, { domains: { some: { hostname: term } } }] };
+    const [items, total] = await this.db.$transaction([
+      this.db.school.findMany({ where, ...windowFor(q), orderBy: [{ name: 'asc' }, { id: 'asc' }], select: {
+        id: true, name: true, slug: true, status: true, domains: { where: { isPrimary: true }, select: { hostname: true } },
+        subscription: { select: { status: true, plan: { select: { name: true } } } },
+      } }),
+      this.db.school.count({ where }),
+    ]);
+    return { items, total, pageSize: PAGE };
+  }
+
+  async school(id: string) {
+    const [school, catalog, plans] = await Promise.all([
+      this.db.school.findUnique({ where: { id }, select: {
+        id: true, name: true, slug: true, status: true, createdAt: true,
+        domains: { orderBy: [{ isPrimary: 'desc' }, { hostname: 'asc' }], select: { id: true, hostname: true, isPrimary: true, verifiedAt: true } },
+        modules: { select: { moduleCode: true, enabled: true } },
+        merchantOnboarding: { select: { provider: true, stage: true, merchantRef: true } },
+        provisioningJobs: { orderBy: { queuedAt: 'desc' }, take: 10, select: { id: true, status: true, attemptCount: true, errorCode: true, queuedAt: true } },
+        subscription: { select: { status: true, updatedAt: true, endsAt: true, trialEndsAt: true, plan: { select: { name: true, trialDays: true } } } },
+      } }),
+      this.db.platformModule.findMany({ orderBy: { displayName: 'asc' } }),
+      this.db.subscriptionPlan.findMany({ where: { isActive: true }, orderBy: { minimumStudentCount: 'asc' }, select: { name: true, code: true } }),
+    ]);
+    if (!school) throw new NotFoundException('School not found.');
+    const enabled = new Set(school.modules.filter(m => m.enabled).map(m => m.moduleCode));
+    return { ...school, plans, modules: catalog.map(m => ({ ...m, enabled: enabled.has(m.code) })) };
+  }
+
+  async setAccess(id: string, actorUserId: string, input: SchoolAccessDto) {
+    return this.db.$transaction(async tx => {
+      const result = await tx.school.updateMany({ where: { id, status: input.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' }, data: { status: input.status } });
+      if (!result.count) throw new ConflictException('Refresh the school. Only active or suspended schools can change access.');
+      if (input.status === 'SUSPENDED') await tx.refreshToken.updateMany({ where: { schoolId: id, revokedAt: null }, data: { revokedAt: new Date() } });
+      await this.audit(tx, actorUserId, id, 'school.access.' + input.status, 'School', id);
+      return { status: input.status };
+    });
+  }
+
+  async setTerm(id: string, actor: string, input: SubscriptionTermDto) {
+    const now = new Date();
+    const until = new Date(input.endDate + 'T00:00:00.000Z');
+    until.setUTCDate(until.getUTCDate() + 1);
+    if (!Number.isFinite(+until) || until <= now) throw new BadRequestException('Choose a current or future last day of access (UTC).');
+    return this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "School" WHERE id = ${id}::uuid FOR UPDATE`;
+      const subscription = await tx.schoolSubscription.findUnique({ where: { schoolId: id }, include: { school: { select: { status: true } }, plan: { select: { isActive: true } } } });
+      if (!subscription || subscription.school.status !== 'ACTIVE' || !subscription.plan.isActive) throw new ConflictException('An active school and quoted plan are required.');
+      const oldEnd = subscription.endsAt ?? subscription.trialEndsAt;
+      if (input.status === 'TRIAL' && subscription.status !== 'PENDING_PAYMENT') throw new ConflictException('Only a pending quote can start a trial.');
+      if (input.status === 'ACTIVE' && !['PENDING_PAYMENT', 'TRIAL', 'ACTIVE', 'EXPIRED', 'PAST_DUE'].includes(subscription.status)) throw new ConflictException('This subscription cannot be activated.');
+      if (subscription.status === 'ACTIVE' && oldEnd && until <= oldEnd) throw new ConflictException('A renewal must extend the current term.');
+      const result = await tx.schoolSubscription.updateMany({
+        where: { id: subscription.id, status: subscription.status, updatedAt: new Date(input.version) },
+        data: { status: input.status, startsAt: subscription.status === 'ACTIVE' ? subscription.startsAt : now, endsAt: until,
+          trialEndsAt: input.status === 'TRIAL' ? until : null, nextRenewalAt: input.status === 'ACTIVE' ? until : null },
+      });
+      if (!result.count) throw new ConflictException('The quote changed. Refresh before confirming the term.');
+      await this.audit(tx, actor, id, 'billing.term.' + input.status, 'SchoolSubscription', subscription.id, { until: until.toISOString(), previousStatus: subscription.status });
+      return { status: input.status, endsAt: until };
+    });
+  }
+
+  async merchant(id: string, actor: string, input: MerchantDto) {
+    const fields = { provider: input.provider, stage: input.stage, merchantRef: input.merchantRef || null };
+    return this.db.$transaction(async tx => {
+      if (input.stage === 'VERIFIED') {
+        await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${input.provider}), hashtext(${input.merchantRef ?? ''}))`;
+        const linked = await tx.schoolMerchantOnboarding.count({ where: { schoolId: { not: id }, provider: input.provider, merchantRef: input.merchantRef, stage: 'VERIFIED' } });
+        if (linked) throw new ConflictException('This provider merchant is already verified for another school.');
+      }
+      await tx.schoolMerchantOnboarding.upsert({ where: { schoolId: id }, create: { schoolId: id, ...fields }, update: fields });
+      await this.audit(tx, actor, id, 'merchant.onboarding.update', 'School', id, { stage: input.stage, provider: input.provider });
+      return { stage: input.stage };
+    });
+  }
+
+  async addDomain(id: string, actor: string, host: string) {
+    const hostname = this.schools.normalizeHostname(host);
+    return this.db.$transaction(async tx => {
+      const result = await tx.schoolDomain.createMany({ data: [{ schoolId: id, hostname }], skipDuplicates: true });
+      if (!result.count) throw new ConflictException('This domain is already registered.');
+      await this.audit(tx, actor, id, 'school.domain.add', 'School', id, { hostname });
+      return { hostname };
+    });
+  }
+
+  async retryJob(id: string, jobId: string, actor: string) {
+    return this.db.$transaction(async tx => {
+      const school = await tx.school.updateMany({ where: { id, status: { in: ['FAILED', 'PROVISIONING'] } }, data: { status: 'PROVISIONING' } });
+      const job = await tx.provisioningJob.updateMany({ where: { id: jobId, schoolId: id, status: 'FAILED' },
+        data: { status: 'QUEUED', queuedAt: new Date(), startedAt: null, finishedAt: null, heartbeatAt: null, errorCode: null, errorMessage: null } });
+      if (!school.count || !job.count) throw new ConflictException('Only a failed provisioning job can be retried.');
+      await this.audit(tx, actor, id, 'school.provisioning.retry', 'ProvisioningJob', jobId);
+      return { status: 'QUEUED' };
+    });
+  }
+
+  async users(q: DirectoryQuery, viewer: string) {
+    const term = fold(q.search);
+    const where = { platformRole: 'SUPER_ADMIN' as const, OR: [{ email: term }, { lastName: term }, { firstName: term }] };
+    const [items, total] = await this.db.$transaction([
+      this.db.platformUser.findMany({ where, ...windowFor(q), orderBy: { email: 'asc' }, select: operatorFields }),
+      this.db.platformUser.count({ where }),
+    ]);
+    return { items, total, pageSize: PAGE, viewer };
+  }
+
+  async createOperator(actor: string, input: CreateOperatorDto) {
+    const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
+    return this.db.$transaction(async tx => {
+      const created = await tx.platformUser.createMany({ data: [{ email: input.email, firstName: input.firstName.trim(), lastName: input.lastName.trim(),
+        passwordHash, platformRole: 'SUPER_ADMIN' }], skipDuplicates: true });
+      if (!created.count) throw new ConflictException('This email already belongs to an account.');
+      const operator = await tx.platformUser.findUniqueOrThrow({ where: { email: input.email }, select: operatorFields });
+      await this.audit(tx, actor, null, 'platform.user.create', 'PlatformUser', operator.id);
+      return operator;
+    });
+  }
+
+  async operatorAccess(id: string, actor: string, active: boolean) {
+    if (id === actor) throw new ForbiddenException('You cannot change access to your own account here.');
+    return this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(817350142)`;
+      const allowed = await tx.platformUser.count({ where: { id: actor, platformRole: 'SUPER_ADMIN', isActive: true } });
+      if (!allowed) throw new ForbiddenException();
+      const result = await tx.platformUser.updateMany({ where: { id, platformRole: 'SUPER_ADMIN', isActive: !active, memberships: { none: {} } }, data: { isActive: active } });
+      if (!result.count) throw new ConflictException('Only a dedicated platform account with the opposite access state can be changed.');
+      await tx.refreshToken.updateMany({ where: { platformUserId: id, revokedAt: null }, data: { revokedAt: new Date() } });
+      await this.audit(tx, actor, null, active ? 'platform.user.enable' : 'platform.user.disable', 'PlatformUser', id);
+      return { active };
+    });
+  }
+
+  async events(q: AuditQuery) {
+    const where = { schoolId: q.schoolId, action: fold(q.search) };
+    const [items, total] = await this.db.$transaction([
+      this.db.platformAuditLog.findMany({ where, ...windowFor(q), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        select: { id: true, createdAt: true, action: true, entityType: true, school: { select: { name: true } }, actor: { select: { email: true } } } }),
+      this.db.platformAuditLog.count({ where }),
+    ]);
+    return { items, total, pageSize: PAGE };
+  }
+
+  async health(q: DirectoryQuery) {
+    const where = { school: { name: fold(q.search) } };
+    const [items, total, counts] = await this.db.$transaction([
+      this.db.provisioningJob.findMany({ where, ...windowFor(q), orderBy: [{ queuedAt: 'desc' }, { id: 'asc' }],
+        select: { id: true, schoolId: true, school: { select: { name: true } }, status: true, attemptCount: true, errorCode: true, queuedAt: true, heartbeatAt: true } }),
+      this.db.provisioningJob.count({ where }),
+      this.db.provisioningJob.groupBy({ by: ['status'], _count: true }),
+    ]);
+    return { items, total, pageSize: PAGE, counts: counts.map(({ status, _count }) => ({ status, _count })), database: 'Available', checkedAt: new Date() };
+  }
+
+  async settings() {
+    const items = await this.db.subscriptionPlan.findMany({ orderBy: { minimumStudentCount: 'asc' }, select: {
+      id: true, name: true, code: true, studentLimit: true, trialDays: true, updatedAt: true, isActive: true,
+    } });
+    return { items, total: items.length, pageSize: items.length };
+  }
+
+  async defaultTrial(id: string, actor: string, input: TrialDefaultDto) {
+    return this.db.$transaction(async tx => {
+      const changed = await tx.subscriptionPlan.updateMany({
+        where: { id, updatedAt: new Date(input.version), isActive: true }, data: { trialDays: input.days },
+      });
+      if (!changed.count) throw new ConflictException('The plan changed. Refresh and review its current settings.');
+      await this.audit(tx, actor, null, 'billing.plan.trial-default', 'SubscriptionPlan', id, { days: input.days });
+      return { days: input.days };
+    });
+  }
+
+  async recordStatement(schoolId: string, actor: string, input: SettlementStatementDto) {
+    if (input.statementDate > new Date().toISOString().slice(0, 10) || !(Number(input.schoolAmount) + Number(input.platformFee) > 0))
+      throw new BadRequestException('Provide a dated provider statement with a positive amount.');
+    return this.db.$transaction(async tx => {
+      const merchant = await tx.schoolMerchantOnboarding.findUnique({ where: { schoolId } });
+      if (merchant?.stage !== 'VERIFIED' || !merchant.merchantRef) throw new ConflictException('Verify the merchant account before recording a statement.');
+      const id = randomUUID();
+      const inserted = await tx.providerSettlement.createMany({ data: [{ ...input, id, schoolId, merchantRef: merchant.merchantRef, provider: merchant.provider, statementDate: new Date(input.statementDate) }], skipDuplicates: true });
+      if (!inserted.count) throw new ConflictException('This merchant statement has already been recorded.');
+      await this.audit(tx, actor, schoolId, 'settlement.statement.record', 'ProviderSettlement', id);
+      return { id };
+    });
+  }
+
+  async confirmTransfer(id: string, actor: string, input: ConfirmTransferDto) {
+    const settledAt = new Date(input.settledAt);
+    if (settledAt > new Date()) throw new BadRequestException('The transfer date cannot be in the future.');
+    return this.db.$transaction(async tx => {
+      const result = await tx.providerSettlement.updateMany({ where: { id, settledAt: null, statementDate: { lte: settledAt } }, data: { settledAt, transferRef: input.transferRef } });
+      if (!result.count) throw new ConflictException('Check the statement date and refresh its transfer status.');
+      const { schoolId } = await tx.providerSettlement.findUniqueOrThrow({ where: { id }, select: { schoolId: true } });
+      await this.audit(tx, actor, schoolId, 'settlement.transfer.confirm', 'ProviderSettlement', id);
+      return { id, settledAt };
+    });
+  }
+
+  async revenue(q: DirectoryQuery) {
+    const [paid, byStatus, items, total, settled, pending] = await this.db.$transaction([
+      this.db.subscriptionInvoice.aggregate({ where: { status: 'PAID', paidAt: { not: null }, currency: 'INR' }, _sum: { amount: true }, _count: true }),
+      this.db.schoolSubscription.groupBy({ by: ['status'], _count: true }),
+      this.db.providerSettlement.findMany({ ...windowFor(q), orderBy: [{ statementDate: 'desc' }, { id: 'asc' }], include: { school: { select: { name: true } } } }),
+      this.db.providerSettlement.count(),
+      this.db.providerSettlement.aggregate({ where: { settledAt: { not: null } }, _sum: { platformFee: true } }),
+      this.db.providerSettlement.aggregate({ where: { settledAt: null }, _sum: { schoolAmount: true }, _count: true }),
+    ]);
+    return { subscriptionReceipts: Number(paid._sum.amount ?? 0), paidInvoices: paid._count, byStatus: byStatus.map(({ status, _count }) => ({ status, _count })), items, total, pageSize: PAGE,
+      currency: 'INR', gatewayConnected: false, platformFees: Number(settled._sum.platformFee ?? 0), pendingSettlements: Number(pending._sum.schoolAmount ?? 0), pendingCount: pending._count };
+  }
+
+  async payments(id: string, q: DirectoryQuery) {
+    const ready = await this.db.school.count({ where: { id, status: 'ACTIVE' } });
+    if (!ready) throw new ConflictException('The school database must be active to read its ledger.');
+    return this.tenants.withSchoolClient(id, async db => {
+      const [items, total, collected, refunded, refunds] = await db.$transaction([
+        db.feePayment.findMany({ ...windowFor(q), orderBy: [{ receivedAt: 'desc' }, { id: 'asc' }],
+          select: { id: true, receiptNumber: true, amount: true, refundedAmount: true, method: true, receivedAt: true } }),
+        db.feePayment.count(), db.feePayment.aggregate({ _sum: { amount: true } }), db.feeRefund.aggregate({ _sum: { amount: true } }),
+        db.feeRefund.findMany({ ...windowFor(q), orderBy: [{ refundedAt: 'desc' }, { id: 'asc' }], select: { id: true, refundNumber: true, amount: true, refundedAt: true } }),
+      ]);
+      const refundCount = await db.feeRefund.count();
+      return { items, refunds, total: Math.max(total, refundCount), pageSize: PAGE, gross: Number(collected._sum.amount ?? 0), refunded: Number(refunded._sum.amount ?? 0) };
+    });
+  }
+
+  private audit(tx: Prisma.TransactionClient, actorUserId: string, schoolId: string | null, action: string, entityType: string, entityId: string, metadata?: Prisma.InputJsonObject) {
+    return tx.platformAuditLog.create({ data: { actorUserId, schoolId, action, entityType, entityId, metadata } });
+  }
+}

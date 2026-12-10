@@ -1,0 +1,84 @@
+<app-platform-shell>
+<main class="desk">
+  <header class="mast">
+    <div><p class="crumb">Platform administration</p><h1>{{ section.title }}</h1><p>{{ section.intro }}</p></div>
+    <i class="bi hero-icon" [class]="'bi-' + section.icon" aria-hidden="true"></i>
+  </header>
+  @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }} <button class="link" (click)="load()">Reload</button></p> }
+  @if (notice()) { <p class="alert alert-success" role="status">{{ notice() }}</p> }
+
+  @if (area !== 'finance' && area !== 'settings') {
+    <section class="panel tools">
+      <form (ngSubmit)="go(1)" role="search"><label class="search"><i class="bi bi-search"></i><input type="search" maxlength="160" name="filter" [(ngModel)]="filter" [attr.aria-label]="section.filter" [placeholder]="section.filter"></label><button class="soft">Search</button></form>
+      @if (area === 'schools') { <a class="primary" routerLink="/platform/schools/register"><i class="bi bi-plus-lg"></i> Register school</a> }
+      @if (area === 'users') { <button class="primary" (click)="adding = !adding; confirmUser = null; user.password = ''">{{ adding ? 'Close form' : 'Add administrator' }}</button> }
+      @if (area === 'health' || area === 'audit') { <button class="soft" (click)="load()">Refresh</button> }
+    </section>
+  }
+  @if (area === 'users' && adding) {
+    <form class="panel" #account="ngForm" (ngSubmit)="saveUser()">
+      <h2>New Super Admin</h2><p>This account can manage every school and other platform administrators.</p>
+      <div class="fields"><label>First name<input name="firstName" [(ngModel)]="user.firstName" required maxlength="100"></label>
+      <label>Last name<input name="lastName" [(ngModel)]="user.lastName" required maxlength="100"></label>
+      <label>Email<input type="email" email name="email" [(ngModel)]="user.email" required maxlength="320"></label>
+      <label>Initial password<input type="password" name="password" autocomplete="new-password" [(ngModel)]="user.password" minlength="16" maxlength="256" required></label></div>
+      <button class="primary" [disabled]="account.invalid || saving()">Create Super Admin</button>
+    </form>
+  }
+  @if (confirmUser; as target) {
+    <div class="panel"><h2>{{ target.isActive ? 'Disable' : 'Enable' }} {{ target.email }}?</h2>
+      <p>{{ target.isActive ? 'This administrator will lose platform access immediately.' : 'This restores access to all schools.' }}</p>
+      <button class="primary" (click)="saveUser()" [disabled]="saving()">Confirm access change</button> <button class="soft" (click)="confirmUser = null" [disabled]="saving()">Cancel</button>
+    </div>
+  }
+  @if (busy()) { <div class="panel" role="status">Loading {{ section.title.toLowerCase() }}…</div> }
+  @if (result(); as data) {
+    @if (area === 'health') {
+      <section class="metrics"><article><small>Platform database</small><strong>{{ data.database }}</strong><small>Checked {{ data.checkedAt | date:'shortTime' }}</small></article>
+      @for (group of data.counts; track group.status) { <article><small>{{ group.status }}</small><strong>{{ group._count }}</strong><small>Provisioning jobs</small></article> }</section>
+    }
+    @if (area === 'settings') {
+      <section class="tiles">@for (plan of data.items; track plan.id) {
+        <form #settingsForm="ngForm" class="panel" (ngSubmit)="savePlan(plan)">
+          <i class="bi bi-calendar-check section-icon"></i><h2>{{ plan.name }}</h2><p>Up to {{plan.studentLimit}} students</p>
+          <label>Suggested trial length (days)<input type="number" min="0" max="365" step="1" required name="days" [(ngModel)]="plan.trialDays"></label>
+          <small class="d-block my-3">Zero leaves the end date for the administrator to choose. Existing terms keep their dates.</small>
+          <button class="primary" [disabled]="settingsForm.invalid || saving() || !plan.isActive">Save default</button>
+        </form>
+      }</section>
+    } @else if (area === 'finance') {
+      <section class="metrics"><article><small>Subscription receipts · INR</small><strong>{{ data.subscriptionReceipts | currency:'INR':'symbol':'1.0-2':'en-IN' }}</strong><small>{{ data.paidInvoices }} recorded paid invoices</small></article>
+      @for (group of data.byStatus; track group.status) { <article><small>{{ group.status }}</small><strong>{{ group._count }}</strong><small>Subscriptions</small></article> }</section>
+      <section class="tiles"><article class="panel"><i class="bi bi-bank section-icon"></i><h2>School collections &amp; refunds</h2><p>Open a school and choose Finance to review its ledger, receipts and refunds.</p><a class="soft" routerLink="/platform/schools">Choose a school →</a></article>
+      <article class="panel"><i class="bi bi-bank section-icon"></i><h2>Settled platform fees</h2><strong>{{ data.platformFees | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong><p>From provider statements with confirmed transfers.</p></article>
+      <article class="panel"><i class="bi bi-hourglass-split section-icon"></i><h2>Pending school payouts</h2><strong>{{ data.pendingSettlements | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong><p>{{data.pendingCount}} recorded statements awaiting confirmation.</p></article></section>
+      <section class="panel"><h2>Settlement register</h2><p>Administrators enter provider statements under each school's Finance tab. Confirm a transfer after checking its bank or gateway reference.</p>
+      <div class="table-wrap"><table><thead><tr><th>School / statement</th><th>School payout</th><th>Platform fee</th><th>Transfer</th></tr></thead>
+      <tbody>@for(row of data.items; track row.id) { <tr><td><a [routerLink]="['/platform/schools', row.schoolId]">{{row.school?.name}}</a><small>{{row.provider}} · {{row.statementRef}} · {{row.statementDate | date:'mediumDate':'UTC'}}</small></td>
+      <td>{{row.schoolAmount | currency:'INR'}}</td><td>{{row.platformFee | currency:'INR'}}</td><td>@if(row.settledAt) { {{row.transferRef}}<small>{{row.settledAt | date:'mediumDate':'UTC'}}</small> } @else { <button class="soft" (click)="selectTransfer(row)">Confirm transfer</button> }</td></tr> } @empty { <tr><td colspan="4">No provider statements recorded.</td></tr> }</tbody></table></div>
+      <footer class="row-head"><button class="soft" [disabled]="page <= 1" (click)="go(page-1)">Previous</button> Page {{page}} <button class="soft" [disabled]="page*data.pageSize >= data.total" (click)="go(page+1)">Next</button></footer></section>
+      @if (transferTarget; as target) { <form class="panel" #transferForm="ngForm" (ngSubmit)="confirmTransfer()"><h2>Confirm transfer for {{target.statementRef}}</h2><div class="fields"><label>Bank or gateway transfer reference<input name="ref" required maxlength="100" [(ngModel)]="transfer.transferRef"></label><label>Transfer date<input type="date" name="date" required [min]="target.statementDate?.slice(0,10) ?? ''" [(ngModel)]="transfer.settledAt"></label></div><button class="primary" [disabled]="transferForm.invalid || saving()">Confirm recorded transfer</button> <button type="button" class="soft" (click)="transferTarget=null" [disabled]="saving()">Cancel</button></form> }
+
+      <a class="soft" routerLink="/platform/billing">View subscription plans &amp; quotes</a>
+    } @else {
+      <section class="panel"><header class="row-head"><h2>{{ section.title }}</h2><span class="tag">{{ data.total }} records</span></header>
+      <div class="table-wrap"><table><thead><tr>
+        @switch(area) {
+          @case ('schools') { <th>School</th><th>Access</th><th>Subscription</th><th></th> }
+          @case ('users') { <th>Administrator</th><th>Access</th><th>Last login</th><th></th> }
+          @case ('health') { <th>School</th><th>Provisioning</th><th>Attempts</th><th>Queued</th> }
+          @case ('audit') { <th>Action</th><th>Actor</th><th>School</th><th>Recorded</th> }
+        }
+      </tr></thead><tbody>@for (row of data.items; track row.id) { <tr>
+        @switch(area) {
+          @case ('schools') { <td><a [routerLink]="['/platform/schools',row.id]">{{ row.name }}</a><small>{{ row.domains?.[0]?.hostname }}</small></td><td><span class="tag">{{ row.status }}</span></td><td>{{ row.subscription?.plan?.name ?? 'Unassigned' }}</td><td><a [routerLink]="['/platform/schools',row.id]">Manage →</a></td> }
+          @case ('users') { <td><b>{{ row.firstName }} {{ row.lastName }}</b><small>{{ row.email }}</small></td><td>{{ row.isActive ? 'Active' : 'Disabled' }}</td><td>{{ (row.lastLoginAt | date:'mediumDate') || 'No login yet' }}</td><td>@if (row.id !== data.viewer) { <button class="link" (click)="confirmUser = row; adding = false; user.password = ''">{{ row.isActive ? 'Disable' : 'Enable' }}</button> } @else { Your account }</td> }
+          @case ('health') { <td><a [routerLink]="['/platform/schools',row.schoolId]">{{ row.school?.name }}</a></td><td><span class="tag">{{ row.status }}</span><small>{{ row.errorCode }}</small></td><td>{{ row.attemptCount }}</td><td>{{ row.queuedAt | date:'medium' }}</td> }
+          @case ('audit') { <td><b>{{ row.action }}</b><small>{{ row.entityType }}</small></td><td>{{ row.actor?.email ?? 'System' }}</td><td>{{ row.school?.name ?? 'Platform' }}</td><td>{{ row.createdAt | date:'medium' }}</td> }
+        }
+      </tr> } @empty { <tr><td colspan="4" class="empty">No matching records.</td></tr> }</tbody></table></div>
+      <footer class="row-head"><button class="soft" [disabled]="page <= 1" (click)="go(page - 1)">Previous</button><span>Page {{ page }}</span><button class="soft" [disabled]="page * data.pageSize >= data.total" (click)="go(page + 1)">Next</button></footer>
+      </section>
+    }
+  }
+</main></app-platform-shell>

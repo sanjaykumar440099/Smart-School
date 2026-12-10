@@ -9,6 +9,9 @@ import { SessionService } from '../../core/auth/session.service';
 
 interface PlatformStats {
   totalSchools: number;
+  inactiveSchools: number;
+  subscriptions: { active: number; pending: number; other: number };
+  growth: Omit<SchoolGrowthBar, 'height'>[];
   activeSchools: number;
   provisioning: number;
   failedProvisioning: number;
@@ -46,7 +49,7 @@ interface SchoolGrowthBar {
 
           @if (stats; as overview) {
             <section class="stats-grid" aria-label="Platform overview">
-              <article class="stat-card schools-stat"><span class="stat-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span><div><small>Total schools</small><strong>{{ overview.totalSchools }}</strong><span class="stat-caption">Across the Smart School network</span></div></article>
+              <article class="stat-card schools-stat"><span class="stat-icon"><i class="bi bi-buildings-fill" aria-hidden="true"></i></span><div><small>Total schools</small><strong>{{ overview.totalSchools }}</strong><span class="stat-caption">{{ overview.inactiveSchools }} suspended or archived</span></div></article>
               <article class="stat-card active-stat"><span class="stat-icon"><i class="bi bi-check-circle-fill" aria-hidden="true"></i></span><div><small>Active schools</small><strong>{{ overview.activeSchools }}</strong><span class="stat-caption">Ready for school operations</span></div></article>
               <article class="stat-card provisioning-stat"><span class="stat-icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span><div><small>Onboarding</small><strong>{{ overview.provisioning }}</strong><span class="stat-caption">School setup in progress</span></div></article>
               <article class="stat-card issue-stat"><span class="stat-icon"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i></span><div><small>Needs attention</small><strong>{{ overview.failedProvisioning }}</strong><span class="stat-caption">Provisioning issues to review</span></div></article>
@@ -64,8 +67,8 @@ interface SchoolGrowthBar {
               <div class="chart-footnote"><span class="chart-legend-dot"></span>Schools created by month <span class="chart-footnote-note">Based on platform registration dates</span></div>
             </article>
             <article class="surface recent-panel">
-              <header class="panel-heading"><div><p class="eyebrow">LATEST ONBOARDING</p><h3>Recent schools</h3></div><a routerLink="/platform/dashboard" fragment="platform-schools" class="text-link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></header>
-              @if (recentSchools.length) { <div class="recent-list">@for (school of recentSchools; track school.id) { <article class="recent-school"><span class="school-avatar">{{ school.name.slice(0, 1).toUpperCase() }}</span><span class="recent-school-info"><strong>{{ school.name }}</strong><small>{{ school.domains[0]?.hostname ?? school.slug }}</small></span><span class="status-chip" [class.active]="school.status === 'ACTIVE'">{{ school.status }}</span></article> }</div> }
+              <header class="panel-heading"><div><p class="eyebrow">LATEST ONBOARDING</p><h3>Recent schools</h3></div><a routerLink="/platform/schools" class="text-link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a></header>
+              @if (recentSchools.length) { <div class="recent-list">@for (school of recentSchools; track school.id) { <article class="recent-school"><span class="school-avatar">{{ school.name.slice(0, 1).toUpperCase() }}</span><span class="recent-school-info"><a [routerLink]="['/platform/schools', school.id]">{{ school.name }}</a><small>{{ school.domains[0]?.hostname ?? school.slug }}</small></span><span class="status-chip" [class.active]="school.status === 'ACTIVE'">{{ school.status }}</span></article> }</div> }
               @else { <div class="empty-recent"><i class="bi bi-buildings" aria-hidden="true"></i><strong>No schools yet</strong><small>Registered schools will appear here.</small></div> }
             </article>
             <aside class="network-card">
@@ -86,13 +89,13 @@ interface SchoolGrowthBar {
             </article>
             <article class="surface subscription-panel" id="platform-subscriptions">
               <header class="panel-heading"><div><p class="eyebrow">BILLING SNAPSHOT</p><h3>Subscription summary</h3></div><a class="text-link" routerLink="/platform/billing">View billing <i class="bi bi-arrow-right" aria-hidden="true"></i></a></header>
-              <div class="subscription-content"><div class="subscription-donut" [style.background]="subscriptionDonut"><span>{{ schools.length }}</span><small>schools</small></div><ul class="subscription-legend"><li><i class="legend-active"></i><span>Active</span><strong>{{ subscriptionCounts.active }}</strong></li><li><i class="legend-pending"></i><span>Pending</span><strong>{{ subscriptionCounts.pending }}</strong></li><li><i class="legend-other"></i><span>Other / none</span><strong>{{ subscriptionCounts.other }}</strong></li></ul></div>
+              <div class="subscription-content"><div class="subscription-donut" [style.background]="subscriptionDonut"><span>{{ stats?.totalSchools ?? schools.length }}</span><small>schools</small></div><ul class="subscription-legend"><li><i class="legend-active"></i><span>Active</span><strong>{{ subscriptionCounts.active }}</strong></li><li><i class="legend-pending"></i><span>Pending</span><strong>{{ subscriptionCounts.pending }}</strong></li><li><i class="legend-other"></i><span>Other / none</span><strong>{{ subscriptionCounts.other }}</strong></li></ul></div>
             </article>
             <article class="surface quick-actions-panel">
               <header class="panel-heading"><div><p class="eyebrow">SHORTCUTS</p><h3>Quick actions</h3></div></header>
               <div class="quick-actions">
                 <a class="quick-action add-action" routerLink="/platform/schools/register"><i class="bi bi-building-add" aria-hidden="true"></i><span>Add school</span></a>
-                <a class="quick-action directory-action" routerLink="/platform/dashboard" fragment="platform-schools"><i class="bi bi-card-list" aria-hidden="true"></i><span>Schools</span></a>
+                <a class="quick-action directory-action" routerLink="/platform/schools"><i class="bi bi-card-list" aria-hidden="true"></i><span>Schools</span></a>
                 <a class="quick-action billing-action" routerLink="/platform/billing"><i class="bi bi-cash-stack" aria-hidden="true"></i><span>Billing</span></a>
                 <button class="quick-action refresh-action" type="button" (click)="load()" [disabled]="loading"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i><span>Refresh</span></button>
               </div>
@@ -101,7 +104,7 @@ interface SchoolGrowthBar {
 
           <section class="management-grid" id="platform-schools">
             <article class="surface schools-panel">
-              <header class="panel-heading"><div><p class="eyebrow">NETWORK DIRECTORY</p><h3>All schools</h3><small class="panel-subtitle small text-body-secondary">School accounts registered on the platform</small></div><button class="btn btn-sm btn-outline-primary" type="button" (click)="load()" [disabled]="loading">{{ loading ? 'Refreshing&#8230;' : 'Refresh' }} <i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></header>
+              <header class="panel-heading"><div><p class="eyebrow">NETWORK DIRECTORY</p><h3>Recently registered schools</h3><small class="panel-subtitle small text-body-secondary">Latest 100 accounts ? search the full directory from the header</small></div><button class="btn btn-sm btn-outline-primary" type="button" (click)="load()" [disabled]="loading">{{ loading ? 'Refreshing&#8230;' : 'Refresh' }} <i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button></header>
               @if (!visibleSchools.length) { <div class="empty-directory d-flex flex-column align-items-center justify-content-center gap-2 py-4 text-center"><i class="bi bi-buildings text-primary" aria-hidden="true"></i><strong>{{ schools.length ? 'No matching schools' : 'No schools registered yet' }}</strong><small class="text-body-secondary">{{ schools.length ? 'Try another school name or subdomain.' : 'Register a school to start provisioning its workspace.' }}</small></div> }
               @else { <div class="school-directory d-grid mt-2">@for (school of visibleSchools; track school.id) { <article class="directory-row d-flex align-items-center gap-2 py-2 border-top"><span class="directory-avatar">{{ school.name.slice(0, 1).toUpperCase() }}</span><span class="directory-school flex-grow-1"><strong>{{ school.name }}</strong><small>{{ school.domains[0]?.hostname ?? school.slug }}</small></span><span class="directory-plan d-none d-lg-inline small text-secondary">{{ school.subscription?.plan?.name ?? 'No plan' }}</span><span class="status-chip" [class.active]="school.status === 'ACTIVE'">{{ school.status }}</span><time class="d-none d-lg-inline small text-secondary">{{ school.createdAt | date:'d MMM y':'UTC' }}</time></article> }</div> }
             </article>
@@ -277,14 +280,15 @@ export class PlatformDashboardPage implements OnInit {
   }
 
   get subscriptionCounts(): { active: number; pending: number; other: number } {
+    if (this.stats?.subscriptions) return this.stats.subscriptions;
     const active = this.schools.filter((school) => school.subscription?.status.toUpperCase() === 'ACTIVE').length;
-    const pending = this.schools.filter((school) => school.subscription?.status.toUpperCase() === 'PENDING').length;
+    const pending = this.schools.filter((school) => school.subscription?.status.toUpperCase() === 'PENDING_PAYMENT').length;
     return { active, pending, other: this.schools.length - active - pending };
   }
 
   get subscriptionDonut(): string {
     const { active, pending } = this.subscriptionCounts;
-    const total = this.schools.length;
+    const total = this.stats?.totalSchools ?? this.schools.length;
     if (!total) return 'conic-gradient(#e3eaf3 0 100%)';
     const activeEnd = (active / total) * 100;
     const pendingEnd = activeEnd + (pending / total) * 100;
@@ -306,6 +310,9 @@ export class PlatformDashboardPage implements OnInit {
         this.http.get<PlatformStats>('/api/v1/platform/dashboard').pipe(timeout({ first: 8_000 })),
       ).then((stats) => {
         this.stats = stats;
+        const months = stats.growth ?? [];
+        const maximum = Math.max(1, ...months.map(month => month.value));
+        this.schoolGrowth = months.map(month => ({ ...month, height: month.value ? Math.max(12, month.value / maximum * 100) : 3 }));
         this.changeDetector.markForCheck();
       }).catch((error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 401) sessionInvalid = true;
@@ -327,7 +334,6 @@ export class PlatformDashboardPage implements OnInit {
         this.recentSchools = [...schoolList.items]
           .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
           .slice(0, 4);
-        this.schoolGrowth = this.buildSchoolGrowth(schoolList.items);
         this.changeDetector.markForCheck();
       }).catch((error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 401) sessionInvalid = true;
@@ -359,22 +365,4 @@ export class PlatformDashboardPage implements OnInit {
     return 'Some platform information could not be loaded. Retry in a moment.';
   }
 
-  private buildSchoolGrowth(schools: SchoolSummary[]): SchoolGrowthBar[] {
-    const now = new Date();
-    const months = Array.from({ length: 6 }, (_, index) => {
-      const date = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1);
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, '0');
-      return {
-        key: `${year}-${month}`,
-        label: new Intl.DateTimeFormat('en', { month: 'short' }).format(date),
-        value: schools.filter((school) => school.createdAt.slice(0, 7) === `${year}-${month}`).length,
-      };
-    });
-    const maximum = Math.max(1, ...months.map((month) => month.value));
-    return months.map((month) => ({
-      ...month,
-      height: month.value ? Math.max(12, (month.value / maximum) * 100) : 3,
-    }));
-  }
 }

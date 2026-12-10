@@ -20,7 +20,7 @@
           <div class="success-details"><span><small>Workspace</small><strong>{{ registered.status }}</strong></span><span><small>School URL</small><strong>{{ form.hostname }}</strong></span><span><small>Provisioning job</small><code>{{ registered.provisioningJobId }}</code></span></div>
           @if (registered.domainVerification) { <div class="dns-callout"><strong><i class="bi bi-globe2"></i> Verify school domain</strong><p>Add this DNS TXT record to the domain before enabling school sign-in.</p><code>{{ registered.domainVerification.recordName }}</code><code>{{ registered.domainVerification.recordType }} {{ registered.domainVerification.recordValue }}</code></div> }
           @for (warning of warnings; track warning) { <p class="warning-note"><i class="bi bi-exclamation-circle"></i> {{ warning }}</p> }
-          <a class="primary-button" routerLink="/platform/dashboard">Go to dashboard <i class="bi bi-arrow-right"></i></a>
+          <a class="primary-button" [routerLink]="['/platform/schools', registered.schoolId]">Manage registered school <i class="bi bi-arrow-right"></i></a>
         </section>
       } @else {
         <form #registrationForm="ngForm" (ngSubmit)="submit()" novalidate>

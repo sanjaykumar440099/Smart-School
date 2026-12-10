@@ -49,7 +49,7 @@ export class BillingService {
   constructor(private readonly prisma: PlatformPrismaService) {}
 
   async overview() {
-    const [plans, config, schools, activeSubscriptions, pendingQuotes] = await Promise.all([
+    const [plans, config, schools, activeSubscriptions, pendingQuotes, receipts] = await Promise.all([
       this.prisma.subscriptionPlan.findMany({ where: { isActive: true }, orderBy: { minimumStudentCount: 'asc' } }),
       this.prisma.platformConfig.findUnique({ where: { key: 'commercial-pricing' }, select: { value: true } }),
       this.prisma.school.findMany({
@@ -74,8 +74,9 @@ export class BillingService {
           },
         },
       }),
-      this.prisma.schoolSubscription.findMany({ where: { status: 'ACTIVE' }, select: { billingInterval: true, quotedPrice: true, plan: { select: { monthlyPrice: true, halfYearlyPrice: true, annualPrice: true } } } }),
+      this.prisma.schoolSubscription.findMany({ where: { status: 'ACTIVE', OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] }, select: { billingInterval: true, quotedPrice: true, plan: { select: { monthlyPrice: true, halfYearlyPrice: true, annualPrice: true } } } }),
       this.prisma.schoolSubscription.findMany({ where: { status: 'PENDING_PAYMENT' }, select: { quotedPrice: true } }),
+      this.prisma.subscriptionInvoice.aggregate({ where: { status: 'PAID', paidAt: { not: null }, currency: 'INR' }, _sum: { amount: true } }),
     ]);
     const policy = (config?.value as unknown as PricingPolicy | undefined) ?? DEFAULT_POLICY;
     const publicPlans = plans.map((plan) => ({
@@ -103,8 +104,8 @@ export class BillingService {
         annualizedContractValue,
         pendingQuotes: pendingQuotes.length,
         pendingQuoteValue: pendingQuotes.reduce((total, { quotedPrice }) => total + Number(quotedPrice ?? 0), 0),
-        collectedRevenue: null,
-        collectionTracking: 'No payment provider or settlement reconciliation is configured.',
+        collectedRevenue: Number(receipts._sum.amount ?? 0),
+        collectionTracking: 'Recorded paid subscription invoices in INR.',
       },
       scenarios: this.scenarios(publicPlans, policy.parentAnnualFee),
     };
@@ -116,15 +117,16 @@ export class BillingService {
       this.prisma.subscriptionPlan.findFirst({ where: { code: planCode, isActive: true } }),
     ]);
     if (!school) throw new NotFoundException({ code: 'SCHOOL_NOT_FOUND', message: 'The school was not found.' });
-    if (school.status !== 'ACTIVE') throw new ConflictException({ code: 'SCHOOL_NOT_ACTIVE', message: 'A pricing quote can be created after school provisioning completes.' });
+    if (!['ACTIVE', 'PROVISIONING'].includes(school.status)) throw new ConflictException({ code: 'SCHOOL_NOT_ACTIVE', message: 'Quotes are available for active schools and schools being provisioned.' });
     if (!plan) throw new NotFoundException({ code: 'SUBSCRIPTION_PLAN_NOT_FOUND', message: 'The selected pricing plan was not found.' });
 
-    const existing = await this.prisma.schoolSubscription.findUnique({ where: { schoolId }, select: { id: true, status: true } });
-    if (existing && existing.status !== 'PENDING_PAYMENT') {
-      throw new ConflictException({ code: 'SUBSCRIPTION_ALREADY_ASSIGNED', message: 'This school already has a trial or active subscription. Plan changes require a renewal workflow.' });
-    }
     const quotedPrice = this.priceForInterval(plan, billingInterval);
     const subscription = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "School" WHERE id = ${schoolId}::uuid FOR UPDATE`;
+      const current = await tx.school.findUniqueOrThrow({ where: { id: schoolId }, select: { status: true, subscription: { select: { status: true } } } });
+      if (!['ACTIVE', 'PROVISIONING'].includes(current.status) || (current.subscription && current.subscription.status !== 'PENDING_PAYMENT')) {
+        throw new ConflictException('This school is no longer eligible for a quote.');
+      }
       const quote = await tx.schoolSubscription.upsert({
         where: { schoolId },
         create: { schoolId, planId: plan.id, status: 'PENDING_PAYMENT', billingInterval, startsAt: new Date(), quotedPrice },

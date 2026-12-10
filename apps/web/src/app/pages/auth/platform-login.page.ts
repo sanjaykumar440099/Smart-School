@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -137,6 +137,7 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
 })
 export class PlatformLoginPage implements OnInit {
   private readonly sessions = inject(SessionService);
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   email = '';
@@ -170,6 +171,7 @@ export class PlatformLoginPage implements OnInit {
       this.lastLoginError = error;
       this.error = this.loginErrorMessage();
       this.busy = false;
+      this.changes.markForCheck();
       return;
     }
 
@@ -183,6 +185,7 @@ export class PlatformLoginPage implements OnInit {
       this.error = 'Sign-in succeeded, but the dashboard could not be opened. Reload the page and try again.';
     } finally {
       this.busy = false;
+      this.changes.markForCheck();
     }
   }
 

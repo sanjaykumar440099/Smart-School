@@ -1,0 +1,86 @@
+<app-platform-shell><main class="desk">
+  <header class="mast"><div><a class="crumb" routerLink="/platform/schools">← Schools</a><h1>{{ info()?.name ?? 'School workspace' }}</h1><p>{{ info()?.domains?.[0]?.hostname }}</p></div><i class="bi bi-building hero-icon" aria-hidden="true"></i></header>
+  @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }} <button class="link" (click)="load()">Refresh school</button></div> }
+  @if (notice()) { <div class="alert alert-success" role="status">{{ notice() }}</div> }
+  @if (busy() && !info()) { <p class="panel" role="status">Loading school…</p> }
+  @if (info(); as s) {
+    <nav class="tabs" aria-label="School settings">@for (item of tabs; track item) { <button class="soft" [class.selected]="tab() === item" (click)="open(item)" [disabled]="saving()">{{ item }}</button> }</nav>
+    <fieldset [disabled]="saving() || busy()">
+    @switch (tab()) {
+      @case ('Overview') {
+        <section class="metrics"><article><small>School access</small><strong>{{ s.status }}</strong></article><article><small>Subscription</small><strong>{{ s.subscription?.plan?.name ?? 'Unassigned' }}</strong></article><article><small>Domains</small><strong>{{ s.domains.length }}</strong></article></section>
+        <section class="tiles"><article class="panel"><h2>Provisioning history</h2>@for (job of s.provisioningJobs; track job.id) {
+          <div class="line"><div><b>{{ job.status }}</b><small class="d-block">Attempt {{ job.attemptCount }} · {{ job.queuedAt | date:'medium' }}</small><small>{{ job.errorCode }}</small></div>
+          @if (job.status === 'FAILED') { <button class="soft" (click)="retry(job.id)">Retry provisioning</button> }</div>
+        } @empty { <p>No provisioning jobs recorded.</p> }</article>
+        <article class="panel"><h2>School access</h2><p>Suspending a school stops school sign-in and revokes its refresh tokens.</p>
+        @if (s.status === 'ACTIVE' || s.status === 'SUSPENDED') {
+          @if (confirmAccess) { <p>Confirm this change for <b>{{ s.name }}</b>?</p><button class="primary" (click)="toggleAccess()">Confirm {{ s.status === 'ACTIVE' ? 'suspension' : 'reactivation' }}</button> <button class="soft" (click)="confirmAccess=false">Cancel</button> }
+          @else { <button class="soft" (click)="confirmAccess=true">{{ s.status === 'ACTIVE' ? 'Suspend school' : 'Restore access' }}</button> }
+        }</article></section><a class="soft" routerLink="/platform/audit" [queryParams]="{ schoolId:s.id }">View school audit history →</a>
+      }
+      @case ('Branding') {
+        @if (branding; as b) {
+        <form class="panel" #brandForm="ngForm" (ngSubmit)="saveBranding()"><h2>School identity</h2>
+        <div class="preview" [style.background]="b.backgroundColor"><i class="bi bi-buildings-fill" [style.color]="b.primaryColor"></i><strong [style.color]="b.primaryColor">{{ b.browserTitle }}</strong></div>
+        <div class="fields"><label>Browser title<input name="title" required maxlength="160" [(ngModel)]="b.browserTitle"></label>
+        <label>Theme<select name="theme" [(ngModel)]="b.themeMode"><option>LIGHT</option><option>DARK</option></select></label>
+        <label>Default language<select name="lang" [(ngModel)]="b.defaultLanguage"><option value="EN">English</option><option value="HI">Hindi</option></select></label>
+        <label>Approved font<select name="font" [(ngModel)]="b.approvedFont">@for (font of ['system','inter','roboto','noto-sans']; track font) { <option>{{ font }}</option> }</select></label>
+        <label>Login layout<select name="layout" [(ngModel)]="b.loginPageVariant">@for (layout of ['standard','centered','split']; track layout) { <option>{{ layout }}</option> }</select></label>
+        @for (color of colors; track color[0]) { <label>{{ color[1] }}<input type="color" [name]="color[0]" [(ngModel)]="b[color[0]]"></label> }</div>
+        <button class="primary" [disabled]="brandForm.invalid">Save branding</button></form>
+        <section class="panel"><h2>Brand assets</h2><p>Choose a PNG, JPEG or WebP image up to 3 MB.</p><div class="fields">
+        <label>Replace school logo<input #logo type="file" accept="image/png,image/jpeg,image/webp" (change)="upload('logo',logo)"></label>
+        <label>Replace favicon<input #icon type="file" accept="image/png,image/jpeg,image/webp" (change)="upload('favicon',icon)"></label></div></section> }
+      }
+      @case ('Domains') {
+        <section class="panel"><h2>School domains</h2>@for (domain of s.domains; track domain.id) { <div class="line"><div><b>{{ domain.hostname }}</b><small class="d-block">{{ domain.isPrimary ? 'Primary domain' : 'Custom domain' }}</small></div>
+        @if (domain.verifiedAt) { <span class="tag">Verified</span> } @else { <div class="actions"><button class="soft" (click)="issue(domain.id)">Issue new TXT challenge</button><button class="primary" (click)="verify(domain.id)">Verify DNS</button></div> }</div> }
+        @if (challenge(); as dns) { <div class="alert alert-info mt-3"><label>TXT record name<code>{{ dns.recordName }}</code></label><label>TXT record value<code>{{ dns.recordValue }}</code></label></div> }
+        <form (ngSubmit)="addDomain()" class="fields"><label>Additional hostname<input name="hostname" [(ngModel)]="hostname" required maxlength="253" placeholder="school.example.org"></label><button class="soft align-self-end" [disabled]="!hostname.trim()">Add domain</button></form></section>
+      }
+      @case ('Modules') {
+        <section class="panel"><h2>Module access</h2>@for (m of s.modules; track m.code) { <div class="line"><b>{{ m.displayName }}</b><div class="actions"><span class="tag">{{ m.enabled ? 'Enabled' : 'Disabled' }}</span><button class="soft" [disabled]="!m.enabled && !m.isAvailable" (click)="toggleModule(m.code,!m.enabled)">{{ m.enabled ? 'Disable' : 'Enable' }}</button></div></div> }</section>
+      }
+      @case ('Subscription') {
+        <section class="panel"><h2>{{ s.subscription?.plan?.name ?? 'Create a subscription quote' }}</h2><p>{{ s.subscription?.status ?? 'No plan assigned' }}
+        @if (s.subscription?.endsAt; as end) { · Access ends {{ end | date:'medium':'UTC' }} UTC }</p>
+        @if ((!s.subscription || s.subscription.status === 'PENDING_PAYMENT') && (s.status === 'ACTIVE' || s.status === 'PROVISIONING')) {
+          <form (ngSubmit)="quote()"><div class="fields"><label>Plan<select name="plan" [(ngModel)]="planCode">@for(p of s.plans; track p.code) { <option [value]="p.code">{{p.name}}</option> }</select></label>
+          <label>Billing interval<select name="interval" [(ngModel)]="interval"><option>MONTHLY</option><option>HALF_YEARLY</option><option>ANNUAL</option></select></label></div><button class="soft" [disabled]="!planCode">Save quote</button></form>
+        }</section>
+        @if (s.status === 'ACTIVE' && s.subscription && ['PENDING_PAYMENT','TRIAL','ACTIVE','EXPIRED','PAST_DUE'].includes(s.subscription.status)) {
+          <form class="panel" (ngSubmit)="activate()"><h2>Subscription access</h2><p>Authorize the school's term under its agreement. This action records access only. Payments must be recorded separately.</p>
+          <div class="fields"><label>Term<select name="term" [(ngModel)]="term">@if (s.subscription.status === 'PENDING_PAYMENT') { <option value="TRIAL">Start trial</option> }<option value="ACTIVE">Activate or renew agreement</option></select></label>
+          <label>Last day of access (UTC)<input type="date" name="end" [(ngModel)]="endDate" required></label></div><button class="primary" [disabled]="!endDate">Confirm term for {{ s.name }}</button></form>
+        }
+      }
+      @case ('Finance') {
+        <form class="panel" (ngSubmit)="saveMerchant()"><h2>Merchant onboarding</h2><p>Track the provider’s onboarding decision. Keep bank details, KYC documents and credentials with the provider.</p>
+        <div class="fields"><label>Provider<select name="provider" [(ngModel)]="merchant.provider"><option>CASHFREE</option><option>RAZORPAY</option></select></label>
+        <label>Onboarding stage<select name="stage" [(ngModel)]="merchant.stage">@for (stage of ['DRAFT','SUBMITTED','NEEDS_ACTION','VERIFIED']; track stage) { <option>{{ stage }}</option> }</select></label>
+        <label>Provider merchant reference<input name="ref" [(ngModel)]="merchant.merchantRef" maxlength="100" pattern="[a-zA-Z0-9_\-]+" [required]="merchant.stage === 'VERIFIED'"></label></div>
+        <button class="primary">Save onboarding record</button></form>
+        @if (s.merchantOnboarding?.stage === 'VERIFIED') {
+          <form class="panel" #statementForm="ngForm" (ngSubmit)="recordStatement()">
+            <h2>Record a provider statement</h2><p>Use the INR amounts from the provider statement for this merchant. Exclude GST and processing charges from the platform fee.</p>
+            <div class="fields"><label>Statement reference<input required maxlength="100" pattern="[A-Za-z0-9_.\-]+" name="statementRef" [(ngModel)]="statement.statementRef"></label>
+            <label>Statement date<input required type="date" name="statementDate" [(ngModel)]="statement.statementDate"></label>
+            <label>Net school payout (INR)<input required inputmode="decimal" name="schoolAmount" [(ngModel)]="statement.schoolAmount"></label>
+            <label>Platform fee (INR)<input required inputmode="decimal" name="platformFee" [(ngModel)]="statement.platformFee"></label></div>
+            <button class="primary" [disabled]="statementForm.invalid || saving()">Record pending settlement</button>
+            <a class="link" routerLink="/platform/finance">View settlement register</a>
+          </form>
+        }
+        @if (ledger(); as l) {
+          <section class="metrics"><article><small>Recorded collections</small><strong>{{ l.gross | currency:'INR':'symbol':'1.0-2':'en-IN' }}</strong></article><article><small>Recorded refunds</small><strong>{{ l.refunded | currency:'INR':'symbol':'1.0-2':'en-IN' }}</strong></article></section>
+          <div class="panel"><h2>School transactions</h2>@for(p of l.items; track p.id) { <div class="line"><b>{{p.receiptNumber}}</b><span>{{ p.method }} · {{p.receivedAt | date:'mediumDate'}}</span><strong>{{ p.amount | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div> } @empty { <p>No receipts on this page.</p> }</div>
+          <div class="panel"><h2>Refunds</h2>@for(r of l.refunds; track r.id) { <div class="line"><b>{{ r.refundNumber }}</b><span>{{ r.refundedAt | date:'mediumDate' }}</span><strong>{{ r.amount | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong></div> } @empty { <p>No refunds on this page.</p> }</div>
+          <footer class="row-head"><button class="soft" [disabled]="ledgerPage===1" (click)="loadLedger(ledgerPage-1)">Previous</button> Page {{ ledgerPage }} <button class="soft" [disabled]="ledgerPage*l.pageSize>=l.total" (click)="loadLedger(ledgerPage+1)">Next</button></footer>
+        } @else if (s.status !== 'ACTIVE') { <p class="panel">School ledger access is available when the school is active.</p> } @else if (!error()) { <p class="panel">Loading school ledger…</p> } @else { <button class="soft" (click)="loadLedger(ledgerPage)">Retry ledger</button> }
+      }
+    }
+    </fieldset>
+  }
+</main></app-platform-shell>

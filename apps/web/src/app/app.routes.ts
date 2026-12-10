@@ -89,6 +89,48 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/platform/platform-school-registration.page').then((page) => page.PlatformSchoolRegistrationPage),
   },
   {
+    path: 'platform/schools',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'platform', area: 'schools' },
+    loadComponent: () => import('./pages/platform/console/console-index').then(m => m.ConsoleIndex),
+  },
+  {
+    path: 'platform/users',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'platform', area: 'users' },
+    loadComponent: () => import('./pages/platform/console/console-index').then(m => m.ConsoleIndex),
+  },
+  {
+    path: 'platform/audit',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'platform', area: 'audit' },
+    loadComponent: () => import('./pages/platform/console/console-index').then(m => m.ConsoleIndex),
+  },
+  {
+    path: 'platform/health',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'platform', area: 'health' },
+    loadComponent: () => import('./pages/platform/console/console-index').then(m => m.ConsoleIndex),
+  },
+  {
+    path: 'platform/settings',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'platform', area: 'settings' },
+    loadComponent: () => import('./pages/platform/console/console-index').then(m => m.ConsoleIndex),
+  },
+  {
+    path: 'platform/finance',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'platform', area: 'finance' },
+    loadComponent: () => import('./pages/platform/console/console-index').then(m => m.ConsoleIndex),
+  },
+  {
+    path: 'platform/schools/:id',
+    canActivate: [sessionGuard],
+    data: { sessionKind: 'platform' },
+    loadComponent: () => import('./pages/platform/console/school-workspace').then(m => m.SchoolWorkspace),
+  },
+  {
     path: 'platform/dashboard',
     canActivate: [sessionGuard],
     data: { sessionKind: 'platform' },
