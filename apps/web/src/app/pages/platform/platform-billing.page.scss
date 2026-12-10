@@ -1,6 +1,97 @@
-app-platform-billing-page {
-    .billing-shell{min-height:100vh;padding:clamp(18px,4vw,48px);background:#f5f7fa;color:#1d2939}.page-header,.section-title{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}.page-header{max-width:1180px;margin:0 auto 20px}.back-link{display:inline-block;margin-bottom:15px;color:#546b91;text-decoration:none;font-size:11px}.eyebrow{margin:0 0 6px;color:#5475b8;font-size:9px;font-weight:800;letter-spacing:.12em}.page-header h1{margin:0;font-size:27px;font-weight:800;letter-spacing:-.03em}.intro,.section-title p:not(.eyebrow){margin:6px 0 0;color:#7b8795;font-size:10px}.button{min-height:33px;padding:0 11px;border:1px solid #d9e1eb;border-radius:6px;background:#fff;color:#40556d;font:inherit;font-size:9px;font-weight:700;cursor:pointer}.button:disabled{opacity:.5}.button.primary{border-color:#365eb3;background:#365eb3;color:white}.button.tiny{min-height:27px;padding:0 8px}.notice,.metric-grid,.section-block,.commercial-grid,.calculator,.school-list{max-width:1180px;margin:0 auto 13px}.notice{display:flex;gap:7px;padding:10px 12px;border:1px solid #e8d9a9;border-radius:7px;background:#fffaf0;color:#786028;font-size:9px}.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric-grid article,.section-card,.plan-card{border:1px solid #e4e9ef;border-radius:9px;background:#fff;box-shadow:0 6px 20px #1734500a}.metric-grid article{display:grid;gap:6px;padding:13px}.metric-grid span{color:#7c8997;font-size:9px}.metric-grid b{color:#263b58;font-size:18px}.metric-grid small{color:#929daa;font-size:8px;line-height:1.45}.section-block{padding:15px;border:1px solid #e4e9ef;border-radius:9px;background:#fff}.section-title{align-items:center;margin-bottom:12px}.section-title h2{margin:0;color:#283a50;font-size:14px}.draft-badge{padding:5px 8px;border-radius:99px;background:#fff3da;color:#87651a;font-size:8px;font-weight:750}.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.plan-card{padding:14px}.plan-card.featured{border-color:#8fa7d5;box-shadow:0 0 0 1px #8fa7d533}.plan-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}.plan-code{color:#728197;font-size:8px;font-weight:800;letter-spacing:.1em}.plan-top h3{margin:4px 0 0;color:#273b54;font-size:15px}.student-limit{padding:4px 6px;border-radius:5px;background:#f1f4f8;color:#63738a;font-size:8px}.price-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #f0f2f4;color:#68778b;font-size:9px}.price-row b{color:#344b6b;font-size:10px}.price-row.annual b,.price-row.annual span{color:#2854a2;font-weight:800}.tax-note{display:block;margin-top:7px;color:#9aa4b1;font-size:8px}.commercial-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:10px}.section-card{padding:15px}.section-card h2{margin:0 0 12px;color:#283a50;font-size:14px}.commercial-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:9px 0;border-top:1px solid #edf0f3}.commercial-row>span{color:#5c6e82;font-size:9px}.commercial-row>b{color:#304967;font-size:9px}.commercial-row>small{grid-column:1/-1;color:#919daa;font-size:8px;line-height:1.4}.fee-card{background:#fffdfa}.fee-amount{margin:7px 0;color:#936d1e;font-size:18px;font-weight:800}.fee-card>p:not(.eyebrow){color:#788391;font-size:9px;line-height:1.5}.approval-note{display:grid;gap:5px;margin:10px 0;padding:10px;border:1px solid #f1dfbd;border-radius:6px;background:#fff8e9}.approval-note b{color:#805f1b;font-size:9px}.approval-note span,.fee-card>small{color:#8e8060;font-size:8px;line-height:1.5}.calculator{padding:15px;border:1px solid #e4e9ef;border-radius:9px;background:#fff}.calculator-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.calculator-inputs label,.quote-dialog label{display:grid;gap:5px;color:#596c81;font-size:8px;font-weight:700}.calculator-inputs input,.quote-dialog select{height:32px;padding:0 8px;border:1px solid #dfe6ed;border-radius:5px;background:#fff;color:#344b63;font:inherit;font-size:9px}.calculation{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:11px;border-radius:7px;background:#f4f7fb}.calculation>div{display:grid;gap:5px}.calculation span{color:#7e8b9a;font-size:8px}.calculation b{color:#324b6d;font-size:12px}.calculation .total b{color:#2457a7;font-size:15px}.examples{display:grid;gap:7px;margin-top:12px}.examples>b{color:#52667b;font-size:9px}.examples>div{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:5px;background:#f8fafc;color:#6b7b8f;font-size:8px}.examples strong{color:#3a526c;text-align:right}.school-list{padding:15px;border:1px solid #e4e9ef;border-radius:9px;background:#fff}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{height:31px;background:#f7f9fb;color:#8a97a5;text-align:left;font-size:8px;letter-spacing:.06em}td{height:46px;padding:7px 8px;border-top:1px solid #eef1f4;color:#596d80;font-size:9px}th:first-child,td:first-child{padding-left:10px}td b{display:block;color:#334a64;font-size:9px}td small{display:block;margin-top:3px;color:#909ba8;font-size:8px}.status-chip{padding:4px 6px;border-radius:99px;background:#f1f3f5;color:#687788;font-size:8px}.status-chip.active{background:#eaf5ed;color:#3d8051}.empty{text-align:center;color:#98a3ae}.error-banner{display:flex;justify-content:space-between;max-width:1180px;margin:0 auto 12px;padding:9px 11px;border:1px solid #f0cdca;border-radius:6px;background:#fff6f5;color:#9a4a43;font-size:9px}.error-banner button{border:0;background:none;color:inherit}.loading{max-width:1180px;margin:auto;color:#718095;font-size:10px}.backdrop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:#152a4680;backdrop-filter:blur(3px)}.quote-dialog{width:min(100%,430px);padding:18px;border:1px solid #e2e8ef;border-radius:10px;background:#fff;box-shadow:0 24px 80px #12274433}.quote-dialog header{display:flex;justify-content:space-between;gap:12px;margin-bottom:15px}.quote-dialog h2{margin:0;color:#283a50;font-size:17px}.quote-dialog header p:last-child{margin:5px 0 0;color:#8793a1;font-size:9px}.close{width:27px;height:27px;border:1px solid #e0e6ed;border-radius:5px;background:white;color:#6a7785;font-size:16px}.quote-dialog form{display:grid;gap:11px}.quote-amount{display:grid;gap:4px;padding:10px;border-radius:6px;background:#f3f7fb}.quote-amount span,.quote-amount small{color:#77889b;font-size:8px}.quote-amount b{color:#2d4f82;font-size:17px}.quote-dialog footer{display:flex;justify-content:flex-end;gap:7px;margin-top:5px}
-    @media(max-width:850px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.commercial-grid{grid-template-columns:1fr}}
-    @media(max-width:600px){.billing-shell{padding:15px}.page-header{align-items:flex-start}.page-header h1{font-size:23px}.metric-grid{gap:7px}.metric-grid article{padding:10px}.plan-grid{grid-template-columns:1fr}.section-block{padding:12px}.calculator-inputs{grid-template-columns:1fr 1fr}.calculation{grid-template-columns:1fr}.examples>div{align-items:flex-start;flex-direction:column}.examples strong{text-align:left}.section-title{align-items:flex-start;flex-direction:column}}
-
+:host {
+  display: block;
+  font-family: Poppins, system-ui, sans-serif;
+  color: #162d50;
+  font-size: 1rem;
+  line-height: 1.55;
+  --muted: #506681;
+  --border: #dbe5f1;
+  --gap: clamp(1rem, 1.7vw, 1.5rem);
+}
+.billing-shell { max-width: 95rem; margin-inline: auto; padding: clamp(1rem, 2.5vw, 2.6rem); display: grid; gap: var(--gap); }
+.page-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: clamp(1.35rem, 3vw, 2.6rem); border-radius: 1.25rem;
+  background: linear-gradient(110deg, #102b56, #154983 68%, #146a91); color: white;
+}
+.page-header h1 { color: inherit; margin: .45rem 0; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 700; letter-spacing: -.035em; }
+.page-header .intro { margin: 0; color: #dfebfa; max-width: 56ch; }
+.back-link { color: #c4e5ff; font-size: .9375rem; text-decoration: none; }
+.back-link:hover { color: white; text-decoration: underline; }
+.hero-icon { color: #dbeeff; font-size: clamp(2rem, 4vw, 4rem); }
+.metric-grid, .plan-grid, .commercial-grid, .calculator-inputs, .calculation { display: grid; gap: var(--gap); }
+.metric-grid, .calculator-inputs { grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
+.plan-grid, .calculation { grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+.commercial-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr)); }
+.metric-grid article, .section-block, .section-card, .quote-dialog {
+  min-width: 0; border: 1px solid var(--border); border-radius: 1rem; background: white;
+  padding: clamp(1rem,2vw,1.5rem); box-shadow: 0 5px 18px #203b6509;
+}
+.metric-grid article { --accent: #1969bd; display: grid; align-content: start; gap: .45rem; border-top: 3px solid var(--accent); }
+.metric-grid article:nth-child(2) { --accent: #087d6a; }
+.metric-grid article:nth-child(3) { --accent: #7753bb; }
+.metric-grid article:nth-child(4) { --accent: #936415; }
+.metric-grid i { font-size: 1.25rem; color: var(--accent); }
+.metric-grid span { font-size: 1rem; font-weight: 600; }
+.metric-grid b, .fee-amount, .quote-amount b { font-size: clamp(1.45rem,2vw,1.85rem); line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+small, .eyebrow, .plan-code, th, .draft-badge, .student-limit, .status-chip { font-size: .875rem; }
+small, .section-title p, .price-row, .fee-card p, .calculation span { color: var(--muted); }
+h2, h3 { color: #183966; font-weight: 700; line-height: 1.3; }
+h2 { margin: 0 0 .5rem; font-size: clamp(1.2rem,2vw,1.5rem); }
+h3 { margin: 0; font-size: 1.2rem; }
+.eyebrow { color: #456585; margin: 0 0 .35rem; font-weight: 600; letter-spacing: .045em; }
+.section-title, .plan-top, .quote-dialog header, .quote-dialog footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.section-title, .plan-top { margin-bottom: 1rem; }
+.section-title p:not(.eyebrow), .quote-dialog header p:last-child { margin: .35rem 0 0; }
+.notice, .approval-note, .error-banner, .loading { border-radius: .75rem; padding: .85rem 1rem; }
+.notice, .approval-note { background: #fff7e8; color: #694b18; border: 1px solid #ecdbb8; }
+.notice b { margin-right: .5rem; }
+.approval-note, .quote-amount, .calculator-inputs label, .quote-dialog label, .quote-dialog form, .calculation > div { display: grid; gap: .4rem; }
+.approval-note { margin: 1rem 0; }
+.plan-card { border: 1px solid var(--border); border-radius: .85rem; padding: 1.15rem; min-width: 0; }
+.plan-card.featured { border-color: #83addd; background: #f5f9ff; }
+.plan-code { font-weight: 600; color: #526b87; }
+.draft-badge, .student-limit, .status-chip { display: inline-block; padding: .25rem .6rem; border-radius: .6rem; background: #ebf2fb; color: #254e7c; }
+.status-chip.active { background: #e0f4eb; color: #176246; }
+.price-row, .commercial-row { border-top: 1px solid var(--border); padding: .7rem 0; }
+.price-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.price-row b, .commercial-row b { color: #17375b; }
+.price-row.annual b { color: #165da7; }
+.tax-note, td small { display: block; }
+.commercial-row { display: grid; grid-template-columns: 1fr auto; gap: .3rem .8rem; }
+.commercial-row small { grid-column: 1 / -1; }
+.fee-amount { color: #183966; font-weight: 700; margin: .85rem 0; }
+.calculator-inputs label, .quote-dialog label { font-weight: 600; }
+input, select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .55rem .75rem; border: 1px solid #b7c9de; border-radius: .6rem; background: white; color: #183757; font: inherit; }
+.calculation, .quote-amount { border-radius: .75rem; background: #eef5fd; padding: 1rem; margin-top: 1rem; }
+.calculation b { font-size: 1.2rem; }
+.calculation .total b { color: #155caa; }
+.examples { margin-top: 1.1rem; }
+.examples > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; padding-block: .65rem; border-bottom: 1px solid var(--border); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; min-width: 42rem; border-collapse: collapse; }
+th, td { text-align: left; padding: .8rem .65rem; border-bottom: 1px solid var(--border); }
+th { color: #455c79; background: #f4f7fb; font-weight: 600; }
+td { font-size: 1rem; }
+td a, .school-list a { color: #145db6; }
+.empty { text-align: center; padding: 2rem; color: var(--muted); }
+.button, .close { font: inherit; font-weight: 600; border: 1px solid #c5d6e8; border-radius: .6rem; min-height: 2.75rem; padding: .5rem .95rem; color: #204c80; background: #f5f8fd; }
+.button:hover:enabled, .close:hover { background: #e7f0fb; }
+.button.primary { border-color: #195bb2; color: white; background: #195bb2; }
+.button.primary:hover:enabled { background: #124c95; }
+button:disabled { opacity: .55; }
+:where(a, button, input, select):focus-visible { outline: 3px solid #3788db; outline-offset: 2px; }
+.error-banner { display: flex; justify-content: space-between; background: #fff1ef; color: #913e35; }
+.error-banner button { background: transparent; border: 0; color: inherit; }
+.backdrop { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 1rem; background: #10254499; }
+.quote-dialog { width: min(100%, 31rem); max-height: calc(100dvh - 2rem); overflow-y: auto; }
+.quote-dialog header { flex-wrap: nowrap; align-items: flex-start; }
+.close { min-width: 2.75rem; padding: 0; font-size: 1.4rem; }
+.quote-dialog form { margin-top: 1rem; gap: 1rem; }
+.quote-amount { margin: 0; }
+.quote-dialog footer { justify-content: flex-end; }
+@media (max-width: 35rem) {
+  .hero-icon { display: none; }
+  .commercial-row { grid-template-columns: 1fr; }
+  .quote-dialog footer .button { flex: 1; }
 }
