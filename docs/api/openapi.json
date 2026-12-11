@@ -1,0 +1,5509 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Check whether the API process is running",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Check whether the API can reach its platform database",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/auth/platform/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign in a platform Super Admin",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/platform/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rotate a platform refresh token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/platform/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Revoke a platform refresh token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/platform/session": {
+      "post": {
+        "operationId": "AuthController_session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate the current Super Admin access token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/school/login": {
+      "post": {
+        "operationId": "SchoolAuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign in a member of the school resolved from the verified request hostname",
+        "tags": [
+          "School authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/school/refresh": {
+      "post": {
+        "operationId": "SchoolAuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rotate a school session refresh token on its verified school hostname",
+        "tags": [
+          "School authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/school/logout": {
+      "post": {
+        "operationId": "SchoolAuthController_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Revoke a school session refresh token",
+        "tags": [
+          "School authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/school/session": {
+      "post": {
+        "operationId": "SchoolAuthController_session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate the school session against its current membership and permissions",
+        "tags": [
+          "School authentication"
+        ]
+      }
+    },
+    "/api/v1/public/tenant-config": {
+      "get": {
+        "operationId": "PublicController_getTenantConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Resolve public branding using a verified school domain",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/assets/{schoolId}/{fileName}": {
+      "get": {
+        "operationId": "PublicController_getBrandingAsset",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileName",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Serve a public branding asset for its verified school hostname",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/platform/operations/tickets": {
+      "get": {
+        "operationId": "PlatformOperationsController_tickets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PlatformOperations"
+        ]
+      },
+      "post": {
+        "operationId": "PlatformOperationsController_ticket",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PlatformOperations"
+        ]
+      }
+    },
+    "/api/v1/platform/operations/tickets/{id}/close": {
+      "patch": {
+        "operationId": "PlatformOperationsController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PlatformOperations"
+        ]
+      }
+    },
+    "/api/v1/platform/operations/schools/{id}/parent-term": {
+      "post": {
+        "operationId": "PlatformOperationsController_parentTerm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PlatformOperations"
+        ]
+      }
+    },
+    "/api/v1/platform/operations/schools/{id}/buses": {
+      "get": {
+        "operationId": "PlatformOperationsController_buses",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PlatformOperations"
+        ]
+      }
+    },
+    "/api/v1/platform/operations/schools/{id}/buses/{vehicleId}/pair": {
+      "post": {
+        "operationId": "PlatformOperationsController_pair",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vehicleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PlatformOperations"
+        ]
+      }
+    },
+    "/api/v1/transport/device/fix": {
+      "post": {
+        "operationId": "DeviceFixController_fix",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FixDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "DeviceFix"
+        ]
+      }
+    },
+    "/api/v1/platform/insights": {
+      "get": {
+        "operationId": "PlatformInsightsController_insights",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Platform reporting"
+        ]
+      }
+    },
+    "/api/v1/platform/insights/fleet": {
+      "get": {
+        "operationId": "PlatformInsightsController_fleet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Platform reporting"
+        ]
+      }
+    },
+    "/api/v1/platform/insights/search": {
+      "get": {
+        "operationId": "PlatformInsightsController_search",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Platform reporting"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools": {
+      "get": {
+        "operationId": "PlatformConsoleController_directory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools/{id}": {
+      "get": {
+        "operationId": "PlatformConsoleController_school",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools/{id}/access": {
+      "patch": {
+        "operationId": "PlatformConsoleController_access",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchoolAccessDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools/{id}/term": {
+      "post": {
+        "operationId": "PlatformConsoleController_term",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionTermDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools/{id}/merchant": {
+      "patch": {
+        "operationId": "PlatformConsoleController_merchant",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MerchantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools/{id}/domains": {
+      "post": {
+        "operationId": "PlatformConsoleController_domain",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomainDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools/{id}/domains/{domainId}/challenge": {
+      "post": {
+        "operationId": "PlatformConsoleController_challenge",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools/{id}/jobs/{jobId}/retry": {
+      "post": {
+        "operationId": "PlatformConsoleController_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools/{id}/payments": {
+      "get": {
+        "operationId": "PlatformConsoleController_payments",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/users": {
+      "get": {
+        "operationId": "PlatformConsoleController_users",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      },
+      "post": {
+        "operationId": "PlatformConsoleController_addUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOperatorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/users/{id}": {
+      "patch": {
+        "operationId": "PlatformConsoleController_changeUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorAccessDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/audit": {
+      "get": {
+        "operationId": "PlatformConsoleController_audit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/health": {
+      "get": {
+        "operationId": "PlatformConsoleController_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/settings": {
+      "get": {
+        "operationId": "PlatformConsoleController_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/settings/plans/{id}": {
+      "patch": {
+        "operationId": "PlatformConsoleController_defaultTrial",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialDefaultDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/schools/{id}/settlements": {
+      "post": {
+        "operationId": "PlatformConsoleController_statement",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementStatementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/settlements/{id}/transfer": {
+      "patch": {
+        "operationId": "PlatformConsoleController_transfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmTransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/console/finance": {
+      "get": {
+        "operationId": "PlatformConsoleController_finance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Super Admin workspace"
+        ]
+      }
+    },
+    "/api/v1/platform/schools": {
+      "get": {
+        "operationId": "SchoolsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List registered schools for the Super Admin dashboard",
+        "tags": [
+          "Platform schools"
+        ]
+      },
+      "post": {
+        "operationId": "SchoolsController_register",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterSchoolDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register a school and queue its independent database provisioning",
+        "tags": [
+          "Platform schools"
+        ]
+      }
+    },
+    "/api/v1/platform/schools/{schoolId}/domains/{domainId}/verify": {
+      "post": {
+        "operationId": "SchoolsController_verifyDomain",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "domainId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify a school domain using its DNS TXT challenge",
+        "tags": [
+          "Platform schools"
+        ]
+      }
+    },
+    "/api/v1/platform/schools/{schoolId}/domain-challenge": {
+      "post": {
+        "operationId": "SchoolsController_challenge",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Issue or rotate a primary-domain DNS TXT verification challenge",
+        "tags": [
+          "Platform schools"
+        ]
+      }
+    },
+    "/api/v1/platform/schools/{schoolId}/modules/{moduleCode}": {
+      "patch": {
+        "operationId": "SchoolsController_setModuleEnabled",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "moduleCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSchoolModuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enable or disable a school module",
+        "tags": [
+          "Platform schools"
+        ]
+      }
+    },
+    "/api/v1/platform/schools/{schoolId}/branding": {
+      "get": {
+        "operationId": "SchoolsController_getBranding",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get branding configuration for any school as a Super Admin",
+        "tags": [
+          "Platform schools"
+        ]
+      },
+      "patch": {
+        "operationId": "SchoolsController_updateBranding",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBrandingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update branding configuration for any school as a Super Admin",
+        "tags": [
+          "Platform schools"
+        ]
+      }
+    },
+    "/api/v1/platform/schools/{schoolId}/branding/logo": {
+      "post": {
+        "operationId": "SchoolsController_uploadLogo",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload or replace a school logo",
+        "tags": [
+          "Platform schools"
+        ]
+      }
+    },
+    "/api/v1/platform/schools/{schoolId}/branding/favicon": {
+      "post": {
+        "operationId": "SchoolsController_uploadFavicon",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload or replace a school favicon",
+        "tags": [
+          "Platform schools"
+        ]
+      }
+    },
+    "/api/v1/school/dashboard": {
+      "get": {
+        "operationId": "SchoolAdminController_dashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the current school foundation dashboard",
+        "tags": [
+          "School administration"
+        ]
+      }
+    },
+    "/api/v1/school/members": {
+      "get": {
+        "operationId": "SchoolAdminController_members",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List current school members and their assigned roles",
+        "tags": [
+          "School administration"
+        ]
+      },
+      "post": {
+        "operationId": "SchoolAdminController_addMember",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSchoolMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a school account with a restricted school role",
+        "tags": [
+          "School administration"
+        ]
+      }
+    },
+    "/api/v1/school/branding": {
+      "get": {
+        "operationId": "SchoolAdminController_getBranding",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get branding settings for the authenticated school",
+        "tags": [
+          "School administration"
+        ]
+      },
+      "patch": {
+        "operationId": "SchoolAdminController_updateBranding",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBrandingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update branding settings for the authenticated school",
+        "tags": [
+          "School administration"
+        ]
+      }
+    },
+    "/api/v1/school/branding/logo": {
+      "post": {
+        "operationId": "SchoolAdminController_uploadLogo",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload or replace this school's logo",
+        "tags": [
+          "School administration"
+        ]
+      }
+    },
+    "/api/v1/school/branding/favicon": {
+      "post": {
+        "operationId": "SchoolAdminController_uploadFavicon",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload or replace this school's favicon",
+        "tags": [
+          "School administration"
+        ]
+      }
+    },
+    "/api/v1/platform/dashboard": {
+      "get": {
+        "operationId": "PlatformDashboardController_dashboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get platform school and provisioning totals",
+        "tags": [
+          "Platform administration"
+        ]
+      }
+    },
+    "/api/v1/school/academic-years": {
+      "get": {
+        "operationId": "StudentsController_listAcademicYears",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List academic years for this school",
+        "tags": [
+          "Student management"
+        ]
+      },
+      "post": {
+        "operationId": "StudentsController_createAcademicYear",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAcademicYearDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an academic year",
+        "tags": [
+          "Student management"
+        ]
+      }
+    },
+    "/api/v1/school/classes": {
+      "get": {
+        "operationId": "StudentsController_listClasses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List classes and sections for this school",
+        "tags": [
+          "Student management"
+        ]
+      },
+      "post": {
+        "operationId": "StudentsController_createClass",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClassDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a class",
+        "tags": [
+          "Student management"
+        ]
+      }
+    },
+    "/api/v1/school/classes/{classId}/sections": {
+      "post": {
+        "operationId": "StudentsController_createSection",
+        "parameters": [
+          {
+            "name": "classId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSectionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a section in a class",
+        "tags": [
+          "Student management"
+        ]
+      }
+    },
+    "/api/v1/school/students/summary": {
+      "get": {
+        "operationId": "StudentsController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get student management summary counts",
+        "tags": [
+          "Student management"
+        ]
+      }
+    },
+    "/api/v1/school/students": {
+      "get": {
+        "operationId": "StudentsController_listStudents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search and page through this school’s students",
+        "tags": [
+          "Student management"
+        ]
+      },
+      "post": {
+        "operationId": "StudentsController_createStudent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register a student and create the first enrollment",
+        "tags": [
+          "Student management"
+        ]
+      }
+    },
+    "/api/v1/school/students/{studentId}": {
+      "get": {
+        "operationId": "StudentsController_getStudent",
+        "parameters": [
+          {
+            "name": "studentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get student, guardian, and enrollment details",
+        "tags": [
+          "Student management"
+        ]
+      }
+    },
+    "/api/v1/school/staff/summary": {
+      "get": {
+        "operationId": "StaffController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get teacher, staff, subject, and assignment counts",
+        "tags": [
+          "Teacher and staff management"
+        ]
+      }
+    },
+    "/api/v1/school/subjects": {
+      "get": {
+        "operationId": "StaffController_listSubjects",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the school subject catalog",
+        "tags": [
+          "Teacher and staff management"
+        ]
+      },
+      "post": {
+        "operationId": "StaffController_createSubject",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a subject to the school catalog",
+        "tags": [
+          "Teacher and staff management"
+        ]
+      }
+    },
+    "/api/v1/school/staff": {
+      "get": {
+        "operationId": "StaffController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search and page through teacher and staff records",
+        "tags": [
+          "Teacher and staff management"
+        ]
+      },
+      "post": {
+        "operationId": "StaffController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffMemberDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a teaching or non-teaching staff profile",
+        "tags": [
+          "Teacher and staff management"
+        ]
+      }
+    },
+    "/api/v1/school/staff/{staffId}": {
+      "get": {
+        "operationId": "StaffController_get",
+        "parameters": [
+          {
+            "name": "staffId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get staff profile and subject assignments",
+        "tags": [
+          "Teacher and staff management"
+        ]
+      }
+    },
+    "/api/v1/school/staff/{staffId}/subjects": {
+      "post": {
+        "operationId": "StaffController_assignSubject",
+        "parameters": [
+          {
+            "name": "staffId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignSubjectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Assign a subject to a teacher for a section and year",
+        "tags": [
+          "Teacher and staff management"
+        ]
+      }
+    },
+    "/api/v1/school/attendance/students/roster": {
+      "get": {
+        "operationId": "AttendanceController_studentRoster",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a section roster with attendance for the selected date",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/school/attendance/students/mark": {
+      "post": {
+        "operationId": "AttendanceController_markStudents",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkStudentAttendanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record or update attendance for a section roster",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/school/attendance/staff/roster": {
+      "get": {
+        "operationId": "AttendanceController_staffRoster",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the active staff roster with attendance for the selected date",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/school/attendance/staff/mark": {
+      "post": {
+        "operationId": "AttendanceController_markStaff",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkStaffAttendanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record or update attendance for active staff",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/school/attendance/reports": {
+      "get": {
+        "operationId": "AttendanceController_report",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get daily attendance counts for a date range",
+        "tags": [
+          "Attendance"
+        ]
+      }
+    },
+    "/api/v1/platform/billing": {
+      "get": {
+        "operationId": "PlatformBillingController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get proposed plan catalog, school quotes, and illustrative revenue scenarios",
+        "tags": [
+          "Platform billing"
+        ]
+      }
+    },
+    "/api/v1/platform/billing/schools/{schoolId}/quote": {
+      "post": {
+        "operationId": "PlatformBillingController_createQuote",
+        "parameters": [
+          {
+            "name": "schoolId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSubscriptionQuoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a non-binding school subscription quote without collecting payment",
+        "tags": [
+          "Platform billing"
+        ]
+      }
+    },
+    "/api/v1/school/billing": {
+      "get": {
+        "operationId": "SchoolBillingController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "View this school subscription terms and payment availability",
+        "tags": [
+          "School billing"
+        ]
+      }
+    },
+    "/api/v1/school/fees": {
+      "get": {
+        "operationId": "FeesController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get fee setup, academic years, structures, and collection summary",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/categories": {
+      "post": {
+        "operationId": "FeesController_createCategory",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeeCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a fee category",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/structures": {
+      "post": {
+        "operationId": "FeesController_createStructure",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeeStructureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an academic-year fee structure and its installments",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/structures/{structureId}/deactivate": {
+      "post": {
+        "operationId": "FeesController_deactivateStructure",
+        "parameters": [
+          {
+            "name": "structureId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deactivate a fee schedule so it is excluded from future invoices",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/invoices/generate": {
+      "post": {
+        "operationId": "FeesController_generateInvoices",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateFeeInvoicesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate an installment invoice for active students in one section",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/invoices/{invoiceId}/adjustments": {
+      "post": {
+        "operationId": "FeesController_adjustInvoice",
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeeAdjustmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an audited charge or credit to an issued invoice",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/invoices": {
+      "get": {
+        "operationId": "FeesController_listInvoices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search and page through school fee invoices",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/reports/pending": {
+      "get": {
+        "operationId": "FeesController_pendingReport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get pending fee balances by student and invoice",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/invoices/{invoiceId}": {
+      "get": {
+        "operationId": "FeesController_invoiceDetail",
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get an invoice with its payment and refund ledger",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/invoices/{invoiceId}/payments": {
+      "post": {
+        "operationId": "FeesController_recordPayment",
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordFeePaymentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a payment already received by the school; this does not create an online payment",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/payments/{paymentId}/refund-requests": {
+      "post": {
+        "operationId": "FeesController_requestRefund",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordFeeRefundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request ledger recording for a refund already issued by the school",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/refund-requests": {
+      "get": {
+        "operationId": "FeesController_listRefundRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List pending fee refund requests for independent review",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/refund-requests/{requestId}/approve": {
+      "post": {
+        "operationId": "FeesController_approveRefundRequest",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewFeeRefundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve another member's refund request and update the school fee ledger",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/refund-requests/{requestId}/reject": {
+      "post": {
+        "operationId": "FeesController_rejectRefundRequest",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewFeeRefundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject another member's refund request",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/fees/payments/{paymentId}/receipt": {
+      "get": {
+        "operationId": "FeesController_receipt",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get receipt details for a recorded school payment",
+        "tags": [
+          "School fee management"
+        ]
+      }
+    },
+    "/api/v1/school/examinations": {
+      "get": {
+        "operationId": "ExaminationsController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get exam workspace setup and examinations",
+        "tags": [
+          "Examinations"
+        ]
+      },
+      "post": {
+        "operationId": "ExaminationsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExaminationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an examination and its default grading bands",
+        "tags": [
+          "Examinations"
+        ]
+      }
+    },
+    "/api/v1/school/examinations/{examinationId}/schedules": {
+      "get": {
+        "operationId": "ExaminationsController_schedules",
+        "parameters": [
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List examination schedules",
+        "tags": [
+          "Examinations"
+        ]
+      },
+      "post": {
+        "operationId": "ExaminationsController_createSchedule",
+        "parameters": [
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExamScheduleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Schedule a subject examination for a section",
+        "tags": [
+          "Examinations"
+        ]
+      }
+    },
+    "/api/v1/school/examinations/schedules/{scheduleId}/marks": {
+      "get": {
+        "operationId": "ExaminationsController_marksRoster",
+        "parameters": [
+          {
+            "name": "scheduleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a scheduled subject and its active student roster",
+        "tags": [
+          "Examinations"
+        ]
+      },
+      "post": {
+        "operationId": "ExaminationsController_recordMarks",
+        "parameters": [
+          {
+            "name": "scheduleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordExamMarksDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record or update student marks for a scheduled subject",
+        "tags": [
+          "Examinations"
+        ]
+      }
+    },
+    "/api/v1/school/examinations/{examinationId}/grade-bands": {
+      "put": {
+        "operationId": "ExaminationsController_gradeBands",
+        "parameters": [
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExaminationGradeBandsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Configure percentage thresholds for examination grades",
+        "tags": [
+          "Examinations"
+        ]
+      }
+    },
+    "/api/v1/school/examinations/{examinationId}/complete": {
+      "post": {
+        "operationId": "ExaminationsController_complete",
+        "parameters": [
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Finalize an examination after every active roster is marked",
+        "tags": [
+          "Examinations"
+        ]
+      }
+    },
+    "/api/v1/school/examinations/{examinationId}/report-cards": {
+      "get": {
+        "operationId": "ExaminationsController_reportCards",
+        "parameters": [
+          {
+            "name": "examinationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get section report cards and performance summary",
+        "tags": [
+          "Examinations"
+        ]
+      }
+    },
+    "/api/v1/school/learning": {
+      "get": {
+        "operationId": "LearningController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get assignments, learning materials and school academic setup",
+        "tags": [
+          "Homework and learning"
+        ]
+      }
+    },
+    "/api/v1/school/learning/tasks": {
+      "post": {
+        "operationId": "LearningController_createTask",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLearningTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a homework task or assignment draft",
+        "tags": [
+          "Homework and learning"
+        ]
+      }
+    },
+    "/api/v1/school/learning/tasks/{taskId}/publish": {
+      "post": {
+        "operationId": "LearningController_publishTask",
+        "parameters": [
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish a learning task to its section roster",
+        "tags": [
+          "Homework and learning"
+        ]
+      }
+    },
+    "/api/v1/school/learning/tasks/{taskId}/close": {
+      "post": {
+        "operationId": "LearningController_closeTask",
+        "parameters": [
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Close a published learning task",
+        "tags": [
+          "Homework and learning"
+        ]
+      }
+    },
+    "/api/v1/school/learning/tasks/{taskId}/submissions": {
+      "get": {
+        "operationId": "LearningController_submissions",
+        "parameters": [
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get active students and their task submission status",
+        "tags": [
+          "Homework and learning"
+        ]
+      },
+      "put": {
+        "operationId": "LearningController_recordSubmissions",
+        "parameters": [
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordLearningSubmissionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Track submissions and save teacher scores or feedback",
+        "tags": [
+          "Homework and learning"
+        ]
+      }
+    },
+    "/api/v1/school/learning/materials": {
+      "post": {
+        "operationId": "LearningController_createMaterial",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLearningMaterialDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an HTTPS learning resource for a class section",
+        "tags": [
+          "Homework and learning"
+        ]
+      }
+    },
+    "/api/v1/school/learning/materials/{materialId}/archive": {
+      "post": {
+        "operationId": "LearningController_archiveMaterial",
+        "parameters": [
+          {
+            "name": "materialId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Archive a learning resource",
+        "tags": [
+          "Homework and learning"
+        ]
+      }
+    },
+    "/api/v1/school/portal/family": {
+      "get": {
+        "operationId": "ParentPortalController_family",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get portal records for guardians linked to this school account",
+        "tags": [
+          "Parent and student portal"
+        ]
+      }
+    },
+    "/api/v1/school/portal/family/leave-requests": {
+      "post": {
+        "operationId": "ParentPortalController_createLeaveRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeaveRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request leave for a linked child",
+        "tags": [
+          "Parent and student portal"
+        ]
+      }
+    },
+    "/api/v1/school/portal/admin/guardians": {
+      "get": {
+        "operationId": "ParentPortalController_guardians",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List guardian contacts and linked parent accounts for portal setup",
+        "tags": [
+          "Parent and student portal"
+        ]
+      }
+    },
+    "/api/v1/school/portal/admin/guardian-links": {
+      "post": {
+        "operationId": "ParentPortalController_linkGuardian",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGuardianLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link a parent account to a guardian with a matching email address",
+        "tags": [
+          "Parent and student portal"
+        ]
+      }
+    },
+    "/api/v1/school/portal/admin/guardian-links/{linkId}": {
+      "delete": {
+        "operationId": "ParentPortalController_unlinkGuardian",
+        "parameters": [
+          {
+            "name": "linkId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a parent account link",
+        "tags": [
+          "Parent and student portal"
+        ]
+      }
+    },
+    "/api/v1/school/portal/admin/leave-requests": {
+      "get": {
+        "operationId": "ParentPortalController_leaveRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List student leave requests for school review",
+        "tags": [
+          "Parent and student portal"
+        ]
+      }
+    },
+    "/api/v1/school/portal/admin/leave-requests/{requestId}/review": {
+      "post": {
+        "operationId": "ParentPortalController_reviewLeaveRequest",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewLeaveRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve or reject a parent leave request",
+        "tags": [
+          "Parent and student portal"
+        ]
+      }
+    },
+    "/api/v1/school/communications/portal": {
+      "get": {
+        "operationId": "CommunicationsController_parentPortal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get parent announcements, events, messages and notifications",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/portal/threads": {
+      "post": {
+        "operationId": "CommunicationsController_createParentThread",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMessageThreadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a message thread with the school",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/portal/threads/{threadId}/messages": {
+      "get": {
+        "operationId": "CommunicationsController_parentThreadMessages",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read messages in a linked family thread",
+        "tags": [
+          "School communications"
+        ]
+      },
+      "post": {
+        "operationId": "CommunicationsController_parentReply",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateThreadMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reply to a school message thread",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/notifications": {
+      "get": {
+        "operationId": "CommunicationsController_notifications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List notifications for the authenticated school account",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/notifications/read-all": {
+      "patch": {
+        "operationId": "CommunicationsController_markAllRead",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark current user notifications as read",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/notifications/{notificationId}/read": {
+      "patch": {
+        "operationId": "CommunicationsController_markNotificationRead",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark one notification as read",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/admin": {
+      "get": {
+        "operationId": "CommunicationsController_adminOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get school announcements, calendar and parent message inbox",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/admin/announcements": {
+      "post": {
+        "operationId": "CommunicationsController_createAnnouncement",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAnnouncementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a school or section announcement draft",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/admin/announcements/{announcementId}/publish": {
+      "post": {
+        "operationId": "CommunicationsController_publishAnnouncement",
+        "parameters": [
+          {
+            "name": "announcementId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish an announcement to eligible parent accounts",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/admin/announcements/{announcementId}/archive": {
+      "post": {
+        "operationId": "CommunicationsController_archiveAnnouncement",
+        "parameters": [
+          {
+            "name": "announcementId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Archive a school announcement",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/admin/calendar": {
+      "post": {
+        "operationId": "CommunicationsController_createCalendarEvent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCalendarEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a school or section calendar event",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/admin/calendar/{eventId}/cancel": {
+      "post": {
+        "operationId": "CommunicationsController_cancelCalendarEvent",
+        "parameters": [
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel a school calendar event",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/admin/threads": {
+      "get": {
+        "operationId": "CommunicationsController_adminThreads",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List parent-school message threads",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/admin/threads/{threadId}/messages": {
+      "get": {
+        "operationId": "CommunicationsController_adminThreadMessages",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read messages in a parent-school thread",
+        "tags": [
+          "School communications"
+        ]
+      },
+      "post": {
+        "operationId": "CommunicationsController_adminReply",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateThreadMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reply to a parent-school message thread",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/communications/admin/threads/{threadId}/status": {
+      "patch": {
+        "operationId": "CommunicationsController_setThreadStatus",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateThreadStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open or close a parent-school message thread",
+        "tags": [
+          "School communications"
+        ]
+      }
+    },
+    "/api/v1/school/transport/portal": {
+      "get": {
+        "operationId": "TransportController_parentPortal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List current transport arrangements for linked children",
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/transport/admin": {
+      "get": {
+        "operationId": "TransportController_adminOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get transport resources, routes, students, and allocations",
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/transport/admin/vehicles": {
+      "post": {
+        "operationId": "TransportController_createVehicle",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransportVehicleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/transport/admin/vehicles/{vehicleId}/status": {
+      "patch": {
+        "operationId": "TransportController_setVehicleStatus",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTransportVehicleStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/transport/admin/drivers": {
+      "post": {
+        "operationId": "TransportController_createDriver",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransportDriverDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/transport/admin/drivers/{driverId}/status": {
+      "patch": {
+        "operationId": "TransportController_setDriverStatus",
+        "parameters": [
+          {
+            "name": "driverId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTransportDriverStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/transport/admin/routes": {
+      "post": {
+        "operationId": "TransportController_createRoute",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransportRouteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/transport/admin/routes/{routeId}/status": {
+      "patch": {
+        "operationId": "TransportController_setRouteStatus",
+        "parameters": [
+          {
+            "name": "routeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTransportRouteStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/transport/admin/allocations": {
+      "post": {
+        "operationId": "TransportController_allocateStudent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransportAllocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/transport/admin/allocations/{allocationId}/end": {
+      "post": {
+        "operationId": "TransportController_endAllocation",
+        "parameters": [
+          {
+            "name": "allocationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School transport"
+        ]
+      }
+    },
+    "/api/v1/school/library/portal": {
+      "get": {
+        "operationId": "LibraryController_parentPortal",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active library loans for linked children",
+        "tags": [
+          "School library"
+        ]
+      }
+    },
+    "/api/v1/school/library/admin": {
+      "get": {
+        "operationId": "LibraryController_adminOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the library catalog, students, and active loans",
+        "tags": [
+          "School library"
+        ]
+      }
+    },
+    "/api/v1/school/library/admin/books": {
+      "post": {
+        "operationId": "LibraryController_createBook",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLibraryBookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School library"
+        ]
+      }
+    },
+    "/api/v1/school/library/admin/copies": {
+      "post": {
+        "operationId": "LibraryController_createCopy",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLibraryCopyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School library"
+        ]
+      }
+    },
+    "/api/v1/school/library/admin/copies/{copyId}/status": {
+      "patch": {
+        "operationId": "LibraryController_setCopyStatus",
+        "parameters": [
+          {
+            "name": "copyId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLibraryCopyStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School library"
+        ]
+      }
+    },
+    "/api/v1/school/library/admin/loans": {
+      "post": {
+        "operationId": "LibraryController_checkout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLibraryLoanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School library"
+        ]
+      }
+    },
+    "/api/v1/school/library/admin/loans/{loanId}/return": {
+      "post": {
+        "operationId": "LibraryController_returnCopy",
+        "parameters": [
+          {
+            "name": "loanId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School library"
+        ]
+      }
+    },
+    "/api/v1/school/inventory/admin": {
+      "get": {
+        "operationId": "InventoryController_adminOverview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get active inventory items, locations, stock levels, and movements",
+        "tags": [
+          "School inventory"
+        ]
+      }
+    },
+    "/api/v1/school/inventory/admin/items": {
+      "post": {
+        "operationId": "InventoryController_createItem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInventoryItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School inventory"
+        ]
+      }
+    },
+    "/api/v1/school/inventory/admin/locations": {
+      "post": {
+        "operationId": "InventoryController_createLocation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInventoryLocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School inventory"
+        ]
+      }
+    },
+    "/api/v1/school/inventory/admin/movements": {
+      "post": {
+        "operationId": "InventoryController_createMovement",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInventoryMovementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School inventory"
+        ]
+      }
+    },
+    "/api/v1/school/inventory/admin/suppliers": {
+      "post": {
+        "operationId": "InventoryController_createSupplier",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInventorySupplierDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School inventory"
+        ]
+      }
+    },
+    "/api/v1/school/inventory/admin/purchase-orders": {
+      "post": {
+        "operationId": "InventoryController_createPurchaseOrder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInventoryPurchaseOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School inventory"
+        ]
+      }
+    },
+    "/api/v1/school/inventory/admin/purchase-orders/{id}/receipts": {
+      "post": {
+        "operationId": "InventoryController_receivePurchaseOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveInventoryPurchaseOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School inventory"
+        ]
+      }
+    },
+    "/api/v1/school/inventory/admin/purchase-orders/{id}/cancel": {
+      "post": {
+        "operationId": "InventoryController_cancelPurchaseOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School inventory"
+        ]
+      }
+    },
+    "/api/v1/school/inventory/admin/transfers": {
+      "post": {
+        "operationId": "InventoryController_createTransfer",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInventoryTransferDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "School inventory"
+        ]
+      }
+    },
+    "/api/v1/school/analytics": {
+      "get": {
+        "operationId": "SchoolAnalyticsController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get tenant-scoped school analytics for a date range",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v1/school/analytics/insights/status": {
+      "get": {
+        "operationId": "SchoolAnalyticsController_insightStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check whether AI analytics insights are enabled",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v1/school/analytics/insights": {
+      "get": {
+        "operationId": "SchoolAnalyticsController_generateInsights",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate evidence-linked insights from aggregate school metrics",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v1/school/analytics/schedules": {
+      "get": {
+        "operationId": "SchoolAnalyticsController_schedules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List scheduled analytics reports and recent runs",
+        "tags": [
+          "Analytics"
+        ]
+      },
+      "post": {
+        "operationId": "SchoolAnalyticsController_createSchedule",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateScheduledReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a weekly or monthly analytics report schedule",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v1/school/analytics/schedules/email-capabilities": {
+      "get": {
+        "operationId": "SchoolAnalyticsController_scheduleEmailCapabilities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check whether report-ready emails can be delivered",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v1/school/analytics/schedules/{reportId}": {
+      "patch": {
+        "operationId": "SchoolAnalyticsController_setScheduleActive",
+        "parameters": [
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScheduledReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pause or resume an analytics report schedule",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v1/school/analytics/schedules/{reportId}/email-delivery": {
+      "patch": {
+        "operationId": "SchoolAnalyticsController_setScheduleEmailDelivery",
+        "parameters": [
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScheduledReportEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enable or disable report-ready email notifications",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v1/school/analytics/schedules/{reportId}/run": {
+      "post": {
+        "operationId": "SchoolAnalyticsController_runNow",
+        "parameters": [
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Queue an immediate scheduled analytics report run",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v1/school/analytics/schedules/{reportId}/runs/{runId}/download": {
+      "get": {
+        "operationId": "SchoolAnalyticsController_downloadRun",
+        "parameters": [
+          {
+            "name": "reportId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "runId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download a completed analytics report as CSV",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v1/school/teacher/overview": {
+      "get": {
+        "operationId": "TeacherPortalController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a teacher profile and assigned class subjects",
+        "tags": [
+          "Teacher portal"
+        ]
+      }
+    },
+    "/api/v1/school/teacher/attendance/roster": {
+      "get": {
+        "operationId": "TeacherPortalController_attendanceRoster",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get attendance for an assigned class section",
+        "tags": [
+          "Teacher portal"
+        ]
+      }
+    },
+    "/api/v1/school/teacher/attendance": {
+      "post": {
+        "operationId": "TeacherPortalController_markAttendance",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkStudentAttendanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record attendance for an assigned class section",
+        "tags": [
+          "Teacher portal"
+        ]
+      }
+    },
+    "/api/v1/school/teacher/homework": {
+      "get": {
+        "operationId": "TeacherPortalController_homework",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List homework tasks for assigned subjects and sections",
+        "tags": [
+          "Teacher portal"
+        ]
+      },
+      "post": {
+        "operationId": "TeacherPortalController_createHomework",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLearningTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create homework for an assigned subject and section",
+        "tags": [
+          "Teacher portal"
+        ]
+      }
+    },
+    "/api/v1/school/teacher/homework/{taskId}/publish": {
+      "post": {
+        "operationId": "TeacherPortalController_publishHomework",
+        "parameters": [
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish homework to its active class roster",
+        "tags": [
+          "Teacher portal"
+        ]
+      }
+    },
+    "/api/v1/school/teacher/homework/{taskId}/submissions": {
+      "get": {
+        "operationId": "TeacherPortalController_homeworkSubmissions",
+        "parameters": [
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "View homework submission status for an assigned class",
+        "tags": [
+          "Teacher portal"
+        ]
+      },
+      "put": {
+        "operationId": "TeacherPortalController_recordHomeworkSubmissions",
+        "parameters": [
+          {
+            "name": "taskId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordLearningSubmissionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record submission statuses, scores, and feedback for an assigned class",
+        "tags": [
+          "Teacher portal"
+        ]
+      }
+    },
+    "/api/v1/school/teacher/exams": {
+      "get": {
+        "operationId": "TeacherPortalController_examSchedules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List unfinished exam schedules for assigned subjects and sections",
+        "tags": [
+          "Teacher portal"
+        ]
+      }
+    },
+    "/api/v1/school/teacher/exams/{scheduleId}/marks": {
+      "get": {
+        "operationId": "TeacherPortalController_examMarksRoster",
+        "parameters": [
+          {
+            "name": "scheduleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the student marks roster for an assigned exam schedule",
+        "tags": [
+          "Teacher portal"
+        ]
+      },
+      "post": {
+        "operationId": "TeacherPortalController_recordExamMarks",
+        "parameters": [
+          {
+            "name": "scheduleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordExamMarksDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record marks for an assigned exam schedule",
+        "tags": [
+          "Teacher portal"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Smart School API",
+    "description": "Platform and tenant APIs for the Smart School SaaS foundation",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RefreshDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TicketDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TermDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "FixDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SchoolAccessDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SubscriptionTermDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MerchantDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "DomainDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateOperatorDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "OperatorAccessDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TrialDefaultDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SettlementStatementDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ConfirmTransferDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RegisterSchoolDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateSchoolModuleDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateBrandingDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateSchoolMemberDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateAcademicYearDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateClassDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateSectionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateStudentDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateSubjectDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateStaffMemberDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AssignSubjectDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MarkStudentAttendanceDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MarkStaffAttendanceDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateSubscriptionQuoteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateFeeCategoryDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateFeeStructureDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "GenerateFeeInvoicesDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateFeeAdjustmentDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RecordFeePaymentDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RecordFeeRefundDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReviewFeeRefundDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateExaminationDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateExamScheduleDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RecordExamMarksDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ExaminationGradeBandsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLearningTaskDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RecordLearningSubmissionsDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLearningMaterialDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLeaveRequestDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateGuardianLinkDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReviewLeaveRequestDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateMessageThreadDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateThreadMessageDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateAnnouncementDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateCalendarEventDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateThreadStatusDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateTransportVehicleDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateTransportVehicleStatusDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateTransportDriverDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateTransportDriverStatusDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateTransportRouteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateTransportRouteStatusDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateTransportAllocationDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLibraryBookDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLibraryCopyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateLibraryCopyStatusDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLibraryLoanDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateInventoryItemDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateInventoryLocationDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateInventoryMovementDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateInventorySupplierDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateInventoryPurchaseOrderDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReceiveInventoryPurchaseOrderDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateInventoryTransferDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateScheduledReportDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateScheduledReportDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateScheduledReportEmailDto": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  }
+}
