@@ -127,6 +127,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/platform/console/console-index').then(m => m.ConsoleIndex),
       },
       {
+        path: 'finance/ledger',
+        canActivate: [sessionGuard],
+        data: { sessionKind: 'platform' },
+        loadComponent: () => import('./pages/platform/console/ledger-report').then(m => m.LedgerReport),
+      },
+      {
         path: 'finance',
         canActivate: [sessionGuard],
         data: { sessionKind: 'platform', area: 'finance' },

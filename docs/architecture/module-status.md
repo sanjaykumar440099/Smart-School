@@ -6,6 +6,12 @@
 
 The latest Phase 13 mobile app update is included as `module-status.docx` alongside this Markdown source. Earlier phase snapshots are retained for reference.
 
+## Super Admin collections and refunds, 11 December 2026
+
+Open **Payments ? Collections & refunds ? Open report**. The report reads the fee ledgers of active schools for an inclusive UTC date range of up to 366 days. It starts with the last 30 days and supports searching by receipt or refund number. The status filter uses the collection's current refund status. A refund row represents a recorded refund. Totals use the same filters as the rows and cover every matching page. Net collections equal collected fees less recorded refunds. These school funds are separate from platform subscription receipts and settled platform fees.
+
+Schools whose database cannot be read are named in a partial-results warning. Suspended, archived and provisioning schools are outside the report's coverage. Provider reconciliation and gateway refund execution remain pending.
+
 ## Super Admin web update, 10 December 2026
 
 Sign in through the Angular web app at `/platform/login`. **Schools** opens the searchable directory. Open a school to manage its access, branding, domain ownership, enabled modules, subscription term and merchant onboarding. **System health** shows provisioning attempts. **Platform users** manages administrator access. **Audit history** shows the actor and school for administrative changes.

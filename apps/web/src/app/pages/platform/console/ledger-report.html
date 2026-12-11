@@ -1,0 +1,129 @@
+<main class="desk" data-area="finance">
+  <header class="mast">
+    <div>
+      <a class="crumb" routerLink="/platform/finance">Payments</a>
+      <h1>Collections &amp; refunds</h1>
+      <p>Search recorded school fee transactions across active schools.</p>
+    </div>
+    <i class="bi bi-journal-text hero-icon"></i>
+  </header>
+  <form class="panel" #filterForm="ngForm" (ngSubmit)="apply()">
+    <div class="fields">
+      <label
+        >From (UTC)<input type="date" required name="from" [max]="form.to" [(ngModel)]="form.from"
+      /></label>
+      <label
+        >Through (UTC)<input type="date" required name="to" [min]="form.from" [(ngModel)]="form.to"
+      /></label>
+      <label
+        >School<select name="school" [(ngModel)]="form.schoolId">
+          <option value="">All active schools</option>
+          @for (s of schools(); track s.id) {
+            <option [value]="s.id">{{ s.name }}</option>
+          }
+        </select></label
+      >
+      <label
+        >Transaction<select name="kind" [(ngModel)]="form.kind">
+          <option value="">All transactions</option>
+          <option>Collection</option>
+          <option>Refund</option>
+        </select></label
+      >
+      <label
+        >Status<select name="status" [(ngModel)]="form.status">
+          <option value="">All statuses</option>
+          <option value="RECORDED">Recorded</option>
+          <option value="PARTIALLY_REFUNDED">Partially refunded</option>
+          <option value="REFUNDED">Refunded</option>
+        </select></label
+      >
+      <label
+        >Receipt or refund number<input name="search" type="search" maxlength="120" [(ngModel)]="form.search"
+      /></label>
+    </div>
+    <button class="primary" [disabled]="busy() || filterForm.invalid">Apply filters</button>
+  </form>
+  @if (busy()) {
+    <p role="status">Loading school ledgers…</p>
+  }
+  @if (error()) {
+    <p class="alert alert-danger" role="alert">
+      {{ error() }} <button class="soft" (click)="load()">Retry</button>
+    </p>
+  }
+  @if (report(); as data) {
+    @if (data.unavailable.length) {
+      <div class="alert alert-warning" role="alert">
+        <strong>Partial report.</strong> Totals and rows exclude
+        @for (s of data.unavailable; track s.id; let last = $last) {
+          {{ s.name }}{{ last ? '.' : ',' }}
+        }
+        <button class="soft" (click)="apply()">Retry from first page</button>
+      </div>
+    }
+    <section class="metrics" aria-label="Filtered totals">
+      <article>
+        <small>Collections</small
+        ><strong>{{ (data.collections | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN') ?? '—' }}</strong>
+      </article>
+      <article>
+        <small>Refunds</small
+        ><strong>{{ (data.refunds | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN') ?? '—' }}</strong>
+      </article>
+      <article>
+        <small>Net collections</small
+        ><strong>{{ (data.net | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN') ?? '—' }}</strong>
+      </article>
+    </section>
+    <section class="panel">
+      <header class="row-head">
+        <h2>Transactions</h2>
+        <span>{{ data.count }} matching records</span>
+      </header>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date (UTC)</th>
+              <th>School</th>
+              <th>Reference</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of data.entries; track row.key) {
+              <tr>
+                <td>{{ row.at | date: 'dd MMM yyyy, HH:mm' : 'UTC' }}</td>
+                <td>
+                  <a [routerLink]="['/platform/schools', row.school.id]">{{ row.school.name }}</a>
+                </td>
+                <td>{{ row.reference }}</td>
+                <td>{{ row.kind }}</td>
+                <td>{{ row.status.split('_').join(' ').toLowerCase() }}</td>
+                <td>{{ row.amount | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">
+                  {{
+                    data.unavailable.length
+                      ? 'No matching transactions from the available schools.'
+                      : 'No transactions match these filters.'
+                  }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="row-head">
+        <button class="soft" [disabled]="page === 1" (click)="move(false)">Previous</button
+        ><span>Page {{ page }}</span
+        ><button class="soft" [disabled]="!data.next" (click)="move(true)">Next</button>
+      </footer>
+    </section>
+  }
+</main>
