@@ -127,6 +127,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/platform/console/console-index').then(m => m.ConsoleIndex),
       },
       {
+        path: 'finance/subscription-invoices',
+        canActivate: [sessionGuard], data: { sessionKind: 'platform' },
+        loadComponent: () => import('./pages/platform/console/subscription-invoices').then(m => m.SubscriptionInvoices),
+      },
+      {
         path: 'finance/ledger',
         canActivate: [sessionGuard],
         data: { sessionKind: 'platform' },

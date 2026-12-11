@@ -218,15 +218,16 @@ export class PlatformConsoleService {
   }
 
   async revenue(q: DirectoryQuery) {
-    const [paid, byStatus, items, total, settled, pending] = await this.db.$transaction([
-      this.db.subscriptionInvoice.aggregate({ where: { status: 'PAID', paidAt: { not: null }, currency: 'INR' }, _sum: { amount: true }, _count: true }),
+    const [paid, byStatus, items, total, settled, pending, paidInvoices] = await this.db.$transaction([
+      this.db.subscriptionReceipt.aggregate({ _sum: { amount: true }, _count: true }),
       this.db.schoolSubscription.groupBy({ by: ['status'], _count: true }),
       this.db.providerSettlement.findMany({ ...windowFor(q), orderBy: [{ statementDate: 'desc' }, { id: 'asc' }], include: { school: { select: { name: true } } } }),
       this.db.providerSettlement.count(),
       this.db.providerSettlement.aggregate({ where: { settledAt: { not: null } }, _sum: { platformFee: true } }),
       this.db.providerSettlement.aggregate({ where: { settledAt: null }, _sum: { schoolAmount: true }, _count: true }),
+      this.db.subscriptionInvoice.count({where:{status:'PAID',currency:'INR'}}),
     ]);
-    return { subscriptionReceipts: Number(paid._sum.amount ?? 0), paidInvoices: paid._count, byStatus: byStatus.map(({ status, _count }) => ({ status, _count })), items, total, pageSize: PAGE,
+    return { subscriptionReceipts: Number(paid._sum.amount ?? 0), receiptCount: paid._count, paidInvoices, byStatus: byStatus.map(({ status, _count }) => ({ status, _count })), items, total, pageSize: PAGE,
       currency: 'INR', gatewayConnected: false, platformFees: Number(settled._sum.platformFee ?? 0), pendingSettlements: Number(pending._sum.schoolAmount ?? 0), pendingCount: pending._count };
   }
 

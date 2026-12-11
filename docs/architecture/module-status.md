@@ -6,6 +6,12 @@
 
 The latest Phase 13 mobile app update is included as `module-status.docx` alongside this Markdown source. Earlier phase snapshots are retained for reference.
 
+## Super Admin subscription invoices and incoming receipts, 11 December 2026
+
+In **Payments → Invoices & receipts**, issue an INR invoice against an existing subscription for an active school. Enter the invoice number, amount and due date. After verifying an incoming bank transfer, select **Record receipt** and enter its bank reference, received amount and date. Partial receipts reduce the balance. The final receipt closes the invoice. The reference is unique across the register, including case variations. Receipt history and audit entries identify each posting.
+
+Dashboard revenue recognizes each incoming receipt on its received date. The migration preserves previously recognized, dated INR payments. School-fee collections, bank payouts, subscription activation and renewal are separate workflows. Dates on this register use UTC.
+
 ## Super Admin collections and refunds, 11 December 2026
 
 Open **Payments ? Collections & refunds ? Open report**. The report reads the fee ledgers of active schools for an inclusive UTC date range of up to 366 days. It starts with the last 30 days and supports searching by receipt or refund number. The status filter uses the collection's current refund status. A refund row represents a recorded refund. Totals use the same filters as the rows and cover every matching page. Net collections equal collected fees less recorded refunds. These school funds are separate from platform subscription receipts and settled platform fees.

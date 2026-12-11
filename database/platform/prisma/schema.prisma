@@ -261,7 +261,22 @@ model SubscriptionInvoice {
   createdAt         DateTime            @default(now()) @db.Timestamptz(6)
   subscription      SchoolSubscription  @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
 
+  receipts          SubscriptionReceipt[]
+
   @@index([subscriptionId, status, dueAt])
+}
+
+model SubscriptionReceipt {
+  id         String              @id @default(uuid()) @db.Uuid
+  invoiceId  String              @db.Uuid
+  amount     Decimal             @db.Decimal(12, 2)
+  reference  String?             @unique @db.VarChar(100)
+  receivedAt DateTime            @db.Timestamptz(6)
+  createdAt  DateTime            @default(now()) @db.Timestamptz(6)
+  invoice    SubscriptionInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId, receivedAt])
+  @@index([receivedAt])
 }
 
 model ProvisioningJob {

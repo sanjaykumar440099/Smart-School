@@ -97,8 +97,8 @@ export class PlatformInsightsController implements OnApplicationBootstrap, OnMod
           orderBy: { key: 'desc' },
           select: { value: true },
         }),
-        this.db.subscriptionInvoice.aggregate({
-          where: { status: 'PAID', currency: 'INR', paidAt: { gte: priorFiscal, lte: earlier } },
+        this.db.subscriptionReceipt.aggregate({
+          where: { receivedAt: { gte: priorFiscal, lte: earlier } },
           _sum: { amount: true },
         }),
         this.db.providerSettlement.aggregate({
@@ -106,12 +106,12 @@ export class PlatformInsightsController implements OnApplicationBootstrap, OnMod
           _sum: { platformFee: true },
         }),
         this.db.$queryRaw<Bucket[]>`SELECT to_char(at,'YYYY-MM') AS month,sum(amount)::float8 AS value FROM (
-        SELECT "paidAt" AT TIME ZONE 'UTC' AS at, amount FROM "SubscriptionInvoice" WHERE status='PAID' AND currency='INR' AND "paidAt" BETWEEN ${first} AND ${now}
+        SELECT "receivedAt" AT TIME ZONE 'UTC' AS at, amount FROM "SubscriptionReceipt" WHERE "receivedAt" BETWEEN ${first} AND ${now}
         UNION ALL SELECT "settledAt"::timestamp,"platformFee" FROM "ProviderSettlement" WHERE "settledAt" BETWEEN ${first} AND ${now}
       ) receipts GROUP BY 1 ORDER BY 1`,
         this.db.$queryRaw<
           { value: number }[]
-        >`SELECT (COALESCE((SELECT SUM(amount) FROM "SubscriptionInvoice" WHERE status='PAID' AND currency='INR' AND "paidAt" BETWEEN ${fiscal} AND ${now}),0) +
+        >`SELECT (COALESCE((SELECT SUM(amount) FROM "SubscriptionReceipt" WHERE "receivedAt" BETWEEN ${fiscal} AND ${now}),0) +
         COALESCE((SELECT SUM("platformFee") FROM "ProviderSettlement" WHERE "settledAt" BETWEEN ${fiscal} AND ${now}),0))::float8 AS value`,
         this.db.$queryRaw<
           Bucket[]

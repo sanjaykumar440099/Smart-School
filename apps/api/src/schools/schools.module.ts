@@ -1,3 +1,4 @@
+import { SubscriptionInvoicesController } from './subscription-invoices.controller.js';
 import { PlatformLedgerController } from './platform-ledger.controller.js';
 import { PlatformOperationsController, DeviceFixController } from './platform-operations.controller.js';
 import { PlatformInsightsController } from './platform-insights.controller.js';
@@ -14,7 +15,7 @@ import { SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { PlatformDashboardController } from './platform-dashboard.controller.js';
 
 @Module({
-  controllers: [PlatformLedgerController, PlatformOperationsController, DeviceFixController, PlatformInsightsController, PlatformConsoleController, SchoolsController, SchoolAdminController, PlatformDashboardController],
+  controllers: [SubscriptionInvoicesController, PlatformLedgerController, PlatformOperationsController, DeviceFixController, PlatformInsightsController, PlatformConsoleController, SchoolsController, SchoolAdminController, PlatformDashboardController],
   imports: [AuthModule],
   providers: [PlatformConsoleService, SchoolRegistrationService, SchoolBrandingService, SchoolAccessTokenGuard, SchoolPermissionsGuard],
 })

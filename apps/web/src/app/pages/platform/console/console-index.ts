@@ -29,7 +29,7 @@ interface Result {
   items: Row[]; total: number; pageSize: number; viewer?: string; checkedAt?: string; database?: string;
   platformFees?: number; pendingSettlements?: number; pendingCount?: number;
   counts?: { status: string; _count: number }[];
-  subscriptionReceipts?: number; paidInvoices?: number; byStatus?: { status: string; _count: number }[];
+  subscriptionReceipts?: number; receiptCount?: number; byStatus?: { status: string; _count: number }[];
 }
 const emptyUser = () => ({ email: '', firstName: '', lastName: '', password: '' });
 @Component({

@@ -1,0 +1,187 @@
+<main class="desk" data-area="finance">
+  <header class="mast">
+    <div>
+      <a class="crumb" routerLink="/platform/finance">Payments</a>
+      <h1>Subscription invoices &amp; receipts</h1>
+      <p>Issue school subscription invoices and match incoming bank transfers.</p>
+    </div>
+    <i class="bi bi-receipt hero-icon"></i>
+  </header>
+  @if (error()) {
+    <p role="alert" class="alert alert-danger">
+      {{ error() }} <button class="soft" (click)="load()">Refresh register</button>
+    </p>
+  }
+  @if (message()) {
+    <p role="status" class="alert alert-success">{{ message() }}</p>
+  }
+  @if (busy()) {
+    <p role="status">Updating invoice register…</p>
+  }
+  @if (data(); as d) {
+    <div class="panel row-head">
+      <form (ngSubmit)="load(1, search)">
+        <label
+          >School or invoice number <input name="search" type="search" maxlength="160" [(ngModel)]="search"
+        /></label>
+        <button class="soft" [disabled]="busy()">Search</button>
+      </form>
+      <button
+        class="primary"
+        [disabled]="busy() || !d.subscriptions.length"
+        (click)="issueOpen = true; selected = null; message.set('')"
+      >
+        Issue invoice
+      </button>
+    </div>
+    @if (!d.subscriptions.length) {
+      <p class="panel">Set up a subscription for an active school to issue its first invoice.</p>
+    }
+    @if (issueOpen) {
+      <form class="panel" #f="ngForm" (ngSubmit)="save('issue')">
+        <h2>Issue subscription invoice</h2>
+        <div class="fields">
+          <label
+            >School subscription<select
+              name="subscription"
+              required
+              [(ngModel)]="issue.subscriptionId"
+              (ngModelChange)="selectSchool($event)"
+            >
+              <option value="">Choose school</option>
+              @for (s of d.subscriptions; track s.id) {
+                <option [value]="s.id">{{ s.school.name }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Invoice number<input
+              required
+              name="number"
+              maxlength="64"
+              pattern="[A-Za-z0-9][A-Za-z0-9\/_\-]*"
+              [(ngModel)]="issue.invoiceNumber"
+          /></label>
+          <label
+            >Invoice amount (₹)<input
+              required
+              name="amount"
+              inputmode="decimal"
+              pattern="(0|[1-9][0-9]{0,9})(\.[0-9]{1,2})?"
+              [(ngModel)]="issue.amount"
+          /></label>
+          <label
+            >Due date (UTC)<input required name="due" type="date" [min]="today()" [(ngModel)]="issue.dueDate"
+          /></label>
+        </div>
+        <button class="primary" [disabled]="busy() || f.invalid || +issue.amount <= 0">Issue invoice</button>
+        <button type="button" class="soft" (click)="issueOpen = false">Cancel</button>
+      </form>
+    }
+    @if (selected; as i) {
+      <form class="panel" #f="ngForm" (ngSubmit)="save('receipt')">
+        <h2>Record receipt for {{ i.invoiceNumber }}</h2>
+        <p>{{ i.school }} · Outstanding {{ i.balance | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</p>
+        <div class="fields">
+          <label
+            >Bank transfer reference<input
+              required
+              maxlength="100"
+              name="reference"
+              [(ngModel)]="receipt.reference"
+          /></label>
+          <label
+            >Amount received (₹)<input
+              required
+              name="amount"
+              inputmode="decimal"
+              pattern="(0|[1-9][0-9]{0,9})(\.[0-9]{1,2})?"
+              [(ngModel)]="receipt.amount"
+          /></label>
+          <label
+            >Received date (UTC)<input
+              required
+              name="date"
+              type="date"
+              [min]="i.issuedAt.slice(0, 10)"
+              [max]="today()"
+              [(ngModel)]="receipt.receivedDate"
+          /></label>
+        </div>
+        <button
+          class="primary"
+          [disabled]="busy() || f.invalid || +receipt.amount <= 0 || +receipt.amount > +i.balance"
+        >
+          Record incoming receipt
+        </button>
+        <button type="button" class="soft" (click)="selected = null">Cancel</button>
+      </form>
+    }
+    <section class="panel">
+      <header class="row-head">
+        <h2>Invoice register</h2>
+        <span>{{ d.total }} invoices</span>
+      </header>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice / school</th>
+              <th>Due (UTC)</th>
+              <th>Invoiced</th>
+              <th>Received</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th>Receipts</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (i of d.items; track i.id) {
+              <tr>
+                <td>
+                  <b>{{ i.invoiceNumber }}</b
+                  ><small>{{ i.school }}</small>
+                </td>
+                <td>{{ i.dueAt | date: 'mediumDate' : 'UTC' }}</td>
+                <td>{{ i.amount | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</td>
+                <td>{{ i.received | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</td>
+                <td>{{ i.balance | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }}</td>
+                <td>{{ i.status.split('_').join(' ') }}</td>
+                <td>
+                  @if (i.canRecord) {
+                    <button class="soft" [disabled]="busy()" (click)="selectInvoice(i)">
+                      Record receipt
+                    </button>
+                  }
+                  @if (i.receipts.length) {
+                    <details>
+                      <summary>History ({{ i.receipts.length }})</summary>
+                      @for (r of i.receipts; track r.id) {
+                        <p>
+                          {{ r.receivedAt | date: 'mediumDate' : 'UTC' }} ·
+                          {{ r.amount | currency: 'INR' : 'symbol' : '1.2-2' : 'en-IN' }} ·
+                          {{ r.reference ?? 'Historical payment' }}
+                        </p>
+                      }
+                    </details>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7">No subscription invoices match this search.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="row-head">
+        <button class="soft" [disabled]="busy() || page <= 1" (click)="load(page - 1)">Previous</button> Page
+        {{ page }}
+        <button class="soft" [disabled]="busy() || page * 25 >= d.total" (click)="load(page + 1)">
+          Next
+        </button>
+      </footer>
+    </section>
+  }
+</main>

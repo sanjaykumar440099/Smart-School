@@ -46,7 +46,7 @@
         </form>
       }</section>
     } @else if (area === 'finance') {
-      <section class="metrics"><article><small>Subscription receipts · INR</small><strong>{{ data.subscriptionReceipts | currency:'INR':'symbol':'1.0-2':'en-IN' }}</strong><small>{{ data.paidInvoices }} recorded paid invoices</small></article>
+      <section class="metrics"><article><small>Subscription receipts · INR</small><strong>{{ data.subscriptionReceipts | currency:'INR':'symbol':'1.0-2':'en-IN' }}</strong><small>{{ data.receiptCount }} recorded receipts</small><a routerLink="/platform/finance/subscription-invoices">Invoices &amp; receipts &rarr;</a></article>
       @for (group of data.byStatus; track group.status) { <article><small>{{ group.status }}</small><strong>{{ group._count }}</strong><small>Subscriptions</small></article> }</section>
       <section class="tiles"><article class="panel"><i class="bi bi-bank section-icon"></i><h2>School collections &amp; refunds</h2><p>Review school collections, refunds and net receipts for a selected period.</p><a class="soft" routerLink="/platform/finance/ledger">Open report →</a></article>
       <article class="panel"><i class="bi bi-bank section-icon"></i><h2>Settled platform fees</h2><strong>{{ data.platformFees | currency:'INR':'symbol':'1.2-2':'en-IN' }}</strong><p>From provider statements with confirmed transfers.</p></article>

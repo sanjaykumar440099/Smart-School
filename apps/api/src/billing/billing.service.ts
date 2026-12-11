@@ -76,7 +76,7 @@ export class BillingService {
       }),
       this.prisma.schoolSubscription.findMany({ where: { status: 'ACTIVE', OR: [{ endsAt: null }, { endsAt: { gt: new Date() } }] }, select: { billingInterval: true, quotedPrice: true, plan: { select: { monthlyPrice: true, halfYearlyPrice: true, annualPrice: true } } } }),
       this.prisma.schoolSubscription.findMany({ where: { status: 'PENDING_PAYMENT' }, select: { quotedPrice: true } }),
-      this.prisma.subscriptionInvoice.aggregate({ where: { status: 'PAID', paidAt: { not: null }, currency: 'INR' }, _sum: { amount: true } }),
+      this.prisma.subscriptionReceipt.aggregate({ _sum: { amount: true } }),
     ]);
     const policy = (config?.value as unknown as PricingPolicy | undefined) ?? DEFAULT_POLICY;
     const publicPlans = plans.map((plan) => ({
