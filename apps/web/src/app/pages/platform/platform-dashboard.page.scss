@@ -1,0 +1,20 @@
+@use './platform-design' as design;
+
+.platform-layout .welcome-row {
+  @include design.banner;
+  align-items: center;
+  background-image: linear-gradient(98deg,#121e3b 7%,#163854f5 49%,#214e62ba 74%,#153746a6),
+    url('/assets/images/super-admin-campus-reference.png');
+  background-size: cover;
+  background-position: center, center 43%;
+
+  .eyebrow { color: #a9dfd8; font-size: .73rem; letter-spacing: .1em; }
+  p:last-child { color: #e0ecf2; font-size: .9rem; }
+  .primary-action { background: #c4f2df; color: #133e42; box-shadow: 0 4px 15px #071d312b; }
+  .primary-action:hover { background: #dbfaeb; }
+}
+
+.platform-layout .stat-card { border-radius: .95rem; box-shadow: 0 4px 16px #263f6410; }
+.platform-layout .bar-fill { background: linear-gradient(0deg,#32628f,#3aa5a3); }
+.platform-layout .eyebrow { font-size: .75rem; letter-spacing: .07em; }
+@media (max-width: 650px) { .platform-layout .welcome-row { align-items: flex-start; } }

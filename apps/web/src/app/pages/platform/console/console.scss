@@ -1,11 +1,16 @@
-:host { display: block; color: #162d50; font-family: Poppins, system-ui, sans-serif; }
+@use '../platform-design' as design;
+:host { display: block; font-size:.9rem; line-height:1.55; color: #162d50; font-family: Poppins, system-ui, sans-serif; }
 .desk { max-width: 95rem; margin-inline: auto; padding: clamp(1rem, 2.5vw, 2.6rem); }
-.mast { position: relative; isolation: isolate; overflow: hidden; display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.25rem; padding:clamp(1.35rem,3vw,2.6rem); border-radius:1.25rem; color:white; background:linear-gradient(110deg,#102b56,#154983 68%,#146a91); }
-.mast::after { content:''; position:absolute; z-index:-1; right:-4rem; width:20rem; height:20rem; border:2rem solid #ffffff0c; border-radius:50%; }
-.mast h1 { color:white; font-size:clamp(1.65rem,3vw,2.5rem); font-weight:700; letter-spacing:-.035em; }
+.desk[data-area="schools"] { --section-deep:#124958; --section-end:#08766e; --section-accent:#136b69; }
+.desk[data-area="users"] { --section-deep:#403668; --section-end:#71528e; --section-accent:#634987; }
+.desk[data-area="health"] { --section-deep:#154a5a; --section-end:#17736b; --section-accent:#126964; }
+.desk[data-area="finance"] { --section-deep:#163f63; --section-end:#246b82; --section-accent:#215978; }
+.desk[data-area="audit"] { --section-deep:#484061; --section-end:#78617e; --section-accent:#6a4c70; }
+.desk[data-area="settings"] { --section-deep:#2c4272; --section-end:#546c9e; --section-accent:#465f91; }
+.mast { @include design.banner; display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.25rem; }
 .mast p { color:#dfebfa; margin:0; max-width:50rem; }
 .mast .crumb { display:inline-block; margin-bottom:.5rem; font-size:.85rem; color:#c4e5ff; }
-.hero-icon { color:#dbeeff; font-size:clamp(2rem,4vw,4.25rem); }
+.hero-icon { @include design.emblem; }
 .panel,.metrics article { min-width:0; padding:clamp(1rem,2vw,1.5rem); background:white; border:1px solid #dbe5f1; border-radius:1rem; box-shadow:0 5px 18px #203b6509; margin-bottom:1rem; }
 h2 { margin:0 0 .7rem; font-size:1.12rem; font-weight:700; color:#183966; }
 p,small { color:#506681; }
@@ -13,7 +18,7 @@ p,small { color:#506681; }
 .tools,.row-head { justify-content:space-between; }
 .tools form { flex:1; }
 .fields,.tiles,.metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; }
-.metrics article { border-top:3px solid #338cc9; display:grid; gap:.35rem; }
+.metrics article { border-top:3px solid var(--section-accent,#338cc9); display:grid; gap:.35rem; }
 .metrics strong { font-size:1.65rem; }
 label { display:grid; gap:.4rem; font-size:.9rem; font-weight:600; }
 input,select { width:100%; min-width:0; min-height:2.65rem; padding:.45rem .7rem; border:1px solid #becde0; border-radius:.55rem; color:#203754; background:white; }
@@ -36,9 +41,15 @@ td small { display:block; }
 .section-icon { display:block; font-size:1.5rem; color:#1868ba; margin-bottom:.6rem; }
 .tabs { display:flex; gap:.5rem; overflow-x:auto; margin:1rem 0; padding:.2rem; }
 .tabs button { white-space:nowrap; }
-.tabs .selected { background:#163961; color:#fff; }
+.tabs .selected { background:var(--section-accent,#163961); color:#fff; }
 .line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.75rem; padding:.75rem 0; border-bottom:1px solid #e1e9f3; }
 .preview { padding:1.25rem; border-radius:.8rem; border:1px solid #cbd8e8; display:flex; align-items:center; gap:1rem; min-height:5rem; }
 .preview i { font-size:2rem; }
 code { overflow-wrap:anywhere; }
 @media (max-width:600px) { .desk { padding:.75rem; } .hero-icon { display:none; } .tools form { flex-basis:100%; } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.section-icon { display:inline-grid; place-items:center; width:2.45rem; height:2.45rem; font-size:1.16rem; color:var(--section-accent,#245983); background:color-mix(in srgb,var(--section-accent,#245983) 11%,white); border-radius:.7rem; }
+tbody tr:hover { background:#f6f9fd; }
+.panel:focus-within { border-color:#afc6df; }
+.tools { border-inline-start:.22rem solid var(--section-accent,#326aa4); }
+.row-head .tag { color:var(--section-accent,#245983); background:color-mix(in srgb,var(--section-accent,#245983) 10%,white); }

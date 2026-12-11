@@ -106,6 +106,7 @@ interface SchoolGrowthBar {
         </div>
       </main>
   `,
+  styleUrl: './platform-dashboard.page.scss',
   styles: [`
     :host { display:block; min-height:100vh; color:#122449; font-family:Poppins,system-ui,sans-serif; letter-spacing:.018em; }
     .period-chip { display:inline-flex; align-items:center; gap:.42rem; padding:.48rem .62rem; border:1px solid #e1e8f2; border-radius:.58rem; background:#fff; color:#435a7d; font-size:0.81rem; white-space:nowrap; }

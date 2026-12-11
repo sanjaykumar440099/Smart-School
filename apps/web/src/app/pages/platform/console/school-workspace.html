@@ -1,4 +1,4 @@
-<main class="desk">
+<main class="desk" data-area="schools">
   <header class="mast"><div><a class="crumb" routerLink="/platform/schools">← Schools</a><h1>{{ info()?.name ?? 'School workspace' }}</h1><p>{{ info()?.domains?.[0]?.hostname }}</p></div><i class="bi bi-building hero-icon" aria-hidden="true"></i></header>
   @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }} <button class="link" (click)="load()">Refresh school</button></div> }
   @if (notice()) { <div class="alert alert-success" role="status">{{ notice() }}</div> }

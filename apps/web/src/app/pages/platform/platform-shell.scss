@@ -8,7 +8,8 @@
   grid-template-rows: var(--toolbar-height) 1fr;
   min-height: 100dvh;
   color: #152e52;
-  background: #f2f5fc;
+  font: .9rem/1.5 Poppins, system-ui, sans-serif;
+  background: radial-gradient(ellipse at 92% 0%,#dcecf5,transparent 36rem),#f3f5fa;
 }
 .toolbar {
   position: sticky;
@@ -62,7 +63,7 @@ input {
 .indicator { position: absolute; top: .5rem; right: .6rem; width: .5rem; height: .5rem; border-radius: 50%; background: #dc374b; }
 .identity, .brand, nav a, .sign-out { display: flex; align-items: center; gap: .75rem; }
 .identity { white-space: nowrap; font-weight: 600; }
-.avatar { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: 50%; background: #6552c7; color: white; font-size: .85rem; }
+.avatar { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: 50%; background: linear-gradient(135deg,#624c9a,#3d548c); color: white; font-size: .85rem; }
 
 aside {
   grid-area: 1 / 1 / 3 / 2;
@@ -76,17 +77,19 @@ aside {
   overflow-y: auto;
   padding: 1rem .75rem;
   color: #eef4ff;
-  background: linear-gradient(160deg, #0d2044, #153569);
+  background: radial-gradient(ellipse at 12% 100%, #1d5362, transparent 52%),linear-gradient(158deg,#121d37,#1c3051 68%,#162c41);
 }
 .brand, nav a { color: inherit; text-decoration: none; }
 .brand { padding: .6rem; font-size: 1.25rem; font-weight: 750; white-space: nowrap; }
 .brand i { color: #ffc052; }
 .brand em { color: #ffb23c; font-style: normal; }
 nav { display: grid; gap: .25rem; }
+nav a > i { color:#a7c7e5; }
+nav a.selected > i { color:#a8f6df; }
 nav a, .sign-out { min-height: 2.75rem; padding: .5rem .75rem; border-radius: .6rem; font-weight: 550; }
 nav a:hover, .sign-out:hover { background: #ffffff16; }
-nav a.selected { background: #176fdf; color: white; }
-nav small { margin-left: auto; }
+nav a.selected { background: linear-gradient(100deg,#296691,#25527a); box-shadow:inset 3px 0 #79e4cd; color:white; }
+nav small { margin-left:auto; font-size:.75rem; padding:.05rem .45rem; border-radius:1rem; background:#ffffff1f; }
 .sign-out { margin-top: auto; border: 1px solid #ffffff30; color: inherit; background: transparent; }
 .content { grid-area: 2 / 2; min-width: 0; }
 
