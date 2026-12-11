@@ -425,3 +425,45 @@
   background: #dcfad9;
   font-weight: 650;
 }
+
+@media (min-width: 1251px) and (max-height: 1100px) {
+  .welcome { min-height: 4rem; padding-block: .45rem; }
+  .body { padding-block: .5rem; gap: .5rem; }
+  .kpis a { min-height: 5.5rem; padding: .5rem .7rem; }
+  .card { padding: .65rem .8rem; }
+  .card header { margin-bottom: .35rem; }
+  .plot { height: clamp(4rem, 13dvh, 8rem); margin: .4rem 0 1.1rem; }
+  .timeline button, .activity, .health { padding-block: .22rem; line-height: 1.25; }
+  .timeline small { display: inline; margin-inline-start: .3rem; }
+  .activity time { flex-shrink: 0; }
+  .activity small { font-size: .72rem; }
+  .legend > div { padding-block: .18rem; }
+}
+
+@media (min-width: 1251px) and (max-height: 800px) {
+  .welcome h1 { font-size: 1.35rem; }
+  .welcome p, .chart header p, .timeline small { display: none; }
+  .welcome { min-height: 3rem; }
+  .calendar { padding-block: .15rem; }
+  .kpis strong { margin-block: 0; }
+  .card header { gap: .3rem; }
+  .activity > div { min-width: 0; }
+  .activity b, .activity small { display: inline; }
+  .activity small::before { content: ' · '; }
+  .activity, .health, .timeline button { font-size: .82rem; }
+  .card h2 { font-size: .95rem; }
+  .timeline button { min-height: 1.9rem; }
+}
+
+@media (min-width: 1251px) and (max-height: 700px) {
+  .body { gap: .35rem; }
+  .card { padding: .45rem .6rem; }
+  .plot { height: 3.8rem; }
+  .health, .activity { padding-block: .12rem; }
+  .kpis a { padding: .35rem .5rem; }
+  .kpis strong { font-size: 1.35rem; }
+  .kpis small { line-height: 1.15; }
+  .health em { padding-block: 0; }
+  .activity > i { padding: .2rem; }
+  .card header p { margin: 0; line-height: 1.2; }
+}
