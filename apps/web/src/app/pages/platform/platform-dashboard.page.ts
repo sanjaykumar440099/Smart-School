@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { TimeoutError } from 'rxjs';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -76,8 +78,13 @@ export class PlatformDashboardPage implements OnInit {
     this.failure.set('');
     try {
       this.data.set(await this.reports.overview());
-    } catch {
-      this.failure.set('The platform overview did not respond within 8 seconds or could not be loaded.');
+    } catch (error) {
+      const message = error instanceof TimeoutError
+        ? 'The overview API did not respond within 8 seconds.'
+        : error instanceof HttpErrorResponse && error.status === 404
+          ? 'This API version does not provide dashboard reporting. Restart the updated Smart School API.'
+          : 'Dashboard reporting is temporarily unavailable.';
+      this.failure.set(message);
     } finally {
       this.busy.set(false);
     }

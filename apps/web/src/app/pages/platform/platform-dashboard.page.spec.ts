@@ -25,14 +25,17 @@ describe('PlatformDashboardPage', () => {
 
     const fixture = TestBed.createComponent(PlatformDashboardPage);
     const dashboard = fixture.componentInstance;
-    const loading = dashboard.load();
+    fixture.detectChanges();
 
     await vi.advanceTimersByTimeAsync(8_000);
-    await loading;
+    fixture.detectChanges();
 
     expect(dashboard.data()).toBeNull();
     expect(dashboard.busy()).toBe(false);
     expect(dashboard.failure()).toContain('did not respond within 8 seconds');
+    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('Retry');
+    expect(fixture.nativeElement.querySelectorAll('.kpis a')).toHaveLength(6);
+    expect(fixture.nativeElement.querySelector('.kpis strong').textContent.trim()).toBe('\u2014');
     fixture.destroy();
   });
 });
