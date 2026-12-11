@@ -271,14 +271,41 @@
     "/api/v1/platform/operations/tickets": {
       "get": {
         "operationId": "PlatformOperationsController_tickets",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "default": "",
+              "type": "object"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
-          "PlatformOperations"
+          "Platform operations"
         ]
       },
       "post": {
@@ -299,8 +326,13 @@
             "description": ""
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
-          "PlatformOperations"
+          "Platform operations"
         ]
       }
     },
@@ -322,8 +354,13 @@
             "description": ""
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
-          "PlatformOperations"
+          "Platform operations"
         ]
       }
     },
@@ -355,8 +392,13 @@
             "description": ""
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
-          "PlatformOperations"
+          "Platform operations"
         ]
       }
     },
@@ -378,8 +420,13 @@
             "description": ""
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
-          "PlatformOperations"
+          "Platform operations"
         ]
       }
     },
@@ -409,8 +456,13 @@
             "description": ""
           }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "tags": [
-          "PlatformOperations"
+          "Platform operations"
         ]
       }
     },
@@ -433,8 +485,13 @@
             "description": ""
           }
         },
+        "security": [
+          {
+            "device": []
+          }
+        ],
         "tags": [
-          "DeviceFix"
+          "GPS devices"
         ]
       }
     },
@@ -479,7 +536,29 @@
     "/api/v1/platform/insights/search": {
       "get": {
         "operationId": "PlatformInsightsController_search",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "default": "",
+              "type": "object"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -498,7 +577,29 @@
     "/api/v1/platform/console/schools": {
       "get": {
         "operationId": "PlatformConsoleController_directory",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "default": "",
+              "type": "object"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -777,6 +878,27 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "default": "",
+              "type": "object"
+            }
           }
         ],
         "responses": {
@@ -797,7 +919,29 @@
     "/api/v1/platform/console/users": {
       "get": {
         "operationId": "PlatformConsoleController_users",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "default": "",
+              "type": "object"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -881,7 +1025,38 @@
     "/api/v1/platform/console/audit": {
       "get": {
         "operationId": "PlatformConsoleController_audit",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "default": "",
+              "type": "object"
+            }
+          },
+          {
+            "name": "schoolId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -900,7 +1075,29 @@
     "/api/v1/platform/console/health": {
       "get": {
         "operationId": "PlatformConsoleController_health",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "default": "",
+              "type": "object"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -1052,7 +1249,29 @@
     "/api/v1/platform/console/finance": {
       "get": {
         "operationId": "PlatformConsoleController_finance",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "default": "",
+              "type": "object"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -1772,7 +1991,70 @@
     "/api/v1/school/students": {
       "get": {
         "operationId": "StudentsController_listStudents",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sectionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "INACTIVE",
+                "GRADUATED",
+                "WITHDRAWN"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -1917,7 +2199,64 @@
     "/api/v1/school/staff": {
       "get": {
         "operationId": "StaffController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "TEACHING",
+                "NON_TEACHING"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "ON_LEAVE",
+                "INACTIVE",
+                "RESIGNED"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -2033,7 +2372,34 @@
     "/api/v1/school/attendance/students/roster": {
       "get": {
         "operationId": "AttendanceController_studentRoster",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "academicYearId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sectionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -2083,7 +2449,16 @@
     "/api/v1/school/attendance/staff/roster": {
       "get": {
         "operationId": "AttendanceController_staffRoster",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -2133,7 +2508,54 @@
     "/api/v1/school/attendance/reports": {
       "get": {
         "operationId": "AttendanceController_report",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "STUDENT",
+                "STAFF"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sectionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -2418,7 +2840,72 @@
     "/api/v1/school/fees/invoices": {
       "get": {
         "operationId": "FeesController_listInvoices",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sectionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ISSUED",
+                "PARTIALLY_PAID",
+                "PAID",
+                "PENDING",
+                "OVERDUE",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "object"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -2438,7 +2925,72 @@
     "/api/v1/school/fees/reports/pending": {
       "get": {
         "operationId": "FeesController_pendingReport",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sectionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ISSUED",
+                "PARTIALLY_PAID",
+                "PAID",
+                "PENDING",
+                "OVERDUE",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "object"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -2962,6 +3514,15 @@
             "required": true,
             "in": "path",
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sectionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }
@@ -4634,7 +5195,35 @@
     "/api/v1/school/analytics": {
       "get": {
         "operationId": "SchoolAnalyticsController_summary",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "timezone",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -4674,7 +5263,35 @@
     "/api/v1/school/analytics/insights": {
       "get": {
         "operationId": "SchoolAnalyticsController_generateInsights",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "timezone",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -4926,7 +5543,34 @@
     "/api/v1/school/teacher/attendance/roster": {
       "get": {
         "operationId": "TeacherPortalController_attendanceRoster",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "academicYearId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sectionId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -5205,7 +5849,7 @@
   },
   "info": {
     "title": "Smart School API",
-    "description": "Platform and tenant APIs for the Smart School SaaS foundation",
+    "description": "Smart School platform and school APIs. To test Super Admin routes, sign in using POST /api/v1/auth/platform/login, then paste the returned accessToken into Authorize.",
     "version": "1.0",
     "contact": {}
   },
@@ -5217,292 +5861,2156 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "type": "http"
+      },
+      "device": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "description": "Token issued when pairing a bus GPS device"
       }
     },
     "schemas": {
       "LoginDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email",
+            "example": "admin@example.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "format": "password",
+            "writeOnly": true,
+            "description": "Your account password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
       },
       "RefreshDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 48,
+            "maxLength": 256,
+            "writeOnly": true,
+            "description": "Refresh token returned by sign-in"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
       },
       "TicketDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "subject",
+          "description"
+        ]
       },
       "TermDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "email",
+          "endDate"
+        ]
       },
       "FixDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "observedAt"
+        ]
       },
       "SchoolAccessDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "SUSPENDED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "SubscriptionTermDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "TRIAL",
+              "ACTIVE"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "endDate"
+        ]
       },
       "MerchantDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "CASHFREE",
+              "RAZORPAY"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "VERIFIED",
+              "NEEDS_ACTION"
+            ]
+          },
+          "merchantRef": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,100}$"
+          }
+        },
+        "required": [
+          "provider",
+          "stage"
+        ]
       },
       "DomainDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 253
+          }
+        },
+        "required": [
+          "hostname"
+        ]
       },
       "CreateOperatorDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email"
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "\\S"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "\\S"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "password"
+        ]
       },
       "OperatorAccessDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "active"
+        ]
       },
       "TrialDefaultDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "days": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "version"
+        ]
       },
       "SettlementStatementDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "statementRef": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+          },
+          "statementDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "schoolAmount": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+          },
+          "platformFee": {
+            "type": "string",
+            "pattern": "^(0|[1-9]\\d{0,11})(\\.\\d{1,2})?$"
+          }
+        },
+        "required": [
+          "statementRef",
+          "statementDate",
+          "schoolAmount",
+          "platformFee"
+        ]
       },
       "ConfirmTransferDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "transferRef": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+          },
+          "settledAt": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "transferRef",
+          "settledAt"
+        ]
       },
       "RegisterSchoolDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          },
+          "hostname": {
+            "type": "string",
+            "maxLength": 253
+          },
+          "adminEmail": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email"
+          },
+          "adminFirstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "adminLastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "adminInitialPassword": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 256
+          },
+          "schoolType": {
+            "type": "string",
+            "enum": [
+              "PRIMARY",
+              "MIDDLE",
+              "HIGH",
+              "HIGHER_SECONDARY"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "district": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "pinCode": {
+            "type": "string",
+            "pattern": "^\\d{4,10}$"
+          },
+          "academicSession": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          },
+          "adminMobile": {
+            "type": "string",
+            "pattern": "^[+0-9()\\- ]{7,20}$"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "hostname",
+          "adminEmail",
+          "adminFirstName",
+          "adminLastName"
+        ]
       },
       "UpdateSchoolModuleDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
       },
       "UpdateBrandingDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "browserTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "primaryColor": {
+            "type": "string"
+          },
+          "secondaryColor": {
+            "type": "string"
+          },
+          "accentColor": {
+            "type": "string"
+          },
+          "backgroundColor": {
+            "type": "string"
+          },
+          "headerColor": {
+            "type": "string"
+          },
+          "sidebarColor": {
+            "type": "string"
+          },
+          "themeMode": {
+            "enum": [
+              "LIGHT",
+              "DARK"
+            ],
+            "type": "string"
+          },
+          "defaultLanguage": {
+            "enum": [
+              "EN",
+              "HI"
+            ],
+            "type": "string"
+          },
+          "approvedFont": {
+            "type": "string",
+            "enum": [
+              "system",
+              "inter",
+              "roboto",
+              "noto-sans"
+            ]
+          },
+          "loginPageVariant": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "centered",
+              "split"
+            ]
+          }
+        }
       },
       "CreateSchoolMemberDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email"
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "initialPassword": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 128
+          },
+          "roleCode": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "roleCode"
+        ]
       },
       "CreateAcademicYearDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 40
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "isCurrent": {
+            "type": "object",
+            "default": false
+          }
+        },
+        "required": [
+          "name",
+          "startDate",
+          "endDate",
+          "isCurrent"
+        ]
       },
       "CreateClassDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sortOrder": {
+            "type": "object",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "name",
+          "sortOrder"
+        ]
       },
       "CreateSectionDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "name"
+        ]
       },
       "CreateStudentDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "admissionNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "middleName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "dateOfBirth": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "FEMALE",
+              "MALE",
+              "OTHER",
+              "PREFER_NOT_TO_SAY"
+            ]
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "guardianFirstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "guardianLastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "guardianPhone": {
+            "type": "string",
+            "pattern": "^\\+?[0-9()\\s.-]{7,24}$"
+          },
+          "guardianEmail": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email"
+          },
+          "guardianRelationship": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "admissionNumber",
+          "firstName",
+          "lastName",
+          "dateOfBirth",
+          "gender",
+          "academicYearId",
+          "sectionId",
+          "guardianFirstName",
+          "guardianLastName",
+          "guardianPhone",
+          "guardianRelationship"
+        ]
       },
       "CreateSubjectDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{2,24}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
       },
       "CreateStaffMemberDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "employeeNumber": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "middleName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?[0-9()\\s.-]{7,24}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "TEACHING",
+              "NON_TEACHING"
+            ]
+          },
+          "designation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "dateOfJoining": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "employeeNumber",
+          "firstName",
+          "lastName",
+          "phone",
+          "type",
+          "designation",
+          "dateOfJoining"
+        ]
       },
       "AssignSubjectDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "subjectId",
+          "academicYearId",
+          "sectionId"
+        ]
+      },
+      "StudentAttendanceMarkDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PRESENT",
+              "ABSENT",
+              "LATE",
+              "EXCUSED"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "studentId",
+          "status"
+        ]
       },
       "MarkStudentAttendanceDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string"
+          },
+          "records": {
+            "minItems": 1,
+            "maxItems": 250,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentAttendanceMarkDto"
+            }
+          }
+        },
+        "required": [
+          "academicYearId",
+          "sectionId",
+          "date",
+          "records"
+        ]
+      },
+      "StaffAttendanceMarkDto": {
+        "type": "object",
+        "properties": {
+          "staffMemberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PRESENT",
+              "ABSENT",
+              "LATE",
+              "EXCUSED"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "staffMemberId",
+          "status"
+        ]
       },
       "MarkStaffAttendanceDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "records": {
+            "minItems": 1,
+            "maxItems": 250,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffAttendanceMarkDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "records"
+        ]
       },
       "CreateSubscriptionQuoteDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "planCode": {
+            "type": "string",
+            "enum": [
+              "BASIC",
+              "STANDARD",
+              "PREMIUM"
+            ]
+          },
+          "billingInterval": {
+            "type": "string",
+            "enum": [
+              "MONTHLY",
+              "HALF_YEARLY",
+              "ANNUAL"
+            ]
+          }
+        },
+        "required": [
+          "planCode",
+          "billingInterval"
+        ]
       },
       "CreateFeeCategoryDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "FeeInstallmentInputDto": {
+        "type": "object",
+        "properties": {
+          "installmentNumber": {
+            "type": "number",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "dueDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "installmentNumber",
+          "label",
+          "amount",
+          "dueDate"
+        ]
       },
       "CreateFeeStructureDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "totalAmount": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "installments": {
+            "minItems": 1,
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeeInstallmentInputDto"
+            }
+          }
+        },
+        "required": [
+          "academicYearId",
+          "categoryId",
+          "name",
+          "totalAmount",
+          "installments"
+        ]
       },
       "GenerateFeeInvoicesDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "installmentNumber": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "academicYearId",
+          "sectionId",
+          "installmentNumber"
+        ]
       },
       "CreateFeeAdjustmentDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "CHARGE",
+              "CREDIT"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "direction",
+          "amount",
+          "reason"
+        ]
       },
       "RecordFeePaymentDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "CHEQUE",
+              "BANK_TRANSFER",
+              "UPI_MANUAL",
+              "OTHER"
+            ]
+          },
+          "referenceNumber": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "amount",
+          "method"
+        ]
       },
       "RecordFeeRefundDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0.01
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          },
+          "referenceNumber": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "amount",
+          "reason"
+        ]
       },
       "ReviewFeeRefundDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "CreateExaminationDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "UNIT_TEST",
+              "MID_TERM",
+              "FINAL",
+              "PRACTICAL",
+              "OTHER"
+            ]
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "academicYearId",
+          "name",
+          "type",
+          "startDate",
+          "endDate"
+        ]
       },
       "CreateExamScheduleDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "examDate": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string",
+            "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "durationMinutes": {
+            "type": "number",
+            "minimum": 15,
+            "maximum": 480
+          },
+          "maximumMarks": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "passingMarks": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "sectionId",
+          "subjectId",
+          "examDate",
+          "startTime",
+          "durationMinutes",
+          "maximumMarks",
+          "passingMarks"
+        ]
+      },
+      "ExamMarkRecordDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCORED",
+              "ABSENT",
+              "EXCUSED"
+            ]
+          },
+          "marks": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "studentId",
+          "status"
+        ]
       },
       "RecordExamMarksDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamMarkRecordDto"
+            }
+          }
+        },
+        "required": [
+          "records"
+        ]
+      },
+      "ExaminationGradeBandDto": {
+        "type": "object",
+        "properties": {
+          "grade": {
+            "type": "string",
+            "maxLength": 12
+          },
+          "minimumPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "grade",
+          "minimumPercent"
+        ]
       },
       "ExaminationGradeBandsDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "bands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExaminationGradeBandDto"
+            }
+          }
+        },
+        "required": [
+          "bands"
+        ]
       },
       "CreateLearningTaskDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "instructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "type": {
+            "enum": [
+              "HOMEWORK",
+              "ASSIGNMENT",
+              "PROJECT",
+              "READING"
+            ],
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string"
+          },
+          "maximumScore": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "academicYearId",
+          "sectionId",
+          "subjectId",
+          "title",
+          "instructions",
+          "type",
+          "dueDate"
+        ]
+      },
+      "LearningSubmissionRecordDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "SUBMITTED",
+              "LATE",
+              "MISSING",
+              "EXCUSED"
+            ]
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "feedback": {
+            "type": "string",
+            "maxLength": 3000
+          }
+        },
+        "required": [
+          "studentId",
+          "status"
+        ]
       },
       "RecordLearningSubmissionsDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LearningSubmissionRecordDto"
+            }
+          }
+        },
+        "required": [
+          "records"
+        ]
       },
       "CreateLearningMaterialDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "resourceUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          }
+        },
+        "required": [
+          "academicYearId",
+          "sectionId",
+          "title",
+          "resourceUrl"
+        ]
       },
       "CreateLeaveRequestDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromDate": {
+            "type": "string"
+          },
+          "toDate": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "studentId",
+          "fromDate",
+          "toDate",
+          "reason"
+        ]
       },
       "CreateGuardianLinkDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "guardianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentUserId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "guardianId",
+          "parentUserId"
+        ]
       },
       "ReviewLeaveRequestDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "CreateMessageThreadDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "guardianId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "message": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "guardianId",
+          "subject",
+          "message"
+        ]
       },
       "CreateThreadMessageDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "body"
+        ]
       },
       "CreateAnnouncementDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "body": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 10000
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "SCHOOL",
+              "SECTION"
+            ]
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "audience"
+        ]
       },
       "CreateCalendarEventDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "HOLIDAY",
+              "SCHOOL_EVENT",
+              "EXAM",
+              "MEETING",
+              "OTHER"
+            ]
+          },
+          "sectionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "endTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "isAllDay": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "eventType",
+          "startDate",
+          "endDate"
+        ]
       },
       "UpdateThreadStatusDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "CLOSED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "CreateTransportVehicleDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "registrationNumber": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 24
+          },
+          "vehicleType": {
+            "type": "string",
+            "enum": [
+              "BUS",
+              "VAN",
+              "OTHER"
+            ]
+          },
+          "make": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "capacity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "registrationNumber",
+          "vehicleType",
+          "capacity"
+        ]
       },
       "UpdateTransportVehicleStatusDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "MAINTENANCE",
+              "RETIRED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "CreateTransportDriverDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "employeeNumber": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 7,
+            "maxLength": 24
+          },
+          "licenseNumber": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 64
+          },
+          "licenseExpiresOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "employeeNumber",
+          "firstName",
+          "lastName",
+          "phone",
+          "licenseNumber",
+          "licenseExpiresOn"
+        ]
       },
       "UpdateTransportDriverStatusDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "TransportStopInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "scheduledTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name",
+          "scheduledTime"
+        ]
       },
       "CreateTransportRouteDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "vehicleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "driverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stops": {
+            "minItems": 2,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransportStopInputDto"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "vehicleId",
+          "driverId",
+          "stops"
+        ]
       },
       "UpdateTransportRouteStatusDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "CreateTransportAllocationDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "routeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pickupStopId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dropoffStopId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "academicYearId",
+          "routeId",
+          "pickupStopId",
+          "dropoffStopId"
+        ]
       },
       "CreateLibraryBookDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "author": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "isbn": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "title",
+          "author"
+        ]
       },
       "CreateLibraryCopyDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "bookId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accessionNumber": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "bookId",
+          "accessionNumber"
+        ]
       },
       "UpdateLibraryCopyStatusDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "LOST",
+              "REPAIR"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "CreateLibraryLoanDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "copyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dueDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "copyId",
+          "dueDate"
+        ]
       },
       "CreateInventoryItemDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "sku": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "reorderLevel": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "reorderLevel"
+        ]
       },
       "CreateInventoryLocationDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
       },
       "CreateInventoryMovementDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "movementType": {
+            "type": "string",
+            "enum": [
+              "RECEIPT",
+              "ISSUE",
+              "ADJUSTMENT"
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": -1000000,
+            "maximum": 1000000
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "itemId",
+          "locationId",
+          "movementType",
+          "quantity"
+        ]
       },
       "CreateInventorySupplierDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 160
+          },
+          "contactName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "CreateInventoryPurchaseOrderLineDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderedQuantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "unitCost": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000
+          }
+        },
+        "required": [
+          "itemId",
+          "orderedQuantity"
+        ]
       },
       "CreateInventoryPurchaseOrderDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "supplierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedAt": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lines": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateInventoryPurchaseOrderLineDto"
+            }
+          }
+        },
+        "required": [
+          "supplierId",
+          "locationId",
+          "lines"
+        ]
+      },
+      "ReceiveInventoryPurchaseOrderLineDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        },
+        "required": [
+          "itemId",
+          "quantity"
+        ]
       },
       "ReceiveInventoryPurchaseOrderDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "lines": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiveInventoryPurchaseOrderLineDto"
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ]
       },
       "CreateInventoryTransferDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toLocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "itemId",
+          "fromLocationId",
+          "toLocationId",
+          "quantity"
+        ]
       },
       "CreateScheduledReportDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "WEEKLY",
+              "MONTHLY"
+            ]
+          },
+          "reportPeriodDays": {
+            "type": "number",
+            "enum": [
+              7,
+              30,
+              90
+            ]
+          },
+          "dayOfWeek": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "dayOfMonth": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 28
+          },
+          "timeOfDay": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "emailDeliveryEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "frequency",
+          "reportPeriodDays",
+          "timeOfDay",
+          "timezone"
+        ]
       },
       "UpdateScheduledReportDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isActive"
+        ]
       },
       "UpdateScheduledReportEmailDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "emailDeliveryEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "emailDeliveryEnabled"
+        ]
       }
     }
   }

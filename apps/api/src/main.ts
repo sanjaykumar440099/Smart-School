@@ -28,15 +28,17 @@ async function bootstrap(): Promise<void> {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Smart School API')
-    .setDescription('Platform and tenant APIs for the Smart School SaaS foundation')
+    .setDescription('Smart School platform and school APIs. To test Super Admin routes, sign in using POST /api/v1/auth/platform/login, then paste the returned accessToken into Authorize.')
     .setVersion('1.0')
     .addBearerAuth()
+    .addBearerAuth({ type: 'http', scheme: 'bearer', description: 'Token issued when pairing a bus GPS device' }, 'device')
     .build();
   if (process.env.NODE_ENV !== 'production') {
     const document = SwaggerModule.createDocument(app, swaggerConfig);
     SwaggerModule.setup('api/docs', app, document, {
       jsonDocumentUrl: 'api/docs/openapi.json',
-      swaggerOptions: { persistAuthorization: false },
+      customSiteTitle: 'Smart School API Explorer',
+      swaggerOptions: { filter: true, docExpansion: 'none', persistAuthorization: false },
     });
   }
 

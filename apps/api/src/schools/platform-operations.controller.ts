@@ -15,6 +15,7 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsDateString, IsEmail, IsString, Matches, MaxLength } from 'class-validator';
 import { createHash, randomBytes } from 'node:crypto';
 import {
@@ -26,18 +27,25 @@ import { TenantDatabaseClientManager } from '../database/tenant-database-client-
 import { DirectoryQuery } from './dto/console.dto.js';
 
 class TicketDto {
+  @ApiProperty({ maxLength: 160 })
   @IsString() @Matches(/\S/) @MaxLength(160) subject!: string;
+  @ApiProperty({ maxLength: 2000 })
   @IsString() @Matches(/\S/) @MaxLength(2000) description!: string;
 }
 class TermDto {
+  @ApiProperty({ format: 'email' })
   @IsEmail() @MaxLength(320) email!: string;
+  @ApiProperty({ format: 'date' })
   @IsDateString({ strict: true }) @Matches(/^\d{4}-\d{2}-\d{2}$/) endDate!: string;
 }
 class FixDto {
+  @ApiProperty({ format: 'date-time' })
   @IsDateString({ strict: true }) observedAt!: string;
 }
 const digest = (s: string) => createHash('sha256').update(s).digest('hex');
 
+@ApiTags('Platform operations')
+@ApiBearerAuth()
 @Controller('platform/operations')
 @UseGuards(PlatformAccessTokenGuard)
 export class PlatformOperationsController {
@@ -183,6 +191,8 @@ export class PlatformOperationsController {
     });
   }
 }
+@ApiTags('GPS devices')
+@ApiBearerAuth('device')
 @Controller('transport/device')
 export class DeviceFixController {
   constructor(private readonly db: PlatformPrismaService) {}
