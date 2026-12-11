@@ -95,8 +95,14 @@ nav small { margin-left:auto; font-size:.75rem; padding:.05rem .45rem; border-ra
 
 
 @media (min-width: 901px) {
-  .workspace.compact { --rail-width: 0px; }
-  .compact aside { display: none; }
+  .workspace.compact { --rail-width: 4.5rem; }
+  .compact aside { padding-inline: .5rem; }
+  .compact :is(.brand, nav a, .sign-out) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .compact :is(.brand span, nav span, nav small, .sign-out span) { display: none; }
+  .compact :is(nav a, .sign-out) i { font-size: 1.15rem; }
 }
 
 @media (max-width: 900px) {
