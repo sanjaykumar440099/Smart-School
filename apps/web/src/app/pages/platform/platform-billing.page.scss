@@ -9,7 +9,7 @@
   --border: #dbe5f1;
   --gap: clamp(1rem, 1.7vw, 1.5rem);
 }
-.billing-shell { max-width: 95rem; margin-inline: auto; padding: clamp(1rem, 2.5vw, 2.6rem); display: grid; gap: var(--gap); }
+.billing-shell { max-width: 95rem; margin-inline: auto; padding: clamp(1rem, 1.4vw, 2.6rem); display: grid; gap: var(--gap); }
 .page-header { @include design.banner; --section-deep: #373666; --section-end: #72538b; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
 .page-header .intro { margin: 0; color: #dfebfa; max-width: 56ch; }
 .back-link { color: #c4e5ff; font-size: .9375rem; text-decoration: none; }

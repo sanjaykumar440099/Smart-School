@@ -1,6 +1,6 @@
 @use '../platform-design' as design;
 :host { display: block; font-size:.9rem; line-height:1.55; color: #162d50; font-family: Poppins, system-ui, sans-serif; }
-.desk { max-width: 95rem; margin-inline: auto; padding: clamp(1rem, 2.5vw, 2.6rem); }
+.desk { max-width: 95rem; margin-inline: auto; padding: clamp(1rem, 1.4vw, 2.6rem); }
 .desk[data-area="schools"] { --section-deep:#071f4e; --section-end:#00ad8c; --section-accent:#2748f7; }
 .desk[data-area="users"] { --section-deep:#403668; --section-end:#71528e; --section-accent:#634987; }
 .desk[data-area="health"] { --section-deep:#154a5a; --section-end:#17736b; --section-accent:#126964; }
