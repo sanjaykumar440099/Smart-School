@@ -1,3 +1,4 @@
+import { LanguageService } from '../../core/i18n/language.service';
 import { DOCUMENT, ViewportScroller } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { IsActiveMatchOptions, NavigationEnd, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
@@ -31,23 +32,27 @@ export class PlatformShell {
   readonly activeOptions: IsActiveMatchOptions = {
     paths: 'exact', queryParams: 'ignored', fragment: 'exact', matrixParams: 'ignored',
   };
+  readonly lang=inject(LanguageService);
+  readonly profileOpen=signal(false);
   readonly links = [
-    { label: 'Dashboard', icon: 'bi-grid-1x2-fill', path: '/platform/dashboard' },
-    { label: 'Schools', icon: 'bi-buildings-fill', path: '/platform/schools' },
-    { label: 'Register school', icon: 'bi-building-add', path: '/platform/schools/register' },
-    { label: 'Plans & revenue', icon: 'bi-cash-coin', path: '/platform/billing' },
-    { label: 'Platform health', icon: 'bi-activity', path: '/platform/health' },
-    { label: 'Financial reports', icon: 'bi-receipt', path: '/platform/finance' },
-    { label: 'Platform users', icon: 'bi-people', path: '/platform/users' },
-    { label: 'Audit history', icon: 'bi-clock-history', path: '/platform/audit' },
-    { label: 'Settings', icon: 'bi-sliders', path: '/platform/settings' },
-    { label: 'Subscriptions', icon: 'bi-pie-chart-fill', path: '/platform/dashboard', fragment: 'platform-subscriptions' },
+    {label:'Dashboard',hi:'डैशबोर्ड',icon:'bi-house-door-fill',path:'/platform/dashboard'},
+    {label:'Schools',hi:'विद्यालय',icon:'bi-bank',path:'/platform/schools'},
+    {label:'Users & Roles',hi:'उपयोगकर्ता और भूमिकाएँ',icon:'bi-people',path:'/platform/users'},
+    {label:'Subscription Plans',hi:'सदस्यता योजनाएँ',icon:'bi-stack',path:'/platform/billing'},
+    {label:'Payments',hi:'भुगतान',icon:'bi-credit-card',path:'/platform/finance'},
+    {label:'Revenue & Reports',hi:'आय और रिपोर्ट',icon:'bi-bar-chart',path:'/platform/dashboard',fragment:'platform-reports'},
+    {label:'GPS & Transport',hi:'जीपीएस और परिवहन',icon:'bi-bus-front',path:'/platform/transport'},
+    {label:'Notifications',hi:'सूचनाएँ',icon:'bi-bell',path:'/platform/notifications'},
+    {label:'Support',hi:'सहायता',icon:'bi-headset',path:'/platform/support'},
+    {label:'System Monitoring',hi:'सिस्टम निगरानी',icon:'bi-activity',path:'/platform/health'},
+    {label:'Audit Logs',hi:'ऑडिट लॉग',icon:'bi-journal-text',path:'/platform/audit'},
+    {label:'Settings',hi:'सेटिंग्स',icon:'bi-gear',path:'/platform/settings'},
   ];
 
   constructor() {
     void this.navigation.refresh().catch(() => undefined);
     this.router.events.pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => this.menuOpen.set(false));
+      .subscribe(() => { this.menuOpen.set(false); this.profileOpen.set(false); });
   }
 
   toggleRail(): void {
@@ -75,7 +80,7 @@ export class PlatformShell {
   findSchools(event: SubmitEvent): void {
     event.preventDefault();
     this.menuOpen.set(false);
-    const target = this.router.createUrlTree(['/platform/schools'], {
+    const target = this.router.createUrlTree(['/platform/search'], {
       queryParams: { search: this.search().trim() || null },
     });
     if (this.router.serializeUrl(target) === this.router.url) {

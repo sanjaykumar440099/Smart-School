@@ -86,6 +86,10 @@ export const routes: Routes = [
     path: 'platform',
     loadComponent: () => import('./pages/platform/platform-shell').then(m => m.PlatformShell),
     children: [
+      ...['transport','parents','notifications','support','search'].map(mode=>({
+        path:mode, canActivate:[sessionGuard],data:{sessionKind:'platform',mode},
+        loadComponent:()=>import('./pages/platform/platform-operations.page').then(m=>m.PlatformOperationsPage),
+      })),
       {
         path: 'schools/register',
         canActivate: [sessionGuard],

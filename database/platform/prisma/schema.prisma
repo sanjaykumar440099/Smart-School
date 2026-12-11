@@ -85,6 +85,7 @@ model PlatformUser {
 }
 
 model School {
+  gpsDevices BusGpsDevice[]
   id                    String               @id @default(uuid()) @db.Uuid
   name                  String               @db.VarChar(160)
   slug                  String               @unique @db.VarChar(63)
@@ -193,6 +194,7 @@ model RolePermission {
 }
 
 model SchoolMembership {
+  parentSubscription ParentSubscriptionTerm?
   id             String           @id @default(uuid()) @db.Uuid
   platformUserId String           @db.Uuid
   schoolId       String           @db.Uuid
@@ -363,4 +365,29 @@ model ProviderSettlement {
   @@unique([provider, merchantRef, statementRef])
   @@index([schoolId, statementDate])
   @@index([settledAt])
+}
+
+model ParentSubscriptionTerm {
+  membershipId String @id @db.Uuid
+  membership SchoolMembership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
+  endsAt DateTime @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model BusGpsDevice {
+  id String @id @default(uuid()) @db.Uuid
+  schoolId String @db.Uuid
+  school School @relation(fields:[schoolId],references:[id],onDelete:Cascade)
+  vehicleId String @db.Uuid
+  tokenHash String @unique @db.Char(64)
+  lastFixAt DateTime? @db.Timestamptz(6)
+  @@unique([schoolId, vehicleId])
+}
+
+model PlatformSupportTicket {
+  id String @id @default(uuid()) @db.Uuid
+  subject String @db.VarChar(160)
+  description String @db.VarChar(2000)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  closedAt DateTime? @db.Timestamptz(6)
 }

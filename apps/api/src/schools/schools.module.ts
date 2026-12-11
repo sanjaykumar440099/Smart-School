@@ -1,3 +1,5 @@
+import { PlatformOperationsController, DeviceFixController } from './platform-operations.controller.js';
+import { PlatformInsightsController } from './platform-insights.controller.js';
 import { PlatformConsoleController } from './platform-console.controller.js';
 import { PlatformConsoleService } from './platform-console.service.js';
 import { Module } from '@nestjs/common';
@@ -11,7 +13,7 @@ import { SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { PlatformDashboardController } from './platform-dashboard.controller.js';
 
 @Module({
-  controllers: [PlatformConsoleController, SchoolsController, SchoolAdminController, PlatformDashboardController],
+  controllers: [PlatformOperationsController, DeviceFixController, PlatformInsightsController, PlatformConsoleController, SchoolsController, SchoolAdminController, PlatformDashboardController],
   imports: [AuthModule],
   providers: [PlatformConsoleService, SchoolRegistrationService, SchoolBrandingService, SchoolAccessTokenGuard, SchoolPermissionsGuard],
 })

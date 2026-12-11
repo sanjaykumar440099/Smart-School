@@ -11,32 +11,35 @@
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <form role="search" (submit)="findSchools($event)">
-      <button type="submit" aria-label="Find schools"><i class="bi bi-search" aria-hidden="true"></i></button>
+      <button type="submit" aria-label="Search platform"><i class="bi bi-search" aria-hidden="true"></i></button>
       <input #field type="search" [value]="search()" (input)="search.set(field.value)"
-             placeholder="Search schools…" aria-label="Search schools" />
+             placeholder="Search schools, users, subscriptions, transactions…" aria-label="Search platform" />
     </form>
-    <a class="icon-button alerts" routerLink="/platform/health"
+    <a class="icon-button alerts" routerLink="/platform/notifications"
        (click)="menuOpen.set(false)" [attr.aria-label]="alertCount() ? 'Platform health, ' + alertCount() + ' provisioning issues' : 'Platform health'">
       <i class="bi bi-bell" aria-hidden="true"></i>
       @if (alertCount() > 0) { <span class="indicator"></span> }
     </a>
-    <span class="identity"><span class="avatar" aria-hidden="true">SA</span><span class="identity-name">Super Admin</span></span>
+    <select class="language" #locale aria-label="Display language" [value]="lang.currentLanguage()" (change)="lang.setLanguage(locale.value === 'hi'?'hi':'en')"><option value="en">English</option><option value="hi">हिन्दी</option></select>
+    <div class="account"><button type="button" class="identity" (click)="profileOpen.set(!profileOpen())" [attr.aria-expanded]="profileOpen()" aria-label="Super Admin account"><span class="avatar">SA</span><span class="identity-name">Super Admin<small>Platform Administrator</small></span><i class="bi bi-chevron-down"></i></button>
+    @if(profileOpen()){<div class="account-menu"><a routerLink="/platform/settings">Platform settings</a><button type="button" (click)="logout()">Sign out</button></div>}</div>
   </header>
 
   <aside id="platform-navigation" aria-label="Platform sidebar">
     <a class="brand" routerLink="/platform/dashboard" aria-label="Smart School dashboard" (click)="menuOpen.set(false)">
-      <i class="bi bi-book-half" aria-hidden="true"></i><span>Smart <em>School</em></span>
+      <i class="book-logo" aria-hidden="true"></i><span>Smart School<small>School Management SaaS</small><em>Super Admin</em></span>
     </a>
     <nav aria-label="Platform navigation">
       @for (link of links; track link.label) {
         <a [routerLink]="link.path" [fragment]="link.fragment" routerLinkActive="selected"
            [routerLinkActiveOptions]="activeOptions" ariaCurrentWhenActive="location"
            (click)="menuOpen.set(false)" [attr.aria-label]="link.label" [title]="link.label">
-          <i class="bi" [class]="link.icon" aria-hidden="true"></i><span>{{ link.label }}</span>
+          <i class="bi" [class]="link.icon" aria-hidden="true"></i><span>{{lang.currentLanguage()==='hi'?link.hi:link.label}}</span>
           @if (link.path === '/platform/schools' && schoolCount() !== null) { <small>{{ schoolCount() }}</small> }
         </a>
       }
     </nav>
+    <div class="rail-art" aria-hidden="true"></div>
     <button class="sign-out" type="button" aria-label="Sign out" title="Sign out" (click)="logout()">
       <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span>
     </button>
