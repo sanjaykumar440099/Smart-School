@@ -95,6 +95,7 @@ nav small { margin-left:auto; font-size:.75rem; padding:.05rem .45rem; border-ra
 
 
 @media (min-width: 901px) {
+  aside nav { flex: 1 0 auto; align-content: space-between; }
   .workspace.compact { --rail-width: 4.5rem; }
   .compact aside { padding-inline: .5rem; }
   .compact :is(.brand, nav a, .sign-out) {
