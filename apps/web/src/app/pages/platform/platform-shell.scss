@@ -1,7 +1,7 @@
 :host { display: block; }
 
 .workspace {
-  --rail-width: 14.75rem;
+  --rail-width: clamp(13rem, 16.5vw, 17rem);
   --toolbar-height: 4.25rem;
   display: grid;
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
@@ -95,10 +95,8 @@ nav small { margin-left:auto; font-size:.75rem; padding:.05rem .45rem; border-ra
 
 
 @media (min-width: 901px) {
-  .compact { --rail-width: 4.5rem; }
-
-  .compact :is(.brand, nav a, .sign-out) { justify-content: center; }
-  .compact :is(.brand span, nav span, nav small, .sign-out span) { display: none; }
+  .workspace.compact { --rail-width: 0px; }
+  .compact aside { display: none; }
 }
 
 @media (max-width: 900px) {
@@ -125,15 +123,13 @@ nav small { margin-left:auto; font-size:.75rem; padding:.05rem .45rem; border-ra
   .identity-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
-.workspace { --rail-width:clamp(13rem,16.5vw,17rem); --toolbar-height:3.8rem; background:#eef2fb; }
+.workspace { --toolbar-height:3.8rem; background:#eef2fb; }
 aside { background:linear-gradient(160deg,#111b51,#09152e 54%,#15274e); gap:.7rem; }
 .brand { align-items:flex-start; color:white; font-size:1.3rem; line-height:1.2; }
 .brand small,.identity small {display:block;font-size:.69rem;font-weight:450;margin-top:.2rem}
 .brand em {display:inline-block;margin-top:.6rem;background:linear-gradient(110deg,#733ef3,#4947df);color:white;font-size:.7rem;padding:.24rem .52rem;border-radius:.45rem}
 .book-logo {display:block;width:3.15rem;height:3.25rem;flex:none;background:url('/assets/images/platform-reference.png') -25px -8px/1505px 847px no-repeat}
 nav a {min-height:2.5rem;font-size:.88rem} nav a.selected {background:linear-gradient(105deg,#7254fa,#3b5bea);box-shadow:inset 0 1px 1px #ffffff4a}nav a.selected>i {color:white}
-.rail-art {margin-top:auto;min-height:5.5rem;max-height:11rem;flex:1;background:url('/assets/images/platform-reference.png') 0 87%/606% auto no-repeat;border-radius:.6rem;pointer-events:none;}
-.sign-out {margin-top:0}.toolbar form {flex-basis:37rem;border-radius:.65rem}.language,.identity {background:white;border:1px solid #d8dff0;border-radius:.55rem;padding:.35rem .45rem;color:#203253}.identity {border:0;text-align:left}.account {position:relative}.account-menu {position:absolute;right:0;top:100%;z-index:6;min-width:10rem;background:white;box-shadow:0 4px 18px #17284430;border-radius:.6rem;padding:.5rem}.account-menu>* {display:block;padding:.45rem;color:#26325a;font:inherit;border:0;background:white}.avatar {background:linear-gradient(135deg,#995dff,#4a43d8)}
-@media(min-width:901px){.compact .rail-art {display:none}.compact .book-logo {width:2.6rem;background-size:1260px 710px;background-position:-19px -6px}}
-@media(max-width:900px){.rail-art {display:none}.workspace{--toolbar-height:3.75rem}}
+.toolbar form {flex-basis:37rem;border-radius:.65rem}.language,.identity {background:white;border:1px solid #d8dff0;border-radius:.55rem;padding:.35rem .45rem;color:#203253}.identity {border:0;text-align:left}.account {position:relative}.account-menu {position:absolute;right:0;top:100%;z-index:6;min-width:10rem;background:white;box-shadow:0 4px 18px #17284430;border-radius:.6rem;padding:.5rem}.account-menu>* {display:block;padding:.45rem;color:#26325a;font:inherit;border:0;background:white}.avatar {background:linear-gradient(135deg,#995dff,#4a43d8)}
+@media(max-width:900px){.workspace{--toolbar-height:3.75rem}}
 @media(max-width:560px){.language{font-size:.73rem;max-width:4.4rem}.identity{gap:.2rem}.account .bi-chevron-down{display:none}}

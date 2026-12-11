@@ -1,5 +1,5 @@
 import { LanguageService } from '../../core/i18n/language.service';
-import { DOCUMENT, ViewportScroller } from '@angular/common';
+import { ViewportScroller } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { IsActiveMatchOptions, NavigationEnd, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { SessionService } from '../../core/auth/session.service';
@@ -7,8 +7,6 @@ import { SessionService } from '../../core/auth/session.service';
 import { PlatformNavigationState } from './platform-navigation-state';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-
-const SIDEBAR_KEY = 'smart-school.platform-sidebar-collapsed';
 
 @Component({
   selector: 'app-platform-shell',
@@ -18,7 +16,6 @@ const SIDEBAR_KEY = 'smart-school.platform-sidebar-collapsed';
   styleUrl: './platform-shell.scss',
 })
 export class PlatformShell {
-  private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly viewport = inject(ViewportScroller);
   private readonly sessions = inject(SessionService);
@@ -27,7 +24,7 @@ export class PlatformShell {
   readonly search = this.navigation.search;
   readonly alertCount = computed(() => this.navigation.overview()?.failedProvisioning ?? 0);
   readonly schoolCount = computed(() => this.navigation.overview()?.totalSchools ?? null);
-  readonly collapsed = signal(this.readPreference());
+  readonly collapsed = signal(true);
   readonly menuOpen = signal(false);
   readonly activeOptions: IsActiveMatchOptions = {
     paths: 'exact', queryParams: 'ignored', fragment: 'exact', matrixParams: 'ignored',
@@ -57,19 +54,6 @@ export class PlatformShell {
 
   toggleRail(): void {
     this.collapsed.update(value => !value);
-    try {
-      this.document.defaultView?.localStorage.setItem(SIDEBAR_KEY, String(this.collapsed()));
-    } catch {
-      // The current layout also works without browser storage.
-    }
-  }
-
-  private readPreference(): boolean {
-    try {
-      return this.document.defaultView?.localStorage.getItem(SIDEBAR_KEY) === 'true';
-    } catch {
-      return false;
-    }
   }
 
   closeMenu(toggle: HTMLButtonElement): void {
