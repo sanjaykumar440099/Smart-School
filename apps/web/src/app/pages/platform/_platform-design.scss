@@ -20,9 +20,10 @@
     height: auto;
     border: 0;
     border-radius: 0;
-    opacity: .6;
-    background: repeating-radial-gradient(ellipse at 100% 148%, transparent 0 1.65rem, #c3edff54 1.68rem 1.73rem, transparent 1.78rem 2.5rem);
-    mask-image: linear-gradient(90deg, transparent, black 55%);
+    inset: 0 0 0 38%;
+    opacity: .95;
+    background: url('/assets/images/platform-campus-banner.png') right center / auto 100% no-repeat;
+    mask-image: linear-gradient(90deg, transparent, black 22%);
   }
   h1 { color: white; margin: .25rem 0; font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 650; line-height: 1.2; letter-spacing: -.035em; }
 }

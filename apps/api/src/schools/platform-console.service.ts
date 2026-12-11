@@ -5,7 +5,7 @@ import type { Prisma } from '@smart-school/database-clients/platform';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
 import { SchoolRegistrationService } from './school-registration.service.js';
-import type { AuditQuery, ConfirmTransferDto, SettlementStatementDto, CreateOperatorDto, DirectoryQuery, MerchantDto, SchoolAccessDto, SubscriptionTermDto, TrialDefaultDto } from './dto/console.dto.js';
+import type { AuditQuery, ConfirmTransferDto, SettlementStatementDto, CreateOperatorDto, DirectoryQuery, SchoolsDirectoryQuery, MerchantDto, SchoolAccessDto, SubscriptionTermDto, TrialDefaultDto } from './dto/console.dto.js';
 
 const PAGE = 25;
 const operatorFields = { id: true, email: true, firstName: true, lastName: true, isActive: true, lastLoginAt: true } as const;
@@ -16,17 +16,44 @@ const fold = (search: string) => ({ contains: search.trim(), mode: 'insensitive'
 export class PlatformConsoleService {
   constructor(private readonly db: PlatformPrismaService, private readonly tenants: TenantDatabaseClientManager, private readonly schools: SchoolRegistrationService) {}
 
-  async directory(q: DirectoryQuery) {
+  async directory(q: SchoolsDirectoryQuery) {
     const term = fold(q.search);
-    const where = { OR: [{ name: term }, { slug: term }, { domains: { some: { hostname: term } } }] };
-    const [items, total] = await this.db.$transaction([
-      this.db.school.findMany({ where, ...windowFor(q), orderBy: [{ name: 'asc' }, { id: 'asc' }], select: {
-        id: true, name: true, slug: true, status: true, domains: { where: { isPrimary: true }, select: { hostname: true } },
-        subscription: { select: { status: true, plan: { select: { name: true } } } },
+    const where = {
+      AND: [
+        { OR: [{ name: term }, { slug: term }, { domains: { some: { hostname: term } } }] },
+        ...(q.status ? [{ status: q.status as 'PROVISIONING' | 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED' | 'FAILED' }] : []),
+        ...(q.planId ? [{ subscription: { planId: q.planId } }] : []),
+        ...(q.moduleCode ? [{ modules: { some: { moduleCode: q.moduleCode, enabled: true } } }] : []),
+      ],
+    };
+    const [items, total, statusCounts, databases, plans, modules] = await this.db.$transaction([
+      this.db.school.findMany({ skip: (q.page - 1) * 5, take: 5, where, orderBy: [{ name: 'asc' }, { id: 'asc' }], select: {
+        id: true, name: true, slug: true, status: true, databaseSecretRef: true,
+        domains: { where: { isPrimary: true }, select: { hostname: true } },
+        modules: { where: { enabled: true }, select: { moduleCode: true } },
+        subscription: { select: { status: true, billingInterval: true, startsAt: true, endsAt: true, planId: true, plan: { select: { name: true } } } },
       } }),
       this.db.school.count({ where }),
+      this.db.school.groupBy({ by: ['status'], _count: true }),
+      this.db.school.count({ where: { status: { in: ['ACTIVE', 'SUSPENDED', 'ARCHIVED'] } } }),
+      this.db.subscriptionPlan.findMany({ where: { isActive: true }, select: { id: true, name: true }, orderBy: { minimumStudentCount: 'asc' } }),
+      this.db.platformModule.findMany({ select: { code: true, displayName: true }, orderBy: { displayName: 'asc' } }),
     ]);
-    return { items, total, pageSize: PAGE };
+    const rows = await Promise.all(items.map(async school => {
+      let students: number | null = null;
+      if (school.status === 'ACTIVE') {
+        try {
+          students = await this.tenants.withSchoolClient(school.id, db => db.student.count({ where: { status: 'ACTIVE' } }));
+        } catch { students = null; }
+      }
+      const { databaseSecretRef, ...row } = school;
+      return { ...row, databaseProvisioned: ['ACTIVE', 'SUSPENDED', 'ARCHIVED'].includes(row.status), students };
+    }));
+    const counts = Object.fromEntries(statusCounts.map(row => [row.status, row._count]));
+    return { items: rows, total, pageSize: 5,
+      summary: { total: Object.values(counts).reduce((sum, value) => sum + value, 0), active: counts.ACTIVE ?? 0,
+        inactive: (counts.PROVISIONING ?? 0) + (counts.FAILED ?? 0) + (counts.ARCHIVED ?? 0), suspended: counts.SUSPENDED ?? 0, databases,
+        plans, modules: modules.map(({ code, displayName }) => ({ code, name: displayName })) } };
   }
 
   async school(id: string) {

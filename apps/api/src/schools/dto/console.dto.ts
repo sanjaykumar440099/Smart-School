@@ -5,6 +5,11 @@ export class DirectoryQuery {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(1000000) page = 1;
   @IsOptional() @IsString() @MaxLength(160) search = '';
 }
+export class SchoolsDirectoryQuery extends DirectoryQuery {
+  @IsOptional() @IsIn(['PROVISIONING', 'ACTIVE', 'SUSPENDED', 'ARCHIVED', 'FAILED']) status?: string;
+  @IsOptional() @IsUUID() planId?: string;
+  @IsOptional() @IsString() @Matches(/^[A-Z0-9_-]{1,48}$/) moduleCode?: string;
+}
 export class AuditQuery extends DirectoryQuery {
   @IsOptional() @IsUUID() schoolId?: string;
 }

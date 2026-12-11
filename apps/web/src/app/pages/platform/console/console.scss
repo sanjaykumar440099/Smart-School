@@ -1,7 +1,7 @@
 @use '../platform-design' as design;
 :host { display: block; font-size:.9rem; line-height:1.55; color: #162d50; font-family: Poppins, system-ui, sans-serif; }
 .desk { max-width: 95rem; margin-inline: auto; padding: clamp(1rem, 2.5vw, 2.6rem); }
-.desk[data-area="schools"] { --section-deep:#124958; --section-end:#08766e; --section-accent:#136b69; }
+.desk[data-area="schools"] { --section-deep:#071f4e; --section-end:#00ad8c; --section-accent:#2748f7; }
 .desk[data-area="users"] { --section-deep:#403668; --section-end:#71528e; --section-accent:#634987; }
 .desk[data-area="health"] { --section-deep:#154a5a; --section-end:#17736b; --section-accent:#126964; }
 .desk[data-area="finance"] { --section-deep:#163f63; --section-end:#246b82; --section-accent:#215978; }
@@ -53,3 +53,71 @@ tbody tr:hover { background:#f6f9fd; }
 .panel:focus-within { border-color:#afc6df; }
 .tools { border-inline-start:.22rem solid var(--section-accent,#326aa4); }
 .row-head .tag { color:var(--section-accent,#245983); background:color-mix(in srgb,var(--section-accent,#245983) 10%,white); }
+
+.desk[data-area="schools"] .mast { min-height:8.2rem; margin-bottom:1rem; padding:1.25rem 1.6rem; }
+.desk[data-area="schools"] .mast h1 { font-size:clamp(1.65rem,2.3vw,2.15rem); }
+.desk[data-area="schools"] .mast .hero-icon { display:none; }
+.school-metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.85rem; margin-bottom:.9rem; }
+.school-metrics article { display:flex; align-items:center; gap:.8rem; min-width:0; min-height:5.3rem; padding:.75rem .85rem; border:1px solid color-mix(in srgb,var(--metric) 22%,white); border-radius:1rem; background:color-mix(in srgb,var(--metric) 9%,white); }
+.school-metrics article>span { display:grid; place-items:center; flex:none; width:3rem; height:3rem; border-radius:.75rem; background:var(--metric); color:white; font-size:1.25rem; box-shadow:0 3px 8px color-mix(in srgb,var(--metric) 28%,transparent); }
+.school-metrics article>div { display:grid; gap:.05rem; min-width:0; }
+.school-metrics small { color:#324260; font-size:.76rem; font-weight:600; }
+.school-metrics strong { color:#121b3b; font-size:1.55rem; line-height:1.15; }
+.school-metrics .total { --metric:#3899f5; }
+.school-metrics .active { --metric:#00ae91; }
+.school-metrics .inactive { --metric:#f5a12c; }
+.school-metrics .suspended { --metric:#ec607a; }
+.school-metrics .databases { --metric:#8758ed; }
+.school-metrics .ready { color:#16a34a; font-size:1rem; }
+.school-filters { display:flex; align-items:center; gap:.75rem; padding:.75rem; margin-bottom:.9rem; border:1px solid #dce6f4; border-left:3px solid #3755ff; border-radius:.9rem; background:white; box-shadow:0 4px 15px #253b6c09; }
+.school-filters form { display:grid; grid-template-columns:minmax(14rem,1.8fr) repeat(3,minmax(7.2rem,.72fr)) auto auto; align-items:center; flex:1; gap:.55rem; min-width:0; }
+.school-filters input,.school-filters select { height:2.5rem; min-height:2.5rem; font-size:.82rem; border-color:#d4def0; }
+.school-search { display:flex; align-items:center; gap:.5rem; padding-inline:.7rem; border:1px solid #d4def0; border-radius:.65rem; color:#516485; }
+.school-search input { padding-inline:0; border:0; outline:0; }
+.school-reset,.school-apply { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:2.5rem; padding:.4rem .75rem; border:1px solid #d8e1f0; border-radius:.65rem; background:white; color:#2341d4; font:inherit; font-size:.83rem; font-weight:650; white-space:nowrap; }
+.school-apply { color:white; border-color:#3049f4; background:linear-gradient(120deg,#4362ff,#3046e9); }
+.schools-list { padding:.85rem .95rem .65rem; margin:0; border:1px solid #dce5f2; border-radius:1rem; }
+.schools-list-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.1rem .25rem .45rem; }
+.schools-list-head h2 { margin:0; color:#151d3e; font-size:1.15rem; }
+.schools-list-head h2 span { color:#53658b; }
+.schools-list-head p { margin:.15rem 0 0; font-size:.78rem; }
+.school-table-actions { display:flex; align-items:center; gap:.55rem; }
+.school-table-actions .soft { min-height:2.25rem; padding:.3rem .7rem; background:white; color:#2242d8; }
+.columns-menu { position:relative; }
+.columns-menu summary { display:flex; list-style:none; cursor:pointer; }
+.columns-menu summary::-webkit-details-marker { display:none; }
+.columns-options { position:absolute; top:calc(100% + .35rem); right:0; z-index:4; display:grid; gap:.35rem; min-width:11rem; padding:.65rem; border:1px solid #dce5f2; border-radius:.65rem; background:white; box-shadow:0 8px 25px #16294a20; }
+.columns-options label { display:flex; align-items:center; gap:.45rem; white-space:nowrap; font-size:.8rem; font-weight:500; }
+.columns-options input { width:1rem; height:1rem; min-height:1rem; accent-color:#3755ff; }
+.schools-table-wrap { margin:.15rem 0; }
+.schools-table { min-width:60rem; }
+.schools-table th { padding:.62rem .58rem; color:#172345; background:#f0f3fb; font-size:.76rem; white-space:nowrap; }
+.schools-table td { padding:.56rem .58rem; font-size:.78rem; }
+.school-mark { display:inline-grid; vertical-align:middle; place-items:center; width:2rem; height:2rem; margin-right:.55rem; border-radius:50%; color:#1557c8; background:#e9f1ff; }
+.school-cell { display:inline-grid; vertical-align:middle; gap:.08rem; }
+.school-cell b { color:#111a39; font-size:.82rem; }
+.school-cell small,.term-cell small { font-size:.69rem; }
+.domain-link { color:#1749c8; font-size:.73rem; white-space:nowrap; }
+.plan-pill { display:inline-flex; padding:.22rem .55rem; border-radius:2rem; color:#1359a7; background:#e3f0ff; font-size:.72rem; font-weight:700; white-space:nowrap; }
+.student-cell { display:inline-flex; align-items:center; gap:.35rem; color:#173caa; white-space:nowrap; }
+.term-cell { display:grid; gap:.08rem; min-width:8.4rem; }
+.term-cell b { color:#263454; font-size:.72rem; white-space:nowrap; }
+.term-cell small { color:#168348; font-weight:650; }
+.term-cell .term-expired { color:#d34848; }
+.database-state { display:inline-flex; align-items:center; gap:.35rem; color:#178341; font-size:.72rem; font-weight:700; white-space:nowrap; }
+.database-pending { color:#ba7b14; }
+.school-status { display:inline-flex; align-items:center; gap:.32rem; padding:.23rem .58rem; border-radius:2rem; font-size:.7rem; font-weight:700; white-space:nowrap; }
+.school-status>i { width:.42rem; height:.42rem; border-radius:50%; background:currentColor; }
+.status-active { color:#198047; background:#def6e4; }
+.status-suspended,.status-failed { color:#b43c55; background:#fde3e8; }
+.status-inactive { color:#52617e; background:#edf0f7; }
+.school-row-actions { display:flex; align-items:center; gap:.55rem; }
+.school-row-actions a { display:grid; place-items:center; width:1.7rem; height:1.7rem; color:#13224c; font-size:1rem; border-radius:.4rem; }
+.school-row-actions a:hover { color:#2548f4; background:#edf1ff; }
+.schools-pagination { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.5rem .25rem .1rem; color:#475a80; font-size:.78rem; }
+.schools-pagination>div { display:flex; align-items:center; gap:.25rem; }
+.page-arrow,.page-current { display:grid; place-items:center; min-width:2rem; height:2rem; padding:0 .45rem; border:1px solid #d8e1f1; border-radius:.55rem; background:white; color:#233a70; }
+.page-current { border-color:#4058ef; background:#4058ef; color:white; font-weight:700; }
+.page-arrow:disabled { opacity:.45; }
+@media(max-width:1050px){.school-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.school-filters{align-items:stretch;flex-direction:column}.school-filters form{grid-template-columns:minmax(12rem,2fr) repeat(2,minmax(7rem,1fr))}.school-apply,.school-reset{min-height:2.45rem}}
+@media(max-width:620px){.desk[data-area="schools"] .mast{min-height:6.2rem;padding:1rem}.school-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.school-metrics article{min-height:4.3rem;padding:.55rem}.school-metrics article>span{width:2.4rem;height:2.4rem;font-size:1rem}.school-metrics strong{font-size:1.25rem}.school-filters form{grid-template-columns:1fr 1fr}.school-search{grid-column:1/-1}.school-filters>a{align-self:stretch}.schools-list-head{align-items:flex-start}.schools-list-head p{display:none}.school-table-actions{gap:.3rem}.school-table-actions .soft{padding:.25rem .45rem;font-size:.75rem}.schools-pagination{align-items:flex-start;flex-direction:column}}

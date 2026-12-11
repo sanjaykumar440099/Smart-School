@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PlatformAccessTokenGuard, type AuthenticatedPlatformRequest } from '../auth/platform-access-token.guard.js';
 import { PlatformConsoleService } from './platform-console.service.js';
 import { SchoolRegistrationService } from './school-registration.service.js';
-import { AuditQuery, ConfirmTransferDto, SettlementStatementDto, CreateOperatorDto, DirectoryQuery, DomainDto, MerchantDto, OperatorAccessDto, TrialDefaultDto, SchoolAccessDto, SubscriptionTermDto } from './dto/console.dto.js';
+import { AuditQuery, ConfirmTransferDto, SettlementStatementDto, CreateOperatorDto, DirectoryQuery, SchoolsDirectoryQuery, DomainDto, MerchantDto, OperatorAccessDto, TrialDefaultDto, SchoolAccessDto, SubscriptionTermDto } from './dto/console.dto.js';
 
 @ApiTags('Super Admin workspace')
 @ApiBearerAuth()
@@ -13,7 +13,7 @@ export class PlatformConsoleController {
   constructor(private readonly console: PlatformConsoleService, private readonly schools: SchoolRegistrationService) {}
 
   @Get('schools')
-  directory(@Query() q: DirectoryQuery) { return this.console.directory(q); }
+  directory(@Query() q: SchoolsDirectoryQuery) { return this.console.directory(q); }
 
   @Get('schools/:id')
   school(@Param('id', ParseUUIDPipe) id: string) { return this.console.school(id); }

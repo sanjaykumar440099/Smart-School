@@ -6,10 +6,20 @@
   @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }} <button class="link" (click)="load()">Reload</button></p> }
   @if (notice()) { <p class="alert alert-success" role="status">{{ notice() }}</p> }
 
-  @if (area !== 'finance' && area !== 'settings') {
+  @if (area === 'schools') {
+    <section class="school-filters" aria-label="Filter schools">
+      <form (ngSubmit)="go(1)" role="search">
+        <label class="school-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" maxlength="160" name="schoolSearch" [(ngModel)]="filter" placeholder="School name, slug or domain" aria-label="School name, slug or domain"></label>
+        <select name="schoolStatus" [(ngModel)]="statusFilter" aria-label="Filter by school status"><option value="">All status</option><option value="ACTIVE">Active</option><option value="PROVISIONING">Provisioning</option><option value="SUSPENDED">Suspended</option><option value="ARCHIVED">Archived</option><option value="FAILED">Failed</option></select>
+        @if(result()?.summary; as stats){<select name="schoolPlan" [(ngModel)]="planFilter" aria-label="Filter by plan"><option value="">All plans</option>@for(plan of stats.plans;track plan.id){<option [value]="plan.id">{{plan.name}}</option>}</select><select name="schoolModule" [(ngModel)]="moduleFilter" aria-label="Filter by module"><option value="">All modules</option>@for(module of stats.modules;track module.code){<option [value]="module.code">{{module.name}}</option>}</select>}
+        <button class="school-reset" type="button" (click)="resetSchoolFilters()"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+        <button class="school-apply" type="submit" [disabled]="busy()"><i class="bi bi-funnel"></i> Apply filters</button>
+      </form>
+      <a class="primary" routerLink="/platform/schools/register"><i class="bi bi-plus-lg"></i> Register school</a>
+    </section>
+  } @else if (area !== 'finance' && area !== 'settings') {
     <section class="panel tools">
       <form (ngSubmit)="go(1)" role="search"><label class="search"><i class="bi bi-search"></i><input type="search" maxlength="160" name="filter" [(ngModel)]="filter" [attr.aria-label]="section.filter" [placeholder]="section.filter"></label><button class="soft">Search</button></form>
-      @if (area === 'schools') { <a class="primary" routerLink="/platform/schools/register"><i class="bi bi-plus-lg"></i> Register school</a> }
       @if (area === 'users') { <button class="primary" (click)="adding = !adding; confirmUser = null; user.password = ''">{{ adding ? 'Close form' : 'Add administrator' }}</button> }
       @if (area === 'health' || area === 'audit') { <button class="soft" (click)="load()">Refresh</button> }
     </section>
@@ -32,6 +42,15 @@
   }
   @if (busy()) { <div class="panel" role="status">Loading {{ section.title.toLowerCase() }}…</div> }
   @if (result(); as data) {
+    @if (area === 'schools' && data.summary; as stats) {
+      <section class="school-metrics" aria-label="School totals">
+        <article class="total"><span><i class="bi bi-buildings-fill"></i></span><div><small>Total schools</small><strong>{{stats.total | number}}</strong></div></article>
+        <article class="active"><span><i class="bi bi-check-circle-fill"></i></span><div><small>Active schools</small><strong>{{stats.active | number}}</strong></div></article>
+        <article class="inactive"><span><i class="bi bi-pause-circle-fill"></i></span><div><small>Inactive schools</small><strong>{{stats.inactive | number}}</strong></div></article>
+        <article class="suspended"><span><i class="bi bi-slash-circle-fill"></i></span><div><small>Suspended schools</small><strong>{{stats.suspended | number}}</strong></div></article>
+        <article class="databases"><span><i class="bi bi-database-fill"></i></span><div><small>Provisioned databases</small><strong>{{stats.databases | number}} <i class="bi bi-check-circle-fill ready"></i></strong></div></article>
+      </section>
+    }
     @if (area === 'health') {
       <section class="metrics"><article><small>Platform database</small><strong>{{ data.database }}</strong><small>Checked {{ data.checkedAt | date:'shortTime' }}</small></article>
       @for (group of data.counts; track group.status) { <article><small>{{ group.status }}</small><strong>{{ group._count }}</strong><small>Provisioning jobs</small></article> }</section>
@@ -59,18 +78,38 @@
       @if (transferTarget; as target) { <form class="panel" #transferForm="ngForm" (ngSubmit)="confirmTransfer()"><h2>Confirm transfer for {{target.statementRef}}</h2><div class="fields"><label>Bank or gateway transfer reference<input name="ref" required maxlength="100" [(ngModel)]="transfer.transferRef"></label><label>Transfer date<input type="date" name="date" required [min]="target.statementDate?.slice(0,10) ?? ''" [(ngModel)]="transfer.settledAt"></label></div><button class="primary" [disabled]="transferForm.invalid || saving()">Confirm recorded transfer</button> <button type="button" class="soft" (click)="transferTarget=null" [disabled]="saving()">Cancel</button></form> }
 
       <a class="soft" routerLink="/platform/billing">View subscription plans &amp; quotes</a>
+    } @else if (area === 'schools') {
+      <section class="schools-list panel">
+        <header class="schools-list-head"><div><h2>Schools <span>({{data.total | number}})</span></h2><p>Manage access, plans and school workspaces.</p></div>
+          <div class="school-table-actions"><button class="soft" type="button" (click)="exportSchools(data.items)" [disabled]="!data.items.length"><i class="bi bi-download"></i> Export page</button>
+            <details class="columns-menu"><summary class="soft"><i class="bi bi-layout-three-columns"></i> Columns <i class="bi bi-chevron-down"></i></summary><div class="columns-options">
+              @for(column of [{key:'domain',label:'Domain / slug'},{key:'plan',label:'Plan'},{key:'students',label:'Students'},{key:'term',label:'Subscription'},{key:'database',label:'Database'},{key:'status',label:'Status'}];track column.key){<label><input type="checkbox" [checked]="$any(schoolColumns())[column.key]" (change)="toggleColumn($any(column.key))">{{column.label}}</label>}
+            </div></details>
+          </div>
+        </header>
+        <div class="table-wrap schools-table-wrap"><table class="schools-table"><thead><tr><th>School</th>@if(schoolColumns().domain){<th>Domain / slug</th>}@if(schoolColumns().plan){<th>Plan</th>}@if(schoolColumns().students){<th>Students</th>}@if(schoolColumns().term){<th>Subscription</th>}@if(schoolColumns().database){<th>Database</th>}@if(schoolColumns().status){<th>Status</th>}<th>Actions</th></tr></thead>
+          <tbody>@for(row of data.items;track row.id){<tr><td><span class="school-mark"><i class="bi bi-buildings-fill"></i></span><span class="school-cell"><b>{{row.name}}</b><small>{{row.slug}}</small></span></td>
+            @if(schoolColumns().domain){<td><a class="domain-link" [routerLink]="['/platform/schools',row.id]">{{row.domains?.[0]?.hostname ?? 'Domain pending'}} <i class="bi bi-box-arrow-up-right"></i></a></td>}
+            @if(schoolColumns().plan){<td><span class="plan-pill">{{row.subscription?.plan?.name ?? 'No plan'}}</span></td>}
+            @if(schoolColumns().students){<td><span class="student-cell"><i class="bi bi-people-fill"></i>{{row.students === null || row.students === undefined ? '—' : (row.students | number)}}</span></td>}
+            @if(schoolColumns().term){<td><span class="term-cell">@if(row.subscription){<b>{{row.subscription.startsAt | date:'MMM yyyy':'UTC'}} – {{row.subscription.endsAt ? (row.subscription.endsAt | date:'MMM yyyy':'UTC') : 'Ongoing'}}</b><small [class.term-expired]="row.subscription.status === 'EXPIRED'">{{row.subscription.status === 'ACTIVE' ? '✓ Active' : row.subscription.status}}</small>}@else{<small>No subscription</small>}</span></td>}
+            @if(schoolColumns().database){<td><span class="database-state" [class.database-pending]="!row.databaseProvisioned"><i class="bi" [class.bi-database-fill]="row.databaseProvisioned" [class.bi-hourglass-split]="!row.databaseProvisioned"></i>{{row.databaseProvisioned ? 'Provisioned' : 'Pending'}}</span></td>}
+            @if(schoolColumns().status){<td><span class="school-status" [class]="schoolStatusClass(row.status)"><i></i>{{row.status}}</span></td>}
+            <td><div class="school-row-actions"><a [routerLink]="['/platform/schools',row.id]" aria-label="View school" title="View school"><i class="bi bi-eye"></i></a><a [routerLink]="['/platform/schools',row.id]" aria-label="Manage school" title="Manage school"><i class="bi bi-pencil-square"></i></a></div></td>
+          </tr>}@empty{<tr><td class="empty" colspan="8">No schools match the selected filters.</td></tr>}</tbody>
+        </table></div>
+        <footer class="schools-pagination"><span>Showing {{data.total ? ((page - 1) * data.pageSize + 1) : 0}}–{{Math.min(page * data.pageSize, data.total)}} of {{data.total | number}} schools</span><div><button class="page-arrow" [disabled]="page <= 1" (click)="go(page - 1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></button><span class="page-current">{{page}}</span><button class="page-arrow" [disabled]="page * data.pageSize >= data.total" (click)="go(page + 1)" aria-label="Next page"><i class="bi bi-chevron-right"></i></button></div></footer>
+      </section>
     } @else {
       <section class="panel"><header class="row-head"><h2>{{ section.title }}</h2><span class="tag">{{ data.total }} records</span></header>
       <div class="table-wrap"><table><thead><tr>
         @switch(area) {
-          @case ('schools') { <th>School</th><th>Access</th><th>Subscription</th><th></th> }
           @case ('users') { <th>Administrator</th><th>Access</th><th>Last login</th><th></th> }
           @case ('health') { <th>School</th><th>Provisioning</th><th>Attempts</th><th>Queued</th> }
           @case ('audit') { <th>Action</th><th>Actor</th><th>School</th><th>Recorded</th> }
         }
       </tr></thead><tbody>@for (row of data.items; track row.id) { <tr>
         @switch(area) {
-          @case ('schools') { <td><a [routerLink]="['/platform/schools',row.id]">{{ row.name }}</a><small>{{ row.domains?.[0]?.hostname }}</small></td><td><span class="tag">{{ row.status }}</span></td><td>{{ row.subscription?.plan?.name ?? 'Unassigned' }}</td><td><a [routerLink]="['/platform/schools',row.id]">Manage →</a></td> }
           @case ('users') { <td><b>{{ row.firstName }} {{ row.lastName }}</b><small>{{ row.email }}</small></td><td>{{ row.isActive ? 'Active' : 'Disabled' }}</td><td>{{ (row.lastLoginAt | date:'mediumDate') || 'No login yet' }}</td><td>@if (row.id !== data.viewer) { <button class="link" (click)="confirmUser = row; adding = false; user.password = ''">{{ row.isActive ? 'Disable' : 'Enable' }}</button> } @else { Your account }</td> }
           @case ('health') { <td><a [routerLink]="['/platform/schools',row.schoolId]">{{ row.school?.name }}</a></td><td><span class="tag">{{ row.status }}</span><small>{{ row.errorCode }}</small></td><td>{{ row.attemptCount }}</td><td>{{ row.queuedAt | date:'medium' }}</td> }
           @case ('audit') { <td><b>{{ row.action }}</b><small>{{ row.entityType }}</small></td><td>{{ row.actor?.email ?? 'System' }}</td><td>{{ row.school?.name ?? 'Platform' }}</td><td>{{ row.createdAt | date:'medium' }}</td> }
