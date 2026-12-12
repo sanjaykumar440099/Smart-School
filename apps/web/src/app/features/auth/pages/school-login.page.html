@@ -1,0 +1,19 @@
+
+    <main class="auth-page">
+      <form class="auth-card" (ngSubmit)="submit()">
+        <a class="auth-brand" routerLink="/">Smart School</a>
+        <p class="auth-eyebrow">School portal</p>
+        <h1>Sign in to your school</h1>
+        <p class="auth-intro">Your school is resolved from the verified domain in your address bar.</p>
+        <label for="school-email">Email</label>
+        <input id="school-email" class="form-control" name="email" type="email" autocomplete="username" required [(ngModel)]="email" />
+        <label for="school-password">Password</label>
+        <input id="school-password" class="form-control" name="password" type="password" autocomplete="current-password" required [(ngModel)]="password" />
+        @if (error) { <p class="auth-error" role="alert">{{ error }}</p> }
+        <button class="btn btn-primary w-100" type="submit" [disabled]="busy">
+          {{ busy ? 'Signing in…' : 'Sign in' }}
+        </button>
+        <a class="auth-secondary-link" routerLink="/platform/login">Platform administrator sign in</a>
+      </form>
+    </main>
+  
