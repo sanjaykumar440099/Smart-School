@@ -12,6 +12,8 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+The API base URL is configured in `src/environments/environment.ts` (`apiUrl`). The current value is `https://203.57.85.245/api/v1`; the app appends endpoint paths such as `/auth/platform/login`. Update that environment value when the backend address changes. The API server must allow the web app's origin through its CORS configuration and present a TLS certificate trusted by the browser.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:

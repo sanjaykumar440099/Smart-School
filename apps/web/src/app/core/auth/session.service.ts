@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export type SessionKind = 'platform' | 'school';
 
@@ -70,7 +71,7 @@ export class SessionService {
     if (!session) return Promise.resolve(false);
     const endpoint = session.kind === 'platform' ? 'platform' : 'school';
     this.refreshInFlight = firstValueFrom(
-      this.refreshHttp.post<TokenPair>(`/api/v1/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }).pipe(timeout({ first: 15_000 })),
+      this.refreshHttp.post<TokenPair>(`${environment.apiUrl.replace(/\/+$/, '')}/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }).pipe(timeout({ first: 15_000 })),
     ).then((tokens) => {
       if (this.current() !== session) return false;
       this.setSession({ ...session, ...tokens, expiresAt: Date.now() + tokens.expiresIn * 1000 });
