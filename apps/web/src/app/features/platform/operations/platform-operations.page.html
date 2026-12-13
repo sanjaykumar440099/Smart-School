@@ -1,4 +1,4 @@
-<main class="desk"><header class="mast"><div><h1>{{title}}</h1></div></header>
+<main class="desk"><header class="mast"><div><a class="crumb" routerLink="/platform/dashboard">← Dashboard</a><h1>{{title}}</h1></div></header>
 @if(error()){<p role="alert" class="alert alert-danger">{{error()}} <button class="link" (click)="load()">Reload</button></p>}
 @if(message()){<p role="status" class="alert alert-success">{{message()}}</p>}
 @if(busy()){<p class="panel">Loading…</p>} @else {

@@ -7,11 +7,10 @@ import { SessionService } from '../../../core/auth/session.service';
 import { PlatformNavigationStateService } from '../services/platform-navigation-state.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { PlatformBreadcrumbComponent } from './platform-breadcrumb.component';
 
 @Component({
   selector: 'app-platform-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, PlatformBreadcrumbComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   providers: [PlatformNavigationStateService],
   templateUrl: './platform-shell.html',
   styleUrl: './platform-shell.scss',

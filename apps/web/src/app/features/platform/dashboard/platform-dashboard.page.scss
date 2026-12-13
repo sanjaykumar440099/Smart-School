@@ -73,11 +73,13 @@
 .kpis,
 .charts,
 .lower {
+  display: grid;
+  gap: 0.75rem;
   min-width: 0;
 }
-.kpis > div,
-.charts > div,
-.lower > div { min-width: 0; }
+.kpis {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 .kpis a {
   min-width: 0;
   display: flex;
@@ -98,23 +100,23 @@
   --c1: #647bff;
   --c2: #253ce5;
 }
-.kpis > div:nth-child(2) a {
+.kpis a:nth-child(2) {
   --c1: #0ebdb1;
   --c2: #008780;
 }
-.kpis > div:nth-child(3) a {
+.kpis a:nth-child(3) {
   --c1: #a366fa;
   --c2: #6228dc;
 }
-.kpis > div:nth-child(4) a {
+.kpis a:nth-child(4) {
   --c1: #eca318;
   --c2: #bf6700;
 }
-.kpis > div:nth-child(5) a {
+.kpis a:nth-child(5) {
   --c1: #ee7a87;
   --c2: #be375d;
 }
-.kpis > div:nth-child(6) a {
+.kpis a:nth-child(6) {
   --c1: #4093fd;
   --c2: #135ccd;
 }
@@ -145,6 +147,12 @@
   font-size: 3.8rem;
   opacity: 0.17;
   z-index: -1;
+}
+.charts {
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+.lower {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .card {
   min-width: 0;
@@ -366,11 +374,29 @@
   background: #fff;
 }
 @media (max-width: 1250px) {
+  .kpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .charts,
+  .lower {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .charts > :last-child,
+  .lower > :last-child {
+    grid-column: 1/-1;
+  }
   .campus {
     opacity: 0.48;
   }
 }
 @media (max-width: 700px) {
+  .charts,
+  .lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .welcome {
     align-items: flex-start;
     flex-wrap: wrap;
