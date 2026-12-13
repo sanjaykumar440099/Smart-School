@@ -1,4 +1,4 @@
-name: smart-school
+﻿name: smart-school
 
 services:
 
@@ -71,8 +71,13 @@ services:
       NODE_ENV: production
       API_PORT: 3000
       ASSET_LOCAL_DIRECTORY: /app/.local-assets
-      LOCAL_SECRET_DIRECTORY: /app/.local-secrets
       MAIL_DIRECTORY: /app/.local-mail
+      SECRET_STORE_DRIVER: openbao
+      OPENBAO_ADDR: https://openbao:8200
+      OPENBAO_KV_MOUNT: smart-school
+      OPENBAO_ROLE_ID_FILE: /run/secrets/openbao_api_role_id
+      OPENBAO_SECRET_ID_FILE: /run/secrets/openbao_api_secret_id
+      NODE_EXTRA_CA_CERTS: /run/secrets/openbao_ca.crt
 
     command:
       - pnpm
@@ -91,8 +96,10 @@ services:
 
     volumes:
       - asset-data:/app/.local-assets
-      - secret-data:/app/.local-secrets
       - mail-data:/app/.local-mail
+      - /srv/smart-school/infrastructure/openbao/tls/ca.crt:/run/secrets/openbao_ca.crt:ro
+      - /etc/smart-school/secrets/api-role-id:/run/secrets/openbao_api_role_id:ro
+      - /etc/smart-school/secrets/api-secret-id:/run/secrets/openbao_api_secret_id:ro
 
     networks:
       - smart-school-network
@@ -107,8 +114,13 @@ services:
     environment:
       NODE_ENV: production
       ASSET_LOCAL_DIRECTORY: /app/.local-assets
-      LOCAL_SECRET_DIRECTORY: /app/.local-secrets
       MAIL_DIRECTORY: /app/.local-mail
+      SECRET_STORE_DRIVER: openbao
+      OPENBAO_ADDR: https://openbao:8200
+      OPENBAO_KV_MOUNT: smart-school
+      OPENBAO_ROLE_ID_FILE: /run/secrets/openbao_worker_role_id
+      OPENBAO_SECRET_ID_FILE: /run/secrets/openbao_worker_secret_id
+      NODE_EXTRA_CA_CERTS: /run/secrets/openbao_ca.crt
 
     command:
       - pnpm
@@ -124,8 +136,10 @@ services:
 
     volumes:
       - asset-data:/app/.local-assets
-      - secret-data:/app/.local-secrets
       - mail-data:/app/.local-mail
+      - /srv/smart-school/infrastructure/openbao/tls/ca.crt:/run/secrets/openbao_ca.crt:ro
+      - /etc/smart-school/secrets/worker-role-id:/run/secrets/openbao_worker_role_id:ro
+      - /etc/smart-school/secrets/worker-secret-id:/run/secrets/openbao_worker_secret_id:ro
 
     networks:
       - smart-school-network
@@ -134,7 +148,6 @@ volumes:
   postgres-data:
   redis-data:
   asset-data:
-  secret-data:
   mail-data:
 
 networks:

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { config } from 'dotenv';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@smart-school/database-clients/platform';
-import { LocalEncryptedSecretStore } from '@smart-school/secret-store';
+import { createSecretStore } from '@smart-school/secret-store';
 
 const scriptDirectory = fileURLToPath(new URL('.', import.meta.url));
 const projectRoot = resolve(scriptDirectory, '../../..');
@@ -15,7 +15,7 @@ if (!platformUrl) throw new Error('PLATFORM_DATABASE_URL is required in the root
 
 const prismaCli = resolve(projectRoot, 'node_modules/prisma/build/index.js');
 const platform = new PrismaClient({ adapter: new PrismaPg({ connectionString: platformUrl }) });
-const secrets = new LocalEncryptedSecretStore();
+const secrets = createSecretStore();
 
 async function deploySchoolSchema(connectionString) {
   await new Promise((resolvePromise, reject) => {

@@ -8,7 +8,7 @@ import { config } from 'dotenv';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient as PlatformPrismaClient } from '@smart-school/database-clients/platform';
 import { PrismaClient as SchoolPrismaClient } from '@smart-school/database-clients/school';
-import { LocalEncryptedSecretStore } from '@smart-school/secret-store';
+import { createSecretStore } from '@smart-school/secret-store';
 import { Client } from 'pg';
 import sharp from 'sharp';
 
@@ -20,7 +20,7 @@ const adminUrl = process.env.PLATFORM_DB_ADMIN_URL;
 if (!platformUrl || !adminUrl) throw new Error('Platform and admin database URLs are required.');
 
 const platform = new PlatformPrismaClient({ adapter: new PrismaPg({ connectionString: platformUrl }) });
-const secretStore = new LocalEncryptedSecretStore();
+const secretStore = createSecretStore();
 const id = randomUUID();
 const suffix = id.slice(0, 8);
 const email = `provisioning-check-${suffix}@example.test`;

@@ -35,6 +35,10 @@ RUN mkdir -p /app/.local-assets \
     && chown -R node:node /app
 
 ENV NODE_ENV=production
+ENV SECRET_STORE_DRIVER=openbao
+ENV OPENBAO_ADDR=https://openbao:8200
+ENV OPENBAO_KV_MOUNT=smart-school
+ENV NODE_EXTRA_CA_CERTS=/run/secrets/openbao_ca.crt
 
 USER node
 

@@ -4,6 +4,7 @@ import { Injectable, BadRequestException, ConflictException, NotFoundException, 
 import { domainToASCII } from 'node:url';
 import * as argon2 from 'argon2';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
+import { validateProductionSecretStore } from '@smart-school/secret-store';
 import type { RegisterSchoolDto } from './dto/register-school.dto.js';
 
 const MODULES = [
@@ -112,10 +113,15 @@ export class SchoolRegistrationService {
   }
 
   async register(input: RegisterSchoolDto, idempotencyKey: string, actorUserId: string) {
-    if (process.env.NODE_ENV === 'production') {
+    try {
+      validateProductionSecretStore();
+    } catch (error) {
       throw new ServiceUnavailableException({
-        code: 'EXTERNAL_SECRET_STORE_REQUIRED',
-        message: 'School provisioning requires a production secret-store provider.',
+        code: 'SECRET_STORE_UNAVAILABLE',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'A production-capable secret store is required.',
       });
     }
     if (!/^[a-zA-Z0-9_-]{16,128}$/.test(idempotencyKey)) {

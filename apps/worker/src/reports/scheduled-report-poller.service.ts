@@ -4,7 +4,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient as SchoolPrismaClient } from '@smart-school/database-clients/school';
 import { analyticsSummaryCsv, buildSchoolAnalyticsSummary, localDateString, resolveAnalyticsPeriod, shiftDate } from '@smart-school/reporting/analytics';
 import { nextScheduledReportAt } from '@smart-school/reporting/schedules';
-import { LocalEncryptedSecretStore } from '@smart-school/secret-store';
+import { createSecretStore } from '@smart-school/secret-store';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { isReportMailConfigured } from './mail-transport.js';
 
@@ -18,7 +18,7 @@ const MAX_EMAIL_DELIVERY_ATTEMPTS = 5;
 @Injectable()
 export class ScheduledReportPollerService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(ScheduledReportPollerService.name);
-  private readonly secrets = new LocalEncryptedSecretStore();
+  private readonly secrets = createSecretStore();
   private timer?: NodeJS.Timeout;
   private active = false;
   private stopped = false;

@@ -1,7 +1,7 @@
 import { Injectable, OnModuleDestroy, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient as SchoolPrismaClient } from '@smart-school/database-clients/school';
-import { LocalEncryptedSecretStore } from '@smart-school/secret-store';
+import { createSecretStore } from '@smart-school/secret-store';
 import { PlatformPrismaService } from './platform-prisma.service.js';
 
 interface CachedClient {
@@ -17,7 +17,7 @@ interface PendingClient {
 
 @Injectable()
 export class TenantDatabaseClientManager implements OnModuleInit, OnModuleDestroy {
-  private readonly secrets = new LocalEncryptedSecretStore();
+  private readonly secrets = createSecretStore();
   private readonly clients = new Map<string, CachedClient>();
   private readonly pending = new Map<string, PendingClient>();
   private readonly maximumClients = this.readPositiveInteger('TENANT_DB_CLIENT_LIMIT', 10);
