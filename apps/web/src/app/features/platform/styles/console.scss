@@ -9,7 +9,7 @@
 .desk[data-area="settings"] { --section-deep:#2c4272; --section-end:#546c9e; --section-accent:#465f91; }
 .mast { @include design.banner; display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.25rem; }
 .mast p { color:#dfebfa; margin:0; max-width:50rem; }
-.mast .crumb { display:inline-block; margin-bottom:.5rem; font-size:.85rem; color:#c4e5ff; }
+.mast .eyebrow { margin:0 0 .35rem; color:#c4e5ff; font-size:.95rem; font-weight:650; letter-spacing:.04em; }
 .hero-icon { @include design.emblem; }
 .panel,.metrics article { min-width:0; padding:clamp(1rem,2vw,1.5rem); background:white; border:1px solid #dbe5f1; border-radius:1rem; box-shadow:0 5px 18px #203b6509; margin-bottom:1rem; }
 h2 { margin:0 0 .7rem; font-size:1.12rem; font-weight:700; color:#183966; }

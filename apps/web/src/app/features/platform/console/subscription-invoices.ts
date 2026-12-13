@@ -2,7 +2,6 @@ import { PlatformConsoleApiService } from '../services/platform-console-api.serv
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { consoleError } from './console-error';
 
@@ -29,7 +28,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 @Component({
   selector: 'app-subscription-invoices',
-  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe],
+  imports: [FormsModule, CurrencyPipe, DatePipe],
   templateUrl: './subscription-invoices.html',
   styleUrl: './subscription-invoices.scss',
 })

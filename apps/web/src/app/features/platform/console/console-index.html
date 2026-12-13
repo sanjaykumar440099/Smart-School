@@ -1,6 +1,6 @@
 <main class="desk" [attr.data-area]="area">
   <header class="mast">
-    <div><p class="crumb">Platform administration</p><h1>{{ section.title }}</h1><p>{{ section.intro }}</p></div>
+    <div><p class="eyebrow">Platform administration</p><h1>{{ section.title }}</h1><p>{{ section.intro }}</p></div>
     <i class="bi hero-icon" [class]="'bi-' + section.icon" aria-hidden="true"></i>
   </header>
   @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }} <button class="link" (click)="load()">Reload</button></p> }
