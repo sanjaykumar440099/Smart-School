@@ -30,6 +30,12 @@ export class SessionService {
   private refreshInFlight: Promise<boolean> | null = null;
 
   readonly session = this.current.asReadonly();
+  readonly platformRole = computed(() => {
+    const session = this.current();
+    if (session?.kind !== 'platform') return '';
+    try { return JSON.parse(atob(session.accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role as string; } catch { return ''; }
+  });
+  readonly platformHome = computed(() => this.platformRole() === 'PLATFORM_SUPPORT' ? '/platform/support' : this.platformRole() === 'PLATFORM_BILLING' ? '/platform/billing' : '/platform/dashboard');
   readonly isAuthenticated = computed(() => this.current() !== null);
   readonly accessToken = computed(() => this.current()?.accessToken ?? null);
 

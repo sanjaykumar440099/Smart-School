@@ -76,3 +76,85 @@ describe('provider reconciliation', () => {
     expect(tx.platformAuditLog.create).toHaveBeenCalledOnce();
   });
 });
+
+
+describe('school information editing', () => {
+  function setup(count = 1) {
+    const tx = {
+      school: {
+        findUnique: vi.fn(async () => ({ onboardingProfile: { retained: 'value', state: 'Old' } })),
+        updateMany: vi.fn(async () => ({ count })),
+      },
+      platformAuditLog: { create: vi.fn() },
+    };
+    const db = { $transaction: (run: (client: typeof tx) => unknown) => run(tx) };
+    return { tx, service: new PlatformConsoleService(db as unknown as PlatformPrismaService, {} as TenantDatabaseClientManager, {} as SchoolRegistrationService) };
+  }
+  const dto = { name: 'Updated school', version: '2026-12-13T00:00:00Z', schoolType: 'PRIMARY', address: 'Main road', state: 'New', district: '', pinCode: '', academicSession: '', adminMobile: '' };
+  it('preserves other profile fields and attributes the change to the operator', async () => {
+    const { service, tx } = setup();
+    await service.updateInformation('school', 'operator', dto);
+    expect(tx.school.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: 'school', updatedAt: new Date(dto.version) },
+      data: expect.objectContaining({ name: dto.name, onboardingProfile: expect.objectContaining({ retained: 'value', state: 'New' }) }),
+    }));
+    expect(tx.platformAuditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ actorUserId: 'operator', action: 'school.information.update', schoolId: 'school' }) });
+  });
+  it('rejects stale edits without writing a success audit event', async () => {
+    const { service, tx } = setup(0);
+    await expect(service.updateInformation('school', 'operator', dto)).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.platformAuditLog.create).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('subscription plan catalog', () => {
+  const input = { code: 'BASIC', name: 'Basic', monthlyPrice: '100.00', halfYearlyPrice: '550.00', annualPrice: '1000.00', trialDays: 14, minimumStudentCount: 0, studentLimit: 100, isActive: true, version: '2026-12-13T00:00:00Z' };
+  function setup(count = 1) {
+    const tx = { subscriptionPlan: { create: vi.fn(async () => ({ id: 'plan' })), updateMany: vi.fn(async () => ({ count })) }, platformAuditLog: { create: vi.fn() } };
+    const db = { $transaction: vi.fn(async (run: (client: typeof tx) => unknown) => run(tx)) };
+    return { service: new PlatformConsoleService(db as unknown as PlatformPrismaService, {} as TenantDatabaseClientManager, {} as SchoolRegistrationService), tx, db };
+  }
+  it('creates a catalog plan and attributes its audit record', async () => {
+    const { service, tx } = setup();
+    await expect(service.saveCatalogPlan(null, 'operator', input)).resolves.toEqual({ id: 'plan' });
+    expect(tx.subscriptionPlan.create).toHaveBeenCalledWith({ data: expect.objectContaining({ monthlyPrice: '100.00', annualPrice: '1000.00' }) });
+    expect(tx.platformAuditLog.create).toHaveBeenCalledWith({ data: expect.objectContaining({ action: 'billing.plan.create', actorUserId: 'operator' }) });
+  });
+  it('rejects stale edits', async () => {
+    const { service, tx } = setup(0);
+    await expect(service.saveCatalogPlan('plan', 'operator', input)).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.platformAuditLog.create).not.toHaveBeenCalled();
+  });
+  it('rejects invalid student limits before writing', async () => {
+    const { service, db } = setup();
+    await expect(service.saveCatalogPlan(null, 'operator', { ...input, minimumStudentCount: 101 })).rejects.toThrow('Minimum students');
+    expect(db.$transaction).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('school administrator and operator updates', () => {
+  function setup(count = 1) {
+    const tx = { schoolMembership: { findFirst: vi.fn(async () => ({id:'membership'})) }, platformUser: { updateMany: vi.fn(async () => ({count})) }, refreshToken: {updateMany:vi.fn()}, platformAuditLog:{create:vi.fn()} };
+    const db = {$transaction:(run:(client:typeof tx)=>unknown)=>run(tx)};
+    return {tx,service:new PlatformConsoleService(db as unknown as PlatformPrismaService,{} as TenantDatabaseClientManager,{} as SchoolRegistrationService)};
+  }
+  const dto={version:'2026-12-13T00:00:00Z',firstName:'School',lastName:'Admin',email:'updated@example.test'};
+  it('scopes administrator editing to the selected school and rejects shared identities',async()=>{
+    const {service,tx}=setup(0);
+    await expect(service.updateAdministrator('school','user','actor',dto)).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.platformUser.updateMany).toHaveBeenCalledWith(expect.objectContaining({where:expect.objectContaining({id:'user',platformRole:null,memberships:{every:{schoolId:'school'}}})}));
+    expect(tx.platformAuditLog.create).not.toHaveBeenCalled();
+  });
+  it('revokes refresh sessions after a successful identity change',async()=>{
+    const {service,tx}=setup();
+    await service.updateAdministrator('school','user','actor',dto);
+    expect(tx.refreshToken.updateMany).toHaveBeenCalledWith(expect.objectContaining({where:{platformUserId:'user',revokedAt:null}}));
+    expect(tx.platformAuditLog.create).toHaveBeenCalled();
+  });
+  it('prevents an operator changing their own role',async()=>{
+    const {service}=setup();
+    await expect(service.operatorRole('actor','actor','PLATFORM_SUPPORT')).rejects.toBeInstanceOf(ForbiddenException);
+  });
+});

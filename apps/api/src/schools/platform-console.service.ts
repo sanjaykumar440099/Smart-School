@@ -5,10 +5,10 @@ import type { Prisma } from '@smart-school/database-clients/platform';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
 import { SchoolRegistrationService } from './school-registration.service.js';
-import type { AuditQuery, ConfirmTransferDto, SettlementStatementDto, CreateOperatorDto, DirectoryQuery, SchoolsDirectoryQuery, MerchantDto, SchoolAccessDto, SubscriptionTermDto, TrialDefaultDto } from './dto/console.dto.js';
+import type { SchoolAdministratorDto, PlanCatalogDto, SchoolInformationDto, AuditQuery, ConfirmTransferDto, SettlementStatementDto, CreateOperatorDto, DirectoryQuery, SchoolsDirectoryQuery, MerchantDto, SchoolAccessDto, SubscriptionTermDto, TrialDefaultDto } from './dto/console.dto.js';
 
 const PAGE = 25;
-const operatorFields = { id: true, email: true, firstName: true, lastName: true, isActive: true, lastLoginAt: true } as const;
+const operatorFields = { platformRole: true, id: true, email: true, firstName: true, lastName: true, isActive: true, lastLoginAt: true } as const;
 const windowFor = ({ page }: DirectoryQuery) => ({ skip: (page - 1) * PAGE, take: PAGE });
 const fold = (search: string) => ({ contains: search.trim(), mode: 'insensitive' as const });
 
@@ -59,7 +59,8 @@ export class PlatformConsoleService {
   async school(id: string) {
     const [school, catalog, plans] = await Promise.all([
       this.db.school.findUnique({ where: { id }, select: {
-        id: true, name: true, slug: true, status: true, createdAt: true,
+        id: true, name: true, slug: true, status: true, createdAt: true, updatedAt: true, onboardingProfile: true,
+        memberships: { where: { role: { code: 'SCHOOL_ADMIN' }, status: 'ACTIVE' }, select: { platformUser: { select: { id: true, firstName: true, lastName: true, email: true, updatedAt: true } } } },
         domains: { orderBy: [{ isPrimary: 'desc' }, { hostname: 'asc' }], select: { id: true, hostname: true, isPrimary: true, verifiedAt: true } },
         modules: { select: { moduleCode: true, enabled: true } },
         merchantOnboarding: { select: { provider: true, stage: true, merchantRef: true } },
@@ -72,6 +73,37 @@ export class PlatformConsoleService {
     if (!school) throw new NotFoundException('School not found.');
     const enabled = new Set(school.modules.filter(m => m.enabled).map(m => m.moduleCode));
     return { ...school, plans, modules: catalog.map(m => ({ ...m, enabled: enabled.has(m.code) })) };
+  }
+
+  async updateAdministrator(schoolId: string, userId: string, actor: string, input: SchoolAdministratorDto) {
+    try {
+      return await this.db.$transaction(async tx => {
+        const membership = await tx.schoolMembership.findFirst({ where: { schoolId, platformUserId: userId, role: { code: 'SCHOOL_ADMIN' }, status: 'ACTIVE' } });
+        if (!membership) throw new NotFoundException('School administrator not found.');
+        const { version, ...data } = input;
+        const result = await tx.platformUser.updateMany({ where: { id: userId, updatedAt: new Date(version), platformRole: null, memberships: { every: { schoolId } } }, data });
+        if (!result.count) throw new ConflictException('Account changed or is shared with another school. Refresh or manage the shared identity separately.');
+        await tx.refreshToken.updateMany({ where: { platformUserId: userId, revokedAt: null }, data: { revokedAt: new Date() } });
+        await this.audit(tx, actor, schoolId, 'school.administrator.update', 'PlatformUser', userId);
+        return { saved: true };
+      });
+    } catch(error) {
+      if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') throw new ConflictException('Email already belongs to another account.');
+      throw error;
+    }
+  }
+
+  async updateInformation(id: string, actor: string, input: SchoolInformationDto) {
+    return this.db.$transaction(async tx => {
+      const school = await tx.school.findUnique({ where: { id }, select: { onboardingProfile: true } });
+      if (!school) throw new NotFoundException('School not found.');
+      const { name, version, ...profile } = input;
+      const existing = school.onboardingProfile && typeof school.onboardingProfile === 'object' && !Array.isArray(school.onboardingProfile) ? school.onboardingProfile : {};
+      const result = await tx.school.updateMany({ where: { id, updatedAt: new Date(version) }, data: { name, onboardingProfile: { ...existing, ...profile } } });
+      if (!result.count) throw new ConflictException('School information changed. Refresh and try again.');
+      await this.audit(tx, actor, id, 'school.information.update', 'School', id);
+      return { saved: true };
+    });
   }
 
   async setAccess(id: string, actorUserId: string, input: SchoolAccessDto) {
@@ -145,7 +177,7 @@ export class PlatformConsoleService {
 
   async users(q: DirectoryQuery, viewer: string) {
     const term = fold(q.search);
-    const where = { platformRole: 'SUPER_ADMIN' as const, OR: [{ email: term }, { lastName: term }, { firstName: term }] };
+    const where = { platformRole: { not: null }, OR: [{ email: term }, { lastName: term }, { firstName: term }] };
     const [items, total] = await this.db.$transaction([
       this.db.platformUser.findMany({ where, ...windowFor(q), orderBy: { email: 'asc' }, select: operatorFields }),
       this.db.platformUser.count({ where }),
@@ -157,11 +189,24 @@ export class PlatformConsoleService {
     const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
     return this.db.$transaction(async tx => {
       const created = await tx.platformUser.createMany({ data: [{ email: input.email, firstName: input.firstName.trim(), lastName: input.lastName.trim(),
-        passwordHash, platformRole: 'SUPER_ADMIN' }], skipDuplicates: true });
+        passwordHash, platformRole: input.platformRole ?? 'SUPER_ADMIN' }], skipDuplicates: true });
       if (!created.count) throw new ConflictException('This email already belongs to an account.');
       const operator = await tx.platformUser.findUniqueOrThrow({ where: { email: input.email }, select: operatorFields });
       await this.audit(tx, actor, null, 'platform.user.create', 'PlatformUser', operator.id);
       return operator;
+    });
+  }
+
+  async operatorRole(id: string, actor: string, platformRole: 'SUPER_ADMIN' | 'PLATFORM_SUPPORT' | 'PLATFORM_BILLING') {
+    if (id === actor) throw new ForbiddenException('You cannot change your own role.');
+    return this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(817350142)`;
+      if (!await tx.platformUser.count({ where: { id: actor, platformRole: 'SUPER_ADMIN', isActive: true } })) throw new ForbiddenException();
+      const changed = await tx.platformUser.updateMany({ where: { id, platformRole: { not: null }, memberships: { none: {} } }, data: { platformRole } });
+      if (!changed.count) throw new ConflictException('Only dedicated platform operator roles can be changed.');
+      await tx.refreshToken.updateMany({ where: { platformUserId: id, revokedAt: null }, data: { revokedAt: new Date() } });
+      await this.audit(tx, actor, null, 'platform.user.role.update', 'PlatformUser', id, { platformRole });
+      return { platformRole };
     });
   }
 
@@ -171,7 +216,7 @@ export class PlatformConsoleService {
       await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(817350142)`;
       const allowed = await tx.platformUser.count({ where: { id: actor, platformRole: 'SUPER_ADMIN', isActive: true } });
       if (!allowed) throw new ForbiddenException();
-      const result = await tx.platformUser.updateMany({ where: { id, platformRole: 'SUPER_ADMIN', isActive: !active, memberships: { none: {} } }, data: { isActive: active } });
+      const result = await tx.platformUser.updateMany({ where: { id, platformRole: { not: null }, isActive: !active, memberships: { none: {} } }, data: { isActive: active } });
       if (!result.count) throw new ConflictException('Only a dedicated platform account with the opposite access state can be changed.');
       await tx.refreshToken.updateMany({ where: { platformUserId: id, revokedAt: null }, data: { revokedAt: new Date() } });
       await this.audit(tx, actor, null, active ? 'platform.user.enable' : 'platform.user.disable', 'PlatformUser', id);
@@ -202,9 +247,31 @@ export class PlatformConsoleService {
 
   async settings() {
     const items = await this.db.subscriptionPlan.findMany({ orderBy: { minimumStudentCount: 'asc' }, select: {
-      id: true, name: true, code: true, studentLimit: true, trialDays: true, updatedAt: true, isActive: true,
+      id: true, name: true, code: true, studentLimit: true, minimumStudentCount: true, monthlyPrice: true, halfYearlyPrice: true, annualPrice: true, trialDays: true, updatedAt: true, isActive: true,
     } });
     return { items, total: items.length, pageSize: items.length };
+  }
+
+  async saveCatalogPlan(id: string | null, actor: string, input: PlanCatalogDto) {
+    if (input.minimumStudentCount > input.studentLimit) throw new BadRequestException('Minimum students cannot exceed the student limit.');
+    if (id && !input.version) throw new BadRequestException('The current plan version is required.');
+    const { version, ...data } = input;
+    try {
+      return await this.db.$transaction(async tx => {
+        let planId = id;
+        if (id) {
+          const changed = await tx.subscriptionPlan.updateMany({ where: { id, code: input.code, updatedAt: new Date(version!) }, data });
+          if (!changed.count) throw new ConflictException('Plan changed or unavailable. Reload before editing. Plan codes cannot be changed.');
+        } else {
+          planId = (await tx.subscriptionPlan.create({ data })).id;
+        }
+        await this.audit(tx, actor, null, id ? 'billing.plan.update' : 'billing.plan.create', 'SubscriptionPlan', planId!);
+        return { id: planId };
+      });
+    } catch (error) {
+      if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') throw new ConflictException('A plan with this code already exists.');
+      throw error;
+    }
   }
 
   async defaultTrial(id: string, actor: string, input: TrialDefaultDto) {

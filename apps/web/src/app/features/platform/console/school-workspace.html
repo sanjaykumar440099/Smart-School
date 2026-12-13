@@ -1,5 +1,5 @@
 <main class="desk" data-area="schools">
-  <header class="mast"><div><a class="crumb" routerLink="/platform/schools">← Schools</a><h1>{{ info()?.name ?? 'School workspace' }}</h1><p>{{ info()?.domains?.[0]?.hostname }}</p></div><i class="bi bi-building hero-icon" aria-hidden="true"></i></header>
+  <header class="mast platform-page-banner"><div><a class="crumb" routerLink="/platform/schools">← Schools</a><h1>{{ info()?.name ?? 'School workspace' }}</h1><p>{{ info()?.domains?.[0]?.hostname }}</p></div><i class="bi bi-building hero-icon" aria-hidden="true"></i></header>
   @if (error()) { <div class="alert alert-danger" role="alert">{{ error() }} <button class="link" (click)="load()">Refresh school</button></div> }
   @if (notice()) { <div class="alert alert-success" role="status">{{ notice() }}</div> }
   @if (busy() && !info()) { <p class="panel" role="status">Loading school…</p> }
@@ -18,6 +18,26 @@
           @if (confirmAccess) { <p>Confirm this change for <b>{{ s.name }}</b>?</p><button class="primary" (click)="toggleAccess()">Confirm {{ s.status === 'ACTIVE' ? 'suspension' : 'reactivation' }}</button> <button class="soft" (click)="confirmAccess=false">Cancel</button> }
           @else { <button class="soft" (click)="confirmAccess=true">{{ s.status === 'ACTIVE' ? 'Suspend school' : 'Restore access' }}</button> }
         }</article></section><a class="soft" routerLink="/platform/audit" [queryParams]="{ schoolId:s.id }">View school audit history →</a>
+      }
+      @case ('Administrators') {
+        @for (member of s.memberships; track member.platformUser.id) {
+          @let admin = member.platformUser;
+          <form class="panel" #administrator="ngForm" (ngSubmit)="administrator.valid && saveAdministrator(admin)"><h2>School administrator account</h2><div class="row g-3 mb-3"><label class="col-md-4">First name<input class="form-control" name="firstName" required maxlength="100" [(ngModel)]="admin.firstName"></label><label class="col-md-4">Last name<input class="form-control" name="lastName" required maxlength="100" [(ngModel)]="admin.lastName"></label><label class="col-md-4">Email<input class="form-control" type="email" email name="email" required maxlength="320" [(ngModel)]="admin.email"></label></div><button class="primary" [disabled]="administrator.invalid || saving()">Save account</button></form>
+        } @empty { <p class="panel">No active school administrator found.</p> }
+      }
+      @case ('Information') {
+        <form class="panel" #informationForm="ngForm" (ngSubmit)="informationForm.valid && saveInformation()">
+          <h2>Edit school information</h2><div class="row g-3 mb-3">
+          @for (key of profileFields; track key; let i = $index) {
+            <label class="col-12 col-md-6">{{profileLabels[i]}}
+            @if (key === 'schoolType') {
+              <select class="form-select" [name]="key" [(ngModel)]="profile[key]"><option value="">Not specified</option><option value="PRIMARY">Primary</option><option value="MIDDLE">Middle</option><option value="HIGH">High school</option><option value="HIGHER_SECONDARY">Higher secondary</option></select>
+            } @else {
+              <input class="form-control" [name]="key" [(ngModel)]="profile[key]" [required]="key === 'name'" [minlength]="key === 'name' ? 2 : 0" [maxlength]="key === 'address' ? 500 : key === 'name' ? 160 : 120">
+            }</label>
+          }
+          </div><button class="primary" type="submit" [disabled]="informationForm.invalid || saving() || busy()">{{saving() ? 'Saving?' : 'Save school information'}}</button> <button class="soft" type="button" (click)="load(); open('Overview')">Cancel</button>
+        </form>
       }
       @case ('Branding') {
         @if (branding; as b) {

@@ -16,7 +16,7 @@
         <div class="sidebar-bottom"><div class="setup-hint"><span>◷</span><b>Make every day count</b><small>Record class and staff attendance, then review daily summaries.</small></div><button class="signout" type="button" (click)="logout()"><span class="user-mark">SA</span><span><b>School administrator</b><small>Sign out of workspace</small></span><i>⋯</i></button></div>
       </aside>
 
-      <main class="attendance-main">
+      <main class="attendance-main container-fluid">
         <header class="topbar"><div class="crumb">School workspace <span>/</span> <b>Attendance</b></div><span class="school-name">{{ schoolName }}</span></header>
         <section class="content">
           @if (error) { <div class="error-banner" role="alert">{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }

@@ -1,6 +1,6 @@
 
-    <main class="billing-shell">
-      <header class="page-header"><div><a routerLink="/platform/dashboard" class="back-link">← Platform dashboard</a><h1>Plans &amp; revenue</h1><p class="intro">Manage the proposed school plans and review illustrative subscription revenue.</p></div><i class="bi bi-wallet2 hero-icon" aria-hidden="true"></i></header>
+    <main class="billing-shell container-fluid">
+      <header class="page-header platform-page-banner"><div><a routerLink="/platform/dashboard" class="back-link">← Platform dashboard</a><h1>Plans &amp; revenue</h1><p class="intro">Manage the proposed school plans and review illustrative subscription revenue.</p></div><i class="bi bi-wallet2 hero-icon" aria-hidden="true"></i></header>
       @if (error) { <div class="error-banner" role="alert">{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }
       @if (loading) { <p class="loading">Loading pricing catalog…</p> }
       @if (overview) {

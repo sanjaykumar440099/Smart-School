@@ -31,7 +31,7 @@ export class PlatformShell {
   };
   readonly lang=inject(LanguageService);
   readonly profileOpen=signal(false);
-  readonly links = [
+  private readonly allLinks = [
     {label:'Dashboard',hi:'डैशबोर्ड',icon:'bi-house-door-fill',path:'/platform/dashboard'},
     {label:'Schools',hi:'विद्यालय',icon:'bi-bank',path:'/platform/schools'},
     {label:'Users & Roles',hi:'उपयोगकर्ता और भूमिकाएँ',icon:'bi-people',path:'/platform/users'},
@@ -46,8 +46,15 @@ export class PlatformShell {
     {label:'Settings',hi:'सेटिंग्स',icon:'bi-gear',path:'/platform/settings'},
   ];
 
+  readonly role = this.sessions.platformRole;
+  readonly home = this.sessions.platformHome;
+  get links() {
+    const role = this.role();
+    return this.allLinks.filter(link => role === 'SUPER_ADMIN' || (role === 'PLATFORM_SUPPORT' ? ['/platform/support', '/platform/notifications'] : ['/platform/billing', '/platform/finance']).includes(link.path));
+  }
+
   constructor() {
-    void this.navigation.refresh().catch(() => undefined);
+    if (this.role() === 'SUPER_ADMIN') void this.navigation.refresh().catch(() => undefined);
     this.router.events.pipe(filter(event => event instanceof NavigationEnd), takeUntilDestroyed())
       .subscribe(() => { this.menuOpen.set(false); this.profileOpen.set(false); });
   }

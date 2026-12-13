@@ -16,10 +16,11 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiProperty, ApiTags } from '@nestjs/swagger';
-import { IsDateString, IsEmail, IsString, Matches, MaxLength } from 'class-validator';
+import { IsDateString, IsEmail, IsString, IsIn, IsUUID, IsOptional, Matches, MaxLength } from 'class-validator';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   PlatformAccessTokenGuard,
+  PlatformRoles,
   type AuthenticatedPlatformRequest,
 } from '../auth/platform-access-token.guard.js';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
@@ -31,6 +32,18 @@ class TicketDto {
   @IsString() @Matches(/\S/) @MaxLength(160) subject!: string;
   @ApiProperty({ maxLength: 2000 })
   @IsString() @Matches(/\S/) @MaxLength(2000) description!: string;
+}
+class UpdateTicketDto {
+  @IsDateString() version!: string;
+  @IsIn(['LOW', 'NORMAL', 'HIGH', 'URGENT']) priority!: string;
+  @IsOptional() @IsUUID() assigneeId?: string;
+  @IsOptional() @IsString() @MaxLength(2000) reply?: string;
+  @IsIn(['OPEN', 'CLOSED']) status!: string;
+}
+class NotificationDto {
+  @IsUUID() schoolId!: string;
+  @IsString() @Matches(/\S/) @MaxLength(160) title!: string;
+  @IsString() @Matches(/\S/) @MaxLength(500) body!: string;
 }
 class TermDto {
   @ApiProperty({ format: 'email' })
@@ -53,6 +66,7 @@ export class PlatformOperationsController {
     private readonly db: PlatformPrismaService,
     private readonly tenants: TenantDatabaseClientManager,
   ) {}
+  @PlatformRoles('PLATFORM_SUPPORT')
   @Get('tickets') async tickets(@Query() q: DirectoryQuery) {
     const [items, total] = await this.db.$transaction([
       this.db.platformSupportTicket.findMany({
@@ -64,6 +78,7 @@ export class PlatformOperationsController {
     ]);
     return { items, total };
   }
+  @PlatformRoles('PLATFORM_SUPPORT')
   @Post('tickets') ticket(@Body() body: TicketDto, @Req() req: AuthenticatedPlatformRequest) {
     return this.db.$transaction(async (tx) => {
       const t = await tx.platformSupportTicket.create({
@@ -80,6 +95,7 @@ export class PlatformOperationsController {
       return t;
     });
   }
+  @PlatformRoles('PLATFORM_SUPPORT')
   @Patch('tickets/:id/close') close(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() req: AuthenticatedPlatformRequest,
@@ -101,6 +117,66 @@ export class PlatformOperationsController {
       return { id };
     });
   }
+  @PlatformRoles('PLATFORM_SUPPORT')
+  @Patch('tickets/:id') async updateTicket(@Param('id', ParseUUIDPipe) id: string, @Body() body: UpdateTicketDto, @Req() req: AuthenticatedPlatformRequest) {
+    return this.db.$transaction(async tx => {
+      const ticket = await tx.platformSupportTicket.findUnique({ where: { id } });
+      if (!ticket) throw new NotFoundException('Ticket not found.');
+      if (body.assigneeId && !await tx.platformUser.count({ where: { id: body.assigneeId, isActive: true, platformRole: { not: null } } })) throw new BadRequestException('Choose an active platform operator.');
+      const replies = Array.isArray(ticket.replies) ? ticket.replies : [];
+      if (body.reply?.trim()) replies.push({ body: body.reply.trim(), actorId: req.platformUser.id, actorEmail: req.platformUser.email, at: new Date().toISOString() });
+      const changed = await tx.platformSupportTicket.updateMany({ where: { id, updatedAt: new Date(body.version) }, data: { priority: body.priority, assigneeId: body.assigneeId ?? null, replies, closedAt: body.status === 'CLOSED' ? ticket.closedAt ?? new Date() : null } });
+      if (!changed.count) throw new ConflictException('Ticket changed. Reload before saving.');
+      await tx.platformAuditLog.create({ data: { actorUserId: req.platformUser.id, action: 'support.ticket.update', entityType: 'SupportTicket', entityId: id } });
+      return { id };
+    });
+  }
+  @PlatformRoles('PLATFORM_SUPPORT')
+  @Get('operators') async operators() {
+    return this.db.platformUser.findMany({ where: { isActive: true, platformRole: { not: null } }, select: { id: true, firstName: true, lastName: true }, orderBy: { firstName: 'asc' }, take: 200 });
+  }
+  @PlatformRoles('PLATFORM_SUPPORT')
+  @Get('recipient-schools') async recipientSchools() {
+    return this.db.school.findMany({ where: { status: 'ACTIVE' }, select: { id: true, name: true }, orderBy: { name: 'asc' }, take: 1000 });
+  }
+  @PlatformRoles('PLATFORM_SUPPORT')
+  @Get('notifications') async deliveries(@Query() q: DirectoryQuery) {
+    const [items, total] = await this.db.$transaction([
+      this.db.platformNotificationDelivery.findMany({ skip: (q.page - 1) * 25, take: 25, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }] }),
+      this.db.platformNotificationDelivery.count(),
+    ]);
+    return { items: items.map(item => ({ ...item, canRetry: item.status === 'FAILED' || (item.status === 'PENDING' && item.lastAttemptAt.getTime() < Date.now() - 300000) })), total };
+  }
+  @PlatformRoles('PLATFORM_SUPPORT')
+  @Post('notifications') async notify(@Body() body: NotificationDto, @Req() req: AuthenticatedPlatformRequest) {
+    const members = await this.db.schoolMembership.findMany({ where: { schoolId: body.schoolId, status: 'ACTIVE', role: { code: 'SCHOOL_ADMIN' }, platformUser: { isActive: true }, school: { status: 'ACTIVE' } }, select: { platformUserId: true } });
+    if (!members.length) throw new BadRequestException('No active school administrator can receive this notification.');
+    const delivery = await this.db.$transaction(async tx => {
+      const delivery = await tx.platformNotificationDelivery.create({ data: { schoolId: body.schoolId, title: body.title.trim(), body: body.body.trim(), createdBy: req.platformUser.id } });
+      await tx.platformAuditLog.create({ data: { actorUserId: req.platformUser.id, schoolId: body.schoolId, action: 'notification.send', entityType: 'NotificationDelivery', entityId: delivery.id } });
+      return delivery;
+    });
+    return this.deliverNotification(delivery.id);
+  }
+  @PlatformRoles('PLATFORM_SUPPORT')
+  @Post('notifications/:id/retry') async retryNotification(@Param('id', ParseUUIDPipe) id: string, @Req() req: AuthenticatedPlatformRequest) {
+    const changed = await this.db.platformNotificationDelivery.updateMany({ where: { id, OR: [{ status: 'FAILED' }, { status: 'PENDING', lastAttemptAt: { lt: new Date(Date.now() - 300000) } }] }, data: { status: 'PENDING', errorCode: null, lastAttemptAt: new Date() } });
+    if (!changed.count) throw new ConflictException('Only failed or interrupted deliveries older than five minutes can be retried.');
+    await this.db.platformAuditLog.create({ data: { actorUserId: req.platformUser.id, action: 'notification.retry', entityType: 'NotificationDelivery', entityId: id } });
+    return this.deliverNotification(id);
+  }
+  private async deliverNotification(id: string) {
+    const delivery = await this.db.platformNotificationDelivery.findUniqueOrThrow({ where: { id } });
+    try {
+      const members = await this.db.schoolMembership.findMany({ where: { schoolId: delivery.schoolId, status: 'ACTIVE', role: { code: 'SCHOOL_ADMIN' }, platformUser: { isActive: true }, school: { status: 'ACTIVE' } }, select: { platformUserId: true } });
+      if (!members.length) throw new Error('No recipients');
+      await this.tenants.withSchoolClient(delivery.schoolId, db => db.schoolNotification.createMany({ data: members.map(m => ({ userId: m.platformUserId, dedupeKey: 'platform:' + id, kind: 'PLATFORM', title: delivery.title, body: delivery.body, target: '/school/communications' })), skipDuplicates: true }));
+      return await this.db.platformNotificationDelivery.update({ where: { id }, data: { status: 'DELIVERED', recipientCount: members.length, deliveredAt: new Date(), errorCode: null } });
+    } catch {
+      return this.db.platformNotificationDelivery.update({ where: { id }, data: { status: 'FAILED', errorCode: 'SCHOOL_INBOX_UNAVAILABLE' } });
+    }
+  }
+
   @Post('schools/:id/parent-term') parentTerm(
     @Param('id', ParseUUIDPipe) schoolId: string,
     @Body() body: TermDto,

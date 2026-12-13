@@ -38,7 +38,7 @@
   height: 2.5rem;
   display: grid;
   place-items: center;
-  border-radius: 0.8rem;
+  border-radius: 5px;
   background: var(--ss-primary);
   color: #fff;
   font-size: 1.15rem;
@@ -50,7 +50,7 @@
   width: 2.75rem;
   height: 2.75rem;
   object-fit: contain;
-  border-radius: 0.75rem;
+  border-radius: 5px;
 }
 
 .brand-name {
@@ -63,7 +63,7 @@
   width: auto;
   min-width: 7rem;
   border-color: #dce2ee;
-  border-radius: 0.75rem;
+  border-radius: 5px;
   background-color: rgba(255, 255, 255, 0.8);
   box-shadow: none;
 }
@@ -133,7 +133,7 @@ h1 {
   margin-top: 2rem;
   padding: 0.7rem 0.9rem;
   border: 1px solid #e0e6f0;
-  border-radius: 999px;
+  border-radius: 5px;
   background: rgba(255, 255, 255, 0.72);
   color: #47536a;
   font-size: 0.86rem;
@@ -154,7 +154,7 @@ h1 {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 2rem;
+  border-radius: 5px;
   background: linear-gradient(145deg, #dfe8ff, #eef1fb 55%, #e3f2ef);
 }
 
@@ -186,7 +186,7 @@ h1 {
   justify-content: center;
   padding: 2rem;
   border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 1.4rem;
+  border-radius: 5px;
   background: rgba(255, 255, 255, 0.87);
   box-shadow: 0 1.5rem 4rem rgba(43, 61, 107, 0.14);
   backdrop-filter: blur(12px);
@@ -227,7 +227,7 @@ h1 {
 
 .panel-lines span {
   height: 0.42rem;
-  border-radius: 1rem;
+  border-radius: 5px;
   background: #e9edf5;
 }
 

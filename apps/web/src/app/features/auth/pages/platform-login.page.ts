@@ -56,8 +56,8 @@ export class PlatformLoginPage implements OnInit {
 
     this.persistEmailPreference();
     try {
-      const navigated = await this.router.navigateByUrl('/platform/dashboard', { replaceUrl: true });
-      if (!navigated || !this.router.url.startsWith('/platform/dashboard')) {
+      const navigated = await this.router.navigateByUrl(this.sessions.platformHome(), { replaceUrl: true });
+      if (!navigated || !this.router.url.startsWith(this.sessions.platformHome())) {
         this.error = 'Sign-in succeeded, but the dashboard route was blocked. Reload the page and try again.';
       }
     } catch {

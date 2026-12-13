@@ -35,11 +35,11 @@ export class AuthService {
       ? await argon2.verify(user.passwordHash, input.password).catch(() => false)
       : await this.verifyDummyHash(input.password);
 
-    if (!user || !user.isActive || user.platformRole !== 'SUPER_ADMIN' || !validPassword) {
+    if (!user || !user.isActive || !user.platformRole || !validPassword) {
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect' });
     }
 
-    const pair = await this.createTokenPair(user.id, randomUUID(), 'SUPER_ADMIN');
+    const pair = await this.createTokenPair(user.id, randomUUID(), user.platformRole);
     await this.prisma.$transaction([
       this.prisma.platformUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } }),
       this.prisma.platformAuditLog.create({
@@ -156,11 +156,11 @@ export class AuthService {
       }
       role = membership.role.code;
     } else {
-      if (stored.platformUser.platformRole !== 'SUPER_ADMIN') {
+      if (!stored.platformUser.platformRole) {
         await this.prisma.refreshToken.update({ where: { id: stored.id }, data: { revokedAt: new Date() } });
         throw this.invalidRefresh();
       }
-      role = 'SUPER_ADMIN';
+      role = stored.platformUser.platformRole;
     }
 
     const nextRawToken = randomBytes(48).toString('base64url');

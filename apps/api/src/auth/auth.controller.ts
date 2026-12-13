@@ -5,7 +5,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthService, type TokenPair } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshDto } from './dto/refresh.dto.js';
-import { PlatformAccessTokenGuard } from './platform-access-token.guard.js';
+import { PlatformRoles, PlatformAccessTokenGuard } from './platform-access-token.guard.js';
 import type { AuthenticatedPlatformRequest } from './platform-access-token.guard.js';
 
 @ApiTags('Authentication')
@@ -16,7 +16,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Sign in a platform Super Admin' })
+  @ApiOperation({ summary: 'Sign in a platform operator' })
   login(@Body() input: LoginDto, @Ip() ip: string): Promise<TokenPair> {
     return this.auth.platformLogin(input, {
       ip,
@@ -38,11 +38,12 @@ export class AuthController {
     return this.auth.logout(input.refreshToken);
   }
 
+  @PlatformRoles('PLATFORM_SUPPORT', 'PLATFORM_BILLING')
   @Post('session')
   @HttpCode(200)
   @UseGuards(PlatformAccessTokenGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Validate the current Super Admin access token' })
+  @ApiOperation({ summary: 'Validate the current platform access token' })
   session(@Req() request: AuthenticatedPlatformRequest) {
     return { user: request.platformUser };
   }

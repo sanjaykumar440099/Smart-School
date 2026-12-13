@@ -1,9 +1,9 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { PlatformAccessTokenGuard, type AuthenticatedPlatformRequest } from '../auth/platform-access-token.guard.js';
+import { PlatformRoles, PlatformAccessTokenGuard, type AuthenticatedPlatformRequest } from '../auth/platform-access-token.guard.js';
 import { PlatformConsoleService } from './platform-console.service.js';
 import { SchoolRegistrationService } from './school-registration.service.js';
-import { AuditQuery, ConfirmTransferDto, SettlementStatementDto, CreateOperatorDto, DirectoryQuery, SchoolsDirectoryQuery, DomainDto, MerchantDto, OperatorAccessDto, TrialDefaultDto, SchoolAccessDto, SubscriptionTermDto } from './dto/console.dto.js';
+import { OperatorRoleDto, SchoolAdministratorDto, PlanCatalogDto, SchoolInformationDto, AuditQuery, ConfirmTransferDto, SettlementStatementDto, CreateOperatorDto, DirectoryQuery, SchoolsDirectoryQuery, DomainDto, MerchantDto, OperatorAccessDto, TrialDefaultDto, SchoolAccessDto, SubscriptionTermDto } from './dto/console.dto.js';
 
 @ApiTags('Super Admin workspace')
 @ApiBearerAuth()
@@ -17,6 +17,16 @@ export class PlatformConsoleController {
 
   @Get('schools/:id')
   school(@Param('id', ParseUUIDPipe) id: string) { return this.console.school(id); }
+
+  @Patch('schools/:id/administrators/:userId')
+  administrator(@Param('id', ParseUUIDPipe) id: string, @Param('userId', ParseUUIDPipe) userId: string, @Body() body: SchoolAdministratorDto, @Req() req: AuthenticatedPlatformRequest) {
+    return this.console.updateAdministrator(id, userId, req.platformUser.id, body);
+  }
+
+  @Patch('schools/:id/information')
+  information(@Param('id', ParseUUIDPipe) id: string, @Body() body: SchoolInformationDto, @Req() req: AuthenticatedPlatformRequest) {
+    return this.console.updateInformation(id, req.platformUser.id, body);
+  }
 
   @Patch('schools/:id/access')
   access(@Param('id', ParseUUIDPipe) id: string, @Body() body: SchoolAccessDto, @Req() req: AuthenticatedPlatformRequest) {
@@ -57,6 +67,11 @@ export class PlatformConsoleController {
   @Post('users')
   addUser(@Body() body: CreateOperatorDto, @Req() req: AuthenticatedPlatformRequest) { return this.console.createOperator(req.platformUser.id, body); }
 
+  @Patch('users/:id/role')
+  role(@Param('id', ParseUUIDPipe) id: string, @Body() body: OperatorRoleDto, @Req() req: AuthenticatedPlatformRequest) {
+    return this.console.operatorRole(id, req.platformUser.id, body.platformRole);
+  }
+
   @Patch('users/:id')
   changeUser(@Param('id', ParseUUIDPipe) id: string, @Body() body: OperatorAccessDto, @Req() req: AuthenticatedPlatformRequest) {
     return this.console.operatorAccess(id, req.platformUser.id, body.active);
@@ -70,6 +85,16 @@ export class PlatformConsoleController {
 
   @Get('settings')
   settings() { return this.console.settings(); }
+
+  @Post('settings/plans')
+  createPlan(@Body() body: PlanCatalogDto, @Req() req: AuthenticatedPlatformRequest) {
+    return this.console.saveCatalogPlan(null, req.platformUser.id, body);
+  }
+
+  @Patch('settings/plans/:id/catalog')
+  updatePlan(@Param('id', ParseUUIDPipe) id: string, @Body() body: PlanCatalogDto, @Req() req: AuthenticatedPlatformRequest) {
+    return this.console.saveCatalogPlan(id, req.platformUser.id, body);
+  }
 
   @Patch('settings/plans/:id')
   defaultTrial(@Param('id', ParseUUIDPipe) id: string, @Body() body: TrialDefaultDto, @Req() req: AuthenticatedPlatformRequest) {
@@ -86,6 +111,7 @@ export class PlatformConsoleController {
     return this.console.confirmTransfer(id, req.platformUser.id, body);
   }
 
+  @PlatformRoles('PLATFORM_BILLING')
   @Get('finance')
   finance(@Query() q: DirectoryQuery) { return this.console.revenue(q); }
 }

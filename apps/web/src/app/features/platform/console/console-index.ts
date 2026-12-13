@@ -9,7 +9,7 @@ import { firstValueFrom } from 'rxjs';
 import { consoleError } from './console-error';
 
 const sections = {
-  settings: { title: 'Platform settings', intro: 'Configure trial defaults for new school agreements.', icon: 'sliders', filter: '' },
+  settings: { title: 'Platform settings', intro: 'Manage subscription plans, pricing and trial defaults.', icon: 'sliders', filter: '' },
   schools: { title: 'Schools', intro: 'Manage school access, identity and services.', icon: 'buildings', filter: 'School name, slug or domain' },
   users: { title: 'Platform users', intro: 'Manage the administrators who operate Smart School.', icon: 'people', filter: 'Name or email address' },
   health: { title: 'System health', intro: 'Monitor database readiness and school provisioning.', icon: 'activity', filter: 'School name' },
@@ -19,11 +19,12 @@ const sections = {
 type Area = keyof typeof sections;
 interface Row {
   provider?: string; statementRef?: string; schoolAmount?: string; platformFee?: string; statementDate?: string; settledAt?: string; transferRef?: string;
+  monthlyPrice?: string; halfYearlyPrice?: string; annualPrice?: string; minimumStudentCount?: number;
   code?: string; studentLimit?: number; trialDays?: number; updatedAt?: string;
   id: string; name?: string; slug?: string; domains?: { hostname: string }[]; status?: string; students?: number | null; databaseProvisioned?: boolean;
   modules?: { moduleCode: string }[];
   subscription?: { status: string; billingInterval: string; startsAt: string; endsAt?: string | null; planId: string; plan: { name: string } };
-  firstName?: string; lastName?: string; email?: string; isActive?: boolean; lastLoginAt?: string;
+  platformRole?: string; firstName?: string; lastName?: string; email?: string; isActive?: boolean; lastLoginAt?: string;
   createdAt?: string; actor?: { email: string }; action?: string; entityType?: string; school?: { name: string }; schoolId?: string;
   queuedAt?: string; heartbeatAt?: string; attemptCount?: number; errorCode?: string;
 }
@@ -35,7 +36,7 @@ interface Result {
   summary?: { total: number; active: number; inactive: number; suspended: number; databases: number;
     plans: { id: string; name: string }[]; modules: { code: string; name: string }[] };
 }
-const emptyUser = () => ({ email: '', firstName: '', lastName: '', password: '' });
+const emptyUser = () => ({ platformRole: 'SUPER_ADMIN', email: '', firstName: '', lastName: '', password: '' });
 @Component({
   selector: 'app-console-index', imports: [RouterLink, FormsModule, DatePipe, CurrencyPipe, DecimalPipe],
   templateUrl: './console-index.html', styleUrl: './console-index.scss',
@@ -58,6 +59,29 @@ export class ConsoleIndex {
   page = 1;
   schoolId = '';
   adding = false;
+  editingPlanId: string | null = null;
+  planEditor = false;
+  catalogPlan = { code: '', name: '', monthlyPrice: '0', halfYearlyPrice: '0', annualPrice: '0', trialDays: 0, minimumStudentCount: 0, studentLimit: 100, isActive: true, version: '' };
+  editCatalog(row?: Row) {
+    this.editingPlanId = row?.id ?? null;
+    this.catalogPlan = { code: row?.code ?? '', name: row?.name ?? '', monthlyPrice: String(row?.monthlyPrice ?? '0'), halfYearlyPrice: String(row?.halfYearlyPrice ?? '0'), annualPrice: String(row?.annualPrice ?? '0'), trialDays: row?.trialDays ?? 0, minimumStudentCount: row?.minimumStudentCount ?? 0, studentLimit: row?.studentLimit ?? 100, isActive: row?.isActive ?? true, version: row?.updatedAt ?? '' };
+    this.planEditor = true;
+  }
+  async saveCatalog() {
+    if (this.saving()) return;
+    this.saving.set(true); this.error.set(''); this.notice.set('');
+    try {
+      const { version, ...data } = this.catalogPlan;
+      await firstValueFrom(this.editingPlanId
+        ? this.api.patch('/console/settings/plans/' + this.editingPlanId + '/catalog', { ...data, version })
+        : this.api.post('/console/settings/plans', data));
+      this.planEditor = false;
+      this.notice.set('Plan saved. Existing quotes and invoices retain their recorded amounts.');
+      await this.load();
+    } catch (e) { this.error.set(consoleError(e)); }
+    finally { this.saving.set(false); }
+  }
+
   confirmUser: Row | null = null;
   user = emptyUser();
   private sequence = 0;
@@ -144,6 +168,15 @@ export class ConsoleIndex {
       await this.load();
     } catch (error) { this.error.set(consoleError(error)); }
     finally { this.saving.set(false); }
+  }
+
+  async saveRole(row: Row) {
+    if (this.saving()) return;
+    this.saving.set(true); this.error.set('');
+    try {
+      await firstValueFrom(this.api.patch('/console/users/' + row.id + '/role', { platformRole: row.platformRole }));
+      this.notice.set('Role updated and existing refresh sessions revoked.'); await this.load();
+    } catch(e) { this.error.set(consoleError(e)); } finally { this.saving.set(false); }
   }
 
   async saveUser() {

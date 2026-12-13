@@ -16,7 +16,7 @@
         <div class="sidebar-bottom"><div class="setup-hint"><span>₹</span><b>Fee ledger</b><small>Set up academic-year fees, issue invoices, and record school payments.</small></div><button class="signout" type="button" (click)="logout()"><span class="user-mark">SA</span><span><b>School administrator</b><small>Sign out of workspace</small></span><i>⋯</i></button></div>
       </aside>
 
-      <main class="fees-main">
+      <main class="fees-main container-fluid">
         <header class="topbar"><div class="crumb">School workspace <span>/</span> <b>Fee management</b></div><span class="school-name">{{ schoolName }}</span></header>
         <section class="content">
           @if (error) { <div class="error-banner" role="alert"><span>!</span>{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }

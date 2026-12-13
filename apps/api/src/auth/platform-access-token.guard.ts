@@ -1,18 +1,23 @@
 import { isUUID } from 'class-validator';
 import {
   CanActivate,
+  ForbiddenException,
+  SetMetadata,
   ExecutionContext,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import type { AccessTokenClaims } from './platform-user.interface.js';
 
+export const PlatformRoles = (...roles: string[]) => SetMetadata('platformRoles', roles);
+
 export type AuthenticatedPlatformRequest = Request & {
-  platformUser: { id: string; email: string; platformRole: 'SUPER_ADMIN' };
+  platformUser: { id: string; email: string; platformRole: 'SUPER_ADMIN' | 'PLATFORM_SUPPORT' | 'PLATFORM_BILLING' };
 };
 
 @Injectable()
@@ -21,6 +26,7 @@ export class PlatformAccessTokenGuard implements CanActivate {
     private readonly jwt: JwtService,
     private readonly config: ConfigService,
     private readonly prisma: PlatformPrismaService,
+    private readonly reflector: Reflector = new Reflector(),
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -40,13 +46,15 @@ export class PlatformAccessTokenGuard implements CanActivate {
       throw this.unauthorized();
     }
 
-    if (!isUUID(payload.sub) || payload.use !== 'access' || payload.role !== 'SUPER_ADMIN' || payload.schoolId) throw this.unauthorized();
+    if (!isUUID(payload.sub) || payload.use !== 'access' || !['SUPER_ADMIN', 'PLATFORM_SUPPORT', 'PLATFORM_BILLING'].includes(payload.role) || payload.schoolId) throw this.unauthorized();
     const user = await this.prisma.platformUser.findFirst({
-      where: { id: payload.sub, platformRole: 'SUPER_ADMIN', isActive: true },
+      where: { id: payload.sub, platformRole: { not: null }, isActive: true },
       select: { id: true, email: true, platformRole: true },
     });
-    if (!user || user.platformRole !== 'SUPER_ADMIN') throw this.unauthorized();
-    request.platformUser = { ...user, platformRole: 'SUPER_ADMIN' };
+    if (!user || user.platformRole !== payload.role) throw this.unauthorized();
+    const allowed = this.reflector.getAllAndOverride<string[]>('platformRoles', [context.getHandler(), context.getClass()]) ?? [];
+    if (user.platformRole !== 'SUPER_ADMIN' && !allowed.includes(user.platformRole!)) throw new ForbiddenException('Your platform role cannot perform this action.');
+    request.platformUser = { ...user, platformRole: user.platformRole! };
     return true;
   }
 

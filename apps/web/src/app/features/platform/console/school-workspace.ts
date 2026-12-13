@@ -10,8 +10,10 @@ import { consoleError } from './console-error';
 const colors = { primaryColor: 'Primary', secondaryColor: 'Secondary', accentColor: 'Accent', backgroundColor: 'Background', headerColor: 'Header', sidebarColor: 'Sidebar' };
 type Branding = Record<keyof typeof colors, string> & { browserTitle: string; themeMode: string; defaultLanguage: string; approvedFont: string; loginPageVariant: string };
 interface Merchant { provider: string; stage: string; merchantRef: string | null }
+interface Administrator { id: string; firstName: string; lastName: string; email: string; updatedAt: string }
 interface Details {
-  id: string; name: string; status: string; slug: string;
+  memberships: { platformUser: Administrator }[];
+  id: string; name: string; status: string; slug: string; updatedAt: string; onboardingProfile: Record<string, string> | null;
   domains: { id: string; hostname: string; isPrimary: boolean; verifiedAt: string | null }[];
   modules: { code: string; displayName: string; enabled: boolean; isAvailable: boolean }[];
   subscription: { status: string; updatedAt: string; endsAt: string | null; plan: { name: string; trialDays: number } } | null;
@@ -40,9 +42,12 @@ export class SchoolWorkspace {
   readonly notice = signal('');
   readonly challenge = signal<Challenge | null>(null);
   readonly ledger = signal<Ledger | null>(null);
-  readonly tabs = ['Overview', 'Branding', 'Domains', 'Modules', 'Subscription', 'Finance'] as const;
+  readonly tabs = ['Overview', 'Information', 'Administrators', 'Branding', 'Domains', 'Modules', 'Subscription', 'Finance'] as const;
   readonly tab = signal<typeof this.tabs[number]>('Overview');
   readonly colors = Object.entries(colors) as [keyof typeof colors, string][];
+  profile: Record<string, string> = {};
+  readonly profileFields = ['name', 'schoolType', 'address', 'state', 'district', 'pinCode', 'academicSession', 'adminMobile'];
+  readonly profileLabels = ['School name', 'School type', 'Address', 'State', 'District', 'Pin code', 'Academic session', 'Contact mobile'];
   branding?: Branding;
   statement = emptyStatement();
   merchant = newMerchant();
@@ -60,10 +65,11 @@ export class SchoolWorkspace {
   private get schoolUrl() { return '/schools/' + this.id; }
 
   constructor() {
-    inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(params => {
+    const injectRoute = inject(ActivatedRoute);
+    injectRoute.paramMap.pipe(takeUntilDestroyed()).subscribe(params => {
       this.id = params.get('id') ?? '';
       this.statement = emptyStatement();
-      this.tab.set('Overview');
+      this.tab.set(injectRoute.snapshot.queryParamMap.get('edit') === 'true' ? 'Information' : 'Overview');
       this.info.set(null);
       this.ledger.set(null);
       this.challenge.set(null);
@@ -86,6 +92,8 @@ export class SchoolWorkspace {
       ]);
       if (revision !== this.revision) return;
       this.info.set(info);
+      this.profile = Object.fromEntries(this.profileFields.map(key => [key, key === "name" ? info.name : info.onboardingProfile?.[key] ?? ""]));
+      for (const key of Object.keys(this.profile) as (keyof typeof this.profile)[]) this.profile[key] = key === "name" ? info.name : info.onboardingProfile?.[key] ?? "";
       this.branding = branding;
       this.merchant = info.merchantOnboarding ? { ...info.merchantOnboarding } : newMerchant();
       this.planCode = info.plans.some(p => p.code === this.planCode) ? this.planCode : info.plans[0]?.code ?? '';
@@ -124,6 +132,15 @@ export class SchoolWorkspace {
       if (id === this.id) this.error.set(consoleError(error));
     } finally { if (id === this.id) this.saving.set(false); }
   }
+
+  saveAdministrator(admin: Administrator) {
+    void this.save(this.api.patch(this.url + '/administrators/' + admin.id, { firstName: admin.firstName.trim(), lastName: admin.lastName.trim(), email: admin.email.trim(), version: admin.updatedAt }), 'Administrator updated. Existing refresh sessions revoked.');
+  }
+  saveInformation() {
+    const profile = Object.fromEntries(Object.entries(this.profile).map(([key, value]) => [key, value.trim()]));
+    void this.save(this.api.patch(this.url + '/information', { ...profile, version: this.info()?.updatedAt }), 'School information saved.');
+  }
+
 
   saveBranding() {
     const b = this.branding!;

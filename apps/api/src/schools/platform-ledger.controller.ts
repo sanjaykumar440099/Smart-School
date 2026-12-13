@@ -1,7 +1,7 @@
 import { BadRequestException, Controller, Get, NotFoundException, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Prisma } from '@smart-school/database-clients/school';
-import { PlatformAccessTokenGuard } from '../auth/platform-access-token.guard.js';
+import { PlatformRoles, PlatformAccessTokenGuard } from '../auth/platform-access-token.guard.js';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
 import { LedgerReportQuery } from './dto/ledger-report.dto.js';
@@ -13,6 +13,7 @@ const PAGE = 25;
 
 @ApiTags('Platform reporting')
 @ApiBearerAuth()
+@PlatformRoles('PLATFORM_BILLING')
 @UseGuards(PlatformAccessTokenGuard)
 @Controller('platform/console/finance')
 export class PlatformLedgerController {

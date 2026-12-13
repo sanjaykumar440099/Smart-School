@@ -21,7 +21,7 @@
         </div>
       </aside>
 
-      <main class="main-area">
+      <main class="main-area container-fluid">
         <header class="topbar"><div class="breadcrumbs">School workspace <span>/</span> <strong>Students</strong></div><div class="top-actions"><span class="year-pill"><span class="live-dot"></span>{{ summary.currentAcademicYear?.name || 'Set academic year' }}</span><button class="avatar-button" type="button" title="School administrator">{{ userInitials }}</button></div></header>
         <section class="content">
           @if (error) { <div class="alert-banner" role="alert"><span>!</span>{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }

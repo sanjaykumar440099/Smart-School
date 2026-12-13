@@ -79,3 +79,49 @@ describe('Super Admin dashboard operations', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 });
+
+
+describe('support ticket management', () => {
+  function setup(count = 1) {
+    const tx = {
+      platformSupportTicket: {
+        findUnique: vi.fn(async () => ({ id: 'ticket', replies: [{ body: 'Existing reply' }], closedAt: null })),
+        updateMany: vi.fn(async () => ({ count })),
+      },
+      platformUser: { count: vi.fn(async () => 1) },
+      platformAuditLog: { create: vi.fn() },
+    };
+    const db = { $transaction: (run: (client: typeof tx) => unknown) => run(tx) };
+    return { tx, ops: new PlatformOperationsController(db as unknown as PlatformPrismaService, {} as TenantDatabaseClientManager) };
+  }
+  const update = { version: '2026-12-13T00:00:00Z', priority: 'HIGH', status: 'OPEN', reply: ' New reply ' };
+  it('appends replies while preserving history and auditing the operator', async () => {
+    const { ops, tx } = setup();
+    await ops.updateTicket('ticket', update, actor);
+    expect(tx.platformSupportTicket.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ priority: 'HIGH', closedAt: null, replies: [ { body: 'Existing reply' }, expect.objectContaining({ body: 'New reply', actorId: 'operator' }) ] }) }));
+    expect(tx.platformAuditLog.create).toHaveBeenCalled();
+  });
+  it('rejects an outdated reply without recording success', async () => {
+    const { ops, tx } = setup(0);
+    await expect(ops.updateTicket('ticket', update, actor)).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.platformAuditLog.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('notification delivery', () => {
+  it('writes deduplicated school inbox messages and records recipient count', async () => {
+    const delivery = { id: 'delivery', schoolId: 'school', title: 'Notice', body: 'Message', createdBy: 'operator' };
+    const createMany = vi.fn(async () => ({ count: 1 }));
+    const update = vi.fn(async ({data}) => ({ ...delivery, ...data }));
+    const db = {
+      schoolMembership: { findMany: vi.fn(async () => [{ platformUserId: 'school-admin' }]) },
+      platformNotificationDelivery: { create: vi.fn(async () => delivery), findUniqueOrThrow: vi.fn(async () => delivery), update },
+      platformAuditLog: { create: vi.fn() },
+      $transaction: vi.fn(),
+    };
+    db.$transaction.mockImplementation(async run => run(db));
+    const ops = new PlatformOperationsController(db as unknown as PlatformPrismaService, { withSchoolClient: vi.fn(async (_school, run) => run({ schoolNotification: { createMany } })) } as unknown as TenantDatabaseClientManager);
+    await expect(ops.notify({schoolId: 'school', title: 'Notice', body: 'Message'}, actor)).resolves.toMatchObject({ status: 'DELIVERED', recipientCount: 1 });
+    expect(createMany).toHaveBeenCalledWith({ data: [expect.objectContaining({ userId: 'school-admin', dedupeKey: 'platform:delivery' })], skipDuplicates: true });
+  });
+});

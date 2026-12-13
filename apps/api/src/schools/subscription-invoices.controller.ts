@@ -16,6 +16,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Prisma } from '@smart-school/database-clients/platform';
 import {
   PlatformAccessTokenGuard,
+  PlatformRoles,
   type AuthenticatedPlatformRequest,
 } from '../auth/platform-access-token.guard.js';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
@@ -32,6 +33,7 @@ function reportDuplicate(error: unknown, message: string): never {
 
 @ApiTags('Subscription invoices and receipts')
 @ApiBearerAuth()
+@PlatformRoles('PLATFORM_BILLING')
 @UseGuards(PlatformAccessTokenGuard)
 @Controller('platform/console/subscription-invoices')
 export class SubscriptionInvoicesController {

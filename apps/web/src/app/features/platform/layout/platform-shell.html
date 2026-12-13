@@ -10,23 +10,23 @@
             aria-controls="platform-navigation" [attr.aria-expanded]="menuOpen()" aria-label="Navigation menu">
       <i class="bi bi-list" aria-hidden="true"></i>
     </button>
-    <form role="search" (submit)="findSchools($event)">
+    @if(role() === 'SUPER_ADMIN'){<form role="search" (submit)="findSchools($event)">
       <button type="submit" aria-label="Search platform"><i class="bi bi-search" aria-hidden="true"></i></button>
       <input #field type="search" [value]="search()" (input)="search.set(field.value)"
              placeholder="Search schools, users, subscriptions, transactions…" aria-label="Search platform" />
-    </form>
-    <a class="icon-button alerts" routerLink="/platform/notifications"
+    </form>} @else {<span class="flex-grow-1"></span>}
+    @if(role() !== 'PLATFORM_BILLING'){<a class="icon-button alerts" routerLink="/platform/notifications"
        (click)="menuOpen.set(false)" [attr.aria-label]="alertCount() ? 'Platform health, ' + alertCount() + ' provisioning issues' : 'Platform health'">
       <i class="bi bi-bell" aria-hidden="true"></i>
       @if (alertCount() > 0) { <span class="indicator"></span> }
-    </a>
+    </a>}
     <select class="language" #locale aria-label="Display language" [value]="lang.currentLanguage()" (change)="lang.setLanguage(locale.value === 'hi'?'hi':'en')"><option value="en">English</option><option value="hi">हिन्दी</option></select>
-    <div class="account"><button type="button" class="identity" (click)="profileOpen.set(!profileOpen())" [attr.aria-expanded]="profileOpen()" aria-label="Super Admin account"><span class="avatar">SA</span><span class="identity-name">Super Admin<small>Platform Administrator</small></span><i class="bi bi-chevron-down"></i></button>
-    @if(profileOpen()){<div class="account-menu"><a routerLink="/platform/settings">Platform settings</a><button type="button" (click)="logout()">Sign out</button></div>}</div>
+    <div class="account"><button type="button" class="identity" (click)="profileOpen.set(!profileOpen())" [attr.aria-expanded]="profileOpen()" aria-label="Super Admin account"><span class="avatar">SA</span><span class="identity-name">{{role() === 'SUPER_ADMIN' ? 'Super Admin' : role() === 'PLATFORM_SUPPORT' ? 'Support' : 'Billing'}}<small>Platform operator</small></span><i class="bi bi-chevron-down"></i></button>
+    @if(profileOpen()){<div class="account-menu">@if(role() === 'SUPER_ADMIN'){<a routerLink="/platform/settings">Platform settings</a>}<button type="button" (click)="logout()">Sign out</button></div>}</div>
   </header>
 
   <aside id="platform-navigation" aria-label="Platform sidebar">
-    <a class="brand" routerLink="/platform/dashboard" aria-label="Smart School dashboard" (click)="menuOpen.set(false)">
+    <a class="brand" [routerLink]="home()" aria-label="Smart School dashboard" (click)="menuOpen.set(false)">
       <i class="book-logo" aria-hidden="true"></i><span>Smart School<small>School Management SaaS</small><em>Super Admin</em></span>
     </a>
     <nav aria-label="Platform navigation">

@@ -1,4 +1,4 @@
-<main class="library-shell">
+<main class="library-shell container-fluid">
   <header class="library-header"><div><p class="eyebrow">SCHOOL OPERATIONS</p><h1>Library</h1><p>Catalog books, track physical copies and manage student borrowing.</p></div><div class="header-actions"><a class="btn btn-outline-secondary" routerLink="/school/dashboard">Dashboard</a><button class="btn btn-outline-secondary" type="button" (click)="logout()">Sign out</button></div></header>
   @if (error) { <p class="notice error" role="alert">{{ error }}</p> }
   @if (success) { <p class="notice success" role="status">{{ success }}</p> }

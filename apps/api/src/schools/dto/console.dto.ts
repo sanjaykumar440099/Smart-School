@@ -31,6 +31,7 @@ export class SubscriptionTermDto {
   @IsDateString({ strict: true }) @Matches(/^\d{4}-\d{2}-\d{2}$/) endDate!: string;
 }
 export class CreateOperatorDto {
+  @IsOptional() @IsIn(['SUPER_ADMIN', 'PLATFORM_SUPPORT', 'PLATFORM_BILLING']) platformRole?: 'SUPER_ADMIN' | 'PLATFORM_SUPPORT' | 'PLATFORM_BILLING';
   @Transform(({ value }) => typeof value === 'string' ? value.trim().toLowerCase() : value)
   @IsEmail() @MaxLength(320) email!: string;
   @IsString() @Matches(/\S/) @MaxLength(100) firstName!: string;
@@ -55,4 +56,45 @@ export class SettlementStatementDto {
 export class ConfirmTransferDto {
   @IsString() @Matches(/^[A-Za-z0-9_.-]{1,100}$/) transferRef!: string;
   @IsDateString({ strict: true }) @Matches(/^\d{4}-\d{2}-\d{2}$/) settledAt!: string;
+}
+
+export class SchoolInformationDto {
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsString() @MinLength(2) @MaxLength(160) name!: string;
+  @IsDateString() version!: string;
+  @IsIn(['PRIMARY', 'MIDDLE', 'HIGH', 'HIGHER_SECONDARY', '']) schoolType!: string;
+  @IsString() @MaxLength(500) address!: string;
+  @IsString() @MaxLength(120) state!: string;
+  @IsString() @MaxLength(120) district!: string;
+  @IsString() @Matches(/^(|\d{4,10})$/) pinCode!: string;
+  @IsString() @Matches(/^(|\d{4}-\d{2})$/) academicSession!: string;
+  @IsString() @Matches(/^(|[+0-9()\- ]{7,20})$/) adminMobile!: string;
+}
+
+export class PlanCatalogDto {
+  @IsString() @Matches(/^[A-Z][A-Z0-9_]{1,63}$/) code!: string;
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsString() @MinLength(2) @MaxLength(120) name!: string;
+  @IsString() @Matches(/^\d{1,10}(\.\d{1,2})?$/) monthlyPrice!: string;
+  @IsString() @Matches(/^\d{1,10}(\.\d{1,2})?$/) halfYearlyPrice!: string;
+  @IsString() @Matches(/^\d{1,10}(\.\d{1,2})?$/) annualPrice!: string;
+  @IsInt() @Min(0) @Max(365) trialDays!: number;
+  @IsInt() @Min(0) @Max(1000000) minimumStudentCount!: number;
+  @IsInt() @Min(1) @Max(1000000) studentLimit!: number;
+  @IsBoolean() isActive!: boolean;
+  @IsOptional() @IsDateString() version?: string;
+}
+
+export class SchoolAdministratorDto {
+  @IsDateString() version!: string;
+  @Transform(({ value }) => typeof value === 'string' ? value.trim().toLowerCase() : value)
+  @IsEmail() @MaxLength(320) email!: string;
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsString() @Matches(/\S/) @MaxLength(100) firstName!: string;
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsString() @Matches(/\S/) @MaxLength(100) lastName!: string;
+}
+
+export class OperatorRoleDto {
+  @IsIn(['SUPER_ADMIN', 'PLATFORM_SUPPORT', 'PLATFORM_BILLING']) platformRole!: 'SUPER_ADMIN' | 'PLATFORM_SUPPORT' | 'PLATFORM_BILLING';
 }

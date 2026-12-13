@@ -16,7 +16,7 @@
         <div class="sidebar-bottom"><div class="learning-tip"><span>✦</span><b>Keep learning on track</b><small>Share class resources, record submissions, and leave teacher feedback.</small></div><button class="signout" type="button" (click)="logout()"><span class="user-mark">SA</span><span><b>School administrator</b><small>Sign out of workspace</small></span><i>⋯</i></button></div>
       </aside>
 
-      <main class="learning-main">
+      <main class="learning-main container-fluid">
         <header class="topbar"><div>School workspace <span>/</span> <b>Homework &amp; learning</b></div><span>{{ schoolName }}</span></header>
         <section class="content">
           @if (error) { <div class="notice error" role="alert">{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }

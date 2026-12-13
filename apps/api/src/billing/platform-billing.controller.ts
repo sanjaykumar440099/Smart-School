@@ -1,11 +1,12 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { PlatformAccessTokenGuard, type AuthenticatedPlatformRequest } from '../auth/platform-access-token.guard.js';
+import { PlatformRoles, PlatformAccessTokenGuard, type AuthenticatedPlatformRequest } from '../auth/platform-access-token.guard.js';
 import { CreateSubscriptionQuoteDto } from './dto/create-subscription-quote.dto.js';
 import { BillingService } from './billing.service.js';
 
 @ApiTags('Platform billing')
 @ApiBearerAuth()
+@PlatformRoles('PLATFORM_BILLING')
 @UseGuards(PlatformAccessTokenGuard)
 @Controller('platform/billing')
 export class PlatformBillingController {

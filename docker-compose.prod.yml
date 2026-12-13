@@ -1,0 +1,142 @@
+name: smart-school
+
+services:
+
+  platform-db:
+    image: postgres:18.7-bookworm
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+    networks:
+      - smart-school-network
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD}
+
+    volumes:
+      - redis-data:/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+    networks:
+      - smart-school-network
+
+  api:
+    image: smart-school-backend:production
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: production
+      API_PORT: 3000
+      ASSET_LOCAL_DIRECTORY: /app/.local-assets
+      LOCAL_SECRET_DIRECTORY: /app/.local-secrets
+      MAIL_DIRECTORY: /app/.local-mail
+
+    command:
+      - pnpm
+      - --filter
+      - "@smart-school/api"
+      - start:prod
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    depends_on:
+      platform-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    volumes:
+      - asset-data:/app/.local-assets
+      - secret-data:/app/.local-secrets
+      - mail-data:/app/.local-mail
+
+    networks:
+      - smart-school-network
+
+  worker:
+    image: smart-school-backend:production
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: production
+      ASSET_LOCAL_DIRECTORY: /app/.local-assets
+      LOCAL_SECRET_DIRECTORY: /app/.local-secrets
+      MAIL_DIRECTORY: /app/.local-mail
+
+    command:
+      - pnpm
+      - --filter
+      - "@smart-school/worker"
+      - start:prod
+
+    depends_on:
+      platform-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    volumes:
+      - asset-data:/app/.local-assets
+      - secret-data:/app/.local-secrets
+      - mail-data:/app/.local-mail
+
+    networks:
+      - smart-school-network
+
+volumes:
+  postgres-data:
+  redis-data:
+  asset-data:
+  secret-data:
+  mail-data:
+
+networks:
+  smart-school-network:
+    driver: bridge

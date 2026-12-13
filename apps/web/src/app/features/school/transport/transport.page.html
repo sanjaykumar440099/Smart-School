@@ -1,4 +1,4 @@
-<main class="transport-shell">
+<main class="transport-shell container-fluid">
   <header class="transport-header"><div><p class="eyebrow">SCHOOL OPERATIONS</p><h1>Student transport</h1><p>Set up the fleet and routes, then assign enrolled students to their stops.</p></div><div class="header-actions"><a class="btn btn-outline-secondary" routerLink="/school/dashboard">Dashboard</a><button class="btn btn-outline-secondary" type="button" (click)="logout()">Sign out</button></div></header>
   @if (error) { <p class="notice error" role="alert">{{ error }}</p> }
   @if (success) { <p class="notice success" role="status">{{ success }}</p> }

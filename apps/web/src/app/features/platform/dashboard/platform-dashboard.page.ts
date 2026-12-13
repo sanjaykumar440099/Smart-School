@@ -1,3 +1,5 @@
+import { firstValueFrom, timeout } from 'rxjs';
+import { PlatformConsoleApiService } from '../services/platform-console-api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TimeoutError } from 'rxjs';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
@@ -14,6 +16,25 @@ import { PlatformReportingService, type Insights, type FleetRow } from '../servi
 })
 export class PlatformDashboardPage implements OnInit {
   private readonly reports = inject(PlatformReportingService);
+  private readonly consoleApi = inject(PlatformConsoleApiService);
+  readonly health = signal<{ database: string; counts: { status: string; _count: number }[]; checkedAt: string } | null>(null);
+  readonly healthFailure = signal(false);
+  readonly healthRows = computed(() => {
+    const health = this.health();
+    const failed = health?.counts.find(row => row.status === 'FAILED')?._count ?? 0;
+    return [
+      ['Application server', health ? 'Responding' : this.healthFailure() ? 'Check failed' : 'Checking?'],
+      ['Platform database', health?.database ?? (this.healthFailure() ? 'Unknown' : 'Checking?')],
+      ['Provisioning queue', health ? failed ? `${failed} failed jobs` : 'No failed jobs' : 'Unknown'],
+      ['GPS tracking', this.fleetError() ? 'Unknown' : this.tracked() === null ? 'Checking?' : this.tracked() ? 'Recent fixes received' : 'No recent fixes'],
+    ];
+  });
+  async loadHealth() {
+    this.health.set(null);
+    this.healthFailure.set(false);
+    try { this.health.set(await firstValueFrom(this.consoleApi.get<{ database: string; counts: { status: string; _count: number }[]; checkedAt: string }>('/console/health').pipe(timeout(8000)))); }
+    catch { this.healthFailure.set(true); }
+  }
   readonly language = inject(LanguageService);
   readonly data = signal<Insights | null>(null);
   readonly fleet = signal<FleetRow[] | null>(null);
@@ -72,6 +93,7 @@ export class PlatformDashboardPage implements OnInit {
   ngOnInit() {
     void this.load();
     void this.loadFleet();
+    void this.loadHealth();
   }
   async load() {
     this.busy.set(true);
