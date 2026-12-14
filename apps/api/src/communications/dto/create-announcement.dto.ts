@@ -1,6 +1,16 @@
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 export class CreateAnnouncementDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  titleHi?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(10000)
+  bodyHi?: string;
+
   @IsString()
   @MinLength(3)
   @MaxLength(160)

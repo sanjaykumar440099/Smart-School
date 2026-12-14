@@ -1,6 +1,16 @@
 import { IsOptional, IsString, IsUrl, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 export class CreateLearningMaterialDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  titleHi?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  descriptionHi?: string;
+
   @IsUUID()
   academicYearId!: string;
 

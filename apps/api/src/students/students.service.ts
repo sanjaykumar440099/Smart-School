@@ -1,3 +1,5 @@
+import type { UpdateGuardianContactDto } from './dto/update-guardian-contact.dto.js';
+import type { UpdateStudentProfileDto } from './dto/update-student-profile.dto.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@smart-school/database-clients/school';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
@@ -248,12 +250,69 @@ export class StudentsService {
     });
   }
 
+  async updateGuardianContact(schoolId: string, actorUserId: string, studentId: string, guardianId: string, input: UpdateGuardianContactDto) {
+    const firstName = input.guardianFirstName.trim();
+    const lastName = input.guardianLastName.trim();
+    if (!firstName || !lastName) throw new BadRequestException({ code: 'INVALID_GUARDIAN_NAME', message: 'Enter the guardian name.' });
+    const phone = this.normalizePhone(input.guardianPhone);
+    try {
+      return await this.tenantDatabases.withSchoolClient(schoolId, client => client.$transaction(async tx => {
+        const linkedGuardian = { id: guardianId, students: { some: { studentId } } };
+        const result = await tx.guardian.updateMany({
+          where: { ...linkedGuardian, updatedAt: new Date(input.expectedUpdatedAt) },
+          data: { firstName, lastName, phone, email: input.guardianEmail?.trim().toLowerCase() || null },
+        });
+        if (!result.count) {
+          if (!await tx.guardian.findFirst({ where: linkedGuardian, select: { id: true } })) {
+            throw new NotFoundException({ code: 'GUARDIAN_NOT_LINKED', message: 'Guardian is not linked to this student.' });
+          }
+          throw new ConflictException({ code: 'GUARDIAN_CHANGED', message: 'Reload the student profile before editing.' });
+        }
+        await tx.schoolAuditLog.create({ data: {
+          actorUserId, action: 'guardian.contact.update', entityType: 'Guardian', entityId: guardianId, metadata: { studentId },
+        } });
+        return { id: guardianId };
+      }));
+    } catch (error) {
+      if (this.isUniqueConstraintError(error)) throw new ConflictException({ code: 'GUARDIAN_PHONE_TAKEN', message: 'Another guardian uses this phone number.' });
+      throw error;
+    }
+  }
+
+  async updateProfile(schoolId: string, actorUserId: string, id: string, input: UpdateStudentProfileDto) {
+    const data = {
+      firstName: input.firstName.trim(),
+      middleName: input.middleName?.trim() || null,
+      lastName: input.lastName.trim(),
+      dateOfBirth: this.parseDate(input.dateOfBirth, 'dateOfBirth'),
+      gender: input.gender,
+    };
+    if (!data.firstName || !data.lastName || data.dateOfBirth > new Date()) {
+      throw new BadRequestException({ code: 'INVALID_STUDENT_PROFILE', message: 'Check the student name and date of birth.' });
+    }
+    return this.tenantDatabases.withSchoolClient(schoolId, client => client.$transaction(async tx => {
+      const result = await tx.student.updateMany({
+        where: { id, updatedAt: new Date(input.expectedUpdatedAt) }, data,
+      });
+      if (!result.count) {
+        if (!await tx.student.findUnique({ where: { id }, select: { id: true } })) {
+          throw new NotFoundException({ code: 'STUDENT_NOT_FOUND', message: 'Student not found.' });
+        }
+        throw new ConflictException({ code: 'STUDENT_PROFILE_CHANGED', message: 'Reopen the profile before saving.' });
+      }
+      await tx.schoolAuditLog.create({ data: { actorUserId, action: 'student.profile.update', entityType: 'Student', entityId: id } });
+      return tx.student.findUniqueOrThrow({ where: { id }, select: {
+        firstName: true, middleName: true, lastName: true, dateOfBirth: true, gender: true, updatedAt: true,
+      } });
+    }));
+  }
+
   async getStudent(schoolId: string, studentId: string) {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const student = await client.student.findUnique({ where: { id: studentId }, select: {
         ...STUDENT_LIST_SELECT,
         updatedAt: true,
-        guardians: { select: { relationship: true, isPrimary: true, guardian: { select: { id: true, firstName: true, lastName: true, phone: true, email: true } } } },
+        guardians: { select: { relationship: true, isPrimary: true, guardian: { select: { id: true, updatedAt: true, firstName: true, lastName: true, phone: true, email: true } } } },
         enrollments: { select: { id: true, status: true, enrolledAt: true, academicYear: { select: { id: true, name: true, startDate: true, endDate: true } }, section: { select: { id: true, name: true, schoolClass: { select: { id: true, name: true } } } } }, orderBy: { createdAt: 'desc' } },
       } });
       if (!student) throw new NotFoundException({ code: 'STUDENT_NOT_FOUND', message: 'The student record was not found.' });

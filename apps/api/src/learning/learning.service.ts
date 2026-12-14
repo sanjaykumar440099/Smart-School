@@ -16,7 +16,7 @@ export class LearningService {
         client.subject.findMany({ orderBy: { name: 'asc' }, select: { id: true, code: true, name: true } }),
         client.learningTask.findMany({
           orderBy: [{ dueDate: 'desc' }, { createdAt: 'desc' }],
-          include: {
+          include: { translations: true,
             academicYear: { select: { id: true, name: true } },
             section: { select: { id: true, name: true, schoolClass: { select: { name: true } } } },
             subject: { select: { id: true, code: true, name: true } },
@@ -25,7 +25,7 @@ export class LearningService {
         client.learningMaterial.findMany({
           where: { isArchived: false },
           orderBy: { createdAt: 'desc' },
-          include: {
+          include: { translations: true,
             academicYear: { select: { id: true, name: true } },
             section: { select: { id: true, name: true, schoolClass: { select: { name: true } } } },
             subject: { select: { id: true, code: true, name: true } },
@@ -70,7 +70,7 @@ export class LearningService {
             academicYearId: year.id,
             sectionId: section.id,
             subjectId: subject.id,
-            title: input.title.trim(),
+            translations: input.titleHi?.trim() || input.instructionsHi?.trim() ? { create: { language: 'hi', title: input.titleHi?.trim() || null, instructions: input.instructionsHi?.trim() || null } } : undefined, title: input.title.trim(),
             instructions: input.instructions.trim(),
             type: input.type,
             dueDate,
@@ -206,7 +206,7 @@ export class LearningService {
       }
       return client.$transaction(async (tx) => {
         const material = await tx.learningMaterial.create({
-          data: { academicYearId: year.id, sectionId: section.id, subjectId: subject?.id ?? null, title: input.title.trim(), description: input.description?.trim() || null, resourceUrl: resourceUrl.toString(), createdBy: actorUserId },
+          data: { academicYearId: year.id, sectionId: section.id, subjectId: subject?.id ?? null, translations: input.titleHi?.trim() || input.descriptionHi?.trim() ? { create: { language: 'hi', title: input.titleHi?.trim() || null, description: input.descriptionHi?.trim() || null } } : undefined, title: input.title.trim(), description: input.description?.trim() || null, resourceUrl: resourceUrl.toString(), createdBy: actorUserId },
           include: { academicYear: { select: { id: true, name: true } }, section: { select: { id: true, name: true, schoolClass: { select: { name: true } } } }, subject: { select: { id: true, code: true, name: true } } },
         });
         await tx.schoolAuditLog.create({ data: { actorUserId, action: 'learning.material.create', entityType: 'LearningMaterial', entityId: material.id, metadata: { title: material.title, academicYearId: year.id, sectionId: section.id, subjectId: subject?.id ?? null, hostname: resourceUrl.hostname } } });

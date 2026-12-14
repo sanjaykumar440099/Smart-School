@@ -1,0 +1,9 @@
+main { padding:clamp(1rem,3vw,2.5rem); }
+.identity-card { width:min(100%,26rem); margin:1rem 0; border:1px solid #acc9bb; border-radius:5px; overflow:hidden; background:white; color:#18372a; overflow-wrap:anywhere; }
+header { display:flex; align-items:center; gap:.75rem; padding:1rem; border-bottom:3px solid var(--ss-primary); }
+img { width:2.5rem; height:2.5rem; object-fit:contain; }
+.details { padding:1rem; }
+h1, dt { font-size:.9rem; } p { font-size:1.25rem; font-weight:650; }
+dl { display:grid; grid-template-columns:auto 1fr; gap:.25rem 1rem; margin:0; }
+dd { margin:0; }
+@media print { .back, button { display:none; } main { padding:0; } .identity-card { break-inside:avoid; margin:0; } }

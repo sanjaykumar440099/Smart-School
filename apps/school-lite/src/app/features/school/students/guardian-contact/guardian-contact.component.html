@@ -1,0 +1,25 @@
+@if (draft(); as data) {
+  <form #form="ngForm" (ngSubmit)="form.valid && save()">
+    <fieldset [disabled]="busy()">
+      <legend>{{ 'edit_guardian_contact' | translate }}</legend>
+      <p>{{ 'guardian_shared_contact' | translate }}</p>
+      <div class="fields">
+        <label>{{ 'first_name' | translate }}<input class="form-control" name="first" [(ngModel)]="data.firstName" required maxlength="80"></label>
+        <label>{{ 'last_name' | translate }}<input class="form-control" name="last" [(ngModel)]="data.lastName" required maxlength="80"></label>
+        <label>{{ 'phone_number' | translate }}<input class="form-control" name="phone" type="tel" [(ngModel)]="data.phone" required maxlength="24"></label>
+        <label>{{ 'email' | translate }} ({{ 'optional' | translate }})<input class="form-control" name="email" type="email" email [(ngModel)]="data.email" maxlength="320"></label>
+      </div>
+      @if (message()) { <p role="alert">{{ message() | translate }}</p> }
+      <div class="actions">
+        <button class="btn btn-outline-secondary" type="button" (click)="draft.set(null)">{{ 'cancel' | translate }}</button>
+        @if (message() === 'guardian_stale') {
+          <button class="btn btn-primary" type="button" (click)="reload.emit()">{{ 'reload_profile' | translate }}</button>
+        } @else {
+          <button class="btn btn-primary" type="submit" [disabled]="form.invalid || busy()">{{ (busy() ? 'saving' : 'save') | translate }}</button>
+        }
+      </div>
+    </fieldset>
+  </form>
+} @else if (contact().updatedAt) {
+  <button class="btn btn-outline-primary" type="button" (click)="edit()">{{ 'edit_guardian_contact' | translate }}</button>
+}

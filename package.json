@@ -19,9 +19,10 @@
     "verify:provisioning": "pnpm --filter @smart-school/api verify:provisioning",
     "db:backup": "node scripts/db-backup.mjs",
     "db:restore": "node scripts/db-restore.mjs",
-    "build": "pnpm db:generate && pnpm --filter @smart-school/database-clients build && pnpm --filter @smart-school/reporting build && pnpm --filter @smart-school/api build && pnpm --filter @smart-school/worker build && pnpm --filter @smart-school/web build && pnpm --filter @smart-school/mobile build",
+    "build": "pnpm db:generate && pnpm --filter @smart-school/database-clients build && pnpm --filter @smart-school/reporting build && pnpm --filter @smart-school/api build && pnpm --filter @smart-school/worker build && pnpm --filter @smart-school/web build && pnpm --filter @smart-school/mobile build && pnpm --filter @smart-school/school-lite build",
     "lint": "pnpm --recursive --if-present run lint",
-    "test": "pnpm --recursive --if-present run test"
+    "test": "pnpm --recursive --if-present run test",
+    "dev:school-lite": "pnpm --filter @smart-school/school-lite start"
   },
   "devDependencies": {
     "dotenv": "18.0.10",

@@ -1,6 +1,16 @@
 import { IsBoolean, IsDateString, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class CreateCalendarEventDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  titleHi?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  descriptionHi?: string;
+
   @IsString()
   @MinLength(3)
   @MaxLength(160)

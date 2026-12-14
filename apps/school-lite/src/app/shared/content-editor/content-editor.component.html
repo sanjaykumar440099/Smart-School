@@ -1,0 +1,12 @@
+<label [for]="fieldId()">{{ labelKey() | translate }}</label>
+<div class="editor">
+  <div class="tools" role="group" [attr.aria-label]="labelKey() | translate">
+    <button type="button" [disabled]="preview()" (click)="addList(false)"><i class="bi bi-list-ul"></i> {{ 'editor_bullets' | translate }}</button>
+    <button type="button" [disabled]="preview()" (click)="addList(true)"><i class="bi bi-list-ol"></i> {{ 'editor_numbers' | translate }}</button>
+    <button type="button" [attr.aria-pressed]="preview()" (click)="preview.set(!preview())">{{ (preview() ? 'editor_write' : 'editor_preview') | translate }}</button>
+  </div>
+  <div [hidden]="preview()" (input)="limitReached.set(false)"><ng-content /></div>
+  @if (preview()) { <div class="preview" [attr.lang]="language()">{{ text() || ('editor_empty' | translate) }}</div> }
+  <small>{{ text().length }} / {{ limit() }} {{ 'editor_characters' | translate }}</small>
+  @if (limitReached()) { <small role="alert">{{ 'editor_limit' | translate }}</small> }
+</div>

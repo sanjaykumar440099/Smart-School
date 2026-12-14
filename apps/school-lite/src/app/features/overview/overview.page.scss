@@ -1,0 +1,38 @@
+main {
+  padding: clamp(1rem, 2vw, 2.25rem);
+  min-height: 100%;
+  color: #18332b;
+  background: radial-gradient(ellipse 65% 13rem at 104% -8rem, #8ddaa4 94%, transparent 95%),
+    radial-gradient(ellipse 72% 13rem at 100% -6.8rem, #d1edd8 94%, transparent 95%), #f3f7f6;
+}
+h1 { font-size: clamp(1.45rem, 2.3vw, 2rem); font-weight: 700; }
+h2 { font-size: 1.1rem; font-weight: 650; }
+header p, small { color: #496457; }
+.metrics { margin-bottom: 1rem; }
+article, .panels section, .recent {
+  border: 1px solid #dce7e2;
+  border-radius: 5px;
+  padding: clamp(1rem, 1.6vw, 1.4rem);
+  background: white;
+  box-shadow: 0 4px 16px #12352909;
+}
+article { display: flex; height: 100%; align-items: center; gap: .9rem; }
+article i { display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; border-radius: 5px; font-size: 1.6rem; background: #e8f2ff; color: #1166ba; }
+.col:nth-child(2) i { background: #f1eaff; color: #704bbb; }
+.col:nth-child(3) i { background: #def5e7; color: #087c4f; }
+.col:nth-child(4) i { background: #fff0d7; color: #a95b0c; }
+article strong { display: block; font-size: clamp(1.35rem, 1.8vw, 1.8rem); overflow-wrap: anywhere; }
+.panels { display: grid; grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.panels a { display: flex; align-items: center; gap: .8rem; padding: .65rem .9rem; margin-top: .5rem; color: #125f49; background: #e8f4ed; border-radius: 5px; font-weight: 600; }
+.panels a:first-of-type { color: #14599c; background: #e8f2ff; }
+.panels a:nth-of-type(3) { color: #6446a2; background: #f2edfb; }
+.panels a:nth-of-type(4) { color: #925512; background: #fff2df; }
+.panels a:hover, .section-heading a:hover { text-decoration: underline; }
+.empty { margin: 2rem 0; color: #53665f; }
+.chart { display: flex; justify-content: space-around; gap: .35rem; padding-top: 1rem; }
+.chart > div { min-width: 0; text-align: center; }
+.track { height: 8rem; display: flex; align-items: end; justify-content: center; border-bottom: 1px solid #abc7b9; }
+.track span { width: 1.4rem; background: linear-gradient(#78c76b, #07855b); border-radius: 4px 4px 0 0; }
+.section-heading { display: flex; gap: 1rem; align-items: baseline; justify-content: space-between; }
+.recent p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; padding: .75rem 0; border-top: 1px solid #e3ece7; margin: 0; }
+@media (max-width: 700px) { .panels { grid-template-columns: minmax(0, 1fr); } .chart { font-size: .8rem; } }

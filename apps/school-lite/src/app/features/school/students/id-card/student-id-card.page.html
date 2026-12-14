@@ -1,0 +1,24 @@
+<main>
+  <a class="back" routerLink="/school/students"><i class="bi bi-arrow-left"></i> {{ 'student_directory' | translate }}</a>
+  @if (card | async; as data) {
+    @if (data.student; as student) {
+      <article class="identity-card">
+        <header>
+          @if (brand.branding().logoUrl; as logo) { <img [src]="logo" alt=""> }
+          <strong>{{ brand.schoolName() }}</strong>
+        </header>
+        <div class="details">
+          <h1>{{ 'student_id_card' | translate }}</h1>
+          <p>{{ student.firstName }} {{ student.middleName }} {{ student.lastName }}</p>
+          <dl><dt>{{ 'admission_number' | translate }}</dt><dd>{{ student.admissionNumber }}</dd>
+            @if (data.enrollment; as enrollment) {
+              <dt>{{ 'class_section' | translate }}</dt><dd>{{ enrollment.section.schoolClass.name }} · {{ enrollment.section.name }}</dd>
+              <dt>{{ 'academic_year' | translate }}</dt><dd>{{ enrollment.academicYear.name }}</dd>
+            }
+          </dl>
+        </div>
+      </article>
+      <button type="button" class="btn btn-primary" (click)="print()"><i class="bi bi-printer"></i> {{ 'print_id_card' | translate }}</button>
+    } @else { <p role="alert">{{ 'profile_load_failed' | translate }}</p> }
+  } @else { <p role="status">{{ 'card_loading' | translate }}</p> }
+</main>

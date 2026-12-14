@@ -1,6 +1,16 @@
 import { IsDateString, IsIn, IsNumber, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class CreateLearningTaskDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  titleHi?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(10000)
+  instructionsHi?: string;
+
   @IsUUID()
   academicYearId!: string;
 

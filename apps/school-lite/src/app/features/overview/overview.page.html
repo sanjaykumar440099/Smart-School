@@ -1,0 +1,22 @@
+<main>
+  <header><h1>{{ 'school_admin_dashboard' | translate }}</h1><p>{{ 'welcome_to_school' | translate:{ school: brand.schoolName() } }}</p></header>
+  @if (overview | async; as data) {
+    <section class="row g-3 row-cols-1 row-cols-sm-2 row-cols-xl-4 metrics" [attr.aria-label]="'school_metrics' | translate">
+      @for (metric of [
+        ['people-fill','active_students', data.summary?.students?.active],
+        ['person-badge-fill','teachers_staff', data.summary?.staff?.active],
+        ['calendar-check','attendance_this_month', data.summary?.attendance?.rate != null ? data.summary!.attendance.rate + '%' : null],
+        ['currency-rupee','pending_fees', data.summary ? (data.summary.fees.outstanding | currency:'INR':'symbol':'1.0-2':language.locale()) : null]
+      ]; track metric[1]) {
+        <div class="col"><article><i class="bi" [class]="'bi-'+metric[0]"></i><div><small>{{($any(metric[1]) | translate)}}</small><strong>{{metric[2] ?? '\u2014'}}</strong></div></article></div>
+      }
+    </section>
+    @if (!data.summary) { <p role="status">{{ 'school_analytics_are_unavailable' | translate }}</p> }
+    <div class="panels"><section><h2>{{ 'attendance_trend' | translate }}</h2><small>{{ 'last_seven_days' | translate }}</small>
+      @if (data.trend?.length) {
+        <div class="chart">@for(day of data.trend; track day.date){<div><strong>{{day.rate == null ? '\u2014' : day.rate+'%'}}</strong><div class="track"><span [style.height.%]="day.rate ?? 0"></span></div><small>{{day.date | date:'EEE':'UTC':language.locale()}}</small></div>}</div>
+      } @else { <p class="empty">{{(data.trend ? 'no_attendance_marked_in_the_past_seven_days' : 'attendance_data_is_unavailable') | translate}}</p> }
+    </section><section><h2>{{ 'quick_actions' | translate }}</h2>@for(action of actions;track action[0]){<a [routerLink]="'/school/'+action[0]"><i class="bi" [class]="'bi-'+action[2]"></i>{{action[1] | translate}}</a>}</section></div>
+    <section class="recent"><div class="section-heading"><h2>{{ 'recent_notifications' | translate }}</h2><a routerLink="/school/communications">{{ 'view_notices' | translate }} <i class="bi bi-arrow-right"></i></a></div>@for(n of data.notices;track n.id){<p>{{language.currentLanguage() === 'hi' ? (n.titleHi || n.title) : n.title}} <small>{{n.createdAt | date:'mediumDate':undefined:language.locale()}}</small></p>}@empty{<p>{{(data.notices ? 'no_recent_notifications' : 'notifications_are_unavailable') | translate}}</p>}</section>
+  } @else { <p role="status">{{ 'loading_school_overview' | translate }}</p> }
+</main>

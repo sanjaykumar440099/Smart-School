@@ -297,6 +297,7 @@ model Section {
 }
 
 model Student {
+  documents StudentDocument[]
   id              String              @id @default(uuid()) @db.Uuid
   admissionNumber String              @unique @db.VarChar(40)
   firstName       String              @db.VarChar(80)
@@ -696,6 +697,7 @@ model ExaminationGradeBand {
 }
 
 model LearningTask {
+  translations LearningTaskTranslation[]
   id             String            @id @default(uuid()) @db.Uuid
   academicYearId String            @db.Uuid
   sectionId      String            @db.Uuid
@@ -740,6 +742,7 @@ model LearningSubmission {
 }
 
 model LearningMaterial {
+  translations LearningMaterialTranslation[]
   id             String       @id @default(uuid()) @db.Uuid
   academicYearId String       @db.Uuid
   sectionId      String       @db.Uuid
@@ -780,6 +783,7 @@ model StudentLeaveRequest {
 }
 
 model SchoolAnnouncement {
+  translations SchoolAnnouncementTranslation[]
   id          String                   @id @default(uuid()) @db.Uuid
   title       String                   @db.VarChar(160)
   body        String                   @db.Text
@@ -797,6 +801,7 @@ model SchoolAnnouncement {
 }
 
 model SchoolCalendarEvent {
+  translations SchoolCalendarEventTranslation[]
   id          String                   @id @default(uuid()) @db.Uuid
   title       String                   @db.VarChar(160)
   description String?                  @db.VarChar(2000)
@@ -845,6 +850,8 @@ model CommunicationMessage {
 }
 
 model SchoolNotification {
+  titleHi String? @db.VarChar(160)
+  bodyHi String? @db.VarChar(500)
   id        String   @id @default(uuid()) @db.Uuid
   userId    String   @db.Uuid
   dedupeKey String   @db.VarChar(200)
@@ -1181,4 +1188,59 @@ model ScheduledReportRun {
   @@index([scheduledReportId, queuedAt])
   @@index([status, queuedAt])
   @@index([emailStatus, nextEmailAttemptAt])
+}
+
+model SchoolAnnouncementTranslation {
+  recordId String @db.Uuid
+  language String @db.VarChar(8)
+  title String? @db.VarChar(160)
+  body String? @db.Text
+  record SchoolAnnouncement @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@id([recordId, language])
+}
+
+model SchoolCalendarEventTranslation {
+  recordId String @db.Uuid
+  language String @db.VarChar(8)
+  title String? @db.VarChar(160)
+  description String? @db.Text
+  record SchoolCalendarEvent @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@id([recordId, language])
+}
+
+model LearningTaskTranslation {
+  recordId String @db.Uuid
+  language String @db.VarChar(8)
+  title String? @db.VarChar(160)
+  instructions String? @db.Text
+  record LearningTask @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@id([recordId, language])
+}
+
+model LearningMaterialTranslation {
+  recordId String @db.Uuid
+  language String @db.VarChar(8)
+  title String? @db.VarChar(160)
+  description String? @db.Text
+  record LearningMaterial @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@id([recordId, language])
+}
+
+model StudentDocument {
+  id String @id @default(uuid()) @db.Uuid
+  studentId String @db.Uuid
+  filename String @db.VarChar(180)
+  mimeType String @db.VarChar(32)
+  digest String @db.Char(64)
+  size Int
+  data Bytes
+  uploadedAt DateTime @default(now()) @db.Timestamptz(6)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, digest])
+  @@index([studentId, uploadedAt])
 }

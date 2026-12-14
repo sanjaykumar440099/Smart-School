@@ -1,4 +1,6 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { UpdateGuardianContactDto } from './dto/update-guardian-contact.dto.js';
+import { UpdateStudentProfileDto } from './dto/update-student-profile.dto.js';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Put, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
 import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
@@ -75,6 +77,26 @@ export class StudentsController {
   @ApiOperation({ summary: 'Register a student and create the first enrollment' })
   createStudent(@Body() input: CreateStudentDto, @Req() request: AuthenticatedSchoolRequest) {
     return this.students.createStudent(request.schoolUser.schoolId, request.schoolUser.id, input);
+  }
+
+  @Put('students/:studentId/guardians/:guardianId/contact')
+  @RequirePermissions('school:students:manage')
+  @ApiOperation({ summary: 'Update contact details for a guardian linked to this student' })
+  updateGuardianContact(
+    @Param('studentId', new ParseUUIDPipe()) studentId: string,
+    @Param('guardianId', new ParseUUIDPipe()) guardianId: string,
+    @Body() input: UpdateGuardianContactDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.students.updateGuardianContact(request.schoolUser.schoolId, request.schoolUser.id, studentId, guardianId, input);
+  }
+
+  @Put('students/:studentId/profile')
+  @RequirePermissions('school:students:manage')
+  @ApiOperation({ summary: 'Update a student profile using its last observed version' })
+  updateProfile(@Param('studentId', new ParseUUIDPipe()) id: string, @Body() input: UpdateStudentProfileDto,
+    @Req() request: AuthenticatedSchoolRequest) {
+    return this.students.updateProfile(request.schoolUser.schoolId, request.schoolUser.id, id, input);
   }
 
   @Get('students/:studentId')

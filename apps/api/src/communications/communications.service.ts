@@ -10,6 +10,8 @@ import type { UpdateThreadStatusDto } from './dto/update-thread-status.dto.js';
 
 interface NotificationInput {
   userId: string;
+  titleHi?: string | null;
+  bodyHi?: string | null;
   dedupeKey: string;
   kind: 'ANNOUNCEMENT' | 'CALENDAR' | 'MESSAGE';
   title: string;
@@ -36,18 +38,18 @@ export class CommunicationsService {
         studentIds.length ? client.studentEnrollment.findMany({ where: { studentId: { in: studentIds }, status: 'ACTIVE', academicYear: { isCurrent: true } }, select: { sectionId: true } }) : Promise.resolve([]),
         client.schoolAnnouncement.findMany({
           where: { status: 'PUBLISHED', OR: [{ audience: 'SCHOOL' }, { audience: 'SECTION', sectionId: { in: [] } }] },
-          include: { section: { select: { name: true, schoolClass: { select: { name: true } } } } },
+          include: { translations: true, section: { select: { name: true, schoolClass: { select: { name: true } } } } },
           orderBy: { publishedAt: 'desc' }, take: 50,
         }),
-        client.schoolCalendarEvent.findMany({ where: { status: 'SCHEDULED', endDate: { gte: this.todayDate() }, sectionId: null }, include: { section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: [{ startDate: 'asc' }, { startTime: 'asc' }], take: 60 }),
+        client.schoolCalendarEvent.findMany({ where: { status: 'SCHEDULED', endDate: { gte: this.todayDate() }, sectionId: null }, include: { translations: true, section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: [{ startDate: 'asc' }, { startTime: 'asc' }], take: 60 }),
         client.communicationThread.findMany({ where: { parentUserId: userId, guardian: { portalAccounts: { some: { platformUserId: userId } } } }, include: { guardian: { select: { firstName: true, lastName: true } }, messages: { orderBy: { createdAt: 'desc' }, take: 1 } }, orderBy: { lastMessageAt: 'desc' }, take: 40 }),
         client.schoolNotification.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 30 }),
         client.schoolNotification.count({ where: { userId, readAt: null } }),
       ]);
       const sectionIds = [...new Set(enrollments.map(({ sectionId }) => sectionId))];
       const [sectionAnnouncements, sectionEvents] = sectionIds.length ? await Promise.all([
-        client.schoolAnnouncement.findMany({ where: { status: 'PUBLISHED', audience: 'SECTION', sectionId: { in: sectionIds } }, include: { section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: { publishedAt: 'desc' }, take: 50 }),
-        client.schoolCalendarEvent.findMany({ where: { status: 'SCHEDULED', endDate: { gte: this.todayDate() }, sectionId: { in: sectionIds } }, include: { section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: [{ startDate: 'asc' }, { startTime: 'asc' }], take: 60 }),
+        client.schoolAnnouncement.findMany({ where: { status: 'PUBLISHED', audience: 'SECTION', sectionId: { in: sectionIds } }, include: { translations: true, section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: { publishedAt: 'desc' }, take: 50 }),
+        client.schoolCalendarEvent.findMany({ where: { status: 'SCHEDULED', endDate: { gte: this.todayDate() }, sectionId: { in: sectionIds } }, include: { translations: true, section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: [{ startDate: 'asc' }, { startTime: 'asc' }], take: 60 }),
       ]) : [[], []];
       const announcementById = new Map([...announcements, ...sectionAnnouncements].map((item) => [item.id, item]));
       const eventById = new Map([...events, ...sectionEvents].map((item) => [item.id, item]));
@@ -66,8 +68,8 @@ export class CommunicationsService {
     const [data] = await Promise.all([this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const [classes, announcements, events, threads] = await Promise.all([
         client.schoolClass.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: { id: true, name: true, sections: { orderBy: { name: 'asc' }, select: { id: true, name: true } } } }),
-        client.schoolAnnouncement.findMany({ include: { section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: { createdAt: 'desc' }, take: 100 }),
-        client.schoolCalendarEvent.findMany({ where: { endDate: { gte: this.dateDaysAgo(30) } }, include: { section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: [{ startDate: 'asc' }, { startTime: 'asc' }], take: 120 }),
+        client.schoolAnnouncement.findMany({ include: { translations: true, section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: { createdAt: 'desc' }, take: 100 }),
+        client.schoolCalendarEvent.findMany({ where: { endDate: { gte: this.dateDaysAgo(30) } }, include: { translations: true, section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: [{ startDate: 'asc' }, { startTime: 'asc' }], take: 120 }),
         client.communicationThread.findMany({ include: { guardian: { select: { firstName: true, lastName: true } }, messages: { orderBy: { createdAt: 'desc' }, take: 1 } }, orderBy: { lastMessageAt: 'desc' }, take: 100 }),
       ]);
       return { classes, announcements, events, threads };
@@ -105,7 +107,7 @@ export class CommunicationsService {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       if (input.sectionId && !(await client.section.findUnique({ where: { id: input.sectionId }, select: { id: true } }))) throw new NotFoundException({ code: 'SECTION_NOT_FOUND', message: 'The selected section was not found.' });
       return client.$transaction(async (tx) => {
-        const item = await tx.schoolAnnouncement.create({ data: { title: input.title.trim(), body: input.body.trim(), audience: input.audience, sectionId: input.sectionId ?? null, createdBy: actorId } });
+        const item = await tx.schoolAnnouncement.create({ data: { translations: input.titleHi?.trim() || input.bodyHi?.trim() ? { create: { language: 'hi', title: input.titleHi?.trim() || null, body: input.bodyHi?.trim() || null } } : undefined, title: input.title.trim(), body: input.body.trim(), audience: input.audience, sectionId: input.sectionId ?? null, createdBy: actorId } });
         await tx.schoolAuditLog.create({ data: { actorUserId: actorId, action: 'communications.announcement.create', entityType: 'SchoolAnnouncement', entityId: item.id, metadata: { audience: item.audience, sectionId: item.sectionId } } });
         return item;
       });
@@ -114,14 +116,14 @@ export class CommunicationsService {
 
   async publishAnnouncement(schoolId: string, actorId: string, announcementId: string) {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
-      const current = await client.schoolAnnouncement.findUnique({ where: { id: announcementId }, select: { id: true, title: true, body: true, audience: true, sectionId: true, status: true } });
+      const current = await client.schoolAnnouncement.findUnique({ where: { id: announcementId }, select: { id: true, title: true, body: true, translations: true, audience: true, sectionId: true, status: true } });
       if (!current) throw new NotFoundException({ code: 'ANNOUNCEMENT_NOT_FOUND', message: 'The announcement was not found.' });
       if (current.status !== 'DRAFT') throw new ConflictException({ code: 'ANNOUNCEMENT_NOT_DRAFT', message: 'Only a draft announcement can be published.' });
       const userIds = await this.parentRecipients(schoolId, current.sectionId, client);
       return client.$transaction(async (tx) => {
         const update = await tx.schoolAnnouncement.updateMany({ where: { id: announcementId, status: 'DRAFT' }, data: { status: 'PUBLISHED', publishedAt: new Date() } });
         if (update.count !== 1) throw new ConflictException({ code: 'ANNOUNCEMENT_STATE_CHANGED', message: 'Refresh the announcement and try again.' });
-        await this.insertNotifications(tx, userIds.map((userId) => ({ userId, dedupeKey: `announcement:${announcementId}`, kind: 'ANNOUNCEMENT' as const, title: current.title, body: this.preview(current.body), target: '/school/portal#communications' })));
+        await this.insertNotifications(tx, userIds.map((userId) => ({ userId, dedupeKey: `announcement:${announcementId}`, kind: 'ANNOUNCEMENT' as const, titleHi: current.translations.find(row => row.language === 'hi')?.title, bodyHi: this.preview(current.translations.find(row => row.language === 'hi')?.body || '') || null, title: current.title, body: this.preview(current.body), target: '/school/portal#communications' })));
         await tx.schoolAuditLog.create({ data: { actorUserId: actorId, action: 'communications.announcement.publish', entityType: 'SchoolAnnouncement', entityId: announcementId, metadata: { audience: current.audience, sectionId: current.sectionId, recipientCount: userIds.length } } });
         return tx.schoolAnnouncement.findUniqueOrThrow({ where: { id: announcementId }, include: { section: { select: { name: true, schoolClass: { select: { name: true } } } } } });
       });
@@ -149,9 +151,9 @@ export class CommunicationsService {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       if (input.sectionId && !(await client.section.findUnique({ where: { id: input.sectionId }, select: { id: true } }))) throw new NotFoundException({ code: 'SECTION_NOT_FOUND', message: 'The selected section was not found.' });
       return client.$transaction(async (tx) => {
-        const event = await tx.schoolCalendarEvent.create({ data: { title: input.title.trim(), description: input.description?.trim() || null, eventType: input.eventType, sectionId: input.sectionId ?? null, startDate, endDate, startTime: isAllDay ? null : input.startTime!, endTime: isAllDay ? null : input.endTime!, isAllDay, createdBy: actorId }, include: { section: { select: { name: true, schoolClass: { select: { name: true } } } } } });
+        const event = await tx.schoolCalendarEvent.create({ data: { translations: input.titleHi?.trim() || input.descriptionHi?.trim() ? { create: { language: 'hi', title: input.titleHi?.trim() || null, description: input.descriptionHi?.trim() || null } } : undefined, title: input.title.trim(), description: input.description?.trim() || null, eventType: input.eventType, sectionId: input.sectionId ?? null, startDate, endDate, startTime: isAllDay ? null : input.startTime!, endTime: isAllDay ? null : input.endTime!, isAllDay, createdBy: actorId }, include: { section: { select: { name: true, schoolClass: { select: { name: true } } } } } });
         const userIds = await this.parentRecipients(schoolId, event.sectionId, tx);
-        await this.insertNotifications(tx, userIds.map((userId) => ({ userId, dedupeKey: `calendar:${event.id}`, kind: 'CALENDAR' as const, title: event.title, body: `${event.eventType} · ${input.startDate}${input.startDate === input.endDate ? '' : ` – ${input.endDate}`}`, target: '/school/portal#communications' })));
+        await this.insertNotifications(tx, userIds.map((userId) => ({ userId, dedupeKey: `calendar:${event.id}`, kind: 'CALENDAR' as const, bodyHi: [input.startDate, ...(input.endDate !== input.startDate ? [input.endDate] : [])].join(' – '), titleHi: input.titleHi?.trim() || null, title: event.title, body: `${event.eventType} · ${input.startDate}${input.startDate === input.endDate ? '' : ` – ${input.endDate}`}`, target: '/school/portal#communications' })));
         await tx.schoolAuditLog.create({ data: { actorUserId: actorId, action: 'communications.calendar.create', entityType: 'SchoolCalendarEvent', entityId: event.id, metadata: { eventType: event.eventType, sectionId: event.sectionId, startDate: input.startDate, endDate: input.endDate, recipientCount: userIds.length } } });
         return event;
       });
@@ -162,9 +164,9 @@ export class CommunicationsService {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const event = await client.schoolCalendarEvent.updateMany({ where: { id: eventId, status: 'SCHEDULED' }, data: { status: 'CANCELLED' } });
       if (!event.count) throw new NotFoundException({ code: 'CALENDAR_EVENT_NOT_FOUND', message: 'The event was not found or is already cancelled.' });
-      const changed = await client.schoolCalendarEvent.findUniqueOrThrow({ where: { id: eventId }, select: { id: true, title: true, sectionId: true } });
+      const changed = await client.schoolCalendarEvent.findUniqueOrThrow({ where: { id: eventId }, select: { id: true, title: true, translations: true, sectionId: true } });
       const recipients = await this.parentRecipients(schoolId, changed.sectionId, client);
-      await this.insertNotifications(client, recipients.map((userId) => ({ userId, dedupeKey: `calendar-cancel:${eventId}`, kind: 'CALENDAR' as const, title: `Cancelled: ${changed.title}`, body: 'This school calendar event has been cancelled.', target: '/school/portal#communications' })));
+      await this.insertNotifications(client, recipients.map((userId) => ({ userId, dedupeKey: `calendar-cancel:${eventId}`, kind: 'CALENDAR' as const, titleHi: (`रद्द: ${changed.translations.find(row => row.language === 'hi')?.title || changed.title}`).slice(0, 160), bodyHi: 'विद्यालय का यह कार्यक्रम रद्द हो गया है।', title: (`Cancelled: ${changed.title}`).slice(0, 160), body: 'This school calendar event has been cancelled.', target: '/school/portal#communications' })));
       await client.schoolAuditLog.create({ data: { actorUserId: actorId, action: 'communications.calendar.cancel', entityType: 'SchoolCalendarEvent', entityId: eventId, metadata: { recipientCount: recipients.length } } });
       return { id: eventId, status: 'CANCELLED' };
     });
@@ -179,7 +181,7 @@ export class CommunicationsService {
       return client.$transaction(async (tx) => {
         const thread = await tx.communicationThread.create({ data: { guardianId: guardian.id, parentUserId: parentId, subject: input.subject.trim() } });
         const message = await tx.communicationMessage.create({ data: { threadId: thread.id, senderId: parentId, body: input.message.trim() } });
-        await this.insertNotifications(tx, adminIds.map((userId) => ({ userId, dedupeKey: `message:${message.id}`, kind: 'MESSAGE' as const, title: 'New family message', body: `${input.subject.trim()}: ${this.preview(input.message)}`, target: `/school/communications?thread=${thread.id}` })));
+        await this.insertNotifications(tx, adminIds.map((userId) => ({ userId, dedupeKey: `message:${message.id}`, kind: 'MESSAGE' as const, titleHi: 'परिवार से नया संदेश', title: 'New family message', body: `${input.subject.trim()}: ${this.preview(input.message)}`, target: `/school/communications?thread=${thread.id}` })));
         await tx.schoolAuditLog.create({ data: { actorUserId: parentId, action: 'communications.thread.create', entityType: 'CommunicationThread', entityId: thread.id, metadata: { guardianId: guardian.id, recipientCount: adminIds.length } } });
         return thread;
       });
@@ -213,7 +215,7 @@ export class CommunicationsService {
       return client.$transaction(async (tx) => {
         const message = await tx.communicationMessage.create({ data: { threadId, senderId, body: input.body.trim() } });
         await tx.communicationThread.update({ where: { id: threadId }, data: { lastMessageAt: message.createdAt } });
-        await this.insertNotifications(tx, recipientIds.filter((id) => id !== senderId).map((userId) => ({ userId, dedupeKey: `message:${message.id}`, kind: 'MESSAGE' as const, title: isAdmin ? 'School replied to your message' : 'New family message', body: this.preview(input.body), target: isAdmin ? '/school/portal#communications' : `/school/communications?thread=${threadId}` })));
+        await this.insertNotifications(tx, recipientIds.filter((id) => id !== senderId).map((userId) => ({ userId, dedupeKey: `message:${message.id}`, kind: 'MESSAGE' as const, titleHi: isAdmin ? 'विद्यालय ने आपके संदेश का उत्तर दिया' : 'परिवार से नया संदेश', title: isAdmin ? 'School replied to your message' : 'New family message', body: this.preview(input.body), target: isAdmin ? '/school/portal#communications' : `/school/communications?thread=${threadId}` })));
         await tx.schoolAuditLog.create({ data: { actorUserId: senderId, action: 'communications.message.create', entityType: 'CommunicationMessage', entityId: message.id, metadata: { threadId, senderRole: isAdmin ? 'SCHOOL' : 'PARENT' } } });
         return message;
       });

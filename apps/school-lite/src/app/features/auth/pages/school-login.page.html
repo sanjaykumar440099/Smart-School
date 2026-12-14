@@ -1,0 +1,24 @@
+
+    <main class="auth-page container-fluid">
+      <form class="auth-card" (ngSubmit)="submit()">
+        <a class="auth-brand" routerLink="/">Smart School</a>
+        <select class="language-select" aria-label="Language / &#x092D;&#x093E;&#x0937;&#x093E;" #languageChoice
+    [value]="language.currentLanguage()" (change)="language.setLanguage(languageChoice.value === 'hi' ? 'hi' : 'en')">
+    <option value="en" lang="en">English</option>
+    <option value="hi" lang="hi">&#x0939;&#x093F;&#x0928;&#x094D;&#x0926;&#x0940;</option>
+  </select>
+  <p class="auth-eyebrow">{{ 'school_portal' | translate }}</p>
+        <h1>{{ 'sign_in_to_your_school' | translate }}</h1>
+        <p class="auth-intro">{{ 'your_school_is_resolved_from_the_verified_domain_in_your_address_bar' | translate }}</p>
+        <label for="school-email">{{ 'email' | translate }}</label>
+        <input id="school-email" class="form-control" name="email" type="email" autocomplete="username" required [(ngModel)]="email" />
+        <label for="school-password">{{ 'password' | translate }}</label>
+        <input id="school-password" class="form-control" name="password" type="password" autocomplete="current-password" required [(ngModel)]="password" />
+        @if (error) { <p class="auth-error" role="alert">{{ error | translate }}</p> }
+        <button class="btn btn-primary w-100" type="submit" [disabled]="busy">
+          {{ (busy ? 'signing_in' : 'sign_in') | translate }}
+        </button>
+        <a class="auth-secondary-link" routerLink="/">{{ 'school_homepage' | translate }}</a>
+      </form>
+    </main>
+  

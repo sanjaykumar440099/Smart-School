@@ -1,0 +1,28 @@
+<header class="school-header">
+  <button class="menu-toggle" type="button" (click)="toggleMenu()" aria-controls="school-navigation"
+    [attr.aria-expanded]="menuOpen()" [attr.aria-label]="'school_menu' | translate"><i class="bi bi-list"></i></button>
+  <a routerLink="/" class="identity">
+    @if (brand.branding().logoUrl; as logo) { <img [src]="logo" alt=""> }
+    @else { <i class="bi bi-tree-fill school-mark"></i> }
+    <span>{{ brand.schoolName() }}<small>{{ 'learn_grow_excel' | translate }}</small></span>
+  </a>
+  <select class="language-select" aria-label="Language / &#x092D;&#x093E;&#x0937;&#x093E;" #languageChoice
+    [value]="language.currentLanguage()" (change)="language.setLanguage(languageChoice.value === 'hi' ? 'hi' : 'en')">
+    <option value="en" lang="en">English</option>
+    <option value="hi" lang="hi">&#x0939;&#x093F;&#x0928;&#x094D;&#x0926;&#x0940;</option>
+  </select>
+  <a class="notice-link" routerLink="/school/communications" [attr.aria-label]="'school_notices' | translate"><i class="bi bi-bell"></i></a>
+  <span class="admin"><i class="bi bi-person-circle"></i> {{ 'school_admin' | translate }}</span>
+</header>
+<div class="workspace">
+  <nav id="school-navigation" [attr.aria-label]="'school_navigation' | translate" [class.open]="menuOpen()">
+    @for (link of links; track link[0]) {
+      <a [routerLink]="['/school', link[0]]" (click)="menuOpen.set(false)"
+        routerLinkActive="active" ariaCurrentWhenActive="page">
+        <i class="bi" [class]="'bi-' + link[2]"></i>{{ link[1] | translate }}
+      </a>
+    }
+    <button type="button" (click)="logout()"><i class="bi bi-box-arrow-left"></i>{{ 'sign_out' | translate }}</button>
+  </nav>
+  <div class="content"><router-outlet /></div>
+</div>

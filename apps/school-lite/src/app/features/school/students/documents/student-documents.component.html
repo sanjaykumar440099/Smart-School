@@ -1,0 +1,18 @@
+<section>
+  <h3>{{ 'student_documents' | translate }}</h3>
+  <label>{{ 'docs_upload' | translate }}
+    <input class="form-control" type="file" accept=".pdf,.jpg,.jpeg,.png" #file
+      [disabled]="loading() || busy()" (change)="upload(file)">
+  </label>
+  <small>{{ 'docs_formats' | translate }}</small>
+  @if (loading() || busy()) { <p role="status">{{ (busy() ? 'docs_uploading' : 'docs_loading') | translate }}</p> }
+  @if (message()) { <p role="status">{{ message() | translate }}</p> }
+  @if (message() === 'docs_load_error') {
+    <button type="button" (click)="load()">{{ 'refresh' | translate }}</button>
+  }
+  @for (item of items(); track item.id) {
+    <div class="document"><span>{{ item.filename }}</span><button type="button" (click)="download(item)">{{ 'docs_download' | translate }}</button></div>
+  } @empty {
+    @if (!loading() && !message()) { <p>{{ 'docs_empty' | translate }}</p> }
+  }
+</section>

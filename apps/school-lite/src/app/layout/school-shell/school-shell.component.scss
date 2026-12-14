@@ -1,0 +1,42 @@
+$forest: #07483e;
+.school-header, .identity, .admin, nav a, nav button {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.school-header {
+  padding: .85rem clamp(1rem, 2vw, 2rem);
+  border-bottom: 1px solid #dbe7e2;
+  background: var(--ss-header, white);
+  color: var(--ss-ink);
+}
+.identity { margin-right: auto; min-width: 0; color: inherit; font-size: 1.16rem; font-weight: 700; }
+.identity img, .school-mark { width: 2.65rem; height: 2.65rem; object-fit: contain; }
+.school-mark { display: grid; place-items: center; border-radius: 5px; background: #e2f3e7; color: $forest; font-size: 1.7rem; }
+.identity small { display: block; font-size: .76rem; font-weight: 500; }
+.notice-link, .menu-toggle { padding: .45rem .65rem; color: inherit; }
+.menu-toggle { display: none; border: 1px solid #dbe7e2; border-radius: 5px; background: transparent; }
+.admin { border-left: 1px solid #dbe7e2; padding-left: 1rem; font-weight: 600; }
+.admin i { font-size: 1.6rem; color: var(--ss-primary); }
+.workspace { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); min-height: calc(100dvh - 4.5rem); }
+nav { padding: .85rem .65rem; background: linear-gradient(155deg, #063f36, #075746 75%, #08664d); }
+nav a, nav button { width: 100%; color: white; background: transparent; border: 0; border-radius: 5px; padding: .58rem .8rem; }
+nav a:hover, nav button:hover { background: #ffffff18; }
+nav a.active { background: #ffffff26; box-shadow: inset 3px 0 #8ee7ad; font-weight: 600; }
+nav button { margin-top: .6rem; border-top: 1px solid #ffffff30; }
+.content { min-width: 0; }
+@media (max-width: 800px) {
+  .workspace { display: block; }
+  .menu-toggle { display: inline-flex; }
+  nav { display: none; }
+  nav.open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin { font-size: .8rem; padding-left: .65rem; }
+}
+@media (max-width: 480px) { .admin i { display: none; } }
+
+@media print {
+  :host-context(body:has(app-student-id-card)) {
+    .school-header, nav { display:none; }
+    .workspace { display:block; min-height:0; }
+  }
+}
