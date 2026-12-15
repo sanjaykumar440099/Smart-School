@@ -1,10 +1,23 @@
-body { margin: 0; font-family: Poppins, system-ui, sans-serif; background: #f2f7f5; color: #142828; }
-a { color: var(--ss-primary, #087355); text-decoration: none; }
-button, input, select, textarea { font: inherit; }
+body {
+  margin: 0;
+  font-family: var(--school-font-family, Poppins, system-ui, sans-serif);
+  background: var(--school-background, #f2f7f5);
+  color: var(--ss-ink, #142828);
+}
+a {
+  color: var(--ss-primary, #087355);
+  text-decoration: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
 
 .language-select {
   max-width: 7rem;
-  padding: .35rem .5rem;
+  padding: 0.35rem 0.5rem;
   border: 1px solid #b8c9c1;
   border-radius: 5px;
   background: white;

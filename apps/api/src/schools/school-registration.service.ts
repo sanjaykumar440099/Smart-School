@@ -228,7 +228,15 @@ export class SchoolRegistrationService {
                 verificationTokenHash,
               },
             },
-            branding: { create: { browserTitle: input.name.trim() } },
+            branding: { create: {
+              browserTitle: input.name.trim(),
+              primaryColor: input.primaryColor ?? undefined,
+              secondaryColor: input.secondaryColor ?? undefined,
+              accentColor: input.accentColor ?? undefined,
+              backgroundColor: input.backgroundColor ?? undefined,
+              headerColor: input.headerColor ?? undefined,
+              sidebarColor: input.sidebarColor ?? undefined,
+            } },
             roles: { create: [
               { code: 'SCHOOL_ADMIN', displayName: 'School Admin', isSystem: true },
               { code: 'FINANCE_CLERK', displayName: 'Finance Clerk', isSystem: true },

@@ -40,3 +40,9 @@
   .registration-app .hero-copy { gap: .7rem; }
   .registration-app .hero-icon { width: 2.7rem; height: 2.7rem; }
 }
+
+.school-palette { display:flex; flex-wrap:wrap; gap:.75rem; margin:1rem 0; }
+.school-palette legend { font-size:1rem; font-weight:650; }
+.school-palette label { display:grid; grid-template-columns:2rem 1fr; gap:.2rem .5rem; align-items:center; }
+.school-palette label span { grid-column:span 2; }
+.school-palette input { width:2rem; height:2rem; padding:.15rem; border:1px solid #cbd2e6; border-radius:5px; }

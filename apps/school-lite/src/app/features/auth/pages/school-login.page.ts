@@ -1,3 +1,4 @@
+import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
@@ -13,6 +14,7 @@ import { SessionService } from '../../../core/auth/session.service';
   styleUrl: './school-login.page.scss',
 })
 export class SchoolLoginPage {
+  readonly brand = inject(TenantBrandingService);
   readonly language = inject(LanguageService);
   private readonly changes = inject(ChangeDetectorRef);
   private readonly sessions = inject(SessionService);

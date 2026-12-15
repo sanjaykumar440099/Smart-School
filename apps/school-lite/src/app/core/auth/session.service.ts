@@ -53,7 +53,7 @@ export class SessionService {
       this.http.post<TokenPair>('/api/v1/auth/school/login', { email, password }).pipe(timeout({ first: 15_000 })),
     );
     const sessionResponse = await firstValueFrom(
-      this.http.post<{ user: { id: string; schoolId: string; role: string } }>('/api/v1/auth/school/session', {}, {
+      this.http.post<{ user: { id: string; schoolId: string; role: string; permissions: string[] } }>('/api/v1/auth/school/session', {}, {
         headers: { Authorization: `Bearer ${tokens.accessToken}` },
       }).pipe(timeout({ first: 15_000 })),
     );

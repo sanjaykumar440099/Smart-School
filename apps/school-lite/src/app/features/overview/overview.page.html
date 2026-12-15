@@ -1,22 +1,416 @@
-<main>
-  <header><h1>{{ 'school_admin_dashboard' | translate }}</h1><p>{{ 'welcome_to_school' | translate:{ school: brand.schoolName() } }}</p></header>
+<main class="dashboard container-fluid">
   @if (overview | async; as data) {
-    <section class="row g-3 row-cols-1 row-cols-sm-2 row-cols-xl-4 metrics" [attr.aria-label]="'school_metrics' | translate">
-      @for (metric of [
-        ['people-fill','active_students', data.summary?.students?.active],
-        ['person-badge-fill','teachers_staff', data.summary?.staff?.active],
-        ['calendar-check','attendance_this_month', data.summary?.attendance?.rate != null ? data.summary!.attendance.rate + '%' : null],
-        ['currency-rupee','pending_fees', data.summary ? (data.summary.fees.outstanding | currency:'INR':'symbol':'1.0-2':language.locale()) : null]
-      ]; track metric[1]) {
-        <div class="col"><article><i class="bi" [class]="'bi-'+metric[0]"></i><div><small>{{($any(metric[1]) | translate)}}</small><strong>{{metric[2] ?? '\u2014'}}</strong></div></article></div>
+  <section class="welcome-banner">
+    <div class="welcome-copy">
+      <p class="eyebrow">
+        {{ 'school_admin_dashboard' | translate }}
+        <span class="status-dot"></span>{{ statusLabel(data.school?.status) |
+        translate }}
+      </p>
+      <h1>
+        {{ greeting() | translate }}, {{ roleLabel(data.role) | translate }}
+        <span aria-hidden="true">👋</span>
+      </h1>
+      <p>
+        {{ brand.schoolName() }} <span class="welcome-divider">•</span> {{ today
+        | date:'fullDate':undefined:language.locale() }}
+      </p>
+    </div>
+    <label class="session-pill"
+      ><i class="bi bi-calendar3"></i
+      ><span>{{ 'academic_year' | translate }}</span>
+      <select
+        aria-label="{{ 'academic_year' | translate }}"
+        [value]="data.selectedAcademicYearId || ''"
+        (change)="setAcademicYear($any($event.target).value)"
+      >
+        @for (year of data.academicYears; track year.id) {
+        <option [value]="year.id">{{ year.name }}</option>
+        } @if (!data.academicYears.length) {
+        <option value="">
+          {{ data.selectedYear || ('academic_year' | translate) }}
+        </option>
+        }
+      </select>
+    </label>
+  </section>
+  @if (!data.access.dashboard) {
+  <div class="unavailable" role="status">
+    {{ 'school_analytics_are_unavailable' | translate }}
+  </div>
+  }
+  <section
+    class="kpi-grid row g-3 row-cols-2 row-cols-md-3 row-cols-xxl-6"
+    [attr.aria-label]="'school_metrics' | translate"
+  >
+    @if (data.access.students) {
+    <a class="kpi col students" routerLink="/school/students"
+      ><span class="kpi-icon"><i class="bi bi-people-fill"></i></span
+      ><span class="kpi-label">{{ 'active_students' | translate }}</span
+      ><strong>{{ data.activeStudents ?? '—' }}</strong
+      ><small>{{ 'currently_enrolled' | translate }}</small></a
+    >
+    } @if (data.access.staff) {
+    <a class="kpi col staff" routerLink="/school/staff"
+      ><span class="kpi-icon"><i class="bi bi-person-badge-fill"></i></span
+      ><span class="kpi-label">{{ 'teachers_staff' | translate }}</span
+      ><strong>{{ data.activeStaff ?? '—' }}</strong
+      ><small>{{ 'teaching_staff' | translate }}</small></a
+    >
+    } @if (data.access.attendance) {
+    <a class="kpi col attendance" routerLink="/school/attendance"
+      ><span class="kpi-icon"><i class="bi bi-calendar2-check-fill"></i></span
+      ><span class="kpi-label">{{ 'todays_attendance' | translate }}</span
+      ><strong
+        >{{ data.attendance?.rate == null ? '—' : data.attendance.rate + '%'
+        }}</strong
+      ><small
+        >{{ data.attendance?.present ?? 0 }} {{ 'present' | translate }} · {{
+        data.attendance?.absent ?? 0 }} {{ 'absent' | translate }}</small
+      ></a
+    >
+    } @if (data.access.fees) {
+    <a class="kpi col fees" routerLink="/school/fees"
+      ><span class="kpi-icon"><i class="bi bi-currency-rupee"></i></span
+      ><span class="kpi-label"
+        >{{ 'fees_collected_this_month' | translate }}</span
+      ><strong
+        >{{ data.monthlyCollected == null ? '—' : (data.monthlyCollected |
+        currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong
+      ><small
+        >{{ 'outstanding' | translate }} · {{ data.pendingFees == null ? '—' :
+        (data.pendingFees | currency:'INR':'symbol':'1.0-0':language.locale())
+        }}</small
+      ></a
+    >
+    } @if (data.access.transportManage) {
+    <a class="kpi col transport" routerLink="/school/transport"
+      ><span class="kpi-icon"><i class="bi bi-bus-front-fill"></i></span
+      ><span class="kpi-label">{{ 'active_buses' | translate }}</span
+      ><strong>{{ data.activeBuses ?? '—' }}</strong
+      ><small>{{ 'school_transport' | translate }}</small></a
+    >
+    } @if (data.access.exams) {
+    <a class="kpi col exams" routerLink="/school/examinations"
+      ><span class="kpi-icon"><i class="bi bi-journal-check"></i></span
+      ><span class="kpi-label">{{ 'upcoming_exams' | translate }}</span
+      ><strong>{{ data.upcomingExams?.length ?? '—' }}</strong
+      ><small>{{ 'scheduled_examinations' | translate }}</small></a
+    >
+    } @if (data.access.analytics) {
+    <a class="kpi col admissions" routerLink="/school/analytics"
+      ><span class="kpi-icon"><i class="bi bi-person-plus-fill"></i></span
+      ><span class="kpi-label">{{ 'new_admissions' | translate }}</span
+      ><strong>{{ data.admissions ?? '—' }}</strong
+      ><small>{{ 'this_month' | translate }}</small></a
+    >
+    }
+  </section>
+  <section class="dashboard-grid row g-3">
+    @if (data.access.fees) {
+    <article class="panel col-12 col-xl-5 fee-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'school_finance' | translate }}</p>
+          <h2>{{ 'fee_collection_overview' | translate }}</h2>
+          <small>{{ data.selectedYear || '' }}</small>
+        </div>
+        <a routerLink="/school/fees"
+          >{{ 'view_details' | translate }} <i class="bi bi-arrow-up-right"></i
+        ></a>
+      </header>
+      @if (data.monthlyCollected != null || data.annualCollected != null ||
+      data.pendingFees != null) {
+      <div class="collection-summary">
+        <div>
+          <span
+            >{{ (data.access.analytics ? 'fees_collected_this_month' :
+            'fees_collected_this_year') | translate }}</span
+          ><strong
+            >{{ (data.access.analytics ? data.monthlyCollected :
+            data.annualCollected) == null ? '?' : ((data.access.analytics ?
+            data.monthlyCollected : data.annualCollected) |
+            currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong
+          >
+        </div>
+        <div>
+          <span>{{ 'total_outstanding' | translate }}</span
+          ><strong
+            >{{ data.pendingFees == null ? '?' : (data.pendingFees |
+            currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong
+          >
+        </div>
+      </div>
+      @if (data.fees) {
+      <p class="annual-label">
+        {{ 'academic_year_collection_progress' | translate }} ? {{
+        data.selectedYear || '' }}
+      </p>
+      <div class="bar-legend">
+        <span><i class="collected"></i>{{ 'collected' | translate }}</span
+        ><span><i class="outstanding"></i>{{ 'outstanding' | translate }}</span>
+      </div>
+      <div
+        class="fee-progress"
+        role="img"
+        [attr.aria-label]="'fee_collection_overview' | translate"
+      >
+        <span
+          class="collected"
+          [style.width.%]="feeWidths(data.annualCollected ?? 0, data.pendingFees ?? 0).collected"
+        ></span
+        ><span
+          class="outstanding"
+          [style.width.%]="feeWidths(data.annualCollected ?? 0, data.pendingFees ?? 0).outstanding"
+        ></span>
+      </div>
+      <small class="chart-caption"
+        >{{ 'academic_year_totals_from_invoices' | translate }}</small
+      >
+      } @else {
+      <div class="empty-widget">
+        <p>{{ 'fee_data_is_unavailable' | translate }}</p>
+      </div>
+      } } @else {
+      <div class="empty-widget">
+        <i class="bi bi-bar-chart-line"></i>
+        <p>{{ 'fee_data_is_unavailable' | translate }}</p>
+      </div>
       }
-    </section>
-    @if (!data.summary) { <p role="status">{{ 'school_analytics_are_unavailable' | translate }}</p> }
-    <div class="panels"><section><h2>{{ 'attendance_trend' | translate }}</h2><small>{{ 'last_seven_days' | translate }}</small>
+    </article>
+    } @if (data.access.attendance) {
+    <article class="panel col-12 col-xl-4 attendance-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'daily_school_records' | translate }}</p>
+          <h2>{{ 'todays_attendance' | translate }}</h2>
+        </div>
+        <a routerLink="/school/attendance"
+          >{{ 'attendance_register' | translate }}
+          <i class="bi bi-arrow-up-right"></i
+        ></a>
+      </header>
+      @if (data.attendance) {
+      <div class="attendance-overview">
+        <div
+          class="donut"
+          [style.--present]="attendanceSegments(data).present + '%'"
+          [style.--absent]="attendanceSegments(data).absent + '%'"
+          [style.--excused]="attendanceSegments(data).excused + '%'"
+          [attr.aria-label]="attendancePercent(data.attendance) + '% ' + ('present' | translate)"
+        >
+          <div>
+            <strong>{{ attendancePercent(data.attendance) }}%</strong
+            ><small
+              >{{ data.attendance.marked }} {{ 'marked' | translate }}</small
+            >
+          </div>
+        </div>
+        <div class="attendance-legend">
+          <p>
+            <i class="present-dot"></i>{{ 'present' | translate }}
+            <strong>{{ data.attendance.present }}</strong>
+          </p>
+          <p>
+            <i class="absent-dot"></i>{{ 'absent' | translate }}
+            <strong>{{ data.attendance.absent }}</strong>
+          </p>
+          <p>
+            <i class="leave-dot"></i>{{ 'excused' | translate }}
+            <strong>{{ data.attendance.excused }}</strong>
+          </p>
+          <p>
+            <i class="unmarked-dot"></i>{{ 'unmarked' | translate }}
+            <strong>{{ unmarkedCount(data) }}</strong>
+          </p>
+        </div>
+      </div>
+      } @else {
+      <div class="empty-widget">
+        <i class="bi bi-pie-chart"></i>
+        <p>{{ 'attendance_data_is_unavailable' | translate }}</p>
+      </div>
+      }
+    </article>
+    }
+    <article class="panel col-12 col-xl-3 quick-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'shortcuts' | translate }}</p>
+          <h2>{{ 'quick_actions' | translate }}</h2>
+        </div>
+      </header>
+      <div class="quick-actions">
+        @if(data.access.students && data.access.studentsManage){<a
+          routerLink="/school/students/new"
+          class="quick blue"
+          ><i class="bi bi-person-plus-fill"></i
+          ><span>{{ 'add_student' | translate }}</span></a
+        >} @if(data.access.attendance && data.access.attendanceManage){<a
+          routerLink="/school/attendance"
+          class="quick teal"
+          ><i class="bi bi-calendar2-check"></i
+          ><span>{{ 'mark_attendance' | translate }}</span></a
+        >} @if(data.access.fees){<a
+          routerLink="/school/fees"
+          class="quick orange"
+          ><i class="bi bi-cash-coin"></i
+          ><span>{{ 'manage_fees' | translate }}</span></a
+        >} @if(data.access.staff && data.access.staffManage){<a
+          routerLink="/school/staff"
+          class="quick violet"
+          ><i class="bi bi-person-badge"></i
+          ><span>{{ 'add_staff_member' | translate }}</span></a
+        >} @if(data.access.communications &&
+        data.access.communicationsManage){<a
+          routerLink="/school/communications"
+          class="quick pink"
+          ><i class="bi bi-megaphone"></i
+          ><span>{{ 'notices' | translate }}</span></a
+        >} @if(data.access.analytics){<a
+          routerLink="/school/analytics"
+          class="quick violet"
+          ><i class="bi bi-bar-chart-line"></i
+          ><span>{{ 'view_reports' | translate }}</span></a
+        >}
+      </div>
+    </article>
+    @if (data.access.attendance) {
+    <article class="panel col-12 col-lg-6 trend-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'last_seven_days' | translate }}</p>
+          <h2>{{ 'attendance_trend' | translate }}</h2>
+        </div>
+      </header>
       @if (data.trend?.length) {
-        <div class="chart">@for(day of data.trend; track day.date){<div><strong>{{day.rate == null ? '\u2014' : day.rate+'%'}}</strong><div class="track"><span [style.height.%]="day.rate ?? 0"></span></div><small>{{day.date | date:'EEE':'UTC':language.locale()}}</small></div>}</div>
-      } @else { <p class="empty">{{(data.trend ? 'no_attendance_marked_in_the_past_seven_days' : 'attendance_data_is_unavailable') | translate}}</p> }
-    </section><section><h2>{{ 'quick_actions' | translate }}</h2>@for(action of actions;track action[0]){<a [routerLink]="'/school/'+action[0]"><i class="bi" [class]="'bi-'+action[2]"></i>{{action[1] | translate}}</a>}</section></div>
-    <section class="recent"><div class="section-heading"><h2>{{ 'recent_notifications' | translate }}</h2><a routerLink="/school/communications">{{ 'view_notices' | translate }} <i class="bi bi-arrow-right"></i></a></div>@for(n of data.notices;track n.id){<p>{{language.currentLanguage() === 'hi' ? (n.titleHi || n.title) : n.title}} <small>{{n.createdAt | date:'mediumDate':undefined:language.locale()}}</small></p>}@empty{<p>{{(data.notices ? 'no_recent_notifications' : 'notifications_are_unavailable') | translate}}</p>}</section>
-  } @else { <p role="status">{{ 'loading_school_overview' | translate }}</p> }
+      <div class="trend-chart">
+        @for(day of data.trend;track day.date){
+        <div class="trend-day">
+          <strong>{{ day.rate == null ? '—' : day.rate+'%' }}</strong>
+          <div class="trend-track">
+            <span [style.height.%]="day.rate ?? 0"></span>
+          </div>
+          <small>{{day.date | date:'EEE d':'UTC':language.locale()}}</small>
+        </div>
+        }
+      </div>
+      } @else {
+      <div class="empty-widget">
+        <p>
+          {{ (data.trend ? 'no_attendance_marked_in_the_past_seven_days' :
+          'attendance_data_is_unavailable') | translate }}
+        </p>
+      </div>
+      }
+    </article>
+    } @if (data.classStrength?.length) {
+    <article class="panel col-12 col-lg-6 class-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'school_analytics' | translate }}</p>
+          <h2>{{ 'class_wise_student_strength' | translate }}</h2>
+        </div>
+        <a routerLink="/school/students"
+          >{{ 'students' | translate }} <i class="bi bi-arrow-up-right"></i
+        ></a>
+      </header>
+      @for (section of data.classStrength; track section.className +
+      section.sectionName) {<a
+        class="strength-row"
+        routerLink="/school/students"
+        ><span>{{section.className}} · {{section.sectionName}}</span
+        ><span class="strength-track"
+          ><i
+            [style.width.%]="strengthPercent(section.students,data.classStrength)"
+          ></i></span
+        ><strong>{{section.students}}</strong></a
+      >}
+    </article>
+    } @if (data.access.communicationsManage) {
+    <article class="panel col-12 col-lg-6 events-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'school_calendar' | translate }}</p>
+          <h2>{{ 'upcoming_events' | translate }}</h2>
+        </div>
+        <a routerLink="/school/communications"
+          >{{ 'view_calendar' | translate }} <i class="bi bi-arrow-up-right"></i
+        ></a>
+      </header>
+      @for(event of data.events;track event.id){
+      <div class="event-row">
+        <time>{{event.startDate | date:'d MMM':'UTC':language.locale()}}</time>
+        <div>
+          <strong
+            >{{ language.currentLanguage()==='hi' ? (event.titleHi ||
+            event.title) : event.title }}</strong
+          ><small
+            >{{event.eventType}} · {{event.section ?
+            event.section.schoolClass.name + ' ' + event.section.name :
+            ('whole_school' | translate)}} @if(event.startTime){ ·
+            {{event.startTime}} }</small
+          >
+        </div>
+      </div>
+      }@empty{
+      <div class="empty-widget">
+        <p>
+          {{(data.events ? 'no_upcoming_events' : 'events_data_is_unavailable')
+          | translate}}
+        </p>
+      </div>
+      }
+    </article>
+    } @if (data.access.communications) {
+    <article class="panel col-12 col-lg-6 recent-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'school_updates' | translate }}</p>
+          <h2>{{ 'recent_notifications' | translate }}</h2>
+        </div>
+        <a routerLink="/school/communications"
+          >{{ 'view_all' | translate }} <i class="bi bi-arrow-up-right"></i
+        ></a>
+      </header>
+      @for(n of data.notices;track n.id){
+      <div class="activity-row">
+        <span class="activity-icon"><i class="bi bi-bell"></i></span>
+        <div>
+          <strong
+            >{{ language.currentLanguage() === 'hi' ? (n.titleHi || n.title) :
+            n.title }}</strong
+          ><small
+            >{{n.createdAt | date:'medium':'UTC':language.locale()}}</small
+          >
+        </div>
+      </div>
+      }@empty{
+      <div class="empty-widget">
+        <p>
+          {{(data.notices ? 'no_recent_notifications' :
+          'notifications_are_unavailable') | translate}}
+        </p>
+      </div>
+      }
+    </article>
+    } @if (data.access.dashboard && (!data.month || !data.staff || !data.fees))
+    {
+    <article class="panel col-12 col-lg-6 unavailable-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'attention_required' | translate }}</p>
+          <h2>{{ 'data_availability' | translate }}</h2>
+        </div>
+      </header>
+      <p>{{ 'some_dashboard_data_is_unavailable' | translate }}</p>
+    </article>
+    }
+  </section>
+  } @else {
+  <section class="dashboard-loading" role="status">
+    <span class="spinner-border"></span
+    ><span>{{ 'loading_school_overview' | translate }}</span>
+  </section>
+  }
 </main>

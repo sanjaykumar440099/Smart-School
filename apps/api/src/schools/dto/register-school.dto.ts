@@ -1,3 +1,5 @@
+import { PickType } from '@nestjs/swagger';
+import { UpdateBrandingDto } from './update-branding.dto.js';
 import {
   IsEmail,
   IsIn,
@@ -8,7 +10,9 @@ import {
   MinLength,
 } from 'class-validator';
 
-export class RegisterSchoolDto {
+export class RegisterSchoolDto extends PickType(UpdateBrandingDto, [
+  'primaryColor', 'secondaryColor', 'accentColor', 'backgroundColor', 'headerColor', 'sidebarColor',
+] as const) {
   @IsString()
   @MinLength(2)
   @MaxLength(160)

@@ -1,0 +1,30 @@
+@use '../../../../../../../packages/ui-styles/admin-shell';
+
+
+/* SCHOOL PAGE DESIGN */
+:host { display:block; min-width:0; color:var(--ss-ink,#152e52); }
+:host :is(main, .analytics-shell, .communications-shell, .inventory-shell, .library-shell, .transport-shell, .school-billing-shell, .workspace-content, .attendance-main, .fees-main, .staff-main, .learning-main) {
+  min-height:100%;
+  padding:clamp(1rem,2.2vw,2rem);
+  background:var(--ss-background,#f2f4fc);
+  color:var(--ss-ink,#172342);
+}
+:host :is(h1,h2,h3) { color:var(--ss-ink,#172342); letter-spacing:-.025em; }
+:host :is(.eyebrow,.breadcrumb,.crumb) { color:var(--ss-primary,#5941df); }
+:host :is(article, section.card, .card, .panel, .report-panel, .metric, .stat, .stat-card, .directory-card, .settings-card, .plan-card, .price-card, .invoice-card, .policy-card, .inventory-panel, .library-panel, .roster-card, .table-card, .empty-card, .empty-plan, .directory, .recent, .notice:not(.error), .attendance-summary) {
+  border-radius:5px;
+  border-color:#e1e5f1;
+  box-shadow:0 5px 18px rgba(36,39,91,.055);
+}
+:host :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.form-control,.form-select) {
+  border-radius:5px;
+  border-color:#d6dcef;
+}
+:host :is(th,thead) { background:#f0f2fb; color:#27335b; }
+:host :is(button.btn-primary,button.primary,.button.primary,.primary-button,.btn.btn-primary) {
+  border-color:transparent;
+  border-radius:5px;
+  background:linear-gradient(110deg,#6844e8,#4249e5);
+  color:#fff;
+}
+:host :is(button.btn-outline-primary,.secondary-button,.button.secondary) { border-radius:5px; }

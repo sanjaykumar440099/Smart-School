@@ -1,9 +1,127 @@
-import { reflectComponentType } from '@angular/core';
-import { describe, expect, it } from 'vitest';
-import { SchoolShell } from './school-shell.component';
+import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
+import { provideTranslateService, TranslateService } from "@ngx-translate/core";
+import { signal } from "@angular/core";
+import { of } from "rxjs";
+import { describe, expect, it, vi } from "vitest";
+import { SchoolShell } from "./school-shell.component";
+import { SessionService } from "../../core/auth/session.service";
+import { LanguageService } from "../../core/i18n/language.service";
+import { SchoolDashboardService } from "../../features/school/services/school-dashboard.service";
+import english from "../../../../public/assets/i18n/en.json";
+import hindi from "../../../../public/assets/i18n/hi.json";
 
-describe('SchoolShell', () => {
-  it('provides a standalone route component', () => {
-    expect(reflectComponentType(SchoolShell)?.isStandalone).toBe(true);
+const dashboard = {
+  school: {
+    id: "school-1",
+    name: "Test School",
+    slug: "test-school",
+    status: "ACTIVE",
+  },
+  role: "SCHOOL_ADMIN",
+  userId: "user-1",
+  enabledModules: ["dashboard", "admissions", "attendance", "communications"],
+  permissions: [
+    "school:dashboard:read",
+    "school:students:read",
+    "school:attendance:read",
+    "school:communications:read",
+  ],
+};
+
+describe("School Admin navigation", () => {
+  function setup() {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideTranslateService(),
+        {
+          provide: SessionService,
+          useValue: {
+            session: () => ({
+              kind: "school",
+              userId: "user-1",
+              schoolId: "school-1",
+              role: "SCHOOL_ADMIN",
+            }),
+            logout: vi.fn(),
+          },
+        },
+        {
+          provide: LanguageService,
+          useValue: {
+            initialize: vi.fn(),
+            currentLanguage: () => "hi",
+            setLanguage: vi.fn(),
+          },
+        },
+        {
+          provide: SchoolDashboardService,
+          useValue: {
+            dashboard: () => of(dashboard),
+            academicYears: () =>
+              of([{ id: "year-1", name: "2026-27", isCurrent: true }]),
+            notifications: () => of({ unreadCount: 4 }),
+            get: () => of({ items: [] }),
+            selectedAcademicYearId: signal(""),
+            setSessionScope: vi.fn(),
+          },
+        },
+      ],
+    });
+    const translations = TestBed.inject(TranslateService);
+    translations.setTranslation("en", english);
+    translations.setTranslation("hi", hindi);
+    translations.use("hi");
+    const view = TestBed.createComponent(SchoolShell);
+    view.detectChanges();
+    return view;
+  }
+
+  it("starts compact, shows only enabled and permitted navigation, and retains accessible labels", () => {
+    const view = setup();
+    const root = view.nativeElement;
+    expect(root.querySelector(".workspace").classList.contains("compact")).toBe(
+      true,
+    );
+    expect(root.querySelector(".notification-count")?.textContent).toBe("4");
+    expect(
+      TestBed.inject(SchoolDashboardService).setSessionScope,
+    ).toHaveBeenCalledWith("school-1", "user-1");
+    expect(root.querySelector("nav a").getAttribute("aria-label")).toBe(
+      hindi.dashboard,
+    );
+    expect(
+      [...root.querySelectorAll("nav a")].map((item: HTMLAnchorElement) =>
+        item.getAttribute("href"),
+      ),
+    ).toEqual([
+      "/school/dashboard",
+      "/school/students",
+      "/school/attendance",
+      "/school/communications",
+    ]);
+    root.querySelector(".desktop-toggle").click();
+    view.detectChanges();
+    expect(
+      root.querySelector(".desktop-toggle").getAttribute("aria-expanded"),
+    ).toBe("true");
+    expect(root.querySelector(".workspace").classList.contains("compact")).toBe(
+      false,
+    );
+  });
+
+  it("searches only permitted modules and closes the mobile drawer", () => {
+    const view = setup();
+    view.componentInstance.query.set(hindi.students);
+    expect(view.componentInstance.matches.map((link) => link[0])).toContain(
+      "students",
+    );
+    view.nativeElement.querySelector(".mobile-toggle").click();
+    view.detectChanges();
+    expect(view.nativeElement.querySelector(".backdrop")).toBeTruthy();
+    view.nativeElement.querySelector(".backdrop").click();
+    expect(view.componentInstance.menuOpen()).toBe(false);
+    expect(view.componentInstance.collapsed()).toBe(true);
   });
 });

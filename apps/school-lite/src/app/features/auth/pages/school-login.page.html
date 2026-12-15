@@ -1,7 +1,16 @@
 
     <main class="auth-page container-fluid">
+      <div class="login-panel">
+      <section class="school-identity">
+        <a routerLink="/" class="identity-link">
+          @if (brand.branding().logoUrl; as logo) { <img [src]="logo" alt=""> }
+          @else { <i class="bi bi-mortarboard-fill" aria-hidden="true"></i> }
+          <strong>{{ brand.schoolName() }}</strong>
+        </a>
+        <p>{{ 'school_portal' | translate }}</p>
+      </section>
       <form class="auth-card" (ngSubmit)="submit()">
-        <a class="auth-brand" routerLink="/">Smart School</a>
+
         <select class="language-select" aria-label="Language / &#x092D;&#x093E;&#x0937;&#x093E;" #languageChoice
     [value]="language.currentLanguage()" (change)="language.setLanguage(languageChoice.value === 'hi' ? 'hi' : 'en')">
     <option value="en" lang="en">English</option>
@@ -19,6 +28,6 @@
           {{ (busy ? 'signing_in' : 'sign_in') | translate }}
         </button>
         <a class="auth-secondary-link" routerLink="/">{{ 'school_homepage' | translate }}</a>
-      </form>
+      </form></div>
     </main>
   

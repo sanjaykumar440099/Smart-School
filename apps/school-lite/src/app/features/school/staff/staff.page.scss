@@ -1,2 +1,94 @@
+@use '../../../../../../../packages/ui-styles/admin-shell';
 
 :host .nested-page { display: block; min-width: 0; min-height: auto; }
+
+
+/* SCHOOL PAGE DESIGN */
+:host .staff-workspace { display:block; min-height:100%; background:var(--ss-background,#f2f4fc); }
+:host .staff-main { min-height:100%; padding:1.25rem clamp(1rem,2.2vw,2rem); background:var(--ss-background,#f2f4fc); }
+:host .topbar { display:flex; justify-content:space-between; align-items:center; gap:1rem; min-height:3.25rem; margin:-1.25rem calc(clamp(1rem,2.2vw,2rem)*-1) 1.25rem; padding:.7rem clamp(1rem,2.2vw,2rem); border-bottom:1px solid #e0e5f1; background:white; }
+:host .content { display:grid; gap:1rem; }
+:host .heading { display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap; }
+:host .heading h1 { margin:.2rem 0; font-size:clamp(1.65rem,2.4vw,2.25rem); font-weight:750; letter-spacing:-.04em; }
+:host .heading p { margin:.2rem 0; color:#67728d; }
+:host .actions { display:flex; gap:.55rem; flex-wrap:wrap; }
+:host .actions button, :host .filters button, :host .table-footer button, :host .empty button { min-height:2.5rem; padding:.55rem .9rem; border:1px solid #d8dcef; border-radius:5px; background:white; color:#303b67; font:inherit; font-weight:650; cursor:pointer; }
+:host .actions .primary, :host .empty .primary { border-color:transparent; background:linear-gradient(110deg,#6945e8,#414ae4); color:white; }
+:host .summary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; }
+:host .summary-grid article { display:grid; grid-template-columns:1fr auto; gap:.15rem .6rem; min-width:0; padding:1rem; border:1px solid #e0e5f1; border-radius:5px; background:linear-gradient(130deg,#fff,#f3f4ff); box-shadow:0 5px 18px #24275b0e; }
+:host .summary-grid article:nth-child(2) { background:linear-gradient(130deg,#fff,#f0ecff); }
+:host .summary-grid article:nth-child(3) { background:linear-gradient(130deg,#fff,#edf7ff); }
+:host .summary-grid article:nth-child(4) { background:linear-gradient(130deg,#fff,#f5efff); }
+:host .summary-grid span { color:#606b87; font-size:.86rem; }
+:host .summary-grid b { grid-row:span 2; align-self:center; color:#4b3bd2; font-size:1.65rem; }
+:host .summary-grid small { color:#7c86a0; }
+:host .directory { min-width:0; padding:1rem; border:1px solid #e0e5f1; border-radius:5px; background:#fff; box-shadow:0 5px 18px #24275b0e; }
+:host .directory-head { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1rem; }
+:host .directory-head h2 { margin:0; font-size:1.2rem; }
+:host .directory-head p { margin:.25rem 0; color:#69748f; }
+:host .filters { display:flex; gap:.55rem; margin-bottom:.8rem; }
+:host .filters .search { display:flex; flex:1; min-width:12rem; align-items:center; gap:.5rem; padding:0 .7rem; border:1px solid #d8dcef; border-radius:5px; }
+:host .filters input, :host .filters select { min-height:2.5rem; border:1px solid #d8dcef; border-radius:5px; background:#fff; padding:.45rem .65rem; font:inherit; }
+:host .filters .search input { min-width:0; flex:1; border:0; outline:0; }
+:host .table-scroll { overflow:auto; border:1px solid #e5e8f2; border-radius:5px; }
+:host table { width:100%; border-collapse:collapse; white-space:nowrap; }
+:host th { padding:.75rem; text-align:left; background:#f0f2fb; color:#3a4268; font-size:.75rem; letter-spacing:.04em; }
+:host td { padding:.7rem .75rem; border-top:1px solid #eceef5; color:#303b58; }
+:host .table-footer { display:flex; justify-content:space-between; gap:.8rem; padding-top:.8rem; color:#66718b; }
+:host .table-footer div { display:flex; align-items:center; gap:.5rem; }
+:host .privacy { color:#75809a; font-size:.82rem; }
+:host .type-chip, :host .status-chip { display:inline-block; padding:.2rem .55rem; border-radius:99px; background:#eeeaff; color:#5743cc; }
+:host .status-chip { background:#e6f7ee; color:#177249; }
+:host .person { display:flex; align-items:center; gap:.6rem; }
+:host .person small, :host td small { display:block; color:#7a849b; }
+:host .empty { display:grid; justify-items:center; gap:.4rem; padding:1.2rem; text-align:center; }
+:host .modal { display:flex; flex-direction:column; width:min(100%,54rem); max-height:88dvh; overflow:hidden; padding:1.25rem; border:1px solid #e0e5f1; border-radius:5px; background:white; box-shadow:0 20px 65px #10173545; }
+:host .backdrop { position:fixed; inset:0; z-index:1050; display:grid; place-items:center; overflow:hidden; padding:1rem; background:#11182eb0; }
+:host .modal-head { display:flex; justify-content:space-between; flex:none; padding-bottom:.85rem; border-bottom:1px solid #e5e8f2; }
+:host .modal > form, :host .subject-list, :host .profile-grid, :host .allocation-list { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+:host .modal > form { flex:1; }
+:host .modal-actions { position:sticky; bottom:0; display:flex; justify-content:flex-end; gap:.5rem; padding-top:.8rem; background:white; }
+:host .modal-actions button { min-height:2.4rem; border:1px solid #d8dcef; border-radius:5px; padding:.5rem .8rem; background:white; }
+:host .modal-actions .primary { border:0; background:linear-gradient(110deg,#6945e8,#414ae4); color:white; }
+:host .control { width:100%; min-height:2.5rem; margin-top:.3rem; padding:.5rem .65rem; border:1px solid #d8dcef; border-radius:5px; background:white; font:inherit; }
+:host .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; padding:.85rem 0; }
+:host .form-grid label { display:block; color:#384362; font-weight:600; }
+:host .close { border:0; background:transparent; font-size:1.5rem; }
+:host .summary-grid article, :host .directory { border-radius:5px; }
+:host .table-scroll table tbody tr:hover { background:#f8f7ff; }
+:host .table-footer button:disabled { opacity:.45; }
+:host .refresh { min-width:2.5rem; }
+:host .backdrop { color:#202b49; }
+:host .error-banner { padding:.75rem 1rem; border:1px solid #f1c9cb; border-radius:5px; background:#fff1f1; color:#952e3b; }
+:host .error-banner button { float:right; border:0; background:transparent; }
+:host .profile-modal, :host .narrow { width:min(100%,44rem); }
+:host .subject-list { display:grid; gap:.5rem; padding-top:.8rem; }
+:host .subject-list span { display:flex; gap:.6rem; padding:.5rem; background:#f4f3ff; }
+@media(max-width:800px) { :host .summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:560px) { :host .summary-grid { grid-template-columns:1fr 1fr; } :host .filters { flex-wrap:wrap; } :host .filters select { flex:1; } :host .form-grid { grid-template-columns:1fr; } :host .modal { padding:1rem; } :host .table-footer { flex-wrap:wrap; } }
+:host { display:block; min-width:0; color:var(--ss-ink,#152e52); }
+:host :is(main, .analytics-shell, .communications-shell, .inventory-shell, .library-shell, .transport-shell, .school-billing-shell, .workspace-content, .attendance-main, .fees-main, .staff-main, .learning-main) {
+  min-height:100%;
+  padding:clamp(1rem,2.2vw,2rem);
+  background:var(--ss-background,#f2f4fc);
+  color:var(--ss-ink,#172342);
+}
+:host :is(h1,h2,h3) { color:var(--ss-ink,#172342); letter-spacing:-.025em; }
+:host :is(.eyebrow,.breadcrumb,.crumb) { color:var(--ss-primary,#5941df); }
+:host :is(article, section.card, .card, .panel, .report-panel, .metric, .stat, .stat-card, .directory-card, .settings-card, .plan-card, .price-card, .invoice-card, .policy-card, .inventory-panel, .library-panel, .roster-card, .table-card, .empty-card, .empty-plan, .directory, .recent, .notice:not(.error), .attendance-summary) {
+  border-radius:5px;
+  border-color:#e1e5f1;
+  box-shadow:0 5px 18px rgba(36,39,91,.055);
+}
+:host :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.form-control,.form-select) {
+  border-radius:5px;
+  border-color:#d6dcef;
+}
+:host :is(th,thead) { background:#f0f2fb; color:#27335b; }
+:host :is(button.btn-primary,button.primary,.button.primary,.primary-button,.btn.btn-primary) {
+  border-color:transparent;
+  border-radius:5px;
+  background:linear-gradient(110deg,#6844e8,#4249e5);
+  color:#fff;
+}
+:host :is(button.btn-outline-primary,.secondary-button,.button.secondary) { border-radius:5px; }

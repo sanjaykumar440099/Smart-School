@@ -67,6 +67,16 @@ export class PlatformSchoolRegistrationPage implements OnInit, OnDestroy {
     { number: 4, label: 'Review & Submit' },
   ];
 
+  readonly themeFields = [
+    { key: 'primaryColor', label: 'Primary' }, { key: 'secondaryColor', label: 'Secondary' },
+    { key: 'accentColor', label: 'Accent' }, { key: 'backgroundColor', label: 'Page background' },
+    { key: 'headerColor', label: 'Header' }, { key: 'sidebarColor', label: 'Sidebar' },
+  ] as const;
+  theme = {
+    primaryColor: '#5141dc', secondaryColor: '#854df0', accentColor: '#ef992a',
+    backgroundColor: '#f5f6fd', headerColor: '#ffffff', sidebarColor: '#121a40',
+  };
+
   form = {
     name: '',
     schoolType: 'PRIMARY' as SchoolType,
@@ -188,6 +198,7 @@ export class PlatformSchoolRegistrationPage implements OnInit, OnDestroy {
     try {
       const registration = await firstValueFrom(
         this.api.post<RegistrationResult>('/schools', {
+          ...this.theme,
           name: this.form.name.trim(),
           slug: this.form.slug.trim(),
           hostname: this.form.hostname.trim(),

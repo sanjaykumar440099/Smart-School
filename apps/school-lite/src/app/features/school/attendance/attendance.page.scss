@@ -1,2 +1,58 @@
+@use '../../../../../../../packages/ui-styles/admin-shell';
 
 :host .nested-page { display: block; min-width: 0; min-height: auto; }
+:host .attendance-workspace { background:var(--ss-background,#f3f5fc); }
+:host .attendance-main { padding:1.25rem clamp(1rem,2.2vw,2rem); }
+:host .attendance-main > .topbar { display:flex; justify-content:space-between; align-items:center; min-height:3rem; margin:-1.25rem calc(clamp(1rem,2.2vw,2rem)*-1) 1.25rem; padding:.65rem clamp(1rem,2.2vw,2rem); background:white; border-bottom:1px solid #e1e5f1; }
+:host .content { display:grid; gap:1rem; }
+:host .heading { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; }
+:host .heading h1 { margin:.2rem 0; font-size:clamp(1.6rem,2.4vw,2.2rem); font-weight:750; }
+:host .heading p { margin:.2rem 0; color:#68738c; }
+:host .date-picker { display:grid; gap:.3rem; color:#394465; font-weight:600; }
+:host .date-picker input { min-height:2.5rem; padding:.45rem .7rem; border:1px solid #d8dcef; border-radius:5px; background:white; }
+:host .mode-tabs { display:flex; gap:.4rem; padding:.3rem; border:1px solid #e1e5f1; border-radius:5px; background:white; width:max-content; max-width:100%; }
+:host .mode-tabs button { padding:.55rem .9rem; border:0; border-radius:5px; background:transparent; color:#4e5975; font:inherit; }
+:host .mode-tabs button.active { background:linear-gradient(110deg,#6945e8,#414ae4); color:white; }
+:host .scope-bar,.scope-note { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; padding:.8rem 1rem; border:1px solid #e1e5f1; border-radius:5px; background:white; }
+:host .stats-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.75rem; }
+:host .stat { display:grid; grid-template-columns:1fr auto; padding:.85rem; border:1px solid #e1e5f1; border-radius:5px; background:white; }
+:host .stat strong { font-size:1.45rem; color:#4e40ce; }
+:host .roster-card { min-width:0; padding:1rem; border:1px solid #e1e5f1; border-radius:5px; background:white; box-shadow:0 5px 18px #24275b0e; }
+:host .card-head { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+:host .card-head h2 { margin:0; font-size:1.15rem; }
+:host .bulk-actions { display:flex; gap:.5rem; }
+:host .bulk-actions button { padding:.45rem .7rem; border:1px solid #d8dcef; border-radius:5px; background:white; font:inherit; }
+:host .table-scroll { overflow:auto; margin-top:.8rem; border:1px solid #e5e8f2; border-radius:5px; }
+:host table { width:100%; border-collapse:collapse; }
+:host th { padding:.7rem; text-align:left; background:#f0f2fb; }
+:host td { padding:.65rem .7rem; border-top:1px solid #eceef5; }
+@media(max-width:760px){:host .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+
+/* SCHOOL PAGE DESIGN */
+:host { display:block; min-width:0; color:var(--ss-ink,#152e52); }
+:host :is(main, .analytics-shell, .communications-shell, .inventory-shell, .library-shell, .transport-shell, .school-billing-shell, .workspace-content, .attendance-main, .fees-main, .staff-main, .learning-main) {
+  min-height:100%;
+  padding:clamp(1rem,2.2vw,2rem);
+  background:var(--ss-background,#f2f4fc);
+  color:var(--ss-ink,#172342);
+}
+:host :is(h1,h2,h3) { color:var(--ss-ink,#172342); letter-spacing:-.025em; }
+:host :is(.eyebrow,.breadcrumb,.crumb) { color:var(--ss-primary,#5941df); }
+:host :is(article, section.card, .card, .panel, .report-panel, .metric, .stat, .stat-card, .directory-card, .settings-card, .plan-card, .price-card, .invoice-card, .policy-card, .inventory-panel, .library-panel, .roster-card, .table-card, .empty-card, .empty-plan, .directory, .recent, .notice:not(.error), .attendance-summary) {
+  border-radius:5px;
+  border-color:#e1e5f1;
+  box-shadow:0 5px 18px rgba(36,39,91,.055);
+}
+:host :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.form-control,.form-select) {
+  border-radius:5px;
+  border-color:#d6dcef;
+}
+:host :is(th,thead) { background:#f0f2fb; color:#27335b; }
+:host :is(button.btn-primary,button.primary,.button.primary,.primary-button,.btn.btn-primary) {
+  border-color:transparent;
+  border-radius:5px;
+  background:linear-gradient(110deg,#6844e8,#4249e5);
+  color:#fff;
+}
+:host :is(button.btn-outline-primary,.secondary-button,.button.secondary) { border-radius:5px; }

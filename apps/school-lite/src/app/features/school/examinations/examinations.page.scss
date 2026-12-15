@@ -1,2 +1,55 @@
+@use '../../../../../../../packages/ui-styles/admin-shell';
 
 :host .nested-page { display: block; min-width: 0; min-height: auto; }
+:host .workspace { display:block; min-height:100%; background:var(--ss-background,#f3f5fc); }
+:host .main { padding:1.25rem clamp(1rem,2.2vw,2rem); }
+:host .main > .topbar { display:flex; justify-content:space-between; align-items:center; min-height:3rem; margin:-1.25rem calc(clamp(1rem,2.2vw,2rem)*-1) 1.25rem; padding:.65rem clamp(1rem,2.2vw,2rem); background:white; border-bottom:1px solid #e1e5f1; }
+:host .content { display:grid; gap:1rem; }
+:host .heading { display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; flex-wrap:wrap; }
+:host .heading h1 { margin:.2rem 0; font-size:clamp(1.6rem,2.4vw,2.2rem); font-weight:750; }
+:host .heading p { margin:.2rem 0; color:#68738c; }
+:host .card { padding:1rem; border:1px solid #e1e5f1; border-radius:5px; background:white; box-shadow:0 5px 18px #24275b0e; }
+:host .card-title { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+:host .card-title h2 { margin:0; font-size:1.15rem; }
+:host .card-title p { margin:.3rem 0; color:#68738c; }
+:host .form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; }
+:host .form-grid label { display:grid; gap:.3rem; color:#394465; font-weight:600; }
+:host input:not([type=checkbox]),:host select { min-height:2.5rem; padding:.45rem .65rem; border:1px solid #d8dcef; border-radius:5px; background:white; font:inherit; }
+:host button.primary { border:0; border-radius:5px; padding:.55rem .85rem; background:linear-gradient(110deg,#6945e8,#414ae4); color:white; font:inherit; font-weight:650; }
+:host .tabs { display:flex; flex-wrap:wrap; gap:.35rem; padding:.35rem; border:1px solid #e1e5f1; border-radius:5px; background:white; }
+:host .tabs button { border:0; border-radius:5px; padding:.55rem .8rem; background:transparent; color:#4d5875; font:inherit; }
+:host .tabs button.active { background:#eeeaff; color:#4d3aca; font-weight:700; }
+:host table { width:100%; border-collapse:collapse; }
+:host th { padding:.7rem; background:#f0f2fb; text-align:left; }
+:host td { padding:.7rem; border-top:1px solid #eceef5; }
+:host .table-scroll { overflow:auto; }
+@media(max-width:760px){:host .form-grid{grid-template-columns:1fr 1fr;}}
+
+
+/* SCHOOL PAGE DESIGN */
+:host { display:block; min-width:0; color:var(--ss-ink,#152e52); }
+:host :is(main, .analytics-shell, .communications-shell, .inventory-shell, .library-shell, .transport-shell, .school-billing-shell, .workspace-content, .attendance-main, .fees-main, .staff-main, .learning-main) {
+  min-height:100%;
+  padding:clamp(1rem,2.2vw,2rem);
+  background:var(--ss-background,#f2f4fc);
+  color:var(--ss-ink,#172342);
+}
+:host :is(h1,h2,h3) { color:var(--ss-ink,#172342); letter-spacing:-.025em; }
+:host :is(.eyebrow,.breadcrumb,.crumb) { color:var(--ss-primary,#5941df); }
+:host :is(article, section.card, .card, .panel, .report-panel, .metric, .stat, .stat-card, .directory-card, .settings-card, .plan-card, .price-card, .invoice-card, .policy-card, .inventory-panel, .library-panel, .roster-card, .table-card, .empty-card, .empty-plan, .directory, .recent, .notice:not(.error), .attendance-summary) {
+  border-radius:5px;
+  border-color:#e1e5f1;
+  box-shadow:0 5px 18px rgba(36,39,91,.055);
+}
+:host :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.form-control,.form-select) {
+  border-radius:5px;
+  border-color:#d6dcef;
+}
+:host :is(th,thead) { background:#f0f2fb; color:#27335b; }
+:host :is(button.btn-primary,button.primary,.button.primary,.primary-button,.btn.btn-primary) {
+  border-color:transparent;
+  border-radius:5px;
+  background:linear-gradient(110deg,#6844e8,#4249e5);
+  color:#fff;
+}
+:host :is(button.btn-outline-primary,.secondary-button,.button.secondary) { border-radius:5px; }

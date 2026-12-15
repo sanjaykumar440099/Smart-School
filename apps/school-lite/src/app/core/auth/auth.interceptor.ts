@@ -16,6 +16,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const apiRequest = request.clone({
     url: `${environment.apiUrl.replace(/\/+$/, '')}${url.pathname.slice(apiPath.length)}${url.search}`,
   });
+  if (url.pathname.startsWith('/api/v1/public/')) return next(apiRequest).pipe(timeout({ first: 15_000 }));
   const session = inject(SessionService);
   if (apiRequest.headers.has('Authorization')) return next(apiRequest).pipe(timeout({ first: 15_000 }));
   if (/\/api\/v1\/auth\/(platform|school)\/(login|refresh|logout)$/.test(url.pathname)) {

@@ -1,28 +1,205 @@
-<header class="school-header">
-  <button class="menu-toggle" type="button" (click)="toggleMenu()" aria-controls="school-navigation"
-    [attr.aria-expanded]="menuOpen()" [attr.aria-label]="'school_menu' | translate"><i class="bi bi-list"></i></button>
-  <a routerLink="/" class="identity">
-    @if (brand.branding().logoUrl; as logo) { <img [src]="logo" alt=""> }
-    @else { <i class="bi bi-tree-fill school-mark"></i> }
-    <span>{{ brand.schoolName() }}<small>{{ 'learn_grow_excel' | translate }}</small></span>
-  </a>
-  <select class="language-select" aria-label="Language / &#x092D;&#x093E;&#x0937;&#x093E;" #languageChoice
-    [value]="language.currentLanguage()" (change)="language.setLanguage(languageChoice.value === 'hi' ? 'hi' : 'en')">
-    <option value="en" lang="en">English</option>
-    <option value="hi" lang="hi">&#x0939;&#x093F;&#x0928;&#x094D;&#x0926;&#x0940;</option>
-  </select>
-  <a class="notice-link" routerLink="/school/communications" [attr.aria-label]="'school_notices' | translate"><i class="bi bi-bell"></i></a>
-  <span class="admin"><i class="bi bi-person-circle"></i> {{ 'school_admin' | translate }}</span>
-</header>
-<div class="workspace">
-  <nav id="school-navigation" [attr.aria-label]="'school_navigation' | translate" [class.open]="menuOpen()">
-    @for (link of links; track link[0]) {
-      <a [routerLink]="['/school', link[0]]" (click)="menuOpen.set(false)"
-        routerLinkActive="active" ariaCurrentWhenActive="page">
-        <i class="bi" [class]="'bi-' + link[2]"></i>{{ link[1] | translate }}
+<div
+  class="workspace"
+  [class.compact]="collapsed()"
+  [class.menu-open]="menuOpen()"
+  (keydown.escape)="menuOpen() && mobileToggle.focus(); clearMenus()"
+>
+  <header class="toolbar">
+    <button
+      type="button"
+      class="icon-button desktop-toggle"
+      aria-controls="school-navigation"
+      [attr.aria-expanded]="!collapsed()"
+      [attr.aria-label]="
+        (collapsed() ? 'expand_sidebar' : 'collapse_sidebar') | translate
+      "
+      (click)="collapsed.set(!collapsed())"
+    >
+      <i class="bi bi-list"></i>
+    </button>
+    <button
+      #mobileToggle
+      type="button"
+      class="icon-button mobile-toggle"
+      aria-controls="school-navigation"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="'school_menu' | translate"
+      (click)="toggleMenu(); profileOpen.set(false); query.set('')"
+    >
+      <i class="bi bi-list"></i>
+    </button>
+    <form
+      class="module-search"
+      role="search"
+      (submit)="search($event)"
+      (focusout)="focusLeft(searchBox, $event.relatedTarget) && query.set('')"
+      #searchBox
+    >
+      <button
+        type="submit"
+        [attr.aria-label]="'search_school_modules' | translate"
+      >
+        <i class="bi bi-search"></i>
+      </button>
+      <input
+        #field
+        type="search"
+        [placeholder]="'search_school_modules' | translate"
+        [attr.aria-label]="'search_school_modules' | translate"
+        [value]="query()"
+        (input)="
+          query.set(field.value); profileOpen.set(false); menuOpen.set(false)
+        "
+      />
+      @if (query().trim()) {
+        <div class="search-results">
+          @for (link of matches; track link[0]) {
+            <a [routerLink]="['/school', link[0]]" (click)="clearMenus()">{{
+              link[1] | translate
+            }}</a>
+          } @empty {
+            <p role="status">{{ "no_matching_modules" | translate }}</p>
+          }
+        </div>
+      }
+    </form>
+    @if (
+      enabledModules.has("communications") &&
+      permissions.has("school:communications:read")
+    ) {
+      <a
+        class="icon-button alerts"
+        routerLink="/school/communications"
+        (click)="clearMenus()"
+        [attr.aria-label]="'school_notices' | translate"
+        ><i class="bi bi-bell"></i>
+        @if (unreadCount()) {
+          <span class="notification-count">{{ unreadCount() }}</span>
+        }
       </a>
     }
-    <button type="button" (click)="logout()"><i class="bi bi-box-arrow-left"></i>{{ 'sign_out' | translate }}</button>
-  </nav>
+    @if (academicYears().length) {
+      <label class="academic-session"
+        ><i class="bi bi-calendar3"></i
+        ><span>{{ "academic_year" | translate }}</span
+        ><select
+          [value]="headerAcademicYearId()"
+          (change)="api.selectedAcademicYearId.set($any($event.target).value)"
+          [attr.aria-label]="'academic_year' | translate"
+        >
+          @for (year of academicYears(); track year.id) {
+            <option [value]="year.id">{{ year.name }}</option>
+          }
+        </select></label
+      >
+    }
+    <select
+      class="language"
+      aria-label="English / à¤¹à¤¿à¤¨à¥à¤¦à¥€"
+      #choice
+      [value]="language.currentLanguage()"
+      (change)="language.setLanguage(choice.value === 'hi' ? 'hi' : 'en')"
+    >
+      <option value="en" lang="en">English</option>
+      <option value="hi" lang="hi">à¤¹à¤¿à¤¨à¥à¤¦à¥€</option>
+    </select>
+    <div
+      class="account"
+      #account
+      (focusout)="
+        focusLeft(account, $event.relatedTarget) && profileOpen.set(false)
+      "
+    >
+      <button
+        type="button"
+        class="identity"
+        [attr.aria-expanded]="profileOpen()"
+        [attr.aria-label]="'school_admin' | translate"
+        (click)="profileOpen.set(!profileOpen()); menuOpen.set(false)"
+      >
+        <span class="avatar">{{ userInitials() }}</span><span
+          class="identity-name"
+          >{{ userName() || ("school_admin" | translate)
+          }}<small>{{ userRole() | translate }}</small></span
+        ><i class="bi bi-chevron-down"></i>
+      </button>
+      @if (profileOpen()) {
+        <div class="account-menu">
+          <a routerLink="/school/settings" (click)="clearMenus()">{{
+            "settings" | translate
+          }}</a>
+          <a routerLink="/" (click)="clearMenus()">{{
+            "school_homepage" | translate
+          }}</a>
+          <button type="button" (click)="logout()">
+            {{ "sign_out" | translate }}
+          </button>
+        </div>
+      }
+    </div>
+  </header>
+  @if (menuOpen()) {
+    <button
+      type="button"
+      class="backdrop"
+      [attr.aria-label]="'collapse_sidebar' | translate"
+      (click)="clearMenus(); mobileToggle.focus()"
+    ></button>
+  }
+  <aside id="school-navigation" [attr.aria-label]="'school_menu' | translate">
+    <a
+      class="brand"
+      routerLink="/school/dashboard"
+      [attr.aria-label]="brand.schoolName()"
+      (click)="clearMenus()"
+    >
+      @if (brand.branding().logoUrl && !brandLogoFailed()) {
+        <img
+          [src]="brand.branding().logoUrl"
+          alt=""
+          (error)="brandLogoFailed.set(true)"
+        />
+      } @else {
+        <i class="school-mark bi bi-mortarboard-fill"></i>
+      }
+      <span
+        >{{ brand.schoolName()
+        }}<small>{{ "learn_grow_excel" | translate }}</small
+        ><em>{{ "school_admin" | translate }}</em></span
+      >
+    </a>
+    <nav [attr.aria-label]="'school_navigation' | translate">
+      @for (link of visibleLinks(); track link[0]) {
+        <a
+          [routerLink]="['/school', link[0]]"
+          routerLinkActive="selected"
+          ariaCurrentWhenActive="page"
+          [attr.aria-label]="link[1] | translate"
+          [title]="link[1] | translate"
+          (click)="clearMenus()"
+        >
+          <i class="bi" [class]="'bi-' + link[2]"></i
+          ><span>{{ link[1] | translate }}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-profile">
+      <span class="avatar">{{ userInitials() }}</span
+      ><span
+        >{{ userName() || ("school_admin" | translate)
+        }}<small>{{ userRole() | translate }}</small></span
+      >
+    </div>
+    <button
+      class="sign-out"
+      type="button"
+      [attr.aria-label]="'sign_out' | translate"
+      [title]="'sign_out' | translate"
+      (click)="logout()"
+    >
+      <i class="bi bi-box-arrow-right"></i
+      ><span>{{ "sign_out" | translate }}</span>
+    </button>
+  </aside>
   <div class="content"><router-outlet /></div>
 </div>

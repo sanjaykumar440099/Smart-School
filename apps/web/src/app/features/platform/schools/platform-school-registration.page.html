@@ -51,6 +51,12 @@
                         <span class="upload-copy"><strong><i class="bi bi-cloud-arrow-up-fill"></i> {{ logoFile ? 'Change Logo' : 'Upload Logo' }}</strong><small>PNG, JPG · Maximum 2 MB</small><small>Recommended size: 200 × 200 px</small></span>
                       </label><input class="visually-hidden" id="school-logo" type="file" accept="image/png,image/jpeg" (change)="onLogoSelected($event)" /></div>
                     </div>
+                    <fieldset class="school-palette">
+                      <legend>School theme</legend>
+                      @for (field of themeFields; track field.key) {
+                        <label><span>{{ field.label }}</span><input type="color" [name]="field.key" [(ngModel)]="theme[field.key]"><small>{{ theme[field.key] }}</small></label>
+                      }
+                    </fieldset>
                   </div>
                 </section>
               }
