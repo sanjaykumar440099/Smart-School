@@ -43,12 +43,45 @@ interface CalendarEvent {
   title: string;
 }
 
+interface LearningTask {
+  id: string;
+  title: string;
+  dueDate: string;
+  status: string;
+  translations: { language: string; title: string }[];
+  section: { name: string; schoolClass: { name: string } } | null;
+  subject: { name: string } | null;
+}
+
+interface LeaveRequest {
+  id: string;
+  fromDate: string;
+  toDate: string;
+  reason: string;
+  createdAt: string;
+  student: {
+    firstName: string;
+    lastName: string;
+    admissionNumber: string;
+  };
+}
+
+const SCHOOL_TIMEZONE = "Asia/Kolkata";
+
 function localDate(date: Date): string {
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: SCHOOL_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const value = (type: string) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  return `${value("year")}-${value("month")}-${value("day")}`;
+}
+
+function dateAtEnd(value: string): Date {
+  return new Date(value.includes("T") ? value : `${value}T23:59:59+05:30`);
 }
 
 @Injectable({ providedIn: "root" })
@@ -70,7 +103,7 @@ export class SchoolOverviewService {
       this.selectedYearCache.clear();
     }
     this.baseResult ??= this.loadRequest().pipe(
-      shareReplay({ bufferSize: 1, refCount: false }),
+      shareReplay({ bufferSize: 1, refCount: true }),
     );
     if (!academicYearId) return this.baseResult;
     if (!this.selectedYearCache.has(academicYearId)) {
@@ -105,7 +138,7 @@ export class SchoolOverviewService {
               );
           }),
         )
-        .pipe(shareReplay({ bufferSize: 1, refCount: false }));
+        .pipe(shareReplay({ bufferSize: 1, refCount: true }));
       this.selectedYearCache.set(academicYearId, selected);
     }
     return this.selectedYearCache.get(academicYearId)!;
@@ -129,6 +162,7 @@ export class SchoolOverviewService {
           userId: "",
           permissions: [],
           enabledModules: [],
+          loadError: true,
         }),
       ),
       map((info) => {
@@ -166,17 +200,21 @@ export class SchoolOverviewService {
               module("inventory") && permission("school:inventory:read"),
             library: module("library") && permission("school:library:read"),
             learning: module("learning") && permission("school:learning:read"),
+            portalManage:
+              module("portal") && permission("school:portal:manage"),
+            billing: permission("school:billing:read"),
           },
+          loadError: Boolean(info.loadError),
         };
       }),
-      switchMap(({ school, role, access }) => {
+      switchMap(({ school, role, access, loadError }) => {
         const analytics = (from: string) =>
           this.http
             .get<AnalyticsSummary>(base + "/analytics", {
               params: {
                 from,
                 to,
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                timezone: SCHOOL_TIMEZONE,
               },
             })
             .pipe(catchError(() => of(null)));
@@ -184,6 +222,7 @@ export class SchoolOverviewService {
           school: of(school),
           role: of(role),
           access: of(access),
+          loadError: of(loadError),
           month: access.analytics ? analytics(monthStart) : of(null),
           todayAttendance: access.attendance
             ? this.http
@@ -276,6 +315,18 @@ export class SchoolOverviewService {
                   catchError(() => of(null)),
                 )
             : of(null),
+          learning: access.learning
+            ? this.http
+                .get<{ tasks: LearningTask[] }>(base + "/learning")
+                .pipe(catchError(() => of(null)))
+            : of(null),
+          leaveRequests: access.portalManage
+            ? this.http
+                .get<{ items: LeaveRequest[] }>(
+                  base + "/portal/admin/leave-requests",
+                )
+                .pipe(catchError(() => of(null)))
+            : of(null),
           academicYears: access.students
             ? this.dashboard
                 .academicYears()
@@ -290,7 +341,7 @@ export class SchoolOverviewService {
             .filter(
               (exam) =>
                 ["SCHEDULED", "MARKS_ENTRY"].includes(exam.status) &&
-                new Date(exam.endDate + "T23:59:59") >= now,
+                dateAtEnd(exam.endDate) >= now,
             )
             .slice(0, 4) ?? null;
         const events =
@@ -298,7 +349,7 @@ export class SchoolOverviewService {
             ?.filter(
               (event) =>
                 event.status === "SCHEDULED" &&
-                new Date(event.endDate + "T23:59:59") >= now,
+                dateAtEnd(event.endDate) >= now,
             )
             .slice(0, 5)
             .map((event) => ({
@@ -307,8 +358,36 @@ export class SchoolOverviewService {
                 event.translations.find((item) => item.language === "hi")
                   ?.title ?? null,
             })) ?? null;
+        const homeworkDeadlines =
+          result.learning?.tasks
+            .filter(
+              (task) =>
+                task.status === "PUBLISHED" && dateAtEnd(task.dueDate) >= now,
+            )
+            .sort(
+              (left, right) =>
+                dateAtEnd(left.dueDate).getTime() -
+                dateAtEnd(right.dueDate).getTime(),
+            )
+            .slice(0, 5)
+            .map((task) => ({
+              ...task,
+              titleHi:
+                task.translations.find((item) => item.language === "hi")
+                  ?.title ?? null,
+            })) ?? null;
+        const pendingLeaveRequests =
+          result.leaveRequests?.items
+            .slice()
+            .sort(
+              (left, right) =>
+                dateAtEnd(left.fromDate).getTime() -
+                dateAtEnd(right.fromDate).getTime(),
+            )
+            .slice(0, 4) ?? null;
         return {
           ...result,
+          loadError: result.loadError,
           selectedAcademicYearId:
             result.fees?.academicYearId ??
             (result.academicYears.find((year) => year.isCurrent)?.id || null),
@@ -361,10 +440,18 @@ export class SchoolOverviewService {
             ? result.staff.activeTeachers + result.staff.activeOtherStaff
             : null,
           events,
+          homeworkDeadlines,
+          leaveRequests: pendingLeaveRequests,
+          pendingLeaveCount: result.leaveRequests?.items.length ?? null,
           notices: result.communications?.items ?? null,
           unreadCount: result.communications?.unreadCount ?? 0,
         };
       }),
     );
+  }
+
+  reset(): void {
+    this.baseResult = undefined;
+    this.selectedYearCache.clear();
   }
 }

@@ -159,6 +159,7 @@ export class SchoolShell {
     ["staff", "teachers", "person-badge"],
     ["attendance", "attendance", "calendar-check"],
     ["fees", "fees", "wallet2"],
+    ["billing", "billing", "credit-card-2-front"],
     ["examinations", "exams", "journal-check"],
     ["learning", "homework", "book"],
     ["analytics", "reports", "bar-chart"],
@@ -174,6 +175,7 @@ export class SchoolShell {
     staff: "staff",
     attendance: "attendance",
     fees: "fees",
+    billing: "",
     examinations: "examinations",
     learning: "learning",
     analytics: "analytics",
@@ -189,6 +191,7 @@ export class SchoolShell {
     staff: "school:staff:read",
     attendance: "school:attendance:read",
     fees: "school:fees:read",
+    billing: "school:billing:read",
     examinations: "school:exams:read",
     learning: "school:learning:read",
     analytics: "school:analytics:read",
@@ -205,6 +208,9 @@ export class SchoolShell {
           this.permissions.has("school:branding:read") ||
           this.permissions.has("school:members:read")
         );
+      if (path === "billing") {
+        return this.permissions.has("school:billing:read");
+      }
       return (
         this.enabledModules.has(this.moduleForPath[path]) &&
         this.permissions.has(this.permissionForPath[path])

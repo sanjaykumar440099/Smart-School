@@ -4,12 +4,12 @@
 
 - `pnpm --filter @smart-school/school-lite build` — passed. Angular production bundle generated at `apps/school-lite/dist/school-lite`.
 - `pnpm --filter @smart-school/school-lite exec ng test --watch=false` — passed: 25 test files, 31 tests.
-- Dashboard specs cover Indian currency grouping, accurate fee-period labels, and English/Hindi unavailable-state rendering.
+- Dashboard specs cover Indian currency grouping, accurate fee-period labels, English/Hindi unavailable-state rendering, and compilation of retry, billing, homework and leave-request paths.
 - Shell specs cover compact-by-default sidebar, permission/module-filtered navigation, translated search, desktop expansion, and mobile drawer dismissal.
 
 ## Not exercised in this run
 
-No live tenant browser session or authenticated API/database was available during verification. Actual tenant branding/data, visual breakpoints, login expiry and live zero-record behavior were not manually observed. See `DASHBOARD_IMPLEMENTATION.md` for manual checks.
+No live tenant browser session or authenticated API/database was available during verification. Actual tenant branding/data, visual breakpoints, login expiry, live zero-record behavior, homework records and leave requests were not manually observed. See `DASHBOARD_IMPLEMENTATION.md` for manual checks.
 
 ## Notes
 

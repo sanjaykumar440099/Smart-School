@@ -275,5 +275,14 @@
   "teacher": "Teacher",
   "unmarked": "Unmarked",
   "class_wise_student_strength": "Class-wise student strength",
-  "school_analytics": "SCHOOL ANALYTICS"
+  "school_analytics": "SCHOOL ANALYTICS",
+  "homework_deadlines": "Homework deadlines",
+  "no_upcoming_homework": "No upcoming homework deadlines.",
+  "homework_data_is_unavailable": "Homework data is unavailable.",
+  "pending_leave_requests": "Pending leave requests",
+  "review_leave_requests": "Review requests",
+  "dashboard_load_failed": "The school overview could not be loaded.",
+  "retry_loading": "Retry",
+  "no_upcoming_exams": "No upcoming examinations.",
+  "exams_data_is_unavailable": "Examination data is unavailable."
 }

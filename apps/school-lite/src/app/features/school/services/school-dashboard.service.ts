@@ -9,6 +9,7 @@ export interface SchoolDashboardAccess {
   userId: string;
   permissions: string[];
   enabledModules: string[];
+  loadError?: boolean;
 }
 
 @Injectable({ providedIn: "root" })
@@ -41,6 +42,14 @@ export class SchoolDashboardService extends ApiClientService {
     this.academicYearsRequest = undefined;
     this.notificationsRequest = undefined;
     this.selectedAcademicYearId.set("");
+  }
+
+  refresh(): void {
+    this.overviewRequest = undefined;
+    this.academicYearsRequest = undefined;
+    this.notificationsRequest = undefined;
+    this.selectedAcademicYearId.set("");
+    this.scopeKey.set(`${this.sessionScope}:${Date.now()}`);
   }
 
   dashboard(): Observable<SchoolDashboardAccess> {

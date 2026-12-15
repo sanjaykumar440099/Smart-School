@@ -115,6 +115,11 @@ export class OverviewPage {
   setAcademicYear(value: string): void {
     this.dashboard.selectedAcademicYearId.set(value);
   }
+  retry(): void {
+    this.overviewService.reset();
+    this.dashboard.refresh();
+    this.overview = this.overviewService.load();
+  }
   feeWidths(
     collected: number,
     outstanding: number,

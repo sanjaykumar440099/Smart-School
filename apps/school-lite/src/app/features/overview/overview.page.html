@@ -36,7 +36,12 @@
   </section>
   @if (!data.access.dashboard) {
   <div class="unavailable" role="status">
-    {{ 'school_analytics_are_unavailable' | translate }}
+    <span>{{ data.loadError ? ('dashboard_load_failed' | translate) : ('school_analytics_are_unavailable' | translate) }}</span>
+    @if (data.loadError) {
+    <button type="button" class="retry-button" (click)="retry()">
+      {{ 'retry_loading' | translate }}
+    </button>
+    }
   </div>
   }
   <section
@@ -73,7 +78,7 @@
     <a class="kpi col fees" routerLink="/school/fees"
       ><span class="kpi-icon"><i class="bi bi-currency-rupee"></i></span
       ><span class="kpi-label"
-        >{{ 'fees_collected_this_month' | translate }}</span
+        >{{ (data.access.analytics ? 'fees_collected_this_month' : 'fees_collected_this_year') | translate }}</span
       ><strong
         >{{ data.monthlyCollected == null ? '—' : (data.monthlyCollected |
         currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong
@@ -104,6 +109,15 @@
       ><strong>{{ data.admissions ?? '—' }}</strong
       ><small>{{ 'this_month' | translate }}</small></a
     >
+    } @if (data.access.fees) {
+    <a class="kpi col outstanding" routerLink="/school/fees"
+      ><span class="kpi-icon"><i class="bi bi-hourglass-split"></i></span
+      ><span class="kpi-label">{{ 'total_outstanding' | translate }}</span
+      ><strong
+        >{{ data.pendingFees == null ? '—' : (data.pendingFees |
+        currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong
+      ><small>{{ 'pending_fee_balances' | translate }}</small></a
+    >
     }
   </section>
   <section class="dashboard-grid row g-3">
@@ -128,7 +142,7 @@
             'fees_collected_this_year') | translate }}</span
           ><strong
             >{{ (data.access.analytics ? data.monthlyCollected :
-            data.annualCollected) == null ? '?' : ((data.access.analytics ?
+            data.annualCollected) == null ? '—' : ((data.access.analytics ?
             data.monthlyCollected : data.annualCollected) |
             currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong
           >
@@ -136,14 +150,14 @@
         <div>
           <span>{{ 'total_outstanding' | translate }}</span
           ><strong
-            >{{ data.pendingFees == null ? '?' : (data.pendingFees |
+            >{{ data.pendingFees == null ? '—' : (data.pendingFees |
             currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong
           >
         </div>
       </div>
       @if (data.fees) {
       <p class="annual-label">
-        {{ 'academic_year_collection_progress' | translate }} ? {{
+        {{ 'academic_year_collection_progress' | translate }} · {{
         data.selectedYear || '' }}
       </p>
       <div class="bar-legend">
@@ -346,7 +360,7 @@
             >{{ language.currentLanguage()==='hi' ? (event.titleHi ||
             event.title) : event.title }}</strong
           ><small
-            >{{event.eventType}} · {{event.section ?
+            >{{ eventTypeLabel(event.eventType) | translate }} · {{event.section ?
             event.section.schoolClass.name + ' ' + event.section.name :
             ('whole_school' | translate)}} @if(event.startTime){ ·
             {{event.startTime}} }</small
@@ -394,6 +408,75 @@
       </div>
       }
     </article>
+    } @if (data.access.learning) {
+    <article class="panel col-12 col-lg-6 homework-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'homework_learning' | translate }}</p>
+          <h2>{{ 'homework_deadlines' | translate }}</h2>
+        </div>
+        <a routerLink="/school/learning"
+          >{{ 'view_all' | translate }} <i class="bi bi-arrow-up-right"></i
+        ></a>
+      </header>
+      @for(task of data.homeworkDeadlines; track task.id) {
+      <div class="event-row">
+        <time>{{ task.dueDate | date:'d MMM':'UTC':language.locale() }}</time>
+        <div>
+          <strong>{{ language.currentLanguage() === 'hi' ? (task.titleHi || task.title) : task.title }}</strong>
+          <small>{{ task.subject?.name || ('homework_learning' | translate) }} · {{ task.section ? task.section.schoolClass.name + ' ' + task.section.name : ('whole_school' | translate) }}</small>
+        </div>
+      </div>
+      } @empty {
+      <div class="empty-widget">
+        <p>{{ (data.homeworkDeadlines ? 'no_upcoming_homework' : 'homework_data_is_unavailable') | translate }}</p>
+      </div>
+      }
+    </article>
+    } @if (data.access.exams) {
+    <article class="panel col-12 col-lg-6 exams-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'examination_calendar' | translate }}</p>
+          <h2>{{ 'upcoming_exams' | translate }}</h2>
+        </div>
+        <a routerLink="/school/examinations"
+          >{{ 'view_all' | translate }} <i class="bi bi-arrow-up-right"></i
+        ></a>
+      </header>
+      @for (exam of data.upcomingExams; track exam.id) {
+      <div class="event-row">
+        <time>{{ exam.startDate | date:'d MMM':'UTC':language.locale() }}</time>
+        <div>
+          <strong>{{ exam.name }}</strong>
+          <small>{{ exam.startDate | date:'d MMM':'UTC':language.locale() }} – {{ exam.endDate | date:'d MMM':'UTC':language.locale() }}</small>
+        </div>
+      </div>
+      } @empty {
+      <div class="empty-widget">
+        <p>{{ data.upcomingExams ? ('no_upcoming_exams' | translate) : ('exams_data_is_unavailable' | translate) }}</p>
+      </div>
+      }
+    </article>
+    } @if (data.access.portalManage && (data.pendingLeaveCount ?? 0) > 0) {
+    <article class="panel col-12 col-lg-6 attention-panel">
+      <header class="panel-heading">
+        <div>
+          <p class="eyebrow">{{ 'attention_required' | translate }}</p>
+          <h2>{{ 'pending_leave_requests' | translate }}</h2>
+        </div>
+        <span class="attention-count">{{ data.pendingLeaveCount }}</span>
+      </header>
+      @for (request of data.leaveRequests; track request.id) {
+      <div class="activity-row">
+        <span class="activity-icon"><i class="bi bi-calendar-x"></i></span>
+        <div>
+          <strong>{{ request.student.firstName }} {{ request.student.lastName }}</strong>
+          <small>{{ request.fromDate | date:'d MMM':'UTC':language.locale() }} – {{ request.toDate | date:'d MMM':'UTC':language.locale() }} · {{ request.reason }}</small>
+        </div>
+      </div>
+      }
+    </article>
     } @if (data.access.dashboard && (!data.month || !data.staff || !data.fees))
     {
     <article class="panel col-12 col-lg-6 unavailable-panel">
@@ -404,6 +487,9 @@
         </div>
       </header>
       <p>{{ 'some_dashboard_data_is_unavailable' | translate }}</p>
+      <button type="button" class="retry-button" (click)="retry()">
+        {{ 'retry_loading' | translate }}
+      </button>
     </article>
     }
   </section>
@@ -411,6 +497,11 @@
   <section class="dashboard-loading" role="status">
     <span class="spinner-border"></span
     ><span>{{ 'loading_school_overview' | translate }}</span>
+    <div class="dashboard-skeleton" aria-hidden="true">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+      <span></span>
+      }
+    </div>
   </section>
   }
 </main>
