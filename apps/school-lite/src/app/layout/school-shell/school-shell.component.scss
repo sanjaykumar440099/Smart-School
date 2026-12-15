@@ -102,6 +102,65 @@ aside nav a.selected,
 aside nav a.selected i {
   color: inherit;
 }
+.nav-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-radius: 7px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.nav-group-toggle:hover,
+.nav-group-toggle:focus-visible,
+.nav-group-toggle.selected {
+  background: color-mix(in srgb, var(--ss-primary) 18%, transparent);
+}
+.nav-group-toggle > i:first-child,
+.nav-submenu i {
+  width: 1.15rem;
+  flex: 0 0 1.15rem;
+  text-align: center;
+}
+.nav-group-toggle span {
+  flex: 1;
+}
+.nav-chevron {
+  font-size: 0.72rem;
+  transition: transform 160ms ease;
+}
+.nav-group-toggle[aria-expanded="true"] .nav-chevron {
+  transform: rotate(180deg);
+}
+.nav-submenu {
+  display: grid;
+  gap: 0.18rem;
+  margin: 0.1rem 0 0.35rem 1.15rem;
+  padding-left: 0.65rem;
+  border-left: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+.nav-submenu a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.25rem;
+  padding: 0.48rem 0.65rem;
+  border-radius: 6px;
+  color: inherit;
+  font-size: 0.84rem;
+  text-decoration: none;
+}
+.nav-submenu a:hover,
+.nav-submenu a:focus-visible,
+.nav-submenu a.selected {
+  background: color-mix(in srgb, var(--ss-primary) 18%, transparent);
+}
 .icon-button {
   color: inherit;
 }

@@ -29,6 +29,7 @@ export class SchoolShell {
   readonly brandLogoFailed = signal(false);
   readonly userRole = signal("");
   readonly unreadCount = signal(0);
+  readonly academicsOpen = signal(false);
   readonly academicYears = signal<
     { id: string; name: string; isCurrent: boolean }[]
   >([]);
@@ -56,7 +57,7 @@ export class SchoolShell {
 
   get matches() {
     const query = this.query().trim().toLocaleLowerCase();
-    return this.visibleLinks().filter(
+    return this.searchLinks().filter(
       ([path, label]) =>
         path.includes(query) ||
         this.translate.instant(label).toLocaleLowerCase().includes(query),
@@ -169,6 +170,7 @@ export class SchoolShell {
     ["inventory", "inventory", "box"],
     ["settings", "settings", "gear"],
   ];
+  readonly academicLink = ["academics/academic-years", "academic_years", "calendar3"];
   readonly moduleForPath: Record<string, string> = {
     dashboard: "dashboard",
     students: "admissions",
@@ -216,6 +218,20 @@ export class SchoolShell {
         this.permissions.has(this.permissionForPath[path])
       );
     });
+  }
+  canViewAcademics(): boolean {
+    return (
+      this.enabledModules.has("admissions") &&
+      this.permissions.has("school:students:read")
+    );
+  }
+  isAcademicsActive(): boolean {
+    return this.router.url.includes("/school/academics");
+  }
+  searchLinks(): string[][] {
+    return this.canViewAcademics()
+      ? [...this.visibleLinks(), this.academicLink]
+      : this.visibleLinks();
   }
   displayRole(role: string): string {
     const labels: Record<string, string> = {

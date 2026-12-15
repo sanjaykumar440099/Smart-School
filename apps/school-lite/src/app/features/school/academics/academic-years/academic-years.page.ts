@@ -1,0 +1,244 @@
+import { DatePipe } from "@angular/common";
+import { Component, OnInit, inject } from "@angular/core";
+import {
+  AbstractControl,
+  FormBuilder,
+  FormsModule,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from "@angular/forms";
+import { RouterLink } from "@angular/router";
+import { TranslatePipe } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
+import { firstValueFrom } from "rxjs";
+import { TenantBrandingService } from "../../../../core/tenant/tenant-branding.service";
+import { SchoolDashboardService } from "../../services/school-dashboard.service";
+import {
+  AcademicYearService,
+  CreateAcademicYearRequest,
+} from "./academic-year.service";
+
+type YearStatus = "CURRENT" | "UPCOMING" | "PREVIOUS" | "NOT_CURRENT";
+
+function dateRangeValidator(
+  control: AbstractControl,
+): ValidationErrors | null {
+  const start = control.get("startDate")?.value as string | undefined;
+  const end = control.get("endDate")?.value as string | undefined;
+  if (!start || !end) return null;
+  return end > start ? null : { endBeforeStart: true };
+}
+
+@Component({
+  selector: "app-academic-years-page",
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe],
+  templateUrl: "./academic-years.page.html",
+  styleUrl: "./academic-years.page.scss",
+})
+export class AcademicYearsPage implements OnInit {
+  readonly brand = inject(TenantBrandingService);
+  private readonly api = inject(AcademicYearService);
+  private readonly dashboard = inject(SchoolDashboardService);
+  private readonly fb = inject(FormBuilder);
+  private readonly translate = inject(TranslateService);
+
+  years: import("../../services/school-dashboard.service").AcademicYearRecord[] = [];
+  loading = true;
+  saving = false;
+  drawerOpen = false;
+  canCreate = false;
+  errorKey = "";
+  successKey = "";
+  search = "";
+  statusFilter: "ALL" | YearStatus = "ALL";
+  sortDescending = true;
+  page = 1;
+  readonly pageSize = 8;
+  readonly Math = Math;
+  readonly form = this.fb.nonNullable.group(
+    {
+      name: ["", [Validators.required, Validators.minLength(3), Validators.maxLength(40)]],
+      startDate: ["", Validators.required],
+      endDate: ["", Validators.required],
+      isCurrent: [false],
+    },
+    { validators: dateRangeValidator },
+  );
+
+  ngOnInit(): void {
+    this.dashboard.dashboard().subscribe({
+      next: (access) => {
+        this.canCreate =
+          access.enabledModules.includes("admissions") &&
+          access.permissions.includes("school:students:manage");
+      },
+      error: () => (this.canCreate = false),
+    });
+    this.load();
+  }
+
+  load(): void {
+    this.loading = true;
+    this.errorKey = "";
+    this.api.getAcademicYears().subscribe({
+      next: (years) => {
+        this.years = years;
+        this.page = 1;
+        this.loading = false;
+      },
+      error: () => {
+        this.errorKey = "academic_years_data_unavailable";
+        this.loading = false;
+      },
+    });
+  }
+
+  openDrawer(): void {
+    if (!this.canCreate) return;
+    this.successKey = "";
+    this.errorKey = "";
+    this.form.reset({ name: "", startDate: "", endDate: "", isCurrent: false });
+    this.drawerOpen = true;
+  }
+
+  closeDrawer(): void {
+    if (this.saving) return;
+    this.drawerOpen = false;
+  }
+
+  async submit(): Promise<void> {
+    if (this.saving) return;
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+    const value = this.form.getRawValue();
+    const request: CreateAcademicYearRequest = {
+      name: value.name.trim(),
+      startDate: value.startDate,
+      endDate: value.endDate,
+      isCurrent: value.isCurrent,
+    };
+    if (
+      request.isCurrent &&
+      this.years.some((year) => year.isCurrent) &&
+      typeof window !== "undefined" &&
+      !window.confirm(this.translate.instant("confirm_replace_current_academic_year"))
+    ) {
+      return;
+    }
+    this.saving = true;
+    this.errorKey = "";
+    this.successKey = "";
+    try {
+      const created = await firstValueFrom(this.api.createAcademicYear(request));
+      const years = await firstValueFrom(this.api.refreshAcademicYears());
+      this.years = years;
+      if (created.isCurrent && !this.dashboard.selectedAcademicYearId()) {
+        this.dashboard.selectedAcademicYearId.set(created.id);
+      }
+      this.successKey = "academic_year_created";
+      this.drawerOpen = false;
+      this.page = 1;
+    } catch (error: unknown) {
+      this.errorKey = this.apiMessage(error);
+    } finally {
+      this.saving = false;
+    }
+  }
+
+  get filteredYears() {
+    const query = this.search.trim().toLocaleLowerCase();
+    return this.years
+      .filter((year) => !query || year.name.toLocaleLowerCase().includes(query))
+      .filter(
+        (year) =>
+          this.statusFilter === "ALL" || this.statusOf(year) === this.statusFilter,
+      )
+      .sort((a, b) => {
+        const difference = a.startDate.localeCompare(b.startDate);
+        return this.sortDescending ? -difference : difference;
+      });
+  }
+
+  get pagedYears() {
+    const start = (this.page - 1) * this.pageSize;
+    return this.filteredYears.slice(start, start + this.pageSize);
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filteredYears.length / this.pageSize));
+  }
+
+  get currentYear() {
+    return this.years.find((year) => year.isCurrent) ?? null;
+  }
+
+  get upcomingCount(): number {
+    return this.years.filter((year) => this.statusOf(year) === "UPCOMING").length;
+  }
+
+  statusOf(year: { startDate: string; endDate: string; isCurrent: boolean }): YearStatus {
+    if (year.isCurrent) return "CURRENT";
+    const today = this.dateOnly(new Date());
+    if (year.startDate > today) return "UPCOMING";
+    if (year.endDate < today) return "PREVIOUS";
+    return "NOT_CURRENT";
+  }
+
+  toggleSort(): void {
+    this.sortDescending = !this.sortDescending;
+    this.page = 1;
+  }
+
+  applyFilter(): void {
+    this.page = 1;
+  }
+
+  clearFilters(): void {
+    this.search = "";
+    this.statusFilter = "ALL";
+    this.page = 1;
+  }
+
+  changePage(delta: number): void {
+    this.page = Math.min(this.totalPages, Math.max(1, this.page + delta));
+  }
+
+  fieldInvalid(name: "name" | "startDate" | "endDate"): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  dateRangeInvalid(): boolean {
+    return !!this.form.errors?.["endBeforeStart"] &&
+      (this.form.controls.startDate.touched || this.form.controls.endDate.touched);
+  }
+
+  private dateOnly(value: Date): string {
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, "0");
+    const day = String(value.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  private apiMessage(error: unknown): string {
+    const status =
+      typeof error === "object" && error !== null && "status" in error
+        ? (error as { status?: number }).status
+        : undefined;
+    if (status === 401) return "unauthorized_academic_year_access";
+    if (status === 403) return "forbidden_academic_year_create";
+    const body =
+      typeof error === "object" && error !== null && "error" in error
+        ? (error as { error?: unknown }).error
+        : error;
+    if (typeof body === "object" && body !== null) {
+      const code = (body as { code?: string }).code;
+      if (code === "ACADEMIC_YEAR_CONFLICT") return "academic_year_conflict";
+      if (typeof (body as { message?: unknown }).message === "string") {
+        return (body as { message: string }).message;
+      }
+    }
+    return "academic_year_create_failed";
+  }
+}

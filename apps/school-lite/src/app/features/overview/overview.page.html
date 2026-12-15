@@ -45,25 +45,30 @@
   </div>
   }
   <section
-    class="kpi-grid row g-3 row-cols-2 row-cols-md-3 row-cols-xxl-6"
+    class="kpi-grid row g-3 row-cols-1 row-cols-sm-2 row-cols-xl-4"
     [attr.aria-label]="'school_metrics' | translate"
   >
     @if (data.access.students) {
-    <a class="kpi col students" routerLink="/school/students"
+    <div class="col">
+    <a class="kpi students" routerLink="/school/students"
       ><span class="kpi-icon"><i class="bi bi-people-fill"></i></span
       ><span class="kpi-label">{{ 'active_students' | translate }}</span
       ><strong>{{ data.activeStudents ?? '—' }}</strong
       ><small>{{ 'currently_enrolled' | translate }}</small></a
     >
+    </div>
     } @if (data.access.staff) {
-    <a class="kpi col staff" routerLink="/school/staff"
+    <div class="col">
+    <a class="kpi staff" routerLink="/school/staff"
       ><span class="kpi-icon"><i class="bi bi-person-badge-fill"></i></span
       ><span class="kpi-label">{{ 'teachers_staff' | translate }}</span
       ><strong>{{ data.activeStaff ?? '—' }}</strong
       ><small>{{ 'teaching_staff' | translate }}</small></a
     >
+    </div>
     } @if (data.access.attendance) {
-    <a class="kpi col attendance" routerLink="/school/attendance"
+    <div class="col">
+    <a class="kpi attendance" routerLink="/school/attendance"
       ><span class="kpi-icon"><i class="bi bi-calendar2-check-fill"></i></span
       ><span class="kpi-label">{{ 'todays_attendance' | translate }}</span
       ><strong
@@ -74,8 +79,10 @@
         data.attendance?.absent ?? 0 }} {{ 'absent' | translate }}</small
       ></a
     >
+    </div>
     } @if (data.access.fees) {
-    <a class="kpi col fees" routerLink="/school/fees"
+    <div class="col">
+    <a class="kpi fees" routerLink="/school/fees"
       ><span class="kpi-icon"><i class="bi bi-currency-rupee"></i></span
       ><span class="kpi-label"
         >{{ (data.access.analytics ? 'fees_collected_this_month' : 'fees_collected_this_year') | translate }}</span
@@ -88,29 +95,37 @@
         }}</small
       ></a
     >
+    </div>
     } @if (data.access.transportManage) {
-    <a class="kpi col transport" routerLink="/school/transport"
+    <div class="col">
+    <a class="kpi transport" routerLink="/school/transport"
       ><span class="kpi-icon"><i class="bi bi-bus-front-fill"></i></span
       ><span class="kpi-label">{{ 'active_buses' | translate }}</span
       ><strong>{{ data.activeBuses ?? '—' }}</strong
       ><small>{{ 'school_transport' | translate }}</small></a
     >
+    </div>
     } @if (data.access.exams) {
-    <a class="kpi col exams" routerLink="/school/examinations"
+    <div class="col">
+    <a class="kpi exams" routerLink="/school/examinations"
       ><span class="kpi-icon"><i class="bi bi-journal-check"></i></span
       ><span class="kpi-label">{{ 'upcoming_exams' | translate }}</span
       ><strong>{{ data.upcomingExams?.length ?? '—' }}</strong
       ><small>{{ 'scheduled_examinations' | translate }}</small></a
     >
+    </div>
     } @if (data.access.analytics) {
-    <a class="kpi col admissions" routerLink="/school/analytics"
+    <div class="col">
+    <a class="kpi admissions" routerLink="/school/analytics"
       ><span class="kpi-icon"><i class="bi bi-person-plus-fill"></i></span
       ><span class="kpi-label">{{ 'new_admissions' | translate }}</span
       ><strong>{{ data.admissions ?? '—' }}</strong
       ><small>{{ 'this_month' | translate }}</small></a
     >
+    </div>
     } @if (data.access.fees) {
-    <a class="kpi col outstanding" routerLink="/school/fees"
+    <div class="col">
+    <a class="kpi outstanding" routerLink="/school/fees"
       ><span class="kpi-icon"><i class="bi bi-hourglass-split"></i></span
       ><span class="kpi-label">{{ 'total_outstanding' | translate }}</span
       ><strong
@@ -118,11 +133,13 @@
         currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong
       ><small>{{ 'pending_fee_balances' | translate }}</small></a
     >
+    </div>
     }
   </section>
   <section class="dashboard-grid row g-3">
     @if (data.access.fees) {
-    <article class="panel col-12 col-xl-5 fee-panel">
+    <div class="col-12 col-xl-5">
+    <article class="panel fee-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'school_finance' | translate }}</p>
@@ -192,8 +209,10 @@
       </div>
       }
     </article>
+    </div>
     } @if (data.access.attendance) {
-    <article class="panel col-12 col-xl-4 attendance-panel">
+    <div class="col-12 col-xl-4">
+    <article class="panel attendance-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'daily_school_records' | translate }}</p>
@@ -246,8 +265,10 @@
       </div>
       }
     </article>
+    </div>
     }
-    <article class="panel col-12 col-xl-3 quick-panel">
+    <div class="col-12 col-xl-3">
+    <article class="panel quick-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'shortcuts' | translate }}</p>
@@ -289,8 +310,10 @@
         >}
       </div>
     </article>
+    </div>
     @if (data.access.attendance) {
-    <article class="panel col-12 col-lg-6 trend-panel">
+    <div class="col-12 col-lg-6">
+    <article class="panel trend-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'last_seven_days' | translate }}</p>
@@ -318,8 +341,10 @@
       </div>
       }
     </article>
+    </div>
     } @if (data.classStrength?.length) {
-    <article class="panel col-12 col-lg-6 class-panel">
+    <div class="col-12 col-lg-6">
+    <article class="panel class-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'school_analytics' | translate }}</p>
@@ -341,8 +366,10 @@
         ><strong>{{section.students}}</strong></a
       >}
     </article>
+    </div>
     } @if (data.access.communicationsManage) {
-    <article class="panel col-12 col-lg-6 events-panel">
+    <div class="col-12 col-lg-6">
+    <article class="panel events-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'school_calendar' | translate }}</p>
@@ -376,8 +403,10 @@
       </div>
       }
     </article>
+    </div>
     } @if (data.access.communications) {
-    <article class="panel col-12 col-lg-6 recent-panel">
+    <div class="col-12 col-lg-6">
+    <article class="panel recent-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'school_updates' | translate }}</p>
@@ -408,8 +437,10 @@
       </div>
       }
     </article>
+    </div>
     } @if (data.access.learning) {
-    <article class="panel col-12 col-lg-6 homework-panel">
+    <div class="col-12 col-lg-6">
+    <article class="panel homework-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'homework_learning' | translate }}</p>
@@ -433,8 +464,10 @@
       </div>
       }
     </article>
+    </div>
     } @if (data.access.exams) {
-    <article class="panel col-12 col-lg-6 exams-panel">
+    <div class="col-12 col-lg-6">
+    <article class="panel exams-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'examination_calendar' | translate }}</p>
@@ -458,8 +491,10 @@
       </div>
       }
     </article>
+    </div>
     } @if (data.access.portalManage && (data.pendingLeaveCount ?? 0) > 0) {
-    <article class="panel col-12 col-lg-6 attention-panel">
+    <div class="col-12 col-lg-6">
+    <article class="panel attention-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'attention_required' | translate }}</p>
@@ -477,9 +512,11 @@
       </div>
       }
     </article>
+    </div>
     } @if (data.access.dashboard && (!data.month || !data.staff || !data.fees))
     {
-    <article class="panel col-12 col-lg-6 unavailable-panel">
+    <div class="col-12 col-lg-6">
+    <article class="panel unavailable-panel">
       <header class="panel-heading">
         <div>
           <p class="eyebrow">{{ 'attention_required' | translate }}</p>
@@ -491,6 +528,7 @@
         {{ 'retry_loading' | translate }}
       </button>
     </article>
+    </div>
     }
   </section>
   } @else {

@@ -1,0 +1,207 @@
+<main class="academic-page">
+  <div class="academic-content">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a routerLink="/school/dashboard" aria-label="Dashboard">
+        <i class="bi bi-house"></i>
+      </a>
+      <i class="bi bi-chevron-right"></i>
+      <span>{{ "academics" | translate }}</span>
+      <i class="bi bi-chevron-right"></i>
+      <strong>{{ "academic_years" | translate }}</strong>
+    </nav>
+
+    @if (errorKey) {
+      <div class="alert alert-danger page-alert" role="alert">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>{{ errorKey | translate }}</span>
+        @if (errorKey === "academic_years_data_unavailable") {
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">
+            {{ "retry_loading" | translate }}
+          </button>
+        }
+      </div>
+    }
+    @if (successKey) {
+      <div class="alert alert-success page-alert" role="status">
+        <i class="bi bi-check-circle"></i>{{ successKey | translate }}
+      </div>
+    }
+
+    <header class="page-heading">
+      <div class="heading-copy">
+        <span class="heading-icon"><i class="bi bi-mortarboard-fill"></i></span>
+        <div>
+          <p class="eyebrow">{{ "academics" | translate }}</p>
+          <h1>{{ "academic_year_management" | translate }}</h1>
+          <p>{{ "manage_academic_sessions" | translate }}</p>
+        </div>
+      </div>
+      @if (canCreate) {
+        <button type="button" class="btn btn-primary add-button" (click)="openDrawer()">
+          <i class="bi bi-plus-lg"></i>{{ "add_academic_year" | translate }}
+        </button>
+      }
+    </header>
+
+    <section class="summary-grid row row-cols-1 row-cols-md-3 g-3" aria-label="Academic year summary">
+      <div class="col">
+        <article class="summary-card current-card">
+          <span class="summary-icon"><i class="bi bi-calendar-check"></i></span>
+          <div>
+            <p>{{ "current_academic_year" | translate }}</p>
+            <strong>{{ currentYear?.name || ("not_configured" | translate) }}</strong>
+            <span class="status-pill current"><i class="bi bi-circle-fill"></i>{{ "status_current" | translate }}</span>
+          </div>
+        </article>
+      </div>
+      <div class="col">
+        <article class="summary-card total-card">
+          <span class="summary-icon"><i class="bi bi-layers"></i></span>
+          <div>
+            <p>{{ "total_academic_years" | translate }}</p>
+            <strong>{{ years.length }}</strong>
+            <span>{{ "all_academic_sessions" | translate }}</span>
+          </div>
+        </article>
+      </div>
+      <div class="col">
+        <article class="summary-card upcoming-card">
+          <span class="summary-icon"><i class="bi bi-calendar-event"></i></span>
+          <div>
+            <p>{{ "upcoming_sessions" | translate }}</p>
+            <strong>{{ upcomingCount }}</strong>
+            <span>{{ "scheduled_for_future" | translate }}</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="years-card" aria-labelledby="years-title">
+      <div class="card-heading">
+        <div class="card-title">
+          <span class="title-icon"><i class="bi bi-calendar3"></i></span>
+          <div>
+            <h2 id="years-title">{{ "academic_years" | translate }}</h2>
+            <span>{{ filteredYears.length }} {{ "records" | translate }}</span>
+          </div>
+        </div>
+        <div class="table-controls">
+          <label class="search-control">
+            <i class="bi bi-search"></i>
+            <input type="search" [placeholder]="'search_by_academic_year' | translate" [(ngModel)]="search" (ngModelChange)="applyFilter()" />
+          </label>
+          <select class="form-select status-select" [(ngModel)]="statusFilter" (ngModelChange)="applyFilter()" [attr.aria-label]="'all_status' | translate">
+            <option value="ALL">{{ "all_status" | translate }}</option>
+            <option value="CURRENT">{{ "status_current" | translate }}</option>
+            <option value="UPCOMING">{{ "status_upcoming" | translate }}</option>
+            <option value="PREVIOUS">{{ "status_previous" | translate }}</option>
+            <option value="NOT_CURRENT">{{ "status_not_current" | translate }}</option>
+          </select>
+          <button type="button" class="btn btn-light reset-button" (click)="clearFilters()" [attr.aria-label]="'clear_filters' | translate">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (loading) {
+        <div class="table-skeleton" aria-live="polite">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      } @else if (!filteredYears.length) {
+        <div class="empty-state">
+          <i class="bi bi-calendar2-x"></i>
+          <h3>{{ "no_academic_years_configured" | translate }}</h3>
+          <p>{{ "create_first_academic_year" | translate }}</p>
+          @if (canCreate) {
+            <button type="button" class="btn btn-primary" (click)="openDrawer()">
+              <i class="bi bi-plus-lg"></i>{{ "add_academic_year" | translate }}
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table years-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th scope="col">{{ "academic_year" | translate }}</th>
+                <th scope="col">{{ "start_date" | translate }}</th>
+                <th scope="col" class="sortable-heading">
+                  <button type="button" (click)="toggleSort()">{{ "end_date" | translate }} <i class="bi" [class.bi-arrow-down-up]="!sortDescending" [class.bi-arrow-down]="sortDescending"></i></button>
+                </th>
+                <th scope="col">{{ "status" | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (year of pagedYears; track year.id) {
+                <tr>
+                  <td><span class="year-name"><i class="bi bi-calendar3"></i>{{ year.name }}</span></td>
+                  <td>{{ year.startDate | date: "dd MMM yyyy" }}</td>
+                  <td>{{ year.endDate | date: "dd MMM yyyy" }}</td>
+                  <td>
+                    @switch (statusOf(year)) {
+                      @case ("CURRENT") { <span class="status-pill current"><i class="bi bi-circle-fill"></i>{{ "status_current" | translate }}</span> }
+                      @case ("UPCOMING") { <span class="status-pill upcoming"><i class="bi bi-circle-fill"></i>{{ "status_upcoming" | translate }}</span> }
+                      @case ("PREVIOUS") { <span class="status-pill previous"><i class="bi bi-circle-fill"></i>{{ "status_previous" | translate }}</span> }
+                      @default { <span class="status-pill not-current"><i class="bi bi-circle-fill"></i>{{ "status_not_current" | translate }}</span> }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <footer class="table-footer">
+          <span>{{ "showing" | translate }} {{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, filteredYears.length) }} {{ "of_records" | translate }} {{ filteredYears.length }}</span>
+          <div class="pagination-buttons">
+            <button type="button" class="btn btn-light" (click)="changePage(-1)" [disabled]="page === 1"><i class="bi bi-chevron-left"></i>{{ "previous" | translate }}</button>
+            <span>{{ page }} / {{ totalPages }}</span>
+            <button type="button" class="btn btn-light" (click)="changePage(1)" [disabled]="page === totalPages">{{ "next" | translate }}<i class="bi bi-chevron-right"></i></button>
+          </div>
+        </footer>
+      }
+    </section>
+  </div>
+</main>
+
+@if (drawerOpen) {
+  <div class="drawer-backdrop" role="presentation" tabindex="-1" (click)="closeDrawer()" (keydown.escape)="closeDrawer()">
+    <aside class="year-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" (click)="$event.stopPropagation()">
+      <div class="drawer-header">
+        <div>
+          <span class="drawer-icon"><i class="bi bi-plus-lg"></i></span>
+          <div><p class="eyebrow">{{ "new_record" | translate }}</p><h2 id="drawer-title">{{ "add_academic_year" | translate }}</h2></div>
+        </div>
+        <button type="button" class="icon-close" (click)="closeDrawer()" [attr.aria-label]="'close' | translate"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <p class="drawer-intro">{{ "create_academic_year_description" | translate }}</p>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="drawer-body">
+          <div class="form-field">
+            <label for="academic-year-name">{{ "academic_year_name" | translate }} <sup>*</sup></label>
+            <input id="academic-year-name" class="form-control" formControlName="name" [placeholder]="'academic_year_name_hint' | translate" />
+            @if (fieldInvalid("name")) { <small class="field-error">{{ form.controls.name.hasError("required") ? ("academic_year_name_required" | translate) : form.controls.name.hasError("minlength") ? ("academic_year_name_min" | translate) : ("academic_year_name_max" | translate) }}</small> }
+          </div>
+          <div class="form-field">
+            <label for="academic-year-start">{{ "start_date" | translate }} <sup>*</sup></label>
+            <div class="date-input"><input id="academic-year-start" type="date" class="form-control" formControlName="startDate" /> <i class="bi bi-calendar3"></i></div>
+            @if (fieldInvalid("startDate")) { <small class="field-error">{{ "start_date_required" | translate }}</small> }
+          </div>
+          <div class="form-field">
+            <label for="academic-year-end">{{ "end_date" | translate }} <sup>*</sup></label>
+            <div class="date-input"><input id="academic-year-end" type="date" class="form-control" formControlName="endDate" /> <i class="bi bi-calendar3"></i></div>
+            @if (fieldInvalid("endDate")) { <small class="field-error">{{ "end_date_required" | translate }}</small> }
+            @if (dateRangeInvalid()) { <small class="field-error">{{ "end_date_after_start" | translate }}</small> }
+          </div>
+          <label class="current-toggle">
+            <span><strong>{{ "set_as_current_academic_year" | translate }}</strong><small>{{ "make_active_academic_year" | translate }}</small></span>
+            <input type="checkbox" formControlName="isCurrent" /><span class="toggle-track"></span>
+          </label>
+        </div>
+        <div class="drawer-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeDrawer()">{{ "cancel" | translate }}</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving"><i class="bi" [class.bi-check-lg]="!saving" [class.bi-arrow-repeat]="saving"></i>{{ "create_academic_year" | translate }}</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+}

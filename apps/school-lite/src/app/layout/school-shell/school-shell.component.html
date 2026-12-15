@@ -170,6 +170,33 @@
     </a>
     <nav [attr.aria-label]="'school_navigation' | translate">
       @for (link of visibleLinks(); track link[0]) {
+        @if (link[0] === "attendance" && canViewAcademics()) {
+          <button
+            type="button"
+            class="nav-group-toggle"
+            [class.selected]="isAcademicsActive()"
+            [attr.aria-expanded]="academicsOpen() || isAcademicsActive()"
+            (click)="academicsOpen.update((open) => !open)"
+          >
+            <i class="bi bi-mortarboard"></i>
+            <span>{{ "academics" | translate }}</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          @if (academicsOpen() || isAcademicsActive()) {
+            <div class="nav-submenu">
+              <a
+                routerLink="/school/academics/academic-years"
+                routerLinkActive="selected"
+                ariaCurrentWhenActive="page"
+                [attr.aria-label]="'academic_years' | translate"
+                (click)="clearMenus()"
+              >
+                <i class="bi bi-calendar3"></i>
+                <span>{{ "academic_years" | translate }}</span>
+              </a>
+            </div>
+          }
+        }
         <a
           [routerLink]="['/school', link[0]]"
           routerLinkActive="selected"
