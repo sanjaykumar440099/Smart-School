@@ -63,8 +63,16 @@ export class PublicService {
       },
       branding: {
         browserTitle: branding.browserTitle,
-        logoUrl: this.assetUrl(host, school.id, branding.logoObjectKey),
-        faviconUrl: this.assetUrl(host, school.id, branding.faviconObjectKey),
+        logoUrl: this.assetUrl(
+          host,
+          school.id,
+          branding.logoObjectKey,
+        ),
+        faviconUrl: this.assetUrl(
+          host,
+          school.id,
+          branding.faviconObjectKey,
+        ),
         primaryColor: branding.primaryColor,
         secondaryColor: branding.secondaryColor,
         accentColor: branding.accentColor,
@@ -145,7 +153,11 @@ export class PublicService {
   }
 
   private normalizeHostname(hostname: string): string {
-    const candidate = hostname.trim().replace(/\.$/, '').toLowerCase();
+    const candidate = hostname
+      .trim()
+      .replace(/\.$/, '')
+      .toLowerCase();
+
     const normalized = domainToASCII(candidate);
 
     const validHostname =
@@ -166,24 +178,48 @@ export class PublicService {
     return normalized;
   }
 
+  /**
+   * Generate a public branding URL dynamically for every tenant.
+   *
+   * Storage remains private and assets are delivered through
+   * the validated public branding API endpoint.
+   *
+   * PUBLIC_API_ORIGIN is shared by all tenants.
+   */
   private assetUrl(
     hostname: string,
     schoolId: string,
     objectKey: string | null,
   ): string | null {
-    if (
-      !objectKey ||
-      !objectKey.startsWith(`schools/${schoolId}/branding/`)
-    ) {
+    if (!objectKey) {
       return null;
     }
 
-    const safeKey = objectKey.split('/').map(encodeURIComponent).join('/');
-    const baseUrl = process.env.PUBLIC_ASSET_BASE_URL?.replace(/\/$/, '');
-    if (baseUrl) return `${baseUrl}/${safeKey}`;
+    const expectedPrefix = `schools/${schoolId}/branding/`;
 
-    const fileName = objectKey.split('/').at(-1) ?? '';
-    return `/api/v1/public/assets/${encodeURIComponent(schoolId)}/${encodeURIComponent(fileName)}?tenantHost=${encodeURIComponent(hostname)}`;
+    if (!objectKey.startsWith(expectedPrefix)) {
+      return null;
+    }
+
+    const fileName = objectKey.slice(expectedPrefix.length);
+
+    if (!/^(?:logo|favicon)-[0-9a-f-]{36}\.webp$/.test(fileName)) {
+      return null;
+    }
+
+    const assetPath =
+      `/api/v1/public/assets/` +
+      `${encodeURIComponent(schoolId)}/` +
+      `${encodeURIComponent(fileName)}` +
+      `?tenantHost=${encodeURIComponent(hostname)}`;
+
+    const apiOrigin = process.env.PUBLIC_API_ORIGIN
+      ?.trim()
+      .replace(/\/+$/, '');
+
+    return apiOrigin
+      ? `${apiOrigin}${assetPath}`
+      : assetPath;
   }
 
   private assetNotFound(): NotFoundException {
