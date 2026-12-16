@@ -1,0 +1,114 @@
+ tar.exe -a -c -f "$env:USERPROFILE\smart-school-source.zip" --exclude="node_modules" --exclude=".git" --exclude=".env*" --exclude="*/.env*" --exclude=".local-assets" --exclude=".local-secrets" --exclude="backups" --exclude="dist" --exclude=".angular" .
+ 
+ 
+  scp "$env:USERPROFILE\smart-school-source.zip" root@203.57.85.245:/root/smart-school-source.zip 
+  
+  
+1. cd "E:\my projects\Smart-School"
+
+2. pnpm --filter @smart-school/api build
+
+3. pnpm --filter @smart-school/worker build
+
+4. $zip = "E:\smart-school-source.zip"
+
+if (Test-Path $zip) {
+    Remove-Item $zip
+}
+
+$files = git ls-files --cached --others --exclude-standard |
+Sort-Object -Unique |
+Where-Object {
+    (Test-Path -LiteralPath $_ -PathType Leaf) -and
+    $_ -notmatch '(^|/)(node_modules|dist|coverage|logs|backups|\.git|\.local-assets|\.local-secrets|\.local-mail|\.angular|\.pnpm-store)(/|$)' -and
+    $_ -notmatch '(^|/)\.env[^/]*$' -and
+    $_ -notmatch '\.(zip|dump|pem|key|pfx|p12|bak)$'
+}
+
+$files | tar.exe -a -c -f $zip -T -
+
+if ($LASTEXITCODE -ne 0) {
+    throw "ZIP creation failed"
+}
+
+Get-Item $zip
+
+5. tar.exe -tf $zip | Select-Object -First 20
+
+6. tar.exe -xOf $zip Dockerfile
+
+7. scp "E:\smart-school-source.zip" root@203.57.85.245:/root/smart-school-source.zip
+
+8. ssh root@203.57.85.245
+
+9. cd /srv/smart-school
+
+ls -lh /root/smart-school-source.zip
+
+unzip -tq /root/smart-school-source.zip
+
+10. df -h /
+
+docker system df
+
+docker compose -f docker-compose.prod.yml ps
+
+
+11. grep -E '^(PUBLIC_API_ORIGIN|SWAGGER_ENABLED|PUBLIC_ASSET_BASE_URL|ASSET_STORAGE_DRIVER)=' .env
+
+12. Expexcted output 
+PUBLIC_API_ORIGIN=https://203.57.85.245
+SWAGGER_ENABLED=true
+PUBLIC_ASSET_BASE_URL=https://203.57.85.245/assets
+ASSET_STORAGE_DRIVER=s3
+
+12. mkdir -p /root/smart-school-backups
+
+cp -p .env \
+"/root/smart-school-backups/env-$(date +%Y%m%d-%H%M%S).backup"
+
+13. CHECK_DIR=$(mktemp -d)
+
+unzip -q /root/smart-school-source.zip -d "$CHECK_DIR"
+
+for DB in platform school; do
+    echo "===== Checking $DB migrations ====="
+
+    diff -u \
+    <(docker exec smart-school-api-1 sh -c "cd /app/database/$DB/prisma/migrations && find . -name migration.sql -exec sha256sum {} \; | sort") \
+    <(cd "$CHECK_DIR/database/$DB/prisma/migrations" && find . -name migration.sql -exec sha256sum {} \; | sort)
+done
+
+rm -rf -- "$CHECK_DIR"
+
+14. smart-school-deploy
+
+15. After successfull "DEPLOYMENT SUCCESSFUL"
+
+16. cd /srv/smart-school
+
+docker compose -f docker-compose.prod.yml ps
+
+17. docker ps --filter name=smart-school
+
+18. docker logs --tail 50 smart-school-api-1
+
+19. docker logs --tail 50 smart-school-worker-1
+
+20. docker exec smart-school-api-1 printenv PUBLIC_API_ORIGIN
+
+docker exec smart-school-api-1 printenv SWAGGER_ENABLED
+
+21. curl -fsS \
+"https://203.57.85.245/api/v1/public/tenant-config" \
+-H "X-Tenant-Host: green-valley-school.localhost" \
+| python3 -m json.tool
+
+22. LOGO_URL=$(curl -fsS \
+"https://203.57.85.245/api/v1/public/tenant-config" \
+-H "X-Tenant-Host: green-valley-school.localhost" \
+| python3 -c 'import json,sys; print(json.load(sys.stdin)["branding"]["logoUrl"])')
+
+echo "$LOGO_URL"
+
+curl -I "$LOGO_URL"
