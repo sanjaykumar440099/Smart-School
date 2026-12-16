@@ -1,1 +1,5 @@
-export const environment = { apiUrl: '/api/v1' } as const;
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000/api/v1',
+  tenantHost: '',
+} as const;

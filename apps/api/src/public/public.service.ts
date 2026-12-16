@@ -1,7 +1,11 @@
+
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { domainToASCII } from 'node:url';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
-import { AssetStorageService, type StoredAsset } from '../assets/asset-storage.service.js';
+import {
+  AssetStorageService,
+  type StoredAsset,
+} from '../assets/asset-storage.service.js';
 import type { TenantConfigDto } from './tenant-config.dto.js';
 
 @Injectable()
@@ -13,8 +17,13 @@ export class PublicService {
 
   async getTenantConfig(hostname: string): Promise<TenantConfigDto> {
     const host = this.normalizeHostname(hostname);
+
     const domain = await this.prisma.schoolDomain.findFirst({
-      where: { hostname: host, verifiedAt: { not: null }, school: { status: 'ACTIVE' } },
+      where: {
+        hostname: host,
+        verifiedAt: { not: null },
+        school: { status: 'ACTIVE' },
+      },
       select: {
         school: {
           select: {
@@ -23,7 +32,10 @@ export class PublicService {
             slug: true,
             branding: true,
             modules: {
-              where: { enabled: true, module: { isAvailable: true } },
+              where: {
+                enabled: true,
+                module: { isAvailable: true },
+              },
               select: { moduleCode: true },
               orderBy: { moduleCode: 'asc' },
             },
@@ -33,6 +45,7 @@ export class PublicService {
     });
 
     const school = domain?.school;
+
     if (!school?.branding) {
       throw new NotFoundException({
         code: 'TENANT_DOMAIN_NOT_FOUND',
@@ -41,12 +54,17 @@ export class PublicService {
     }
 
     const branding = school.branding;
+
     return {
-      tenant: { id: school.id, name: school.name, slug: school.slug },
+      tenant: {
+        id: school.id,
+        name: school.name,
+        slug: school.slug,
+      },
       branding: {
         browserTitle: branding.browserTitle,
-        logoUrl: this.assetUrl(school.id, branding.logoObjectKey),
-        faviconUrl: this.assetUrl(school.id, branding.faviconObjectKey),
+        logoUrl: this.assetUrl(host, school.id, branding.logoObjectKey),
+        faviconUrl: this.assetUrl(host, school.id, branding.faviconObjectKey),
         primaryColor: branding.primaryColor,
         secondaryColor: branding.secondaryColor,
         accentColor: branding.accentColor,
@@ -62,9 +80,17 @@ export class PublicService {
     };
   }
 
-  async getBrandingAsset(hostname: string, schoolId: string, fileName: string): Promise<StoredAsset> {
+  async getBrandingAsset(
+    hostname: string,
+    schoolId: string,
+    fileName: string,
+  ): Promise<StoredAsset> {
     const host = this.normalizeHostname(hostname);
-    if (!/^(?:logo|favicon)-[0-9a-f-]{36}\.webp$/.test(fileName)) throw this.assetNotFound();
+
+    if (!/^(?:logo|favicon)-[0-9a-f-]{36}\.webp$/.test(fileName)) {
+      throw this.assetNotFound();
+    }
+
     const domain = await this.prisma.schoolDomain.findFirst({
       where: {
         hostname: host,
@@ -72,19 +98,48 @@ export class PublicService {
         schoolId,
         school: { status: 'ACTIVE' },
       },
-      select: { school: { select: { id: true, branding: { select: { logoObjectKey: true, faviconObjectKey: true } } } } },
+      select: {
+        school: {
+          select: {
+            id: true,
+            branding: {
+              select: {
+                logoObjectKey: true,
+                faviconObjectKey: true,
+              },
+            },
+          },
+        },
+      },
     });
+
     const key = `schools/${schoolId}/branding/${fileName}`;
-    if (!domain?.school || ![domain.school.branding?.logoObjectKey, domain.school.branding?.faviconObjectKey].includes(key)) {
+
+    if (
+      !domain?.school ||
+      ![
+        domain.school.branding?.logoObjectKey,
+        domain.school.branding?.faviconObjectKey,
+      ].includes(key)
+    ) {
       throw this.assetNotFound();
     }
+
     try {
       return await this.assets.get(key);
     } catch (error) {
-      const cause = error as NodeJS.ErrnoException & { name?: string };
-      if (cause.code === 'ENOENT' || cause.name === 'NoSuchKey' || cause.name === 'NotFound') {
+      const cause = error as NodeJS.ErrnoException & {
+        name?: string;
+      };
+
+      if (
+        cause.code === 'ENOENT' ||
+        cause.name === 'NoSuchKey' ||
+        cause.name === 'NotFound'
+      ) {
         throw this.assetNotFound();
       }
+
       throw error;
     }
   }
@@ -92,24 +147,49 @@ export class PublicService {
   private normalizeHostname(hostname: string): string {
     const candidate = hostname.trim().replace(/\.$/, '').toLowerCase();
     const normalized = domainToASCII(candidate);
-    const validHostname = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
-    if (!candidate || /[\/\\?#@:\s]/.test(candidate) || !normalized || !validHostname.test(normalized)) {
+
+    const validHostname =
+      /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+
+    if (
+      !candidate ||
+      /[\/\\?#@:\s]/.test(candidate) ||
+      !normalized ||
+      !validHostname.test(normalized)
+    ) {
       throw new NotFoundException({
         code: 'TENANT_DOMAIN_NOT_FOUND',
         message: 'No active school is configured for this verified domain',
       });
     }
+
     return normalized;
   }
 
-  private assetUrl(schoolId: string, objectKey: string | null): string | null {
-    if (!objectKey || !objectKey.startsWith(`schools/${schoolId}/branding/`)) return null;
+  private assetUrl(
+    hostname: string,
+    schoolId: string,
+    objectKey: string | null,
+  ): string | null {
+    if (
+      !objectKey ||
+      !objectKey.startsWith(`schools/${schoolId}/branding/`)
+    ) {
+      return null;
+    }
+
     const safeKey = objectKey.split('/').map(encodeURIComponent).join('/');
     const baseUrl = process.env.PUBLIC_ASSET_BASE_URL?.replace(/\/$/, '');
-    return baseUrl ? `${baseUrl}/${safeKey}` : `/api/v1/public/assets/${encodeURIComponent(schoolId)}/${encodeURIComponent(objectKey.split('/').at(-1) ?? '')}`;
+    if (baseUrl) return `${baseUrl}/${safeKey}`;
+
+    const fileName = objectKey.split('/').at(-1) ?? '';
+    return `/api/v1/public/assets/${encodeURIComponent(schoolId)}/${encodeURIComponent(fileName)}?tenantHost=${encodeURIComponent(hostname)}`;
   }
 
   private assetNotFound(): NotFoundException {
-    return new NotFoundException({ code: 'BRANDING_ASSET_NOT_FOUND', message: 'The requested school branding asset was not found.' });
+    return new NotFoundException({
+      code: 'BRANDING_ASSET_NOT_FOUND',
+      message: 'The requested school branding asset was not found.',
+    });
   }
 }

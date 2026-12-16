@@ -10,6 +10,7 @@ import { domainToASCII } from 'node:url';
 import type { Request } from 'express';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import type { AccessTokenClaims } from './platform-user.interface.js';
+import { requestTenantHost } from '../security/tenant-host.js';
 
 export type AuthenticatedSchoolRequest = Request & {
   schoolUser: {
@@ -48,7 +49,7 @@ export class SchoolAccessTokenGuard implements CanActivate {
       throw this.unauthorized();
     }
 
-    const hostname = this.normalizeHostname(request.hostname);
+    const hostname = this.normalizeHostname(requestTenantHost(request));
     const domain = await this.prisma.schoolDomain.findFirst({
       where: {
         hostname,

@@ -15,6 +15,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   ) return next(request);
   const apiRequest = request.clone({
     url: `${environment.apiUrl.replace(/\/+$/, '')}${url.pathname.slice(apiPath.length)}${url.search}`,
+    setHeaders: {
+      'X-Tenant-Host': environment.tenantHost || document.location.hostname,
+    },
   });
   if (url.pathname.startsWith('/api/v1/public/')) return next(apiRequest).pipe(timeout({ first: 15_000 }));
   const session = inject(SessionService);

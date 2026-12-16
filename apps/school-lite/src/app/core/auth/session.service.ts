@@ -72,7 +72,9 @@ export class SessionService {
     if (!session) return Promise.resolve(false);
     const endpoint = session.kind === 'platform' ? 'platform' : 'school';
     this.refreshInFlight = firstValueFrom(
-      this.refreshHttp.post<TokenPair>(`${environment.apiUrl.replace(/\/+$/, '')}/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }).pipe(timeout({ first: 15_000 })),
+      this.refreshHttp.post<TokenPair>(`${environment.apiUrl.replace(/\/+$/, '')}/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }, {
+        headers: { 'X-Tenant-Host': environment.tenantHost || this.document.location.hostname },
+      }).pipe(timeout({ first: 15_000 })),
     ).then((tokens) => {
       if (this.current() !== session) return false;
       this.setSession({ ...session, ...tokens, expiresAt: Date.now() + tokens.expiresIn * 1000 });

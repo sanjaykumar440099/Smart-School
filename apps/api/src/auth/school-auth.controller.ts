@@ -7,6 +7,7 @@ import { AuthService, type TokenPair } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshDto } from './dto/refresh.dto.js';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from './school-access-token.guard.js';
+import { requestTenantHost } from '../security/tenant-host.js';
 
 @ApiTags('School authentication')
 @Controller('auth/school')
@@ -18,14 +19,14 @@ export class SchoolAuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Sign in a member of the school resolved from the verified request hostname' })
   login(@Body() input: LoginDto, @Ip() ip: string, @Req() request: Request): Promise<TokenPair> {
-    return this.auth.schoolLogin(input, request.hostname, { ip, requestId: randomUUID() });
+    return this.auth.schoolLogin(input, requestTenantHost(request), { ip, requestId: randomUUID() });
   }
 
   @Post('refresh')
   @HttpCode(200)
   @ApiOperation({ summary: 'Rotate a school session refresh token on its verified school hostname' })
   refresh(@Body() input: RefreshDto, @Req() request: Request): Promise<TokenPair> {
-    return this.auth.refresh(input.refreshToken, request.hostname);
+    return this.auth.refresh(input.refreshToken, requestTenantHost(request));
   }
 
   @Post('logout')

@@ -9,6 +9,7 @@ import { environment } from "../../../environments/environment";
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const DARK_BACKGROUND = "#111827";
+const DEFAULT_FAVICON_URL = "/favicon.svg";
 
 @Injectable({ providedIn: "root" })
 export class TenantBrandingService {
@@ -119,11 +120,9 @@ export class TenantBrandingService {
       icon.rel = "icon";
       this.document.head.append(icon);
     }
-    icon.href = branding.faviconUrl ?? "/favicon.ico";
+    icon.href = branding.faviconUrl ?? DEFAULT_FAVICON_URL;
     icon.onerror = () => {
-      if (icon?.href !== new URL("/favicon.ico", this.document.baseURI).href) {
-        icon!.href = "/favicon.ico";
-      }
+      if (icon?.href !== new URL(DEFAULT_FAVICON_URL, this.document.baseURI).href) icon!.href = DEFAULT_FAVICON_URL;
     };
   }
 
