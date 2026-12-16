@@ -1,0 +1,26 @@
+<section aria-live="polite">
+  <strong><i class="bi bi-phone"></i> {{ 'teacher_access' | translate }}</strong>
+  @if (!teacher().email) {
+    <p>{{ 'teacher_email_needed' | translate }}</p>
+    <form #form="ngForm" (ngSubmit)="form.valid && saveEmail()">
+      <label class="w-100">{{ 'email' | translate }}
+        <input class="form-control" name="loginEmail" type="email" required email maxlength="320" [(ngModel)]="emailInput" />
+      </label>
+      <button class="btn btn-outline-primary btn-sm mt-2" [disabled]="!form.valid || status() === 'busy'">{{ 'teacher_save_email' | translate }}</button>
+    </form>
+    @if (status() === 'failed') { <p class="text-danger">{{ 'teacher_failed' | translate }}</p> }
+  } @else if (temporary()) {
+    <p>{{ 'teacher_once' | translate }}</p>
+    <b>{{ teacher().email }}</b>
+    <code>{{ temporary() }}</code>
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="temporary.set('')">{{ 'teacher_done' | translate }}</button>
+  } @else if (status() === 'ready' || status() === 'failed' || status() === 'busy') {
+    <p>{{ 'teacher_access_hint' | translate }} <b>{{ teacher().email }}</b></p>
+    @if (status() === 'failed') { <p class="text-danger">{{ 'teacher_failed' | translate }}</p> }
+    <button type="button" class="btn btn-primary btn-sm" [disabled]="status() === 'busy'" (click)="create()">
+      {{ 'teacher_create' | translate }}
+    </button>
+  } @else {
+    <p>{{ ('teacher_' + status()) | translate }}</p>
+  }
+</section>

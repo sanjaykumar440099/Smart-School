@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
 import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { AssignSubjectDto } from './dto/assign-subject.dto.js';
-import { CreateStaffMemberDto } from './dto/create-staff-member.dto.js';
+import { CreateStaffMemberDto, TeacherEmailDto } from './dto/create-staff-member.dto.js';
 import { CreateSubjectDto } from './dto/create-subject.dto.js';
 import { StaffQueryDto } from './dto/staff-query.dto.js';
 import { StaffService } from './staff.service.js';
@@ -56,6 +56,12 @@ export class StaffController {
   @ApiOperation({ summary: 'Get staff profile and subject assignments' })
   get(@Param('staffId', new ParseUUIDPipe()) staffId: string, @Req() request: AuthenticatedSchoolRequest) {
     return this.staff.getStaff(request.schoolUser.schoolId, staffId);
+  }
+
+  @Post('staff/:staffId/login-email')
+  @RequirePermissions('school:staff:manage', 'school:members:manage')
+  setLoginEmail(@Param('staffId', new ParseUUIDPipe()) id: string, @Body() body: TeacherEmailDto, @Req() req: AuthenticatedSchoolRequest) {
+    return this.staff.setLoginEmail(req.schoolUser.schoolId, req.schoolUser.id, id, body.email);
   }
 
   @Post('staff/:staffId/subjects')

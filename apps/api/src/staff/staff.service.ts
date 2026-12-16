@@ -139,6 +139,27 @@ export class StaffService {
     });
   }
 
+  async setLoginEmail(schoolId: string, actorUserId: string, id: string, input: string) {
+    const email = input.trim().toLowerCase();
+    return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+      try {
+        return await client.$transaction(async (tx) => {
+          const changed = await tx.staffMember.updateMany({
+            where: { id, type: 'TEACHING', status: 'ACTIVE', email: null }, data: { email },
+          });
+          if (!changed.count) throw new ConflictException('Reload the teacher profile before setting a login email.');
+          await tx.schoolAuditLog.create({ data: {
+            actorUserId, action: 'staff.login_email.add', entityType: 'StaffMember', entityId: id,
+          } });
+          return { email };
+        });
+      } catch (error) {
+        if (this.isUniqueConstraintError(error)) throw new ConflictException('Email already in use.');
+        throw error;
+      }
+    });
+  }
+
   async getStaff(schoolId: string, staffId: string) {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const member = await client.staffMember.findUnique({

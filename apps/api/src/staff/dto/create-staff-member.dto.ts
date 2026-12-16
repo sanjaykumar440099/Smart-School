@@ -1,5 +1,11 @@
 import { IsDateString, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
+export class TeacherEmailDto {
+  @IsEmail()
+  @MaxLength(320)
+  email!: string;
+}
+
 export class CreateStaffMemberDto {
   @IsString()
   @MinLength(1)

@@ -1,11 +1,11 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { domainToASCII } from 'node:url';
 import * as argon2 from 'argon2';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
-import type { LoginDto } from './dto/login.dto.js';
+import type { LoginDto, SchoolLoginDto } from './dto/login.dto.js';
 import type { AccessTokenClaims } from './platform-user.interface.js';
 
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
@@ -57,7 +57,7 @@ export class AuthService {
   }
 
   async schoolLogin(
-    input: LoginDto,
+    input: SchoolLoginDto,
     hostnameInput: string,
     requestMeta: { ip?: string; requestId?: string },
   ): Promise<TokenPair> {
@@ -85,6 +85,30 @@ export class AuthService {
 
     if (!user || !user.isActive || !domain || !membership || !validPassword) {
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'Email or password is incorrect' });
+    }
+
+    if (user.mustChangePassword) {
+      if (!input.newPassword) {
+        throw new ForbiddenException({ code: 'PASSWORD_CHANGE_REQUIRED', message: 'Choose a personal password before signing in.' });
+      }
+      if (input.newPassword === input.password) {
+        throw new BadRequestException({ code: 'PASSWORD_REUSED', message: 'Choose a different password.' });
+      }
+      const passwordHash = await argon2.hash(input.newPassword, { type: argon2.argon2id });
+      await this.prisma.$transaction(async (tx) => {
+        const changed = await tx.platformUser.updateMany({
+          where: { id: user.id, isActive: true, mustChangePassword: true, passwordHash: user.passwordHash },
+          data: { passwordHash, mustChangePassword: false },
+        });
+        if (changed.count !== 1) throw new UnauthorizedException('Sign in again.');
+        await tx.refreshToken.updateMany({ where: { platformUserId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
+        await tx.platformAuditLog.create({ data: {
+          actorUserId: user.id, schoolId: domain.schoolId, action: 'auth.school.initial_password_changed',
+          entityType: 'PlatformUser', entityId: user.id, requestId: requestMeta.requestId,
+        } });
+      });
+    } else if (input.newPassword !== undefined) {
+      throw new BadRequestException('Initial password setup is already complete.');
     }
 
     const pair = await this.createTokenPair(user.id, randomUUID(), membership.role.code, domain.schoolId);
@@ -121,7 +145,7 @@ export class AuthService {
       throw this.invalidRefresh();
     }
 
-    if (stored.expiresAt <= new Date() || !stored.platformUser.isActive) {
+    if (stored.expiresAt <= new Date() || !stored.platformUser.isActive || stored.platformUser.mustChangePassword) {
       await this.prisma.refreshToken.update({ where: { id: stored.id }, data: { revokedAt: new Date() } });
       throw this.invalidRefresh();
     }

@@ -1,4 +1,5 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IonButton, IonContent, IonInput, IonItem, IonLabel, IonNote, IonSpinner } from '@ionic/angular';
@@ -32,6 +33,17 @@ type MobileRole = 'PARENT' | 'TEACHER';
         </section>
 
         <form class="login-card" (ngSubmit)="submit()">
+          @if (changing) {
+            <h1>Choose your password</h1>
+            <p class="card-hint">{{ email }} · Use 16–128 characters. Choose a password different from your temporary one.</p>
+            <ion-item lines="none" class="field">
+              <ion-input label="New password" labelPlacement="stacked" type="password" autocomplete="new-password" name="newPassword" [(ngModel)]="newPassword" />
+            </ion-item>
+            <ion-item lines="none" class="field">
+              <ion-input label="Confirm password" labelPlacement="stacked" type="password" autocomplete="new-password" name="confirm" [(ngModel)]="confirm" />
+            </ion-item>
+            <button type="button" [disabled]="busy" (click)="reset()">Back to sign in</button>
+          } @else {
           <p class="eyebrow">WELCOME BACK</p>
           <h1>{{ selectedRole === 'PARENT' ? 'Parent Login' : 'Teacher Login' }}</h1>
           <p class="card-hint">{{ selectedRole === 'PARENT' ? 'Stay connected with your child’s school day.' : 'Sign in to manage your classes and learning.' }}</p>
@@ -49,9 +61,10 @@ type MobileRole = 'PARENT' | 'TEACHER';
             <ion-label position="stacked">Password</ion-label>
             <ion-input type="password" name="password" autocomplete="current-password" required [(ngModel)]="password" placeholder="Enter your password" />
           </ion-item>
+          }
           @if (error) { <ion-note color="danger" class="error-note" role="alert">{{ error }}</ion-note> }
           <ion-button expand="block" type="submit" [disabled]="busy">
-            @if (busy) { <ion-spinner name="crescent" /> } @else { Sign in as {{ selectedRole === 'PARENT' ? 'Parent' : 'Teacher' }} }
+            @if (busy) { <ion-spinner name="crescent" /> } @else if (changing) { Save password and sign in } @else { Sign in as {{ selectedRole === 'PARENT' ? 'Parent' : 'Teacher' }} }
           </ion-button>
           <p class="roles-note">School administrators can sign in to the web app.</p>
         </form>
@@ -113,6 +126,15 @@ type MobileRole = 'PARENT' | 'TEACHER';
   `],
 })
 export class MobileLoginPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
+  changing = false;
+  newPassword = '';
+  confirm = '';
+
+  reset(): void {
+    this.changing = false;
+    this.password = this.newPassword = this.confirm = this.error = '';
+  }
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
   readonly branding = inject(TenantBrandingService);
@@ -135,24 +157,34 @@ export class MobileLoginPage implements OnInit {
   }
 
   async submit(): Promise<void> {
+    if (this.busy) return;
+    if (this.changing && (this.newPassword.length < 16 || this.newPassword.length > 128 ||
+        !this.newPassword.trim() || this.newPassword === this.password || this.confirm !== this.newPassword)) {
+      this.error = 'Enter a different password of 16–128 characters and confirm it exactly.';
+      return;
+    }
     this.busy = true;
     this.error = '';
     try {
-      await this.sessions.loginSchool(this.email.trim(), this.password);
+      await this.sessions.loginSchool(this.email.trim(), this.password, this.changing ? this.newPassword : undefined);
+      this.reset();
       const role = this.sessions.session()?.role;
-      if (role === this.selectedRole) {
+      if (role === 'PARENT' || role === 'TEACHER') {
         await this.router.navigateByUrl(role === 'PARENT' ? '/parent' : '/teacher');
-      } else if (role === 'PARENT' || role === 'TEACHER') {
-        await this.sessions.logout();
-        this.error = `This account is registered as a ${role === 'PARENT' ? 'parent' : 'teacher'}. Choose the matching sign-in option.`;
       } else {
         await this.sessions.logout();
         this.error = 'This app is for parent and teacher accounts. Use the web app for school administration.';
       }
-    } catch {
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.error?.code === 'PASSWORD_CHANGE_REQUIRED') {
+        this.changing = true;
+        return;
+      }
+      this.reset();
       this.error = 'Sign in failed. Check your account, password, and school address.';
     } finally {
       this.busy = false;
+      this.changes.markForCheck();
     }
   }
 }

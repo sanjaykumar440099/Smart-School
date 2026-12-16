@@ -47,9 +47,9 @@ export class SessionService {
     this.setSession({ ...tokens, kind: 'platform', expiresAt: Date.now() + tokens.expiresIn * 1000 });
   }
 
-  async loginSchool(email: string, password: string): Promise<void> {
+  async loginSchool(email: string, password: string, newPassword?: string): Promise<void> {
     const tokens = await firstValueFrom(
-      this.http.post<TokenPair>('/api/v1/auth/school/login', { email, password }).pipe(timeout({ first: 15_000 })),
+      this.http.post<TokenPair>('/api/v1/auth/school/login', { email, password, ...(newPassword ? { newPassword } : {}) }).pipe(timeout({ first: 15_000 })),
     );
     const sessionResponse = await firstValueFrom(
       this.http.post<{ user: { schoolId: string; role: string } }>('/api/v1/auth/school/session', {}, {

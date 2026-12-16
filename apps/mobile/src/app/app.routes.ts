@@ -10,7 +10,7 @@ export const routes: Routes = [
     path: 'parent',
     canActivate: [mobileRoleGuard],
     data: { roles: ['PARENT'] },
-    loadComponent: () => import('../../../web/src/app/pages/parent/parent-portal.page').then((page) => page.ParentPortalPage),
+    loadComponent: () => import('../../../web/src/app/features/parent/pages/parent-portal.page').then((page) => page.ParentPortalPage),
   },
   {
     path: 'teacher',

@@ -26,7 +26,7 @@
               "node_modules/@ionic/angular/css/structure.css",
               "node_modules/@ionic/angular/css/typography.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "../web/src/app/pages/parent/parent-portal.page.scss",
+              "../web/src/app/features/parent/pages/parent-portal.page.scss",
               "src/styles.scss"
             ]
           },
@@ -38,13 +38,18 @@
               ],
               "outputHashing": "all"
             },
-            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+            "development": {
+              "fileReplacements": [
+                { "replace": "../web/src/environments/environment.ts", "with": "src/environments/environment.ts" }
+              ],
+              "optimization": false, "extractLicenses": false, "sourceMap": true
+            }
           },
           "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "proxyConfig": "proxy.conf.json" },
+          "options": { "allowedHosts": [".localhost"] },
           "configurations": {
             "production": { "buildTarget": "app:build:production" },
             "development": { "buildTarget": "app:build:development" }

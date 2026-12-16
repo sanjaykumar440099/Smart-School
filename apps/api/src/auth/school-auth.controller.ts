@@ -4,7 +4,7 @@ import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AuthService, type TokenPair } from './auth.service.js';
-import { LoginDto } from './dto/login.dto.js';
+import { SchoolLoginDto } from './dto/login.dto.js';
 import { RefreshDto } from './dto/refresh.dto.js';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from './school-access-token.guard.js';
 import { requestTenantHost } from '../security/tenant-host.js';
@@ -18,7 +18,7 @@ export class SchoolAuthController {
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Sign in a member of the school resolved from the verified request hostname' })
-  login(@Body() input: LoginDto, @Ip() ip: string, @Req() request: Request): Promise<TokenPair> {
+  login(@Body() input: SchoolLoginDto, @Ip() ip: string, @Req() request: Request): Promise<TokenPair> {
     return this.auth.schoolLogin(input, requestTenantHost(request), { ip, requestId: randomUUID() });
   }
 
