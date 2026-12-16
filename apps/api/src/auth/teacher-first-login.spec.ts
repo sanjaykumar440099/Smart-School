@@ -1,8 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as argon2 from 'argon2';
+import { validateSync } from 'class-validator';
+import { SchoolLoginDto } from './dto/login.dto.js';
 import { AuthService } from './auth.service.js';
 
 describe('teacher first login', () => {
+  it.each([7, 8, 128, 129])('validates a new password of length %i', (length) => {
+    const login = Object.assign(new SchoolLoginDto(), {
+      email: 'teacher@example.org', password: 'temporary-test-password', newPassword: 'a'.repeat(length),
+    });
+    const invalid = validateSync(login).some(error => error.property === 'newPassword');
+    expect(invalid).toBe(length < 8 || length > 128);
+  });
+
   it('withholds tokens, rejects reuse, then consumes the temporary password once', async () => {
     const password = 'temporary-test-password';
     const newPassword = 'personal-test-password';

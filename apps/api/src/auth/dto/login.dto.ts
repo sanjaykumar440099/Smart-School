@@ -15,11 +15,11 @@ export class LoginDto {
 }
 
 export class SchoolLoginDto extends LoginDto {
-  @ApiProperty({ required: false, writeOnly: true, minLength: 16, maxLength: 128 })
+  @ApiProperty({ required: false, writeOnly: true, minLength: 8, maxLength: 128 })
   @ValidateIf((_, value) => value !== undefined)
   @IsString()
   @Matches(/\S/)
-  @MinLength(16)
+  @MinLength(8)
   @MaxLength(128)
   newPassword?: string;
 }
