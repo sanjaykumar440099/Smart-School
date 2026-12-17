@@ -1,34 +1,607 @@
+<div class="staff-workspace nested-page">
+  <main class="staff-main container-fluid">
+    <header class="topbar">
+      <div class="crumb">
+        <i class="bi bi-person-workspace"></i>
+        <span>School workspace</span>
+        <span class="sep">/</span>
+        <b>{{ 'teachers_staff' | translate }}</b>
+      </div>
+      <div class="top-actions">
+        <span class="year-tag" [class.unset]="!currentYearName">
+          <span class="live-dot"></span>
+          <span>{{ currentYearName || 'Academic year not set' }}</span>
+        </span>
+        <span class="user-mark">{{ userInitials }}</span>
+      </div>
+    </header>
 
-    <div class="staff-workspace nested-page">
-      
+    <section class="content">
+      @if (error && !staffModalOpen && !subjectModalOpen && !selectedMember) {
+        <div class="error-banner" role="alert">
+          <div class="alert-body">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ error }}</span>
+          </div>
+          <button type="button" class="alert-close" aria-label="Dismiss" (click)="error = ''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
 
-      <main class="staff-main container-fluid">
-        <header class="topbar"><div class="crumb">School workspace <span>/</span> <b>{{ 'teachers_staff' | translate }}</b></div><div class="top-actions"><span class="year-tag">{{ currentYearName || 'Academic year not set' }}</span><span class="user-mark">{{ userInitials }}</span></div></header>
-        <section class="content">
-          @if (error) { <div class="error-banner" role="alert">{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }
-          <div class="heading"><div><p class="eyebrow">PEOPLE &amp; RECORDS</p><h1>{{ 'teachers_staff' | translate }}</h1><p>Manage your team, subject catalog, and teaching allocations.</p></div><div class="actions"><button class="button secondary" type="button" (click)="subjectModalOpen = true">＋ Subjects</button><button class="button primary" type="button" (click)="openStaffForm()">＋ Add staff member</button></div></div>
+      <div class="heading">
+        <div>
+          <p class="eyebrow">PEOPLE &amp; RECORDS</p>
+          <h1>{{ 'teachers_staff' | translate }}</h1>
+          <p class="subtitle">Manage your team, subject catalog, and teaching allocations.</p>
+        </div>
+        <div class="actions">
+          <button class="button secondary" type="button" (click)="error = ''; subjectModalOpen = true">
+            <i class="bi bi-book"></i>
+            <span>Subjects</span>
+          </button>
+          <button class="button primary" type="button" (click)="openStaffForm()">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Add staff member</span>
+          </button>
+        </div>
+      </div>
 
-          <section class="summary-grid" aria-label="Staff overview"><article><span>Active teachers</span><b>{{ summary.activeTeachers }}</b><small>Teaching staff</small></article><article><span>Other staff</span><b>{{ summary.activeOtherStaff }}</b><small>Non-teaching team</small></article><article><span>Subjects</span><b>{{ summary.subjects }}</b><small>In the school catalog</small></article><article><span>Subject allocations</span><b>{{ summary.assignments }}</b><small>Teacher to class links</small></article></section>
+      <section class="summary-grid" aria-label="Staff overview">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Active teachers</span>
+            <span class="stat-icon indigo" aria-hidden="true"><i class="bi bi-mortarboard-fill"></i></span>
+          </div>
+          <b class="stat-value">{{ summary.activeTeachers }}</b>
+          <small class="stat-hint">Teaching staff</small>
+        </article>
 
-          <section class="directory">
-            <header class="directory-head"><div><h2>{{ 'staff_directory' | translate }}</h2><p>Search profiles and open a record to manage teaching assignments.</p></div><span>{{ pageData.total }} members</span></header>
-            <div class="filters"><label class="search"><span>⌕</span><input name="q" type="search" placeholder="Search name, email, or employee ID" [(ngModel)]="search" (ngModelChange)="onSearchChanged()" /></label><select name="typeFilter" aria-label="Filter by staff type" [(ngModel)]="typeFilter" (ngModelChange)="applyFilters()"><option value="">All team members</option><option value="TEACHING">{{ 'teachers' | translate }}</option><option value="NON_TEACHING">Non-teaching staff</option></select><select name="statusFilter" aria-label="Filter by status" [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()"><option value="">All statuses</option><option value="ACTIVE">Active</option><option value="ON_LEAVE">On leave</option><option value="INACTIVE">Inactive</option><option value="RESIGNED">Resigned</option></select><button type="button" class="refresh" title="Refresh directory" (click)="refresh()">↻</button></div>
-            <div class="table-scroll"><table><thead><tr><th>STAFF MEMBER</th><th>EMPLOYEE ID</th><th>DESIGNATION</th><th>TEAM</th><th>SUBJECTS</th><th>STATUS</th><th></th></tr></thead><tbody>
-              @if (loading) { <tr><td colspan="7"><div class="empty"><span class="spinner"></span><b>Loading team directory</b><small>Getting the latest school records.</small></div></td></tr> }
-              @else if (!pageData.items.length) { <tr><td colspan="7"><div class="empty"><span class="empty-icon">♧</span><b>{{ search || typeFilter || statusFilter ? 'No matching staff records' : 'Start building your school team' }}</b><small>{{ search || typeFilter || statusFilter ? 'Change the search or filters and try again.' : 'Add a staff profile, then create subjects and assign teachers.' }}</small>@if (!search && !typeFilter && !statusFilter) { <button class="button primary" type="button" (click)="openStaffForm()">Add your first staff member</button> }</div></td></tr> }
-              @else { @for (member of pageData.items; track member.id) { <tr tabindex="0" (click)="openProfile(member)" (keydown.enter)="openProfile(member)"><td><div class="person"><span class="initials" [class]="'initials tone-' + (member.firstName.charCodeAt(0) % 5)">{{ initials(member) }}</span><span><b>{{ member.firstName }} {{ member.middleName ? member.middleName + ' ' : '' }}{{ member.lastName }}</b><small>{{ member.email || member.phone }}</small></span></div></td><td><code>{{ member.employeeNumber }}</code></td><td><b>{{ member.designation }}</b><small>{{ member.department || 'School team' }}</small></td><td><span class="type-chip" [class.non-teaching]="member.type === 'NON_TEACHING'">{{ member.type === 'TEACHING' ? 'Teaching' : 'Non-teaching' }}</span></td><td>{{ member.assignments.length }} subject{{ member.assignments.length === 1 ? '' : 's' }}</td><td><span class="status" [class.inactive]="member.status !== 'ACTIVE'"><i></i>{{ member.status | titlecase }}</span></td><td><button class="more" type="button" aria-label="View staff profile" (click)="$event.stopPropagation(); openProfile(member)">···</button></td></tr> } }
-            </tbody></table></div>
-            <footer class="table-footer"><span>Showing <b>{{ pageData.total ? (pageData.page - 1) * pageData.pageSize + 1 : 0 }}–{{ Math.min(pageData.page * pageData.pageSize, pageData.total) }}</b> of <b>{{ pageData.total }}</b></span><div><button type="button" [disabled]="pageData.page <= 1 || loading" (click)="changePage(-1)">← Previous</button><span>Page {{ pageData.page }} of {{ pageData.totalPages || 1 }}</span><button type="button" [disabled]="pageData.page >= pageData.totalPages || loading" (click)="changePage(1)">Next →</button></div></footer>
-          </section>
-          <p class="privacy"><span>▣</span> Staff records and subject allocations are stored in this school’s private database.</p>
-        </section>
-      </main>
-    </div>
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Other staff</span>
+            <span class="stat-icon violet" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+          </div>
+          <b class="stat-value">{{ summary.activeOtherStaff }}</b>
+          <small class="stat-hint">Non-teaching team</small>
+        </article>
 
-    @if (staffModalOpen) { <div class="backdrop" (click)="staffModalOpen = false" role="presentation"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="staff-modal-title" (click)="$event.stopPropagation()"><header class="modal-head"><div><p class="eyebrow">NEW PROFILE</p><h2 id="staff-modal-title">{{ 'add_staff_member' | translate }}</h2><p>Record the employee details for your school directory.</p></div><button class="close" type="button" aria-label="Close" (click)="staffModalOpen = false">×</button></header><form (ngSubmit)="createStaff()"><div class="form-grid"><label>Employee number<input class="control" name="employeeNumber" required maxlength="40" placeholder="e.g. EMP-0042" [(ngModel)]="newStaff.employeeNumber" /></label><label>Staff type<select class="control" name="staffType" required [(ngModel)]="newStaff.type"><option value="">Choose team</option><option value="TEACHING">Teaching</option><option value="NON_TEACHING">Non-teaching</option></select></label><label>{{ 'first_name' | translate }}<input class="control" name="firstName" required maxlength="80" [(ngModel)]="newStaff.firstName" /></label><label>{{ 'middle_name' | translate }} <small>{{ 'optional' | translate }}</small><input class="control" name="middleName" maxlength="80" [(ngModel)]="newStaff.middleName" /></label><label>{{ 'last_name' | translate }}<input class="control" name="lastName" required maxlength="80" [(ngModel)]="newStaff.lastName" /></label><label>Designation<input class="control" name="designation" required maxlength="120" placeholder="e.g. Mathematics Teacher" [(ngModel)]="newStaff.designation" /></label><label>Department <small>{{ 'optional' | translate }}</small><input class="control" name="department" maxlength="120" placeholder="e.g. Science" [(ngModel)]="newStaff.department" /></label><label>Date joined<input class="control" name="dateOfJoining" type="date" required [(ngModel)]="newStaff.dateOfJoining" /></label><label>{{ 'email' | translate }} <small>{{ 'optional' | translate }}</small><input class="control" name="email" type="email" [(ngModel)]="newStaff.email" /></label><label>Phone<input class="control" name="phone" type="tel" required placeholder="+91 98765 43210" [(ngModel)]="newStaff.phone" /></label></div>@if (error) { <p class="form-error" role="alert">{{ error }}</p> }<footer class="modal-actions"><button type="button" class="button secondary" (click)="staffModalOpen = false">{{ 'cancel' | translate }}</button><button type="submit" class="button primary" [disabled]="saving">{{ saving ? 'Saving…' : 'Save staff profile' }}</button></footer></form></section></div> }
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Subjects</span>
+            <span class="stat-icon sky" aria-hidden="true"><i class="bi bi-journal-bookmark-fill"></i></span>
+          </div>
+          <b class="stat-value">{{ summary.subjects }}</b>
+          <small class="stat-hint">In the school catalog</small>
+        </article>
 
-    @if (subjectModalOpen) { <div class="backdrop" (click)="subjectModalOpen = false" role="presentation"><section class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="subject-modal-title" (click)="$event.stopPropagation()"><header class="modal-head"><div><p class="eyebrow">CURRICULUM</p><h2 id="subject-modal-title">{{ 'subject_catalog' | translate }}</h2><p>Add the subjects teachers can be assigned to sections.</p></div><button class="close" type="button" aria-label="Close" (click)="subjectModalOpen = false">×</button></header><form (ngSubmit)="createSubject()"><div class="form-grid"><label>Subject code<input class="control" name="subjectCode" required maxlength="24" placeholder="MATH" [(ngModel)]="newSubject.code" /></label><label>Subject name<input class="control" name="subjectName" required maxlength="100" placeholder="Mathematics" [(ngModel)]="newSubject.name" /></label></div>@if (error) { <p class="form-error" role="alert">{{ error }}</p> }<footer class="modal-actions"><button type="button" class="button secondary" (click)="subjectModalOpen = false">{{ 'close' | translate }}</button><button type="submit" class="button primary" [disabled]="saving">Add subject</button></footer></form><div class="subject-list"><b>Current subjects</b>@for (subject of subjects; track subject.id) { <span><code>{{ subject.code }}</code>{{ subject.name }}</span> } @empty { <small>No subjects in the catalog yet.</small> }</div></section></div> }
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Subject allocations</span>
+            <span class="stat-icon green" aria-hidden="true"><i class="bi bi-diagram-3-fill"></i></span>
+          </div>
+          <b class="stat-value">{{ summary.assignments }}</b>
+          <small class="stat-hint">Teacher to class links</small>
+        </article>
+      </section>
 
+      <section class="directory">
+        <header class="directory-head">
+          <div>
+            <h2>{{ 'staff_directory' | translate }}</h2>
+            <p>Search profiles and open a record to manage teaching assignments.</p>
+          </div>
+          <div class="directory-meta">
+            @if (search || typeFilter || statusFilter) {
+              <button
+                type="button"
+                class="clear-filters-btn"
+                (click)="search = ''; typeFilter = ''; statusFilter = ''; applyFilters()"
+              >
+                <i class="bi bi-x-circle"></i>
+                <span>Clear filters</span>
+              </button>
+            }
+            <span class="record-count">{{ pageData.total }} members</span>
+          </div>
+        </header>
+
+        <div class="filters">
+          <label class="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input
+              name="q"
+              type="search"
+              placeholder="Search name, email, or employee ID"
+              [(ngModel)]="search"
+              (ngModelChange)="onSearchChanged()"
+            />
+            @if (search) {
+              <button
+                type="button"
+                class="search-clear"
+                aria-label="Clear search"
+                (click)="search = ''; applyFilters()"
+              >
+                <i class="bi bi-x"></i>
+              </button>
+            }
+          </label>
+
+          <select name="typeFilter" aria-label="Filter by staff type" [(ngModel)]="typeFilter" (ngModelChange)="applyFilters()">
+            <option value="">All team members</option>
+            <option value="TEACHING">{{ 'teachers' | translate }}</option>
+            <option value="NON_TEACHING">Non-teaching staff</option>
+          </select>
+
+          <select name="statusFilter" aria-label="Filter by status" [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()">
+            <option value="">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="ON_LEAVE">On leave</option>
+            <option value="INACTIVE">Inactive</option>
+            <option value="RESIGNED">Resigned</option>
+          </select>
+
+          <button type="button" class="refresh" title="Refresh directory" aria-label="Refresh directory" (click)="refresh()">
+            <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+          </button>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>STAFF MEMBER</th>
+                <th>EMPLOYEE ID</th>
+                <th>DESIGNATION</th>
+                <th>TEAM</th>
+                <th>SUBJECTS</th>
+                <th>STATUS</th>
+                <th><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (loading) {
+                <tr>
+                  <td colspan="7">
+                    <div class="empty">
+                      <span class="spinner"></span>
+                      <b>Loading team directory</b>
+                      <small>Getting the latest school records.</small>
+                    </div>
+                  </td>
+                </tr>
+              } @else if (!pageData.items.length) {
+                <tr>
+                  <td colspan="7">
+                    <div class="empty">
+                      <span class="empty-icon" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
+                      <b>{{ search || typeFilter || statusFilter ? 'No matching staff records' : 'Start building your school team' }}</b>
+                      <small>{{
+                        search || typeFilter || statusFilter
+                          ? 'Change the search or filters and try again.'
+                          : 'Add a staff profile, then create subjects and assign teachers.'
+                      }}</small>
+                      @if (!search && !typeFilter && !statusFilter) {
+                        <button class="button primary" type="button" (click)="openStaffForm()">
+                          <i class="bi bi-person-plus-fill"></i>
+                          <span>Add your first staff member</span>
+                        </button>
+                      } @else {
+                        <button
+                          class="button secondary"
+                          type="button"
+                          (click)="search = ''; typeFilter = ''; statusFilter = ''; applyFilters()"
+                        >
+                          Reset filters
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              } @else {
+                @for (member of pageData.items; track member.id) {
+                  <tr tabindex="0" (click)="openProfile(member)" (keydown.enter)="openProfile(member)">
+                    <td>
+                      <div class="person">
+                        <span class="initials" [class]="'initials tone-' + (member.firstName.charCodeAt(0) % 5)">
+                          {{ initials(member) }}
+                        </span>
+                        <span class="person-meta">
+                          <b>{{ member.firstName }} {{ member.middleName ? member.middleName + ' ' : '' }}{{ member.lastName }}</b>
+                          <small>{{ member.email || member.phone }}</small>
+                        </span>
+                      </div>
+                    </td>
+                    <td><code class="emp-code">{{ member.employeeNumber }}</code></td>
+                    <td>
+                      <b>{{ member.designation }}</b>
+                      <small>{{ member.department || 'School team' }}</small>
+                    </td>
+                    <td>
+                      <span class="type-chip" [class.non-teaching]="member.type === 'NON_TEACHING'">
+                        {{ member.type === 'TEACHING' ? 'Teaching' : 'Non-teaching' }}
+                      </span>
+                    </td>
+                    <td>{{ member.assignments.length }} subject{{ member.assignments.length === 1 ? '' : 's' }}</td>
+                    <td>
+                      <span class="status-chip" [class.inactive]="member.status !== 'ACTIVE'">
+                        <i class="status-dot"></i>
+                        {{ member.status | titlecase }}
+                      </span>
+                    </td>
+                    <td class="action-cell">
+                      <button
+                        class="more"
+                        type="button"
+                        aria-label="View staff profile"
+                        (click)="$event.stopPropagation(); openProfile(member)"
+                      >
+                        <i class="bi bi-chevron-right"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="table-footer">
+          <span>
+            Showing
+            <b>{{ pageData.total ? (pageData.page - 1) * pageData.pageSize + 1 : 0 }}–{{ Math.min(pageData.page * pageData.pageSize, pageData.total) }}</b>
+            of <b>{{ pageData.total }}</b>
+          </span>
+          <div class="pagination">
+            <button type="button" [disabled]="pageData.page <= 1 || loading" (click)="changePage(-1)">
+              <i class="bi bi-arrow-left"></i> Previous
+            </button>
+            <span class="page-indicator">Page {{ pageData.page }} of {{ pageData.totalPages || 1 }}</span>
+            <button type="button" [disabled]="pageData.page >= pageData.totalPages || loading" (click)="changePage(1)">
+              Next <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <p class="privacy">
+        <i class="bi bi-shield-lock"></i>
+        <span>Staff records and subject allocations are stored in this school’s private database.</span>
+      </p>
+    </section>
+  </main>
+</div>
+
+@if (staffModalOpen) {
+  <div
+    class="backdrop"
+    (click)="!saving && (staffModalOpen = false)"
+    (keydown.escape)="!saving && (staffModalOpen = false)"
+    role="presentation"
+  >
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="staff-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">NEW PROFILE</p>
+          <h2 id="staff-modal-title">{{ 'add_staff_member' | translate }}</h2>
+          <p class="modal-sub">Record the employee details for your school directory.</p>
+        </div>
+        <button class="close" type="button" aria-label="Close" (click)="!saving && (staffModalOpen = false)">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <form #staffForm="ngForm" (ngSubmit)="staffForm.valid && createStaff()">
+        <div class="modal-scroll-body">
+          <div class="form-section-title">
+            <span class="section-step">01</span>
+            <span>Employment &amp; Role</span>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>Employee number</span>
+              <input
+                class="control"
+                name="employeeNumber"
+                required
+                maxlength="40"
+                placeholder="e.g. EMP-0042"
+                [(ngModel)]="newStaff.employeeNumber"
+              />
+            </label>
+            <label>
+              <span>Staff type</span>
+              <select class="control" name="staffType" required [(ngModel)]="newStaff.type">
+                <option value="">Choose team</option>
+                <option value="TEACHING">Teaching</option>
+                <option value="NON_TEACHING">Non-teaching</option>
+              </select>
+            </label>
+            <label>
+              <span>Designation</span>
+              <input
+                class="control"
+                name="designation"
+                required
+                maxlength="120"
+                placeholder="e.g. Mathematics Teacher"
+                [(ngModel)]="newStaff.designation"
+              />
+            </label>
+            <label>
+              <span>Department <small class="optional">{{ 'optional' | translate }}</small></span>
+              <input
+                class="control"
+                name="department"
+                maxlength="120"
+                placeholder="e.g. Science"
+                [(ngModel)]="newStaff.department"
+              />
+            </label>
+            <label>
+              <span>Date joined</span>
+              <input class="control" name="dateOfJoining" type="date" required [(ngModel)]="newStaff.dateOfJoining" />
+            </label>
+          </div>
+
+          <div class="form-section-title">
+            <span class="section-step">02</span>
+            <span>Personal &amp; Contact Details</span>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>{{ 'first_name' | translate }}</span>
+              <input class="control" name="firstName" required maxlength="80" [(ngModel)]="newStaff.firstName" />
+            </label>
+            <label>
+              <span>{{ 'middle_name' | translate }} <small class="optional">{{ 'optional' | translate }}</small></span>
+              <input class="control" name="middleName" maxlength="80" [(ngModel)]="newStaff.middleName" />
+            </label>
+            <label>
+              <span>{{ 'last_name' | translate }}</span>
+              <input class="control" name="lastName" required maxlength="80" [(ngModel)]="newStaff.lastName" />
+            </label>
+            <label>
+              <span>Phone</span>
+              <input
+                class="control"
+                name="phone"
+                type="tel"
+                required
+                placeholder="+91 98765 43210"
+                [(ngModel)]="newStaff.phone"
+              />
+            </label>
+            <label class="full-span">
+              <span>{{ 'email' | translate }} <small class="optional">{{ 'optional' | translate }}</small></span>
+              <input class="control" name="email" type="email" placeholder="name@school.edu" [(ngModel)]="newStaff.email" />
+            </label>
+          </div>
+
+          @if (error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+        </div>
+
+        <footer class="modal-actions">
+          <button type="button" class="button secondary" (click)="!saving && (staffModalOpen = false)">
+            {{ 'cancel' | translate }}
+          </button>
+          <button type="submit" class="button primary" [disabled]="saving || staffForm.invalid">
+            {{ saving ? 'Saving…' : 'Save staff profile' }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+@if (subjectModalOpen) {
+  <div
+    class="backdrop"
+    (click)="subjectModalOpen = false"
+    (keydown.escape)="subjectModalOpen = false"
+    role="presentation"
+  >
+    <section
+      class="modal-card narrow"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="subject-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow">CURRICULUM</p>
+          <h2 id="subject-modal-title">{{ 'subject_catalog' | translate }}</h2>
+          <p class="modal-sub">Add the subjects teachers can be assigned to sections.</p>
+        </div>
+        <button class="close" type="button" aria-label="Close" (click)="subjectModalOpen = false">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <div class="modal-scroll-body">
+        <form class="inline-panel-form" #subjectForm="ngForm" (ngSubmit)="subjectForm.valid && createSubject()">
+          <div class="form-grid">
+            <label>
+              <span>Subject code</span>
+              <input class="control" name="subjectCode" required maxlength="24" placeholder="MATH" [(ngModel)]="newSubject.code" />
+            </label>
+            <label>
+              <span>Subject name</span>
+              <input class="control" name="subjectName" required maxlength="100" placeholder="Mathematics" [(ngModel)]="newSubject.name" />
+            </label>
+          </div>
+          @if (error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+          <div class="inline-form-submit">
+            <button type="submit" class="button primary" [disabled]="saving || subjectForm.invalid">
+              <i class="bi bi-plus-lg"></i>
+              <span>Add subject</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="subject-list">
+          <b class="list-heading">Current subjects ({{ subjects.length }})</b>
+          <div class="subject-chips">
+            @for (subject of subjects; track subject.id) {
+              <span class="subject-chip">
+                <code>{{ subject.code }}</code>
+                <span>{{ subject.name }}</span>
+              </span>
+            } @empty {
+              <small class="muted-empty">No subjects in the catalog yet.</small>
+            }
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-actions">
+        <button type="button" class="button secondary" (click)="subjectModalOpen = false">{{ 'close' | translate }}</button>
+      </footer>
+    </section>
+  </div>
+}
+
+@if (selectedMember) {
+  <div
+    class="backdrop"
+    (click)="selectedMember = null"
+    (keydown.escape)="selectedMember = null"
+    role="presentation"
+  >
+    <section
+      class="modal-card profile-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="staff-profile-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-head">
+        <div class="profile-head-copy">
+          <span class="initials lg" [class]="'initials lg tone-' + (selectedMember.firstName.charCodeAt(0) % 5)">
+            {{ initials(selectedMember) }}
+          </span>
+          <div>
+            <p class="eyebrow">STAFF PROFILE · {{ selectedMember.employeeNumber }}</p>
+            <h2 id="staff-profile-title">{{ selectedMember.firstName }} {{ selectedMember.lastName }}</h2>
+            <p class="modal-sub">
+              {{ selectedMember.designation }} · {{ selectedMember.type === 'TEACHING' ? 'Teaching' : 'Non-teaching' }}
+            </p>
+          </div>
+        </div>
+        <button class="close" type="button" aria-label="Close" (click)="selectedMember = null">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <div class="modal-scroll-body">
+        @if (profileLoading) {
+          <div class="empty">
+            <span class="spinner"></span>
+            <b>Loading staff profile…</b>
+          </div>
+        } @else {
+          <div class="profile-grid">
+            <div class="profile-card">
+              <span class="detail-label">Contact</span>
+              <b>{{ selectedMember.email || 'No email provided' }}</b>
+              <small>{{ selectedMember.phone }}</small>
+            </div>
+            <div class="profile-card">
+              <span class="detail-label">Employment</span>
+              <b>{{ selectedMember.department || 'School team' }}</b>
+              <small>Joined {{ selectedMember.dateOfJoining | date:'d MMM yyyy':undefined:language.locale() }} · {{ selectedMember.status | titlecase }}</small>
+            </div>
+          </div>
+
+          <div class="allocation-head">
+            <div>
+              <h3>Subject allocations</h3>
+              <p class="modal-sub">Assignments by class section and academic year.</p>
+            </div>
+          </div>
+
+          <div class="allocation-list">
+            @for (assignment of selectedMember.assignments; track assignment.id) {
+              <article class="allocation-item">
+                <span class="subject-code">{{ assignment.subject.code }}</span>
+                <div>
+                  <b>{{ assignment.subject.name }}</b>
+                  <small>{{ assignment.section.schoolClass.name }} · {{ assignment.section.name }} · {{ assignment.academicYear.name }}</small>
+                </div>
+              </article>
+            } @empty {
+              <p class="muted-empty">No subject allocations yet.</p>
+            }
+          </div>
+
+          @if (selectedMember.type === 'TEACHING' && selectedMember.status === 'ACTIVE') {
+            <form class="assign-form" #assignForm="ngForm" (ngSubmit)="assignForm.valid && assignSubject()">
+              <h3>Assign a subject</h3>
+              <div class="form-grid">
+                <label>
+                  <span>{{ 'subject' | translate }}</span>
+                  <select class="control" name="assignmentSubject" required [(ngModel)]="newAssignment.subjectId">
+                    <option value="">Select subject</option>
+                    @for (subject of subjects; track subject.id) {
+                      <option [value]="subject.id">{{ subject.code }} · {{ subject.name }}</option>
+                    }
+                  </select>
+                </label>
+                <label>
+                  <span>{{ 'academic_year' | translate }}</span>
+                  <select class="control" name="assignmentYear" required [(ngModel)]="newAssignment.academicYearId">
+                    <option value="">{{ 'select_year' | translate }}</option>
+                    @for (year of years; track year.id) {
+                      <option [value]="year.id">{{ year.name }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="full-span">
+                  <span>{{ 'class_section' | translate }}</span>
+                  <select class="control" name="assignmentSection" required [(ngModel)]="newAssignment.sectionId">
+                    <option value="">{{ 'select_section' | translate }}</option>
+                    @for (schoolClass of classes; track schoolClass.id) {
+                      @for (section of schoolClass.sections; track section.id) {
+                        <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option>
+                      }
+                    }
+                  </select>
+                </label>
+              </div>
+              @if (error) {
+                <p class="form-error" role="alert">{{ error }}</p>
+              }
+              <button
+                type="submit"
+                class="button primary"
+                [disabled]="saving || assignForm.invalid || !subjects.length || !years.length"
+              >
+                <i class="bi bi-plus-lg"></i>
+                <span>{{ saving ? 'Saving…' : 'Add allocation' }}</span>
+              </button>
+            </form>
+          }
+        }
+      </div>
+
+      <footer class="modal-actions">
+        <button type="button" class="button secondary" (click)="selectedMember = null">Close profile</button>
+      </footer>
+    </section>
+  </div>
+}
     @if (selectedMember) { <div class="backdrop" (click)="selectedMember = null" role="presentation"><section class="modal profile-modal" role="dialog" aria-modal="true" aria-labelledby="staff-profile-title" (click)="$event.stopPropagation()"><header class="modal-head"><div><p class="eyebrow">STAFF PROFILE · {{ selectedMember.employeeNumber }}</p><h2 id="staff-profile-title">{{ selectedMember.firstName }} {{ selectedMember.lastName }}</h2><p>{{ selectedMember.designation }} · {{ selectedMember.type === 'TEACHING' ? 'Teaching' : 'Non-teaching' }}</p></div><button class="close" type="button" aria-label="Close" (click)="selectedMember = null">×</button></header>@if (profileLoading) { <p>Loading staff profile…</p> } @else { <div class="profile-body">
         @if (canManageLogins && selectedMember.type === 'TEACHING' && selectedMember.status === 'ACTIVE') {
           <app-teacher-login [teacher]="selectedMember" />

@@ -1,64 +1,219 @@
+<div class="billing-workspace nested-page">
+  <main class="school-billing-shell container-fluid">
+    <header class="topbar">
+      <div class="crumb">
+        <a routerLink="/school/dashboard" class="crumb-link">
+          <i class="bi bi-house"></i>
+          <span>School workspace</span>
+        </a>
+        <span class="sep">/</span>
+        <b>{{ 'subscription_pricing' | translate }}</b>
+      </div>
+      <div class="top-actions">
+        <a routerLink="/school/dashboard" class="button secondary small">
+          <i class="bi bi-arrow-left"></i>
+          <span>School dashboard</span>
+        </a>
+        <button type="button" class="button secondary small" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>{{ 'sign_out' | translate }}</span>
+        </button>
+      </div>
+    </header>
 
-    <main class="school-billing-shell container-fluid">
+    <section class="content">
       <header class="billing-header">
         <div>
-          <a routerLink="/school/dashboard">← School dashboard</a>
           <p class="eyebrow">SCHOOL SUBSCRIPTION</p>
           <h1>{{ 'subscription_pricing' | translate }}</h1>
           <p class="subtitle">Review your school's proposed plan and billing terms.</p>
         </div>
-        <button type="button" class="secondary-button" (click)="logout()">{{ 'sign_out' | translate }}</button>
       </header>
 
-      @if (loading) { <p class="message">Loading subscription details…</p> }
-      @if (error) { <div class="error-message" role="alert">{{ error }}</div> }
+      @if (loading) {
+        <div class="panel-card loading-card">
+          <span class="spinner"></span>
+          <b>Loading subscription details…</b>
+          <small>Getting your school's plan, rates, and billing history.</small>
+        </div>
+      }
+
+      @if (error) {
+        <div class="error-message" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>{{ error }}</span>
+        </div>
+      }
 
       @if (billing) {
-        <div class="notice"><strong>Payments are not enabled.</strong> This page shows plan information only. No invoice or payment can be created here.</div>
+        <div class="notice">
+          <i class="bi bi-info-circle-fill"></i>
+          <div>
+            <strong>Payments are not enabled.</strong>
+            <span>This page shows plan information only. No invoice or payment can be created here.</span>
+          </div>
+        </div>
 
         @if (billing.subscription; as subscription) {
-          <section class="plan-card">
-            <div class="plan-heading">
-              <div><p class="eyebrow">CURRENT SCHOOL PLAN</p><h2>{{ subscription.plan.name }}</h2></div>
-              <span class="status-badge">{{ subscription.status }}</span>
-            </div>
-            <div class="plan-details">
-              <div><span>Billing term</span><strong>{{ intervalLabel(subscription.billingInterval) }}</strong></div>
-              <div><span>Quoted term price</span><strong>{{ subscription.quotedPrice === null ? 'Not quoted' : (subscription.quotedPrice | currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong></div>
-              <div><span>Student capacity</span><strong>Up to {{ subscription.plan.studentLimit }} students</strong></div>
-              <div><span>Plan start date</span><strong>{{ subscription.startsAt | date:'mediumDate':undefined:language.locale() }}</strong></div>
-              <div><span>Next renewal</span><strong>{{ subscription.nextRenewalAt ? (subscription.nextRenewalAt | date:'mediumDate':undefined:language.locale()) : 'Not scheduled' }}</strong></div>
-              @if (subscription.trialEndsAt) { <div><span>Trial ends</span><strong>{{ subscription.trialEndsAt | date:'mediumDate':undefined:language.locale() }}</strong></div> }
-            </div>
-            <p class="tax-note">School plan prices exclude applicable taxes.</p>
-          </section>
+          <div class="plan-layout">
+            <section class="plan-card">
+              <div class="plan-heading">
+                <div>
+                  <p class="eyebrow">CURRENT SCHOOL PLAN</p>
+                  <h2>{{ subscription.plan.name }}</h2>
+                </div>
+                <span class="status-badge">{{ subscription.status }}</span>
+              </div>
 
-          <section class="price-card">
-            <p class="eyebrow">PROPOSED PLAN PRICE LIST</p>
-            <h2>{{ subscription.plan.name }} rates</h2>
-            <div class="price-row"><span>Monthly</span><strong>{{ subscription.plan.monthlyPrice | currency:'INR':'symbol':'1.0-0':language.locale() }}</strong></div>
-            <div class="price-row"><span>Half-yearly</span><strong>{{ subscription.plan.halfYearlyPrice | currency:'INR':'symbol':'1.0-0':language.locale() }}</strong></div>
-            <div class="price-row"><span>Yearly</span><strong>{{ subscription.plan.annualPrice | currency:'INR':'symbol':'1.0-0':language.locale() }}</strong></div>
-          </section>
+              <div class="plan-details">
+                <div class="detail-tile">
+                  <span>Billing term</span>
+                  <strong>{{ intervalLabel(subscription.billingInterval) }}</strong>
+                </div>
+                <div class="detail-tile">
+                  <span>Quoted term price</span>
+                  <strong>{{
+                    subscription.quotedPrice === null
+                      ? 'Not quoted'
+                      : (subscription.quotedPrice | currency:'INR':'symbol':'1.0-0':language.locale())
+                  }}</strong>
+                </div>
+                <div class="detail-tile">
+                  <span>Student capacity</span>
+                  <strong>Up to {{ subscription.plan.studentLimit }} students</strong>
+                </div>
+                <div class="detail-tile">
+                  <span>Plan start date</span>
+                  <strong>{{ subscription.startsAt | date:'mediumDate':undefined:language.locale() }}</strong>
+                </div>
+                <div class="detail-tile">
+                  <span>Next renewal</span>
+                  <strong>{{
+                    subscription.nextRenewalAt
+                      ? (subscription.nextRenewalAt | date:'mediumDate':undefined:language.locale())
+                      : 'Not scheduled'
+                  }}</strong>
+                </div>
+                @if (subscription.trialEndsAt) {
+                  <div class="detail-tile">
+                    <span>Trial ends</span>
+                    <strong>{{ subscription.trialEndsAt | date:'mediumDate':undefined:language.locale() }}</strong>
+                  </div>
+                }
+              </div>
+
+              <p class="tax-note">
+                <i class="bi bi-receipt"></i>
+                <span>School plan prices exclude applicable taxes.</span>
+              </p>
+            </section>
+
+            <section class="price-card">
+              <p class="eyebrow">PROPOSED PLAN PRICE LIST</p>
+              <h2>{{ subscription.plan.name }} rates</h2>
+              <div class="price-list">
+                <div class="price-row">
+                  <span>Monthly</span>
+                  <strong>{{ subscription.plan.monthlyPrice | currency:'INR':'symbol':'1.0-0':language.locale() }}</strong>
+                </div>
+                <div class="price-row">
+                  <span>Half-yearly</span>
+                  <strong>{{ subscription.plan.halfYearlyPrice | currency:'INR':'symbol':'1.0-0':language.locale() }}</strong>
+                </div>
+                <div class="price-row featured">
+                  <span>Yearly</span>
+                  <strong>{{ subscription.plan.annualPrice | currency:'INR':'symbol':'1.0-0':language.locale() }}</strong>
+                </div>
+              </div>
+            </section>
+          </div>
 
           <section class="invoice-card">
-            <p class="eyebrow">BILLING HISTORY</p>
-            <h2>{{ 'invoices' | translate }}</h2>
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">BILLING HISTORY</p>
+                <h2>{{ 'invoices' | translate }}</h2>
+              </div>
+              <span class="count-chip">{{ subscription.invoices.length }} records</span>
+            </div>
+
             @if (subscription.invoices.length) {
-              <div class="table-wrap"><table><thead><tr><th>INVOICE</th><th>ISSUED</th><th>DUE</th><th>AMOUNT</th><th>STATUS</th></tr></thead><tbody>
-                @for (invoice of subscription.invoices; track invoice.invoiceNumber) {
-                  <tr><td>{{ invoice.invoiceNumber }}</td><td>{{ invoice.issuedAt | date:'mediumDate':undefined:language.locale() }}</td><td>{{ invoice.dueAt ? (invoice.dueAt | date:'mediumDate':undefined:language.locale()) : '—' }}</td><td>{{ invoice.amount | currency:invoice.currency:'symbol':'1.0-0':language.locale() }}</td><td>{{ invoice.status }}</td></tr>
-                }
-              </tbody></table></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>INVOICE</th>
+                      <th>ISSUED</th>
+                      <th>DUE</th>
+                      <th>AMOUNT</th>
+                      <th>STATUS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (invoice of subscription.invoices; track invoice.invoiceNumber) {
+                      <tr>
+                        <td><code class="inv-code">{{ invoice.invoiceNumber }}</code></td>
+                        <td>{{ invoice.issuedAt | date:'mediumDate':undefined:language.locale() }}</td>
+                        <td>{{ invoice.dueAt ? (invoice.dueAt | date:'mediumDate':undefined:language.locale()) : '—' }}</td>
+                        <td><strong>{{ invoice.amount | currency:invoice.currency:'symbol':'1.0-0':language.locale() }}</strong></td>
+                        <td><span class="inv-status">{{ invoice.status }}</span></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             } @else {
-              <p class="empty-state">No invoices have been issued for this subscription.</p>
+              <div class="empty-box">
+                <span class="empty-icon" aria-hidden="true"><i class="bi bi-receipt"></i></span>
+                <p class="empty-state">No invoices have been issued for this subscription.</p>
+              </div>
             }
           </section>
         } @else {
-          <section class="empty-plan"><p class="eyebrow">NO PLAN ASSIGNED</p><h2>{{ 'your_subscription_quote_is_not_ready_yet' | translate }}</h2><p>Contact your Smart School platform administrator to review the proposed plans and prepare a quote.</p></section>
+          <section class="empty-plan">
+            <span class="empty-icon lg" aria-hidden="true"><i class="bi bi-card-checklist"></i></span>
+            <p class="eyebrow">NO PLAN ASSIGNED</p>
+            <h2>{{ 'your_subscription_quote_is_not_ready_yet' | translate }}</h2>
+            <p>Contact your Smart School platform administrator to review the proposed plans and prepare a quote.</p>
+          </section>
         }
 
-        <section class="policy-card"><h2>{{ 'other_pricing_terms' | translate }}</h2><div><span>Parent subscription</span><strong>{{ billing.pricingPolicy.parentAnnualFee | currency:'INR':'symbol':'1.0-0':language.locale() }} per year</strong><small>Separate parent subscription; how it will be collected is still being decided.</small></div><div><span>Teacher subscription</span><strong>{{ billing.pricingPolicy.teacherAnnualFee === 0 ? 'Free' : (billing.pricingPolicy.teacherAnnualFee | currency:'INR':'symbol':'1.0-0':language.locale()) }}</strong></div><div><span>Standard school website</span><strong>{{ billing.pricingPolicy.standardWebsiteIncluded ? 'Included' : 'Not included' }}</strong></div><p>All displayed prices are proposed and may change after pilot validation.</p></section>
+        <section class="policy-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">TERMS &amp; ADD-ONS</p>
+              <h2>{{ 'other_pricing_terms' | translate }}</h2>
+            </div>
+          </div>
+
+          <div class="policy-grid">
+            <div class="policy-item">
+              <span>Parent subscription</span>
+              <strong>{{ billing.pricingPolicy.parentAnnualFee | currency:'INR':'symbol':'1.0-0':language.locale() }} per year</strong>
+              <small>Separate parent subscription; how it will be collected is still being decided.</small>
+            </div>
+            <div class="policy-item">
+              <span>Teacher subscription</span>
+              <strong>{{
+                billing.pricingPolicy.teacherAnnualFee === 0
+                  ? 'Free'
+                  : (billing.pricingPolicy.teacherAnnualFee | currency:'INR':'symbol':'1.0-0':language.locale())
+              }}</strong>
+              <small>Included for active school teaching and administrative staff.</small>
+            </div>
+            <div class="policy-item">
+              <span>Standard school website</span>
+              <strong>{{ billing.pricingPolicy.standardWebsiteIncluded ? 'Included' : 'Not included' }}</strong>
+              <small>Public school portal linked to your workspace domain.</small>
+            </div>
+          </div>
+
+          <p class="policy-footnote">
+            <i class="bi bi-info-circle"></i>
+            <span>All displayed prices are proposed and may change after pilot validation.</span>
+          </p>
+        </section>
       }
-    </main>
-  
+    </section>
+  </main>
+</div>
