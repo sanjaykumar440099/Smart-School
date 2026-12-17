@@ -1,3 +1,4 @@
+import {ActivatedRoute} from '@angular/router';
 import { ChangeDetectionStrategy, Component, inject, signal, computed, DestroyRef } from '@angular/core';
 
 import { TranslatePipe } from '@ngx-translate/core';
@@ -53,7 +54,8 @@ export class HomeworkPage {
     dueDate: [localDay(), Validators.required],
     maximumScore: new FormControl<number | null>(null, [Validators.min(0.01), Validators.max(10000)]),
   });
-  ngOnInit() {
+  private route=inject(ActivatedRoute);
+ ngOnInit() { if(this.route.snapshot.queryParamMap.has('period'))this.edit();
     this.store.refreshPage = () => this.load();
     void this.load();
   }

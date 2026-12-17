@@ -1,4 +1,4 @@
-<h1>{{ 'profile' | translate }}</h1>
+<a class="panel" routerLink="/teacher/timetable">{{'tt.mine'|translate}} ?</a><h1>{{ 'profile' | translate }}</h1>
 @if (store.overview()?.teacher; as user) {
   <section class="panel">
     <b>{{ user.firstName }} {{ user.lastName }}</b

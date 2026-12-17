@@ -1,0 +1,47 @@
+@if (tt.error()) {
+  <button (click)="tt.load()">{{ 'tt.retry' | translate }}</button>
+} @else if (tt.day(); as d) {
+  <section class="summary">
+    @if (compact()) {
+      <a routerLink="/teacher/timetable"
+        ><strong>{{ 'tt.todayRoutine' | translate }}</strong
+        ><span>{{ 'tt.viewAll' | translate }} →</span></a
+      >
+    }
+    <div class="counts">
+      @for (
+        m of [
+          ['total', d.teachingPeriods],
+          ['COMPLETED', d.completed.length],
+          ['UPCOMING', d.upcoming.length],
+          ['covers', d.substitutions.length],
+        ];
+        track m[0]
+      ) {
+        <div>
+          <b>{{ m[1] }}</b
+          ><small>{{ 'tt.' + m[0] | translate }}</small>
+        </div>
+      }
+    </div>
+    @if (d.holiday) {
+      <p>{{ 'tt.holiday' | translate }}</p>
+    } @else if (!d.periods.length) {
+      <p>{{ 'tt.noDay' | translate }}</p>
+    } @else {
+      @for (item of [d.current, d.next]; track $index) {
+        <div class="line">
+          <small>{{ ($index ? 'tt.next' : 'tt.current') | translate }}</small>
+          @if (item) {
+            <strong>{{ tt.title(item) }} {{ item.className }} {{ item.section }}</strong
+            ><span>{{ item.startTime }}</span>
+          } @else {
+            <span>—</span>
+          }
+        </div>
+      }
+    }
+  </section>
+} @else {
+  <p>{{ 'tt.loading' | translate }}</p>
+}

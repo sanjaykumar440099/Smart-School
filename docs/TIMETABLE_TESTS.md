@@ -56,6 +56,9 @@
 | /api/v1/school/teacher/timetable/workload | GET | 200 | Passed |
 | /api/v1/school/teacher/timetable/next-period | GET | 200 | Passed |
 | /api/v1/school/teacher/timetable/substitutions | GET | 200 | Passed |
+| /api/v1/school/schedule/catalog | GET | 200 | Passed |
+| /api/v1/school/schedule/routine-bundle | POST | 201 | Passed |
+| /api/v1/school/schedule/routine-bundle | POST | 409 | Denied as expected |
 | /api/v1/school/schedule/routines/{id} | DELETE | 200 | Passed |
 
 Concurrent identical assignments returned 201 and 409. A conflicting substitute, teacher, room, period and published version each returned 409. Holiday teaching minutes were zero. Temporary records were scoped to the local lab.
@@ -68,6 +71,8 @@ Concurrent identical assignments returned 201 and 409. A conflicting substitute,
   "minutes": 225,
   "period": {
     "entryId": "2e8e3ef2-e53e-49e7-8932-3cad0e7f72ba",
+    "academicYearId": "2d464a9e-017a-4f01-802a-a1d41a1e7e14",
+    "subjectId": "98713b43-fd9d-4e86-866f-695a4408c33d",
     "periodId": "b012b75f-98b0-40af-84a4-b090c05e85fc",
     "name": "Period 1",
     "type": "TEACHING",

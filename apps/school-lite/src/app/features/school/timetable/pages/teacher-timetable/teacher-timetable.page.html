@@ -1,0 +1,120 @@
+<section class="filters">
+  <div class="fields">
+    @if(view){<label
+      >{{'tt.teacher'|translate}}<select [(ngModel)]="teacher" (change)="load()">
+        @for(s of db.staff;track s.id){
+        <option [value]="s.id">{{api.staff(s.id)}}</option>
+        }
+      </select></label
+    >} @else{<label
+      >{{'tt.section'|translate}}<select [(ngModel)]="section" (change)="reset()">
+        @for(s of db.sections;track s.id){
+        <option [value]="s.id">{{api.section(s.id)}}</option>
+        }
+      </select></label
+    >}
+    <label
+      >{{'tt.pick'|translate}}<input type="date" [(ngModel)]="date" (change)="view?load():reset()"
+    /></label>
+    @if(mode==='teacher-availability'){<label
+      >{{'tt.subject'|translate}}<select [(ngModel)]="subject" (change)="available.set(null)">
+        <option value="">{{'tt.select'|translate}}</option>
+        @for(s of subjects;track s.id){
+        <option [value]="s.id">{{s.name}}</option>
+        }
+      </select></label
+    >
+    <label
+      >{{'tt.start'|translate}}<input type="time" [(ngModel)]="start" (change)="available.set(null)" /></label
+    ><label
+      >{{'tt.end'|translate}}<input type="time" [(ngModel)]="end" (change)="available.set(null)" /></label
+    ><button class="primary" [disabled]="!subject||!start||!end||!date" (click)="check()">
+      {{'tt.check'|translate}}</button
+    >} @if(mode==='substitute-teachers'){<label
+      >{{'tt.period'|translate}}<select [(ngModel)]="entry" (change)="editing='';choose()">
+        <option value="">{{'tt.select'|translate}}</option>
+        @for(e of rows;track e.id){
+        <option [value]="e.id">
+          {{describe(e.id)}} · {{api.staff(api.mapping(e.assignmentId)?.staffMemberId)}}
+        </option>
+        }
+      </select></label
+    >}
+  </div>
+  @if(available()){
+  <div class="actions">
+    @for(s of people;track s.id){<span class="tag" [class.bad]="explain(s)!=='available'"
+      >{{api.staff(s.id)}} · {{'tt.'+explain(s)|translate}}</span
+    >}@empty{{{'tt.noTeacher'|translate}}}
+  </div>
+  @if(mode==='substitute-teachers'){
+  <div class="fields">
+    <label
+      >{{'tt.substitute'|translate}}<select [(ngModel)]="cover">
+        <option value="">{{'tt.select'|translate}}</option>
+        @for(s of available();track s.id){@if(s.id!==original){
+        <option [value]="s.id">{{api.staff(s.id)}}</option>
+        }}
+      </select></label
+    ><label>{{'tt.reason'|translate}}<input [(ngModel)]="reason" maxlength="300" /></label
+    ><button class="primary" [disabled]="!cover||!reason.trim()||api.busy()" (click)="save()">
+      {{'tt.save'|translate}}
+    </button>
+  </div>
+  }}
+</section>
+@if(week();as w){
+<section>
+  <div class="bar">
+    <h2>{{api.staff(teacher)}}</h2>
+    <span class="tag"
+      >{{w.workload.weeklyPeriods}} {{'tt.lessons'|translate}} · {{w.workload.weeklyMinutes}}
+      {{'tt.min'|translate}}</span
+    >
+  </div>
+  @for(d of w.days;track d.date;let i=$index){
+  <div class="weekday">
+    <div><b>{{'tt.d'+(i+1)|translate}}</b><small>{{d.date}}</small></div>
+    @if(mode==='teacher-workload'){<meter
+      min="0"
+      [max]="w.workload.weeklyMinutes||1"
+      [value]="d.teachingMinutes"
+    ></meter
+    >}@else{
+    <div class="actions">
+      @for(x of d.periods;track $index){
+      <div class="tile" [class.bad]="x.status==='CANCELLED'">
+        <small>{{x.startTime}} – {{x.endTime}}</small>{{x.subject||('tt.'+x.type|translate)}}<small
+          >{{x.className}} {{x.section}} {{x.room}}</small
+        >@if(x.substitution){{{'tt.substitute'|translate}}}@if(x.status==='CANCELLED'){{{'tt.CANCELLED'|translate}}}
+      </div>
+      }@empty{{{'tt.noDay'|translate}}}
+    </div>
+    }
+    <div>
+      {{d.teachingPeriods}} {{'tt.lessons'|translate}}<small
+        >{{d.teachingMinutes}} {{'tt.min'|translate}}</small
+      >
+    </div>
+  </div>
+  }
+  <div class="actions">
+    <button (click)="api.print()">{{'tt.print'|translate}}</button
+    ><button (click)="export(w)">{{'tt.excel'|translate}}</button>
+  </div>
+</section>
+} @if(mode==='substitute-teachers'){
+<section>
+  <h2>{{'tt.covers'|translate}}</h2>
+  @for(c of db.substitutions;track c.id){
+  <div class="weekday">
+    <b>{{short(c.date)}}</b>
+    <div>{{describe(c.entryId)}} · {{api.staff(c.substituteTeacherId)}}<small>{{c.reason}}</small></div>
+    <div>
+      <button (click)="change(c)">{{'tt.edit'|translate}}</button
+      ><button (click)="save(c.id)">{{'tt.remove'|translate}}</button>
+    </div>
+  </div>
+  }@empty{{{'tt.none'|translate}}}
+</section>
+}

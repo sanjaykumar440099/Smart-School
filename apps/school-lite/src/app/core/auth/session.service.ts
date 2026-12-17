@@ -18,6 +18,7 @@ export interface AuthSession extends TokenPair {
   schoolId?: string;
   userId?: string;
   role?: string;
+  permissions?:string[];
   expiresAt: number;
 }
 
@@ -57,7 +58,7 @@ export class SessionService {
         headers: { Authorization: `Bearer ${tokens.accessToken}` },
       }).pipe(timeout({ first: 15_000 })),
     );
-    this.setSession({ ...tokens, kind: 'school', userId: sessionResponse.user.id, schoolId: sessionResponse.user.schoolId, role: sessionResponse.user.role, expiresAt: Date.now() + tokens.expiresIn * 1000 });
+    this.setSession({ ...tokens, kind: 'school', userId: sessionResponse.user.id, schoolId: sessionResponse.user.schoolId, role: sessionResponse.user.role, permissions:sessionResponse.user.permissions, expiresAt: Date.now() + tokens.expiresIn * 1000 });
   }
 
   async refreshIfNeeded(): Promise<boolean> {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { TranslatePipe } from '@ngx-translate/core';
 import { TeacherStore } from '../teacher-store.service';
-import { RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
+import {ActivatedRoute, RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 import { IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSkeletonText } from '@ionic/angular';
 import {
   homeOutline,
@@ -34,6 +34,7 @@ import { TeacherApi } from '../teacher-api.service';
 })
 export class ShellPage {
   readonly store = inject(TeacherStore);
+  private route = inject(ActivatedRoute);
   readonly api = this.store.api;
   readonly locale = this.store.locale;
 
@@ -46,6 +47,8 @@ export class ShellPage {
   ];
   readonly bell = notificationsOutline;
   ngOnInit() {
+    const assignment=this.route.snapshot.queryParamMap.get('assignment');
+    if(assignment)this.store.selected.set(assignment);
     void this.store.init();
   }
   async pull(event: CustomEvent) {

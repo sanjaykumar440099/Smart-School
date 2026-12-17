@@ -1,0 +1,36 @@
+@let x = slot();@let a = tt.assignment(x);
+<article [attr.data-status]="x.status" [class.rest]="!x.entryId">
+  <button class="rowCard" (click)="open.set(!open())" [attr.aria-expanded]="open()">
+    <span class="clock"
+      >{{ tt.time(x.startTime) }}<small>{{ tt.time(x.endTime) }}</small></span
+    >
+    <span class="details"
+      ><strong>{{ tt.title(x) }}</strong>
+      @if (x.className) {
+        <small>{{ x.className }}-{{ x.section }} · {{ x.room || '—' }}</small>
+      }
+      @if (x.substitution) {
+        <em>{{ 'tt.substitute' | translate }}</em>
+      }
+      <span class="badge">{{ 'tt.' + x.status | translate }}</span></span
+    >
+    <span>{{ open() ? '—' : '+' }}</span>
+  </button>
+  @if (open()) {
+    <div class="actions">
+      {{ x.remarks }} {{ x.reason }} {{ x.exam }}
+      @if (a && x.status !== 'CANCELLED') {
+        @for (action of ['students', 'attendance', 'homework', 'classes']; track action) {
+          <a
+            [routerLink]="['/teacher', action]"
+            [queryParams]="{ date: date(), period: x.periodId, assignment: a.id, entry: x.entryId }"
+            (click)="tt.store.selected.set(a.id)"
+            >{{ 'tt.' + action | translate }}</a
+          >
+        }
+      } @else {
+        <span>{{ tt.time(x.startTime) }} · {{ tt.time(x.endTime) }}</span>
+      }
+    </div>
+  }
+</article>

@@ -1,0 +1,243 @@
+<section class="filters">
+  <div class="fields">
+    <label
+      >{{'tt.year'|translate}}<select [(ngModel)]="year" (change)="changeSection()">
+        @for(x of db.years;track x.id){
+        <option [value]="x.id">{{x.name}}</option>
+        }
+      </select></label
+    >
+    <label
+      >{{'tt.class'|translate}}<select [(ngModel)]="schoolClass" (change)="changeClass()">
+        @for(x of classes;track x.id){
+        <option [value]="x.id">{{x.name}}</option>
+        }
+      </select></label
+    >
+    <label
+      >{{'tt.section'|translate}}<select [(ngModel)]="section" (change)="changeSection()">
+        @for(x of sections;track x.id){
+        <option [value]="x.id">{{x.name}}</option>
+        }
+      </select></label
+    >
+    <label
+      >{{'tt.version'|translate}}<select [ngModel]="planId" (ngModelChange)="choose($event)">
+        @if(mode!=='reports'){
+        <option value="">＋ {{'tt.newDraft'|translate}}</option>
+        }@for(x of plans;track x.id){
+        <option [value]="x.id">{{x.version}} · {{x.name}} · {{'tt.'+x.status|translate}}</option>
+        }
+      </select></label
+    >
+  </div>
+  @if(!plan&&mode==='reports'){
+  <p>{{'tt.none'|translate}}</p>
+  }@else if(!plan){
+  <div class="fields">
+    <label
+      >{{'tt.daily'|translate}}<select [(ngModel)]="routineId" (change)="range()">
+        @for(r of routines;track r.id){
+        <option [value]="r.id">{{r.name}}</option>
+        }
+      </select></label
+    ><label>{{'tt.name'|translate}}<input [(ngModel)]="name" /></label
+    ><label>{{'tt.from'|translate}}<input type="date" [(ngModel)]="from" /></label
+    ><label>{{'tt.to'|translate}}<input type="date" [(ngModel)]="to" /></label>
+  </div>
+  <button class="primary" (click)="create()" [disabled]="!routineId||!section||!name.trim()||api.busy()">
+    {{'tt.draft'|translate}}</button
+  >}
+</section>
+@if(plan;as t){
+<section>
+  <div class="bar">
+    <div>
+      <h2>{{api.section(t.sectionId)}} · {{t.name}}</h2>
+      <small>{{routine?.name}} · {{from}} · {{to}}</small>
+    </div>
+    <span class="tag">{{'tt.'+t.status|translate}}</span>
+    <button class="right" (click)="preview=!preview">{{(preview?'tt.back':'tt.preview')|translate}}</button>
+  </div>
+  @let issues=conflicts;
+  <div class="metrics">
+    <div>{{'tt.total'|translate}}<b>{{required.length}}</b></div>
+    <div>{{'tt.assigned'|translate}}<b>{{required.length-empty.length}}</b></div>
+    <div>{{'tt.unassigned'|translate}}<b>{{empty.length}}</b></div>
+    <div>{{'tt.conflicts'|translate}}<b>{{issues.length}}</b></div>
+  </div>
+  @if(draft){
+  <details>
+    <summary>{{'tt.smart'|translate}}</summary>
+    <div class="fields">
+      <label
+        >{{'tt.dailyLimit'|translate}}<input
+          type="number"
+          min="0"
+          [(ngModel)]="daily"
+          (change)="valid=false" /></label
+      ><label
+        >{{'tt.weeklyLimit'|translate}}<input
+          type="number"
+          min="0"
+          [(ngModel)]="limit"
+          (change)="valid=false" /></label
+      ><label
+        >{{'tt.source'|translate}}<select [(ngModel)]="source">
+          @for(d of days;track d){
+          <option [ngValue]="d">{{'tt.d'+d|translate}}</option>
+          }
+        </select></label
+      ><label
+        >{{'tt.target'|translate}}<select [(ngModel)]="target">
+          @for(d of days;track d){
+          <option [ngValue]="d">{{'tt.d'+d|translate}}</option>
+          }
+        </select></label
+      >
+    </div>
+    <small>{{'tt.limitHint'|translate}}</small>
+    <div class="actions">
+      <button (click)="suggest(true)" [disabled]="source===target||!target">{{'tt.copyDay'|translate}}</button
+      ><button (click)="suggest()">{{'tt.auto'|translate}}</button>
+    </div>
+  </details>
+  @if(reason){
+  <div class="notice bad">{{'tt.'+reason|translate}}</div>
+  } @if(pending.length){
+  <div class="actions">
+    <b>{{pending.length}} {{'tt.proposal'|translate}}</b
+    ><button (click)="pending=[];reason=''">{{'tt.discard'|translate}}</button
+    ><button class="primary" (click)="commit()">{{'tt.bulk'|translate}}</button>
+  </div>
+  }}
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>{{'tt.period'|translate}}</th>
+          @for(d of days;track d){
+          <th>{{'tt.d'+d|translate}}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for(i of lines;track i){
+        <tr>
+          <th>{{i+1}}</th>
+          @for(d of days;track d){
+          <td>
+            @if(slots(d)[i];as p){@let e=entry(d,p);@let a=api.mapping(e?.assignmentId);
+            @if(lesson(p)){<button
+              class="slot"
+              [class.blank]="!e"
+              [class.proposed]="e&&!e.id"
+              [disabled]="!draft||!!pending.length"
+              (click)="open(d,p,modal)"
+            >
+              <small>{{p.startTime}} – {{p.endTime}}</small
+              ><b>{{a?.subject?.name||('tt.unassigned'|translate)}}</b> @if(a&&e){<span
+                >{{api.staff(a.staffMemberId)}}</span
+              ><small>✓ {{e.room||('tt.assigned'|translate)}}</small>
+              @if(issues.length&&reasonFor(a,d,p,e.room,e);as problem){<span class="bad"
+                >{{'tt.'+problem|translate}}</span
+              >}} @else{<span>＋ {{p.name}}</span>}</button
+            >}@else{
+            <div class="pause">{{'tt.'+p.type|translate}}<small>{{p.startTime}} – {{p.endTime}}</small></div>
+            }}
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if(review||mode==='reports'){
+  <div class="actions">
+    <span class="tag">{{'tt.teacherConflict'|translate}} / {{issues.filter(isTeacher).length}}</span
+    ><span class="tag">{{'tt.roomConflict'|translate}} / {{issues.filter(isRoom).length}}</span>
+  </div>
+  <h3>{{'tt.review'|translate}}</h3>
+  <div class="actions">@for(l of loads;track l.name){<span class="tag">{{l.name}} · {{l.count}}</span>}</div>
+  @if(api.error()){
+  <div class="notice bad">{{'tt.'+api.message()|translate}}</div>
+  } @for(issue of issues;track $index){
+  <p class="bad">{{'tt.'+issue|translate}}</p>
+  }}
+  <div class="actions">
+    @if(draft){<button (click)="commit()">{{'tt.draft'|translate}}</button
+    ><button class="primary" [disabled]="!!pending.length" (click)="action('validate')">
+      {{'tt.validate'|translate}}
+    </button>
+    <button
+      [disabled]="!valid||!!empty.length||!!issues.length||!!pending.length||api.busy()"
+      class="primary"
+      (click)="action('publish')"
+    >
+      {{'tt.publish'|translate}}</button
+    >} @if(t.status==='PUBLISHED'&&mode!=='reports'){<button (click)="action('archive')">
+      {{'tt.archive'|translate}}</button
+    >} @if(mode!=='reports'){<button (click)="action('duplicate')">{{'tt.copy'|translate}}</button>}
+    <button (click)="api.print()">{{'tt.print'|translate}}</button
+    ><button (click)="api.print()">{{'tt.pdf'|translate}}</button
+    ><button (click)="export()">{{'tt.excel'|translate}}</button>
+  </div>
+</section>
+}
+<dialog #modal>
+  @if(cell;as c){
+  <div class="bar">
+    <h2>{{'tt.assignment'|translate}}</h2>
+    <button class="right" (click)="modal.close()">×</button>
+  </div>
+  <p>
+    {{api.section(section)}} · {{'tt.d'+c.day|translate}} · {{c.p.name}} · {{c.p.startTime}} – {{c.p.endTime}}
+  </p>
+  <div class="fields">
+    <label
+      >{{'tt.subject'|translate}}<select [(ngModel)]="subject" (change)="mapping=''">
+        <option value="">{{'tt.select'|translate}}</option>
+        @for(s of subjects;track s.id){
+        <option [value]="s.id">{{s.name}}</option>
+        }
+      </select></label
+    >
+    <label
+      >{{'tt.teacher'|translate}}<select [(ngModel)]="mapping">
+        <option value="">{{'tt.select'|translate}}</option>
+        @for(a of eligible;track a.id){@let block=reasonFor(a,c.day,c.p,room,c.e);
+        <option [value]="a.id" [disabled]="!!block">
+          {{api.staff(a.staffMemberId)}} · {{load(a,c.day)}} {{block?('tt.'+block|translate):''}}
+        </option>
+        }
+      </select></label
+    >
+  </div>
+  <small>{{'tt.loadHint'|translate}}</small>@for(a of eligible;track
+  a.id){@if(reasonFor(a,c.day,c.p,room,c.e);as err){
+  <p class="bad">{{api.staff(a.staffMemberId)}} · {{'tt.'+err|translate}}</p>
+  }}
+  <div class="fields">
+    <label
+      >{{'tt.room'|translate}}<input list="rooms" [(ngModel)]="room" maxlength="60" /><datalist id="rooms">
+        @for(r of rooms;track r){
+        <option [value]="r"></option>
+        }
+      </datalist></label
+    ><label>{{'tt.remarks'|translate}}<input [(ngModel)]="notes" maxlength="300" /></label>
+  </div>
+  @if(api.error()){
+  <p class="bad">{{'tt.'+api.message()|translate}}</p>
+  }
+  <div class="actions">
+    @if(c.e){<button (click)="saveCell(modal,true)">{{'tt.remove'|translate}}</button>}
+    <button
+      class="primary right"
+      [disabled]="!mapping||api.busy()||!!reasonFor(api.mapping(mapping)!,c.day,c.p,room,c.e)"
+      (click)="saveCell(modal)"
+    >
+      {{'tt.save'|translate}}
+    </button>
+  </div>
+  }
+</dialog>

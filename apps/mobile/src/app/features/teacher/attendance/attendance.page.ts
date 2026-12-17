@@ -19,7 +19,7 @@ export class AttendancePage {
   readonly locale = this.store.locale;
   private readonly cleanup = inject(DestroyRef).onDestroy(() => this.store.cancel());
   readonly students = inject(ActivatedRoute).snapshot.data['students'] === true;
-  readonly date = signal(localDay());
+  readonly date = signal(inject(ActivatedRoute).snapshot.queryParamMap.get('date')||localDay());
   readonly rows = signal<RegisterRow[]>([]);
   readonly query = signal('');
   readonly limit = signal(25);

@@ -1,0 +1,25 @@
+<div class="tt-space">
+  <div class="tt-heading">
+    <span class="stamp"><i class="bi bi-calendar3"></i></span>
+    <div>
+      <small>{{'tt.management'|translate}}</small>
+      <h1>{{'tt.'+active|translate}}</h1>
+    </div>
+    <button class="right" (click)="load()" [disabled]="api.busy()" [title]="'tt.retry'|translate">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+  </div>
+  <nav>
+    @for(link of links;track link){<a
+      [class.active]="active===link"
+      (click)="api.message.set('')"
+      [routerLink]="['/school/timetable',link]"
+      >{{'tt.'+link|translate}}</a
+    >}
+  </nav>
+  @if(api.message()){
+  <div role="alert" class="notice" [class.bad]="api.error()">{{'tt.'+api.message()|translate}}</div>
+  } @if(api.busy()){
+  <div class="progress-line" role="status">{{'tt.loading'|translate}}</div>
+  } @if(api.data()){<router-outlet />}
+</div>

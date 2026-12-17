@@ -73,6 +73,8 @@ export async function loadWeek(tx: Tx, date?: string) {
           return [
             {
               entryId: e.id,
+              academicYearId: t.routine.academicYearId,
+              subjectId: e.assignment.subjectId,
               periodId: e.periodId,
               name: e.period.name,
               type: a.change?.type ?? e.period.type,

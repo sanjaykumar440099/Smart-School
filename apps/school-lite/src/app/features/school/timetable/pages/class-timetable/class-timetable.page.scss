@@ -1,0 +1,47 @@
+.scroll {
+  margin: 16px 0;
+}
+td {
+  min-width: 140px;
+  padding: 5px !important;
+}
+.slot {
+  width: 100%;
+  text-align: left;
+  padding: 10px !important;
+  border-left: 3px solid #4764e7 !important;
+  background: #f2f5ff !important;
+  font-size: 12px !important;
+  min-height: 98px !important;
+}
+.slot:disabled {
+  opacity: 1 !important;
+}
+.slot.blank {
+  border: 1px dashed #d3a254 !important;
+  background: #fffaed !important;
+}
+.slot.proposed {
+  background: #def9ed !important;
+}
+.slot b {
+  margin: 4px 0;
+}
+.pause {
+  background: #eff9f7;
+  color: #137669;
+  border-radius: 8px;
+  padding: 12px;
+}
+summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: #3856c9;
+}
+.bad {
+  display: block;
+  padding: 6px;
+}
+dialog p {
+  margin: 10px 0 !important;
+}

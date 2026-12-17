@@ -1,0 +1,112 @@
+<section>
+  <div class="bar">
+    <h2>{{'tt.daily'|translate}}</h2>
+    <label class="right"
+      ><select [ngModel]="form.id" (ngModelChange)="select($event)" [attr.aria-label]="'tt.daily'|translate">
+        <option value="">{{'tt.newRoutine'|translate}}</option>
+        @for(r of db.routines;track r.id){
+        <option [value]="r.id">{{r.name}}</option>
+        }
+      </select></label
+    >
+    <button (click)="select()">＋ {{'tt.newRoutine'|translate}}</button>@if(form.id){<button
+      (click)="form.id='';form.name=''"
+    >
+      {{'tt.copy'|translate}}</button
+    >}
+  </div>
+  @if(locked){
+  <div class="notice">{{'tt.locked'|translate}}</div>
+  }
+  <fieldset [disabled]="locked">
+    <div class="fields">
+      <label
+        >{{'tt.year'|translate}}<select [ngModel]="form.academicYearId" (ngModelChange)="year($event)">
+          @for(y of db.years;track y.id){
+          <option [value]="y.id">{{y.name}}</option>
+          }
+        </select></label
+      >
+      <label>{{'tt.name'|translate}}<input [(ngModel)]="form.name" maxlength="80" /></label
+      ><label>{{'tt.shift'|translate}}<input [(ngModel)]="shift" /></label
+      ><label>{{'tt.timezone'|translate}}<input [(ngModel)]="form.timezone" /></label>
+    </div>
+    <div class="fields">
+      <label>{{'tt.from'|translate}}<input type="date" [(ngModel)]="form.effectiveFrom" /></label
+      ><label>{{'tt.to'|translate}}<input type="date" [(ngModel)]="form.effectiveTo" /></label>
+      <label>{{'tt.start'|translate}}<input type="time" [(ngModel)]="form.startTime" /></label
+      ><label>{{'tt.end'|translate}}<input type="time" [(ngModel)]="form.endTime" /></label>
+    </div>
+    <h3>{{'tt.working'|translate}}</h3>
+    <div class="actions">
+      @for(d of days;track d){<button [class.primary]="form.workingDays.includes(d)" (click)="toggle(d)">
+        {{'tt.d'+d|translate}}</button
+      >}
+    </div>
+  </fieldset>
+</section>
+<section>
+  <div class="bar">
+    <h2>{{'tt.periods'|translate}}</h2>
+    <label
+      ><select [(ngModel)]="day" (ngModelChange)="count=slots.filter(isTeaching).length">
+        <option [ngValue]="0">{{'tt.default'|translate}}</option>
+        @for(d of form.workingDays;track d){
+        <option [ngValue]="d">{{'tt.d'+d|translate}}</option>
+        }
+      </select></label
+    ><button class="right" (click)="preview=!preview">{{(preview?'tt.edit':'tt.preview')|translate}}</button>
+  </div>
+  <div class="timeline">
+    @for(p of slots;track p){
+    <div [class.pause]="p.type!=='TEACHING'"><small>{{p.startTime}} – {{p.endTime}}</small>{{p.name}}</div>
+    }@empty{<small>{{'tt.emptySlots'|translate}}</small>}
+  </div>
+  @if(!preview&&!locked){
+  <div class="fields">
+    <label>{{'tt.count'|translate}}<input type="number" min="1" max="50" [(ngModel)]="count" /></label
+    ><label>{{'tt.duration'|translate}}<input type="number" min="1" [(ngModel)]="duration" /></label
+    ><button (click)="calculate()">{{'tt.calculate'|translate}}</button>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>{{'tt.type'|translate}}</th>
+          <th>{{'tt.period'|translate}}</th>
+          <th>{{'tt.start'|translate}}</th>
+          <th>{{'tt.end'|translate}}</th>
+          <th>{{'tt.order'|translate}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(p of slots;track p;let i=$index){
+        <tr>
+          <td>
+            <select [(ngModel)]="p.type">
+              @for(t of types;track t){
+              <option [value]="t">{{'tt.'+t|translate}}</option>
+              }
+            </select>
+          </td>
+          <td><input [(ngModel)]="p.name" /></td>
+          <td><input type="time" [(ngModel)]="p.startTime" /></td>
+          <td><input type="time" [(ngModel)]="p.endTime" /></td>
+          <td>
+            <button [disabled]="$first" (click)="move(i,-1)">↑</button
+            ><button [disabled]="$last" (click)="move(i,1)">↓</button><button (click)="remove(p)">×</button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <button (click)="add('TEACHING')">＋ {{'tt.addPeriod'|translate}}</button
+    ><button (click)="add('SHORT_BREAK')">＋ {{'tt.addBreak'|translate}}</button
+    ><button class="primary right" [disabled]="api.busy()" (click)="save()">
+      {{'tt.saveRoutine'|translate}}
+    </button>
+  </div>
+  }
+</section>

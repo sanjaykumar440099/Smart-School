@@ -1,0 +1,42 @@
+<a routerLink="/teacher">← {{'tt.home'|translate}}</a>
+<h1>{{'tt.mine'|translate}}</h1>
+<div class="tabs">
+  @for(m of ['today','weekly','pick'];track m){<button
+    [class.on]="tt.mode()===m"
+    (click)="tt.load(m,tt.selected())"
+  >
+    {{'tt.'+m|translate}}</button
+  >}
+</div>
+@if(tt.mode()==='pick'){<input
+  type="date"
+  [value]="tt.selected()"
+  #cal
+  (change)="cal.value&&tt.load('pick',cal.value)"
+  [attr.aria-label]="'tt.pick'|translate"
+/>} @if(tt.loading()){
+<p>{{'tt.loading'|translate}}</p>
+}@else if(tt.error()){<button (click)="tt.load(tt.mode(),tt.selected())">{{'tt.retry'|translate}}</button
+>}@else if(tt.day();as d){ @if(tt.week();as w){
+<div class="weekTitle">
+  <button (click)="tt.move(-7)" aria-label="-7">‹</button
+  ><strong
+    >{{w.workload.weeklyPeriods}} {{'tt.lessons'|translate}} · {{w.workload.weeklyMinutes}}
+    {{'tt.min'|translate}}</strong
+  ><button (click)="tt.move(7)" aria-label="+7">›</button>
+</div>
+<div class="week">
+  @for(day of w.days;track day.date){<button
+    [class.on]="day.date===d.date"
+    (click)="tt.selected.set(day.date);tt.day.set(day)"
+  >
+    <small>{{'tt.short'+($index+1)|translate}}</small
+    ><b>{{day.date.slice(-2)}}</b>{{day.teachingPeriods}}</button
+  >}
+</div>
+}
+<h2>{{tt.locale.date(d.date)}}</h2>
+<tt-schedule-summary /> @for(x of d.periods;track tt.selected()+x.startTime+x.type+x.entryId){<tt-period-card
+  [slot]="x"
+  [date]="d.date"
+/>} }

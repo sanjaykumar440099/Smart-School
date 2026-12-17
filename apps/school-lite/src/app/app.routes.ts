@@ -8,6 +8,7 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/school-shell/school-shell.component').then(m => m.SchoolShell),
     children: [
     { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+    {path:'timetable',loadChildren:()=>import('./features/school/timetable/timetable.routes').then(m=>m.routes)},
     { path: 'dashboard', loadComponent: () => import('./features/overview/overview.page').then(m => m.OverviewPage) },
     { path: 'analytics', loadComponent: () => import('./features/school/analytics/analytics.page').then(m => m.SchoolAnalyticsPage) },
     { path: 'attendance', loadComponent: () => import('./features/school/attendance/attendance.page').then(m => m.AttendancePage) },

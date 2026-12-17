@@ -29,6 +29,9 @@ export class SchoolShell {
   readonly brandLogoFailed = signal(false);
   readonly userRole = signal("");
   readonly unreadCount = signal(0);
+  readonly timetableOpen=signal(false);
+  readonly timetableLinks=['daily-routine','manage-periods','class-timetable','teacher-timetable','assign-teachers','teacher-availability','substitute-teachers','teacher-workload','reports'];
+  canSchedule(){return this.auth.session()?.permissions?.includes('school:staff:manage')||this.permissions.has('school:staff:manage')}
   readonly academicsOpen = signal(false);
   readonly academicYears = signal<
     { id: string; name: string; isCurrent: boolean }[]
@@ -90,6 +93,7 @@ export class SchoolShell {
     this.api.setSessionScope(session?.schoolId, session?.userId);
     this.userRole.set(this.displayRole(session?.role ?? ""));
     if (session?.kind === "school") {
+      if(session.permissions?.includes('school:staff:manage')&&!session.permissions.includes('school:dashboard:read')){this.permissions=new Set(session.permissions);this.enabledModules=new Set(['staff']);return}
       void this.api.dashboard().subscribe({
         next: (dashboard) => {
           this.enabledModules = new Set(dashboard.enabledModules);

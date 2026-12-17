@@ -209,6 +209,9 @@
           ><span>{{ link[1] | translate }}</span>
         </a>
       }
+    @if(canSchedule()){
+      <button class="nav-group-toggle" [attr.aria-expanded]="timetableOpen()" [title]="'tt.management'|translate" [attr.aria-label]="'tt.management'|translate" (click)="collapsed.set(false);timetableOpen.set(!timetableOpen())"><i class="bi bi-calendar3"></i><span>{{'tt.management'|translate}}</span><i class="bi bi-chevron-down nav-chevron"></i></button>
+      @if(timetableOpen()){<div class="nav-submenu">@for(link of timetableLinks;track link){<a [routerLink]="['/school/timetable',link]" routerLinkActive="selected" (click)="clearMenus()"><span>{{'tt.'+link|translate}}</span></a>}</div>}}
     </nav>
     <div class="sidebar-profile">
       <span class="avatar">{{ userInitials() }}</span

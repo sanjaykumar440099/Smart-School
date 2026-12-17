@@ -238,7 +238,12 @@ try {
   });
   const closed = await get('?date=' + iso(h.startDate));
   assert(closed.holiday && closed.teachingMinutes === 0);
-  const unused = await post('routines', { ...r, name: span.name + ' spare' });
+  const catalog = await api('catalog');
+  assert(catalog.sections.some((s) => s.id === id('section14')));
+  const bundle = { ...r, name: span.name + ' spare', periods: [p] };
+  const unused = await post('routine-bundle', bundle);
+  await post('routine-bundle', { ...bundle, id: unused.id, periods: [p, { ...p, displayOrder: 2 }] }, 409);
+  assert.equal(await school.schoolPeriod.count({ where: { routineId: unused.id } }), 1);
   routineIds.push(unused.id);
   await del('routines/' + unused.id);
   for (const [path, ops] of Object.entries(swagger))

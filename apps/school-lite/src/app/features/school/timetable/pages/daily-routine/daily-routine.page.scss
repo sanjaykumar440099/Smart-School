@@ -1,0 +1,31 @@
+.timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.timeline div {
+  flex: 1;
+  min-width: 115px;
+  padding: 12px;
+  border-left: 3px solid #3859e6;
+  border-radius: 8px;
+  background: #edf2ff;
+}
+.timeline .pause {
+  background: #e1f6ef;
+  border-color: #10aa87;
+}
+fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+td {
+  min-width: 140px;
+}
+td:last-child {
+  white-space: nowrap;
+}
+.fields button {
+  align-self: end;
+}

@@ -37,7 +37,8 @@ export class SchoolLoginPage {
         this.error = 'this_workspace_requires_a_school_administrator_account';
         return;
       }
-      await this.router.navigateByUrl('/school/dashboard');
+      const permissions=this.sessions.session()?.permissions;
+      await this.router.navigateByUrl(permissions?.includes('school:staff:manage')&&!permissions.includes('school:dashboard:read')?'/school/timetable/daily-routine':'/school/dashboard');
     } catch (error) {
       this.error = error instanceof HttpErrorResponse && error.error?.code === 'TENANT_DOMAIN_NOT_FOUND'
         ? 'open_the_login_page_on_the_verified_domain_for_your_school_to_sign_in'

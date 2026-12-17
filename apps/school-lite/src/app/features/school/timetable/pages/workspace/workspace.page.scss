@@ -1,0 +1,277 @@
+.tt-space {
+  padding: clamp(12px, 2vw, 28px);
+  --accent: var(--primary-color, #3657d9);
+  --line: #dce4f4;
+  --muted: #546786;
+  --ink: #14274d;
+  color: var(--ink);
+  font-size: 14px;
+  max-width: 1660px;
+  margin: auto;
+  min-width: 0;
+  .tt-heading,
+  .bar,
+  nav,
+  .actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tt-heading {
+    margin-bottom: 18px;
+  }
+  .stamp {
+    background: linear-gradient(140deg, #354bd9, #438bff);
+    color: white;
+    border-radius: 15px;
+    font-size: 25px;
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 7px 17px #375cd52e;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h1 {
+    font-size: clamp(21px, 2vw, 28px);
+    font-weight: 700;
+  }
+  h2 {
+    font-size: 18px;
+    font-weight: 650;
+  }
+  h3 {
+    font-size: 15px;
+  }
+  small {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+  }
+  .right {
+    margin-left: auto;
+  }
+  nav {
+    gap: 4px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  nav a {
+    padding: 10px;
+    color: var(--muted);
+    font-weight: 550;
+    font-size: 13px;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+  }
+  nav .active {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  section,
+  dialog,
+  .box {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 5px 22px #25376d06;
+    min-width: 0;
+  }
+  section > .bar {
+    margin-bottom: 14px;
+  }
+  .fields,
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .metrics > div {
+    padding: 15px;
+    border-radius: 12px;
+    background: #edf2ff;
+  }
+  .metrics > div:nth-child(2) {
+    background: #dcf7ef;
+  }
+  .metrics > div:nth-child(3) {
+    background: #fff2d9;
+  }
+  .metrics > div:nth-child(4) {
+    background: #f0eaff;
+  }
+  .metrics b {
+    display: block;
+    font-size: 24px;
+  }
+  label {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    font-weight: 550;
+    font-size: 13px;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    min-width: 0;
+    border: 1px solid #cfd9ee;
+    border-radius: 8px;
+    padding: 9px 12px;
+    background: white;
+    color: var(--ink);
+    min-height: 40px;
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    font-weight: 400;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 550;
+  }
+  button:hover:not(:disabled),
+  .chosen {
+    background: #ecf2ff;
+    border-color: #859ff2;
+    color: #2345bf;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  button.primary,
+  button.primary:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .actions {
+    margin-top: 16px;
+    gap: 8px;
+  }
+  .scroll {
+    overflow: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  th,
+  td {
+    text-align: left;
+    border-bottom: 1px solid #e5eaf5;
+    padding: 10px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  th {
+    background: #eff3fd;
+    color: #334771;
+  }
+  th:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+  td b {
+    display: block;
+  }
+  .notice,
+  .progress-line {
+    background: #e2f8f2;
+    color: #086357;
+    border-radius: 9px;
+    padding: 12px;
+    margin: 12px 0;
+  }
+  .bad {
+    color: #aa3049;
+    background: #fff0f0;
+  }
+  .tag {
+    display: inline-block;
+    background: #dcf6ed;
+    color: #087465;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  dialog {
+    margin: auto;
+    width: min(94vw, 600px);
+    max-height: 90dvh;
+    overflow: auto;
+    box-shadow: 0 16px 70px #13285330;
+  }
+  dialog::backdrop {
+    background: #101c3b77;
+    backdrop-filter: blur(3px);
+  }
+  @media (max-width: 700px) {
+    section {
+      padding: 12px;
+    }
+    .metrics {
+      grid-template-columns: 1fr 1fr;
+    }
+    nav {
+      flex-wrap: nowrap;
+      overflow: auto;
+    }
+    nav a {
+      white-space: nowrap;
+    }
+    .actions button {
+      flex: auto;
+    }
+  }
+}
+@media print {
+  body:has(.tt-space) {
+    .workspace > header,
+    .workspace > aside,
+    .tt-space nav,
+    .tt-space .actions,
+    .tt-space .filters,
+    .tt-space .tt-heading button,
+    .tt-space .notice {
+      display: none !important;
+    }
+    .workspace,
+    main,
+    .scroll,
+    .tt-space {
+      overflow: visible !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      height: auto !important;
+      display: block !important;
+    }
+    .tt-space table {
+      font-size: 9px;
+    }
+    .tt-space td,
+    .tt-space th {
+      min-width: 0 !important;
+      padding: 3px !important;
+    }
+    .tt-space button {
+      font-size: 10px !important;
+      min-width: 0 !important;
+      padding: 2px !important;
+    }
+  }
+}

@@ -60,6 +60,16 @@ export class Period extends Hours {
   @P({ example: 'Period 1' }) @label() name: string;
   @P({ enum: PeriodKind }) @IsEnum(PeriodKind) type: PeriodKind;
 }
+export class RoutineBundle extends Routine {
+  @O() @optional() @uuid() id?: string;
+  @P({ type: [Period] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(200)
+  @ValidateNested({ each: true })
+  @Type(() => Period)
+  periods: Period[];
+}
 export class Plan extends Span {
   @uuid() routineId: string;
   @uuid() sectionId: string;

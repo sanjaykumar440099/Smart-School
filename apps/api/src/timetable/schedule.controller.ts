@@ -37,6 +37,7 @@ import { include, check } from './schedule.engine.js';
 import { available, readSchedule } from './schedule.read.js';
 import {
   Routine,
+  RoutineBundle,
   Period,
   Plan,
   Batch,
@@ -79,6 +80,60 @@ function Access(teacher = false) {
 @Controller('school/schedule')
 export class ScheduleController {
   constructor(private readonly service: ScheduleService) {}
+  @Get('catalog')
+  @ApiOperation({ summary: 'School admin scheduling options, eligible staff mappings and occupied slots' })
+  @ApiResponse({
+    status: 200,
+    description:
+      'School years, sections, staff, subject allocations, routines, versions and published bookings',
+  })
+  catalog(@Req() req: Request) {
+    return this.service.run(req.schoolUser, false, async (tx) => ({
+      years: await tx.academicYear.findMany({ orderBy: { startDate: 'desc' } }),
+      sections: await tx.section.findMany({
+        include: { schoolClass: true },
+        orderBy: [{ schoolClass: { sortOrder: 'asc' } }, { name: 'asc' }],
+      }),
+      staff: await tx.staffMember.findMany({
+        where: { type: 'TEACHING' },
+        select: { id: true, firstName: true, lastName: true, status: true },
+        orderBy: { firstName: 'asc' },
+      }),
+      assignments: await tx.staffSubjectAssignment.findMany({ include: { subject: true } }),
+      routines: await tx.schoolRoutine.findMany({
+        include: { periods: { orderBy: { displayOrder: 'asc' } } },
+        orderBy: { createdAt: 'desc' },
+      }),
+      plans: await tx.schoolTimetable.findMany({
+        include: { entries: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      absences: await tx.staffAttendance.findMany({
+        where: { status: { in: ['ABSENT', 'EXCUSED'] } },
+        select: { attendanceDate: true, staffMemberId: true },
+      }),
+      substitutions: await tx.schoolTimetableSubstitution.findMany({ where: { cancelledAt: null } }),
+      holidays: await tx.schoolCalendarEvent.findMany({
+        where: { status: 'SCHEDULED', eventType: 'HOLIDAY' },
+        select: { sectionId: true, startDate: true, endDate: true },
+      }),
+    }));
+  }
+  @Post('routine-bundle')
+  @ApiOperation({ summary: 'Create or replace an unused routine and all its periods atomically' })
+  @ApiResponse({ status: 201, type: RoutineResult })
+  saveRoutine(@Req() req: Request, @Body() body: RoutineBundle) {
+    const { id, periods, ...routine } = body;
+    return this.service.run(req.schoolUser, true, async (tx) => {
+      if (id) {
+        await this.service.editable(tx, id);
+        await tx.schoolPeriod.deleteMany({ where: { routineId: id } });
+      }
+      const saved = await this.service.routine(tx, req.schoolUser, routine, id);
+      for (const period of periods) await this.service.period(tx, saved.id, period, true);
+      return tx.schoolRoutine.findUniqueOrThrow({ where: { id: saved.id }, include: { periods: true } });
+    });
+  }
   @Get('routines')
   @ApiOperation({ summary: 'Get routines', description: 'School Admin · school:staff:manage' })
   @ApiResponse({ status: 200, type: [RoutineResult] })
