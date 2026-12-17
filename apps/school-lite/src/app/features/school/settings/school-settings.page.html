@@ -1,95 +1,344 @@
+<main class="admin-layout container-fluid nested-page">
+  <section class="admin-workspace">
+    <header class="topbar">
+      <div class="crumb">
+        <i class="bi bi-gear"></i>
+        <span>Workspace</span>
+        <span class="sep">/</span>
+        <b>{{ 'settings' | translate }}</b>
+      </div>
+      @if (role) {
+        <span class="role-chip">
+          <i class="bi bi-shield-check"></i>
+          <span>{{ role }}</span>
+        </span>
+      }
+    </header>
 
-    <main class="admin-layout container-fluid nested-page">
-      
+    <div class="workspace-content">
+      <header class="page-heading">
+        <div>
+          <p class="eyebrow">SCHOOL CONFIGURATION</p>
+          <h1>{{ school?.name ?? branding.schoolName() }}</h1>
+          <p class="subtitle">Manage school staff access, parent portal permissions, leave approvals, and white-label appearance.</p>
+        </div>
+      </header>
 
-      <section class="admin-workspace">
-        <header class="admin-header">
-          <div><p class="breadcrumb">Workspace <span>/</span> {{ 'settings' | translate }}</p><h1>{{ school?.name ?? branding.schoolName() }}</h1></div>
-          @if (role) { <span class="role-chip">{{ role }}</span> }
-        </header>
-        <div class="workspace-content">
-          @if (loading) { <p class="status-message">Loading school workspace…</p> }
-          @if (error) { <p class="alert alert-danger" role="alert">{{ error }}</p> }
+      @if (loading) {
+        <div class="settings-card loading-card" role="status">
+          <span class="spinner"></span>
+          <b>Loading school workspace…</b>
+          <small>Getting school members, portal access, leave requests, and branding settings.</small>
+        </div>
+      }
+
+      @if (error) {
+        <div class="notice error" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>{{ error }}</span>
+        </div>
+      }
 
       @if (canManageMembers) {
         <section class="settings-card members-card">
-          <div class="settings-heading"><div><p class="eyebrow">SCHOOL ACCESS</p><h2>{{ 'members_and_finance_roles' | translate }}</h2></div><span class="preview-pill">{{ members.length }} members</span></div>
-          <div class="member-list">@for (member of members; track member.user.id) { <article><div><strong>{{ member.user.firstName }} {{ member.user.lastName }}</strong><small>{{ member.user.email }}</small></div><span>{{ member.role.displayName }} · {{ member.status }}</span></article> }</div>
-          <form (ngSubmit)="addMember()">
-            <h3>Add a school member</h3>
-            @if (memberForm.roleCode === 'PARENT') { <p class="field-hint">Create a Parent account, then link it below to a guardian record with the same email address.</p> }
-            @else if (memberForm.roleCode === 'TEACHER') { <p class="field-hint">Create an active teaching staff profile first. The email must match the profile; teachers can then sign in to the mobile app and access only their assigned classes and subjects.</p> }
-            @else { <p class="field-hint">Finance Clerks can manage fee records and request refunds. A School Admin must approve each request from a different account.</p> }
-            <label>{{ 'email' | translate }}<input class="form-control" type="email" name="memberEmail" required maxlength="320" [(ngModel)]="memberForm.email" /></label>
-            <div class="settings-row"><label>{{ 'first_name' | translate }}<input class="form-control" name="memberFirstName" required maxlength="100" [(ngModel)]="memberForm.firstName" /></label><label>{{ 'last_name' | translate }}<input class="form-control" name="memberLastName" required maxlength="100" [(ngModel)]="memberForm.lastName" /></label></div>
-            <label>School role<select class="form-select" name="memberRole" [(ngModel)]="memberForm.roleCode"><option value="FINANCE_CLERK">Finance Clerk</option><option value="PARENT">Parent</option><option value="TEACHER">Teacher</option><option value="SCHOOL_ADMIN">{{ 'school_admin' | translate }}</option></select></label>
-            <label>Initial password <span class="field-hint">Required for a new account; existing accounts keep their current password. Use at least 16 characters.</span><input class="form-control" type="password" name="memberPassword" minlength="16" maxlength="128" [(ngModel)]="memberForm.initialPassword" autocomplete="new-password" /></label>
-            @if (memberSuccess) { <p class="success-message" role="status">{{ memberSuccess }}</p> }
-            <button class="btn btn-primary" type="submit" [disabled]="memberSaving">{{ memberSaving ? 'Adding…' : 'Add member' }}</button>
+          <div class="settings-heading">
+            <div>
+              <p class="eyebrow">SCHOOL ACCESS</p>
+              <h2>{{ 'members_and_finance_roles' | translate }}</h2>
+            </div>
+            <span class="preview-pill">{{ members.length }} members</span>
+          </div>
+
+          <div class="member-list">
+            @for (member of members; track member.user.id) {
+              <article class="member-row">
+                <div>
+                  <strong>{{ member.user.firstName }} {{ member.user.lastName }}</strong>
+                  <small>{{ member.user.email }}</small>
+                </div>
+                <span class="role-badge">{{ member.role.displayName }} · {{ member.status }}</span>
+              </article>
+            }
+          </div>
+
+          <form class="member-form" #memberNgForm="ngForm" (ngSubmit)="memberNgForm.valid && addMember()">
+            <div class="form-divider">
+              <h3>Add a school member</h3>
+              @if (memberForm.roleCode === 'PARENT') {
+                <p class="field-hint">Create a Parent account, then link it below to a guardian record with the same email address.</p>
+              } @else if (memberForm.roleCode === 'TEACHER') {
+                <p class="field-hint">Create an active teaching staff profile first. The email must match the profile; teachers can then sign in to the mobile app and access only their assigned classes and subjects.</p>
+              } @else {
+                <p class="field-hint">Finance Clerks can manage fee records and request refunds. A School Admin must approve each request from a different account.</p>
+              }
+            </div>
+
+            <div class="settings-row">
+              <label>
+                <span>{{ 'email' | translate }}</span>
+                <input class="form-control" type="email" name="memberEmail" required maxlength="320" [(ngModel)]="memberForm.email" />
+              </label>
+              <label>
+                <span>School role</span>
+                <select class="form-select" name="memberRole" [(ngModel)]="memberForm.roleCode">
+                  <option value="FINANCE_CLERK">Finance Clerk</option>
+                  <option value="PARENT">Parent</option>
+                  <option value="TEACHER">Teacher</option>
+                  <option value="SCHOOL_ADMIN">{{ 'school_admin' | translate }}</option>
+                </select>
+              </label>
+              <label>
+                <span>{{ 'first_name' | translate }}</span>
+                <input class="form-control" name="memberFirstName" required maxlength="100" [(ngModel)]="memberForm.firstName" />
+              </label>
+              <label>
+                <span>{{ 'last_name' | translate }}</span>
+                <input class="form-control" name="memberLastName" required maxlength="100" [(ngModel)]="memberForm.lastName" />
+              </label>
+            </div>
+
+            <label>
+              <span>Initial password <small class="field-hint inline">Required for a new account; existing accounts keep their current password. Use at least 16 characters.</small></span>
+              <input
+                class="form-control"
+                type="password"
+                name="memberPassword"
+                minlength="16"
+                maxlength="128"
+                [(ngModel)]="memberForm.initialPassword"
+                autocomplete="new-password"
+              />
+            </label>
+
+            @if (memberSuccess) {
+              <p class="success-message" role="status">
+                <i class="bi bi-check-circle-fill"></i> {{ memberSuccess }}
+              </p>
+            }
+
+            <div class="form-actions">
+              <button class="button primary" type="submit" [disabled]="memberSaving || memberNgForm.invalid">
+                <i class="bi bi-person-plus"></i>
+                <span>{{ memberSaving ? 'Adding…' : 'Add member' }}</span>
+              </button>
+            </div>
           </form>
         </section>
       }
 
       @if (canManagePortal) {
         <section class="settings-card family-access-card">
-          <div class="settings-heading"><div><p class="eyebrow">PARENT PORTAL</p><h2>{{ 'family_access' | translate }}</h2></div><span class="preview-pill">{{ portalGuardians.length }} guardians</span></div>
+          <div class="settings-heading">
+            <div>
+              <p class="eyebrow">PARENT PORTAL</p>
+              <h2>{{ 'family_access' | translate }}</h2>
+            </div>
+            <span class="preview-pill">{{ portalGuardians.length }} guardians</span>
+          </div>
           <p class="field-hint">Create a Parent school account above, then link it to the guardian record. The account email must match the guardian email on file.</p>
+
           <form class="family-link-form" (ngSubmit)="linkGuardian()">
-            <label>{{ 'guardian' | translate }}<select class="form-select" name="portalGuardian" required [(ngModel)]="portalLinkForm.guardianId"><option value="">Choose guardian</option>@for (guardian of portalGuardians; track guardian.id) { <option [value]="guardian.id" [disabled]="!guardian.email">{{ guardian.firstName }} {{ guardian.lastName }} · {{ guardian.email || 'Add guardian email first' }}</option> }</select></label>
-            <label>Parent account<select class="form-select" name="portalParent" required [(ngModel)]="portalLinkForm.parentUserId"><option value="">Choose matching account</option>@for (member of matchingParentAccounts(); track member.user.id) { <option [value]="member.user.id">{{ member.user.firstName }} {{ member.user.lastName }} · {{ member.user.email }}</option> }</select></label>
-            <button class="btn btn-primary" type="submit" [disabled]="portalLinkSaving || !portalLinkForm.guardianId || !portalLinkForm.parentUserId">{{ portalLinkSaving ? 'Linking…' : 'Grant family access' }}</button>
+            <label>
+              <span>{{ 'guardian' | translate }}</span>
+              <select class="form-select" name="portalGuardian" required [(ngModel)]="portalLinkForm.guardianId">
+                <option value="">Choose guardian</option>
+                @for (guardian of portalGuardians; track guardian.id) {
+                  <option [value]="guardian.id" [disabled]="!guardian.email">
+                    {{ guardian.firstName }} {{ guardian.lastName }} · {{ guardian.email || 'Add guardian email first' }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label>
+              <span>Parent account</span>
+              <select class="form-select" name="portalParent" required [(ngModel)]="portalLinkForm.parentUserId">
+                <option value="">Choose matching account</option>
+                @for (member of matchingParentAccounts(); track member.user.id) {
+                  <option [value]="member.user.id">
+                    {{ member.user.firstName }} {{ member.user.lastName }} · {{ member.user.email }}
+                  </option>
+                }
+              </select>
+            </label>
+            <button
+              class="button primary"
+              type="submit"
+              [disabled]="portalLinkSaving || !portalLinkForm.guardianId || !portalLinkForm.parentUserId"
+            >
+              <i class="bi bi-link-45deg"></i>
+              <span>{{ portalLinkSaving ? 'Linking…' : 'Grant family access' }}</span>
+            </button>
           </form>
-          <div class="portal-guardian-list">@for (guardian of portalGuardians; track guardian.id) { <article><div><strong>{{ guardian.firstName }} {{ guardian.lastName }}</strong><small>{{ guardian.email || guardian.phone }} · {{ guardian.students.length }} linked student{{ guardian.students.length === 1 ? '' : 's' }}</small><small class="student-names">@for (student of guardian.students; track student.id) { {{ student.firstName }} {{ student.lastName }}@if (!$last) {, } }</small></div><div class="portal-links">@for (link of guardian.linkedAccounts; track link.id) { <span>{{ parentAccountName(link.platformUserId) }} <button type="button" (click)="unlinkGuardian(link.id)" [disabled]="portalLinkSaving" [attr.aria-label]="'Remove access for ' + guardian.firstName">Remove</button></span> } @if (!guardian.linkedAccounts.length) { <small class="unlinked">No parent account linked</small> }</div></article> }</div>
+
+          <div class="portal-guardian-list">
+            @for (guardian of portalGuardians; track guardian.id) {
+              <article class="guardian-row">
+                <div>
+                  <strong>{{ guardian.firstName }} {{ guardian.lastName }}</strong>
+                  <small>{{ guardian.email || guardian.phone }} · {{ guardian.students.length }} linked student{{ guardian.students.length === 1 ? '' : 's' }}</small>
+                  @if (guardian.students.length) {
+                    <small class="student-names">
+                      @for (student of guardian.students; track student.id) {
+                        {{ student.firstName }} {{ student.lastName }}@if (!$last) {, }
+                      }
+                    </small>
+                  }
+                </div>
+                <div class="portal-links">
+                  @for (link of guardian.linkedAccounts; track link.id) {
+                    <span class="linked-chip">
+                      <span>{{ parentAccountName(link.platformUserId) }}</span>
+                      <button
+                        type="button"
+                        (click)="unlinkGuardian(link.id)"
+                        [disabled]="portalLinkSaving"
+                        [attr.aria-label]="'Remove access for ' + guardian.firstName"
+                      >
+                        Remove
+                      </button>
+                    </span>
+                  }
+                  @if (!guardian.linkedAccounts.length) {
+                    <small class="unlinked">No parent account linked</small>
+                  }
+                </div>
+              </article>
+            }
+          </div>
         </section>
       }
 
       @if (canManagePortal) {
         <section class="settings-card portal-leave-card">
-          <div class="settings-heading"><div><p class="eyebrow">ATTENDANCE FOLLOW-UP</p><h2>{{ 'parent_leave_requests' | translate }}</h2></div><span class="preview-pill">{{ portalLeaveRequests.length }} pending</span></div>
+          <div class="settings-heading">
+            <div>
+              <p class="eyebrow">ATTENDANCE FOLLOW-UP</p>
+              <h2>{{ 'parent_leave_requests' | translate }}</h2>
+            </div>
+            <span class="preview-pill">{{ portalLeaveRequests.length }} pending</span>
+          </div>
           <p class="field-hint">Review requests submitted for linked students. Approval records the decision; it does not change attendance automatically.</p>
-          @if (!portalLeaveRequests.length) { <p class="empty-portal">There are no pending leave requests.</p> }
-          <div class="portal-leave-list">@for (request of portalLeaveRequests; track request.id) {
-            <article><div class="leave-request-heading"><div><strong>{{ request.student.firstName }} {{ request.student.lastName }} <span class="field-hint">{{ request.student.admissionNumber }}</span></strong><small>{{ request.fromDate | date:'mediumDate':'UTC':language.locale() }} – {{ request.toDate | date:'mediumDate':'UTC':language.locale() }} · {{ request.student.enrollments[0]?.section?.schoolClass?.name || 'Class not assigned' }} {{ request.student.enrollments[0]?.section?.name || '' }}</small></div><small>Requested {{ request.createdAt | date:'mediumDate':undefined:language.locale() }}</small></div>
-              <p class="leave-reason">{{ request.reason }}</p>
-              @if (request.student.guardians[0]?.guardian; as guardian) { <small class="field-hint">Family contact: {{ guardian.firstName }} {{ guardian.lastName }} · {{ guardian.email || guardian.phone }}</small> }
-              <label class="review-note-label">Review note (optional)<input class="form-control" [name]="'reviewNote-' + request.id" maxlength="1000" [(ngModel)]="portalReviewNotes[request.id]" /></label>
-              <div class="leave-actions"><button type="button" class="btn btn-primary" [disabled]="reviewingLeaveId === request.id" (click)="reviewLeaveRequest(request, 'APPROVED')">Approve</button><button type="button" class="btn btn-outline-danger" [disabled]="reviewingLeaveId === request.id" (click)="reviewLeaveRequest(request, 'REJECTED')">Reject</button></div>
-            </article>
-          }</div>
+
+          @if (!portalLeaveRequests.length) {
+            <p class="empty-portal">There are no pending leave requests.</p>
+          }
+
+          <div class="portal-leave-list">
+            @for (request of portalLeaveRequests; track request.id) {
+              <article class="leave-card">
+                <div class="leave-request-heading">
+                  <div>
+                    <strong>{{ request.student.firstName }} {{ request.student.lastName }} <span class="code-chip">{{ request.student.admissionNumber }}</span></strong>
+                    <small>
+                      {{ request.fromDate | date:'mediumDate':'UTC':language.locale() }} –
+                      {{ request.toDate | date:'mediumDate':'UTC':language.locale() }} ·
+                      {{ request.student.enrollments[0]?.section?.schoolClass?.name || 'Class not assigned' }}
+                      {{ request.student.enrollments[0]?.section?.name || '' }}
+                    </small>
+                  </div>
+                  <small>Requested {{ request.createdAt | date:'mediumDate':undefined:language.locale() }}</small>
+                </div>
+                <p class="leave-reason">{{ request.reason }}</p>
+                @if (request.student.guardians[0]?.guardian; as guardian) {
+                  <small class="field-hint">Family contact: {{ guardian.firstName }} {{ guardian.lastName }} · {{ guardian.email || guardian.phone }}</small>
+                }
+                <label class="review-note-label">
+                  <span>Review note (optional)</span>
+                  <input class="form-control" [name]="'reviewNote-' + request.id" maxlength="1000" [(ngModel)]="portalReviewNotes[request.id]" />
+                </label>
+                <div class="leave-actions">
+                  <button type="button" class="button primary small" [disabled]="reviewingLeaveId === request.id" (click)="reviewLeaveRequest(request, 'APPROVED')">
+                    <i class="bi bi-check-lg"></i> Approve
+                  </button>
+                  <button type="button" class="button danger-outline small" [disabled]="reviewingLeaveId === request.id" (click)="reviewLeaveRequest(request, 'REJECTED')">
+                    <i class="bi bi-x-lg"></i> Reject
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
         </section>
       }
 
       @if (settings) {
         <section class="settings-card">
           <div class="settings-heading">
-            <div><p class="eyebrow">White-label settings</p><h2>{{ 'school_appearance' | translate }}</h2></div>
+            <div>
+              <p class="eyebrow">WHITE-LABEL SETTINGS</p>
+              <h2>{{ 'school_appearance' | translate }}</h2>
+            </div>
             <span class="preview-pill">Live preview</span>
           </div>
-          <form (ngSubmit)="saveBranding()">
-            <label for="school-logo">School logo</label>
-            <div class="logo-upload-row">
-              @if (settings.logoUrl) { <img class="logo-preview" [src]="settings.logoUrl" [alt]="school?.name + ' logo'" /> }
-              <input id="school-logo" class="form-control" type="file" accept="image/png,image/jpeg,image/webp" (change)="uploadLogo($event)" />
+
+          <form class="branding-form" (ngSubmit)="saveBranding()">
+            <div class="branding-block">
+              <label for="school-logo">School logo</label>
+              <div class="logo-upload-row">
+                @if (settings.logoUrl) {
+                  <img class="logo-preview" [src]="settings.logoUrl" [alt]="school?.name + ' logo'" />
+                }
+                <input id="school-logo" class="form-control" type="file" accept="image/png,image/jpeg,image/webp" (change)="uploadLogo($event)" />
+              </div>
+              <p class="field-hint">PNG, JPEG, or WebP. Maximum 3 MB and 4096 × 4096 pixels.</p>
             </div>
-            <p class="field-hint">PNG, JPEG, or WebP. Maximum 3 MB and 4096 × 4096 pixels.</p>
-            <label for="browser-title">Browser title</label>
-            <input id="browser-title" class="form-control" name="browserTitle" maxlength="160" [(ngModel)]="settings.browserTitle" (input)="preview()" />
+
+            <label for="browser-title">
+              <span>Browser title</span>
+              <input id="browser-title" class="form-control" name="browserTitle" maxlength="160" [(ngModel)]="settings.browserTitle" (input)="preview()" />
+            </label>
+
             <div class="color-grid">
-              <label>Primary<input class="form-control form-control-color" type="color" name="primaryColor" [(ngModel)]="settings.primaryColor" (input)="preview()" /></label>
-              <label>Secondary<input class="form-control form-control-color" type="color" name="secondaryColor" [(ngModel)]="settings.secondaryColor" (input)="preview()" /></label>
-              <label>Accent<input class="form-control form-control-color" type="color" name="accentColor" [(ngModel)]="settings.accentColor" (input)="preview()" /></label>
+              <label>
+                <span>Primary</span>
+                <input class="form-control form-control-color" type="color" name="primaryColor" [(ngModel)]="settings.primaryColor" (input)="preview()" />
+              </label>
+              <label>
+                <span>Secondary</span>
+                <input class="form-control form-control-color" type="color" name="secondaryColor" [(ngModel)]="settings.secondaryColor" (input)="preview()" />
+              </label>
+              <label>
+                <span>Accent</span>
+                <input class="form-control form-control-color" type="color" name="accentColor" [(ngModel)]="settings.accentColor" (input)="preview()" />
+              </label>
             </div>
+
             <div class="settings-row">
-              <label>Theme<select class="form-select" name="themeMode" [(ngModel)]="settings.themeMode" (change)="preview()"><option value="LIGHT">Light</option><option value="DARK">Dark</option></select></label>
-              <label>Default language<select class="form-select" name="defaultLanguage" [(ngModel)]="settings.defaultLanguage"><option value="EN">English</option><option value="HI">हिन्दी</option></select></label>
+              <label>
+                <span>Theme</span>
+                <select class="form-select" name="themeMode" [(ngModel)]="settings.themeMode" (change)="preview()">
+                  <option value="LIGHT">Light</option>
+                  <option value="DARK">Dark</option>
+                </select>
+              </label>
+              <label>
+                <span>Default language</span>
+                <select class="form-select" name="defaultLanguage" [(ngModel)]="settings.defaultLanguage">
+                  <option value="EN">English</option>
+                  <option value="HI">हिन्दी</option>
+                </select>
+              </label>
             </div>
-            <div class="preview-swatch"><span>Sample school card</span><strong>{{ school?.name }}</strong></div>
-            @if (saved) { <p class="success-message" role="status">Branding saved.</p> }
-            <button class="btn btn-primary" type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Save branding' }}</button>
+
+            <div class="preview-swatch">
+              <span>Sample school card</span>
+              <strong>{{ school?.name }}</strong>
+            </div>
+
+            @if (saved) {
+              <p class="success-message" role="status">
+                <i class="bi bi-check-circle-fill"></i> Branding saved.
+              </p>
+            }
+
+            <div class="form-actions">
+              <button class="button primary" type="submit" [disabled]="saving">
+                <i class="bi bi-palette"></i>
+                <span>{{ saving ? 'Saving…' : 'Save branding' }}</span>
+              </button>
+            </div>
           </form>
         </section>
       }
-        </div>
-      </section>
-    </main>
-  
+    </div>
+  </section>
+</main>

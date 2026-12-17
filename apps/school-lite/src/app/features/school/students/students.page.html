@@ -1,91 +1,759 @@
+<div class="students-workspace nested-page">
+  <main class="main-area container-fluid">
+    <header class="topbar">
+      <div class="breadcrumbs">
+        <i class="bi bi-mortarboard"></i>
+        <span>School workspace</span>
+        <span class="sep">/</span>
+        <strong>{{ 'students' | translate }}</strong>
+      </div>
+      <div class="top-actions">
+        <button
+          type="button"
+          class="year-pill"
+          [class.unset]="!summary.currentAcademicYear"
+          (click)="setupOpen = true"
+          title="Manage academic year &amp; classes"
+        >
+          <span class="live-dot"></span>
+          <span>{{ summary.currentAcademicYear?.name || 'Set academic year' }}</span>
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </header>
 
-    <div class="workspace nested-page">
-      
+    <section class="content">
+      @if (error) {
+        <div class="alert-banner" role="alert">
+          <div class="alert-body">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ error }}</span>
+          </div>
+          <button type="button" class="alert-close" aria-label="Dismiss" (click)="error = ''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
 
-      <main class="main-area container-fluid">
-        <header class="topbar"><div class="breadcrumbs">School workspace <span>/</span> <strong>{{ 'students' | translate }}</strong></div><div class="top-actions"><span class="year-pill"><span class="live-dot"></span>{{ summary.currentAcademicYear?.name || 'Set academic year' }}</span></div></header>
-        <section class="content">
-          @if (error) { <div class="alert-banner" role="alert"><span>!</span>{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }
-          <div class="page-heading"><div><p class="eyebrow">PEOPLE &amp; RECORDS</p><h1>{{ 'students' | translate }}</h1><p class="subtitle">Manage student records, guardians, and class enrollments.</p></div><div class="heading-actions"><button class="button secondary-button" type="button" (click)="setupOpen = true"><span>⚙</span> {{ 'academic_setup' | translate }}</button><button class="button primary-button" type="button" (click)="openStudentForm()"><span class="plus">＋</span> {{ 'add_student' | translate }}</button></div></div>
+      <div class="page-heading">
+        <div class="heading-copy">
+          <p class="eyebrow">PEOPLE &amp; RECORDS</p>
+          <h1>{{ 'students' | translate }}</h1>
+          <p class="subtitle">Manage student records, guardians, and class enrollments.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="button secondary-button" type="button" (click)="setupOpen = true">
+            <i class="bi bi-sliders"></i>
+            <span>{{ 'academic_setup' | translate }}</span>
+          </button>
+          <button class="button primary-button" type="button" (click)="openStudentForm()">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>{{ 'add_student' | translate }}</span>
+          </button>
+        </div>
+      </div>
 
-          <section class="stat-grid" aria-label="Student summary">
-            <article class="stat-card"><div class="stat-top"><span>{{ 'active_students' | translate }}</span><span class="stat-icon green">♙</span></div><strong>{{ summary.activeStudents }}</strong><small>Currently enrolled</small></article>
-            <article class="stat-card"><div class="stat-top"><span>Class groups</span><span class="stat-icon blue">▦</span></div><strong>{{ summary.classes }}</strong><small>Across all grades</small></article>
-            <article class="stat-card"><div class="stat-top"><span>{{ 'academic_year' | translate }}</span><span class="stat-icon amber">▣</span></div><strong class="year-stat">{{ summary.currentAcademicYear?.name || 'Not set' }}</strong><small>{{ summary.currentAcademicYear ? 'Current enrollment period' : 'Add a year to begin' }}</small></article>
+      <section class="stat-grid" aria-label="Student summary">
+        <article class="stat-card stat-students">
+          <div class="stat-top">
+            <span class="stat-label">{{ 'active_students' | translate }}</span>
+            <span class="stat-icon green" aria-hidden="true">
+              <i class="bi bi-people-fill"></i>
+            </span>
+          </div>
+          <strong class="stat-value">{{ summary.activeStudents }}</strong>
+          <small class="stat-hint">Currently enrolled</small>
+        </article>
 
-          </section>
+        <article class="stat-card stat-classes">
+          <div class="stat-top">
+            <span class="stat-label">Class groups</span>
+            <span class="stat-icon blue" aria-hidden="true">
+              <i class="bi bi-grid-1x2-fill"></i>
+            </span>
+          </div>
+          <strong class="stat-value">{{ summary.classes }}</strong>
+          <small class="stat-hint">Across all grades</small>
+        </article>
 
-          <section class="directory-card">
-            <div class="directory-heading"><div><h2>{{ 'student_directory' | translate }}</h2><p>Browse and manage your school’s student records.</p></div><span class="record-count">{{ result.total }} records</span></div>
-            <div class="filters"><label class="search-box"><span>⌕</span><input type="search" name="search" placeholder="Search by name or admission no..." [(ngModel)]="search" (ngModelChange)="onSearchChanged()" /></label><label class="filter-select"><span class="visually-hidden">{{ 'academic_year' | translate }}</span><select name="yearFilter" [(ngModel)]="yearFilter" (ngModelChange)="applyFilters()"><option value="">All academic years</option>@for (year of years; track year.id) { <option [value]="year.id">{{ year.name }}</option> }</select></label><label class="filter-select"><span class="visually-hidden">Class section</span><select name="sectionFilter" [(ngModel)]="sectionFilter" (ngModelChange)="applyFilters()"><option value="">All classes</option>@for (schoolClass of classes; track schoolClass.id) { @for (section of schoolClass.sections; track section.id) { <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option> } }</select></label><button class="icon-button" type="button" title="Refresh students" (click)="refresh()">↻</button></div>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>STUDENT</th><th>ADMISSION NO.</th><th>CLASS &amp; SECTION</th><th>GUARDIAN</th><th>STATUS</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
-                <tbody>
-                  @if (loading) { <tr><td colspan="6"><div class="empty-state"><span class="loader"></span><strong>Loading student records</strong><small>Getting the latest directory for this school.</small></div></td></tr> }
-                  @else if (!result.items.length) { <tr><td colspan="6"><div class="empty-state"><span class="empty-illustration">♙</span><strong>{{ search || yearFilter || sectionFilter ? 'No matching students' : 'Your student directory is ready' }}</strong><small>{{ search || yearFilter || sectionFilter ? 'Try changing the search or filters.' : 'Add an academic year, class, and first student to get started.' }}</small>@if (!search && !yearFilter && !sectionFilter) { <button class="button primary-button" type="button" (click)="openStudentForm()">Add your first student</button> }</div></td></tr> }
-                  @else { @for (student of result.items; track student.id) {
-                    <tr (click)="showStudent(student)" tabindex="0" (keydown.enter)="showStudent(student)">
-                      <td><div class="student-cell"><span class="student-avatar" [class]="'student-avatar tint-' + (student.firstName.charCodeAt(0) % 5)">{{ initials(student) }}</span><span><strong>{{ student.firstName }} {{ student.middleName ? student.middleName + ' ' : '' }}{{ student.lastName }}</strong><small>{{ student.gender | titlecase }} · Born {{ student.dateOfBirth | date:'d MMM yyyy':undefined:language.locale() }}</small></span></div></td>
-                      <td><span class="admission-code">{{ student.admissionNumber }}</span></td>
-                      <td>@if (student.enrollments[0]; as enrollment) { <strong>{{ enrollment.section.schoolClass.name }}</strong><small class="sub-cell">Section {{ enrollment.section.name }} · {{ enrollment.academicYear.name }}</small> } @else { <span class="sub-cell">Not enrolled</span> }</td>
-                      <td>@if (student.primaryGuardian; as guardianLink) { <strong>{{ guardianLink.guardian.firstName }} {{ guardianLink.guardian.lastName }}</strong><small class="sub-cell">{{ guardianLink.guardian.phone }}</small> } @else { <span class="sub-cell">No guardian linked</span> }</td>
-                      <td><span class="status-badge" [class.inactive]="student.status !== 'ACTIVE'"><span></span>{{ student.status | titlecase }}</span></td>
-                      <td><button class="row-more" type="button" aria-label="View student details" (click)="$event.stopPropagation(); showStudent(student)">···</button></td>
-                    </tr>
-                  } }
-                </tbody>
-              </table>
-            </div>
-            <footer class="table-footer"><span>Showing <strong>{{ result.total ? (result.page - 1) * result.pageSize + 1 : 0 }}–{{ Math.min(result.page * result.pageSize, result.total) }}</strong> of <strong>{{ result.total }}</strong> students</span><div class="pagination"><button type="button" [disabled]="result.page <= 1 || loading" (click)="changePage(-1)">← Previous</button><span>Page {{ result.page }} of {{ result.totalPages || 1 }}</span><button type="button" [disabled]="result.page >= result.totalPages || loading" (click)="changePage(1)">Next →</button></div></footer>
-          </section>
-          <p class="privacy-note"><span>▣</span> Student records are stored in this school’s private database.</p>
-        </section>
-      </main>
-    </div>
+        <article class="stat-card stat-year" [class.needs-setup]="!summary.currentAcademicYear">
+          <div class="stat-top">
+            <span class="stat-label">{{ 'academic_year' | translate }}</span>
+            <span class="stat-icon amber" aria-hidden="true">
+              <i class="bi bi-calendar-check-fill"></i>
+            </span>
+          </div>
+          <strong class="stat-value year-stat">{{ summary.currentAcademicYear?.name || 'Not set' }}</strong>
+          @if (summary.currentAcademicYear) {
+            <small class="stat-hint">Current enrollment period</small>
+          } @else {
+            <button type="button" class="inline-setup-link" (click)="setupOpen = true">
+              Add a year to begin <i class="bi bi-arrow-right"></i>
+            </button>
+          }
+        </article>
+      </section>
 
-    @if (studentFormOpen) {
-      <div class="dialog-overlay" (click)="!saving && closeAdmission()" (keydown.escape)="!saving && closeAdmission()" role="presentation"><section class="modal-card student-modal" role="dialog" aria-modal="true" aria-labelledby="student-form-title" (click)="$event.stopPropagation()"><header class="modal-heading"><div><p class="eyebrow">NEW RECORD</p><h2 id="student-form-title">{{ 'add_student' | translate }}</h2><p>{{ 'enter_student_class_and_guardian_details' | translate }}</p></div><button type="button" class="modal-close" aria-label="Close" (click)="!saving && closeAdmission()">×</button></header>
-        <form #admission="ngForm" (ngSubmit)="admission.valid && createStudent()"><div class="form-section-title">{{ 'student_details' | translate }}</div><div class="form-grid"><label>{{ 'admission_number' | translate }}<input class="form-control" name="admissionNumber" required maxlength="40" placeholder="e.g. 2026-0041" [(ngModel)]="newStudent.admissionNumber" /></label><label>{{ 'date_of_birth' | translate }}<input class="form-control" name="dateOfBirth" type="date" required [(ngModel)]="newStudent.dateOfBirth" /></label><label>{{ 'first_name' | translate }}<input class="form-control" name="firstName" required maxlength="80" [(ngModel)]="newStudent.firstName" /></label><label>{{ 'middle_name' | translate }} <span class="optional">{{ 'optional' | translate }}</span><input class="form-control" name="middleName" maxlength="80" [(ngModel)]="newStudent.middleName" /></label><label>{{ 'last_name' | translate }}<input class="form-control" name="lastName" required maxlength="80" [(ngModel)]="newStudent.lastName" /></label><label>{{ 'gender' | translate }}<select class="form-select" name="gender" required [(ngModel)]="newStudent.gender"><option value="">{{ 'select_gender' | translate }}</option><option value="FEMALE">{{ 'female' | translate }}</option><option value="MALE">{{ 'male' | translate }}</option><option value="OTHER">{{ 'other' | translate }}</option><option value="PREFER_NOT_TO_SAY">{{ 'prefer_not_to_say' | translate }}</option></select></label></div>
-          <div class="form-section-title">{{ 'class_placement' | translate }}</div><div class="form-grid"><label>{{ 'academic_year' | translate }}<select class="form-select" name="academicYearId" required [(ngModel)]="newStudent.academicYearId"><option value="">{{ 'select_year' | translate }}</option>@for (year of years; track year.id) { <option [value]="year.id">{{ year.name }}{{ year.isCurrent ? ' (Current)' : '' }}</option> }</select></label><label>{{ 'class_section' | translate }}<select class="form-select" name="sectionId" required [(ngModel)]="newStudent.sectionId"><option value="">{{ 'select_section' | translate }}</option>@for (schoolClass of classes; track schoolClass.id) { @for (section of schoolClass.sections; track section.id) { <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option> } }</select></label></div>
-          <div class="form-section-title">{{ 'primary_guardian' | translate }}</div><div class="form-grid"><label>{{ 'first_name' | translate }}<input class="form-control" name="guardianFirstName" required maxlength="80" [(ngModel)]="newStudent.guardianFirstName" /></label><label>{{ 'last_name' | translate }}<input class="form-control" name="guardianLastName" required maxlength="80" [(ngModel)]="newStudent.guardianLastName" /></label><label>{{ 'phone_number' | translate }}<input class="form-control" name="guardianPhone" type="tel" required placeholder="+91 98765 43210" [(ngModel)]="newStudent.guardianPhone" /></label><label>{{ 'email' | translate }} <span class="optional">{{ 'optional' | translate }}</span><input class="form-control" name="guardianEmail" type="email" [(ngModel)]="newStudent.guardianEmail" /></label><label>{{ 'relationship' | translate }}<select class="form-select" name="guardianRelationship" required [(ngModel)]="newStudent.guardianRelationship"><option value="">{{ 'select_relationship' | translate }}</option><option value="Mother">{{ 'mother' | translate }}</option><option value="Father">{{ 'father' | translate }}</option><option value="Guardian">{{ 'guardian' | translate }}</option><option value="Grandparent">{{ 'grandparent' | translate }}</option><option value="Other">{{ 'other' | translate }}</option></select></label></div>
-          @if (error) { <p class="form-error" role="alert">{{ error }}</p> }<footer class="modal-actions"><button class="button secondary-button" type="button" (click)="!saving && closeAdmission()">{{ 'cancel' | translate }}</button><button class="button primary-button" type="submit" [disabled]="saving || admission.invalid">{{ (saving ? 'saving' : 'save_student') | translate }}</button></footer>
-        </form>
-      </section></div>
-    }
+      <section class="directory-card">
+        <div class="directory-heading">
+          <div>
+            <h2>{{ 'student_directory' | translate }}</h2>
+            <p>Browse and manage your school’s student records.</p>
+          </div>
+          <div class="directory-meta">
+            @if (search || yearFilter || sectionFilter) {
+              <button
+                type="button"
+                class="clear-filters-btn"
+                (click)="search = ''; yearFilter = ''; sectionFilter = ''; applyFilters()"
+              >
+                <i class="bi bi-x-circle"></i>
+                <span>Clear filters</span>
+              </button>
+            }
+            <span class="record-count">{{ result.total }} records</span>
+          </div>
+        </div>
 
-    @if (setupOpen) {
-      <div class="dialog-overlay" (click)="setupOpen = false" role="presentation"><section class="modal-card setup-modal" role="dialog" aria-modal="true" aria-labelledby="setup-title" (click)="$event.stopPropagation()"><header class="modal-heading"><div><p class="eyebrow">GET ORGANIZED</p><h2 id="setup-title">{{ 'academic_setup' | translate }}</h2><p>Set up the academic year, classes, and sections used for student enrollment.</p></div><button type="button" class="modal-close" aria-label="Close" (click)="setupOpen = false">×</button></header>
-        <div class="setup-columns"><form class="setup-panel" (ngSubmit)="createYear()"><span class="setup-number">01</span><h3>{{ 'academic_year' | translate }}</h3><label>Year name<input class="form-control" name="yearName" required placeholder="2026–2027" [(ngModel)]="newYear.name" /></label><div class="form-grid"><label>Starts<input class="form-control" name="yearStart" type="date" required [(ngModel)]="newYear.startDate" /></label><label>Ends<input class="form-control" name="yearEnd" type="date" required [(ngModel)]="newYear.endDate" /></label></div><label class="checkbox-label"><input type="checkbox" name="isCurrent" [(ngModel)]="newYear.isCurrent" /> Set as current academic year</label><button class="button primary-button" type="submit" [disabled]="saving">Add academic year</button><div class="existing-list">@for (year of years; track year.id) { <span>{{ year.name }} @if (year.isCurrent) { <b>Current</b> }</span> } @empty { <small>No academic year added yet.</small> }</div></form>
-          <div class="setup-panel"><span class="setup-number">02</span><h3>Classes &amp; sections</h3><form (ngSubmit)="createClass()"><label>Class name<input class="form-control" name="className" required placeholder="e.g. Grade 1" [(ngModel)]="newClass.name" /></label><label>Display order<input class="form-control" name="classOrder" type="number" min="0" [(ngModel)]="newClass.sortOrder" /></label><button class="button secondary-button full-button" type="submit" [disabled]="saving">＋ Add class</button></form><form class="section-form" (ngSubmit)="createSection()"><label>Choose class<select class="form-select" name="sectionClassId" required [(ngModel)]="newSection.schoolClassId"><option value="">Select class</option>@for (schoolClass of classes; track schoolClass.id) { <option [value]="schoolClass.id">{{ schoolClass.name }}</option> }</select></label><label>Section name<input class="form-control" name="sectionName" required placeholder="A" [(ngModel)]="newSection.name" /></label><button class="button secondary-button full-button" type="submit" [disabled]="saving">＋ Add section</button></form><div class="existing-list">@for (schoolClass of classes; track schoolClass.id) { <span>{{ schoolClass.name }} <small>{{ schoolClass.sections.length }} sections</small></span> } @empty { <small>No classes added yet.</small> }</div></div></div>
-        @if (error) { <p class="form-error" role="alert">{{ error }}</p> }<footer class="modal-actions"><button class="button primary-button" type="button" (click)="setupOpen = false">Done</button></footer>
-      </section></div>
-    }
+        <div class="filters">
+          <label class="search-box">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input
+              type="search"
+              name="search"
+              placeholder="Search by name or admission no..."
+              [(ngModel)]="search"
+              (ngModelChange)="onSearchChanged()"
+            />
+            @if (search) {
+              <button
+                type="button"
+                class="search-clear"
+                aria-label="Clear search"
+                (click)="search = ''; applyFilters()"
+              >
+                <i class="bi bi-x"></i>
+              </button>
+            }
+          </label>
 
-    @if (selectedStudent) {
-      <div class="dialog-overlay" (click)="closeProfile()" role="presentation"><section class="modal-card detail-modal" role="dialog" aria-modal="true" aria-labelledby="student-detail-title" (click)="$event.stopPropagation()"><header class="modal-heading"><div><p class="eyebrow">STUDENT PROFILE</p><h2 id="student-detail-title">{{ selectedStudent.firstName }} {{ selectedStudent.lastName }}</h2><p>{{ selectedStudent.admissionNumber }}</p></div><button type="button" class="modal-close" aria-label="Close" (click)="closeProfile()">×</button></header>@if (profileMessage) { <p role="status">{{ profileMessage | translate }}</p> }
-      @if (profileDraft; as draft) {
-        <form #edit="ngForm" (ngSubmit)="edit.valid && saveProfile()">
-          <fieldset [disabled]="saving"><legend>{{ 'edit_profile' | translate }}</legend>
-            <div class="form-grid">
-              <label>{{ 'first_name' | translate }}<input class="form-control" name="firstName" required maxlength="80" [(ngModel)]="draft.firstName"></label>
-              <label>{{ 'middle_name' | translate }}<input class="form-control" name="middleName" maxlength="80" [(ngModel)]="draft.middleName"></label>
-              <label>{{ 'last_name' | translate }}<input class="form-control" name="lastName" required maxlength="80" [(ngModel)]="draft.lastName"></label>
-              <label>{{ 'date_of_birth' | translate }}<input class="form-control" name="birthDate" type="date" required [(ngModel)]="draft.dateOfBirth"></label>
-              <label>{{ 'gender' | translate }}<select class="form-select" name="gender" required [(ngModel)]="draft.gender">
-                @for (value of ['FEMALE','MALE','OTHER','PREFER_NOT_TO_SAY']; track value) {
-                  <option [value]="value">{{ value.toLowerCase() | translate }}</option>
+          <label class="filter-select">
+            <span class="visually-hidden">{{ 'academic_year' | translate }}</span>
+            <select name="yearFilter" [(ngModel)]="yearFilter" (ngModelChange)="applyFilters()">
+              <option value="">All academic years</option>
+              @for (year of years; track year.id) {
+                <option [value]="year.id">{{ year.name }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="filter-select">
+            <span class="visually-hidden">Class section</span>
+            <select name="sectionFilter" [(ngModel)]="sectionFilter" (ngModelChange)="applyFilters()">
+              <option value="">All classes</option>
+              @for (schoolClass of classes; track schoolClass.id) {
+                @for (section of schoolClass.sections; track section.id) {
+                  <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option>
                 }
-              </select></label>
+              }
+            </select>
+          </label>
+
+          <button
+            class="icon-button"
+            type="button"
+            title="Refresh students"
+            aria-label="Refresh students"
+            (click)="refresh()"
+          >
+            <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STUDENT</th>
+                <th>ADMISSION NO.</th>
+                <th>CLASS &amp; SECTION</th>
+                <th>GUARDIAN</th>
+                <th>STATUS</th>
+                <th><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (loading) {
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <span class="loader"></span>
+                      <strong>Loading student records</strong>
+                      <small>Getting the latest directory for this school.</small>
+                    </div>
+                  </td>
+                </tr>
+              } @else if (!result.items.length) {
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <span class="empty-illustration" aria-hidden="true">
+                        <i class="bi bi-mortarboard"></i>
+                      </span>
+                      <strong>{{ search || yearFilter || sectionFilter ? 'No matching students' : 'Your student directory is ready' }}</strong>
+                      <small>{{
+                        search || yearFilter || sectionFilter
+                          ? 'Try changing the search or filters.'
+                          : 'Add an academic year, class, and first student to get started.'
+                      }}</small>
+                      @if (!search && !yearFilter && !sectionFilter) {
+                        <button class="button primary-button" type="button" (click)="openStudentForm()">
+                          <i class="bi bi-person-plus-fill"></i>
+                          <span>Add your first student</span>
+                        </button>
+                      } @else {
+                        <button
+                          class="button secondary-button"
+                          type="button"
+                          (click)="search = ''; yearFilter = ''; sectionFilter = ''; applyFilters()"
+                        >
+                          Reset filters
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              } @else {
+                @for (student of result.items; track student.id) {
+                  <tr (click)="showStudent(student)" tabindex="0" (keydown.enter)="showStudent(student)">
+                    <td>
+                      <div class="student-cell">
+                        <span class="student-avatar" [class]="'student-avatar tint-' + (student.firstName.charCodeAt(0) % 5)">
+                          {{ initials(student) }}
+                        </span>
+                        <span class="student-meta">
+                          <strong>
+                            {{ student.firstName }} {{ student.middleName ? student.middleName + ' ' : '' }}{{ student.lastName }}
+                          </strong>
+                          <small>
+                            {{ student.gender | titlecase }} · Born {{ student.dateOfBirth | date:'d MMM yyyy':undefined:language.locale() }}
+                          </small>
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="admission-code">{{ student.admissionNumber }}</span>
+                    </td>
+                    <td>
+                      @if (student.enrollments[0]; as enrollment) {
+                        <strong>{{ enrollment.section.schoolClass.name }}</strong>
+                        <small class="sub-cell">Section {{ enrollment.section.name }} · {{ enrollment.academicYear.name }}</small>
+                      } @else {
+                        <span class="unassigned-pill">Not enrolled</span>
+                      }
+                    </td>
+                    <td>
+                      @if (student.primaryGuardian; as guardianLink) {
+                        <strong>{{ guardianLink.guardian.firstName }} {{ guardianLink.guardian.lastName }}</strong>
+                        <small class="sub-cell">
+                          <i class="bi bi-telephone"></i> {{ guardianLink.guardian.phone }}
+                        </small>
+                      } @else {
+                        <span class="sub-cell">No guardian linked</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="status-badge" [class.inactive]="student.status !== 'ACTIVE'">
+                        <span class="status-dot"></span>
+                        {{ student.status | titlecase }}
+                      </span>
+                    </td>
+                    <td class="action-cell">
+                      <button
+                        class="row-more"
+                        type="button"
+                        aria-label="View student details"
+                        (click)="$event.stopPropagation(); showStudent(student)"
+                      >
+                        <i class="bi bi-chevron-right"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="table-footer">
+          <span class="range-info">
+            Showing
+            <strong>{{ result.total ? (result.page - 1) * result.pageSize + 1 : 0 }}–{{ Math.min(result.page * result.pageSize, result.total) }}</strong>
+            of <strong>{{ result.total }}</strong> students
+          </span>
+          <div class="pagination">
+            <button type="button" [disabled]="result.page <= 1 || loading" (click)="changePage(-1)">
+              <i class="bi bi-arrow-left"></i> Previous
+            </button>
+            <span class="page-indicator">Page {{ result.page }} of {{ result.totalPages || 1 }}</span>
+            <button type="button" [disabled]="result.page >= result.totalPages || loading" (click)="changePage(1)">
+              Next <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <p class="privacy-note">
+        <i class="bi bi-shield-lock"></i>
+        <span>Student records are stored in this school’s private database.</span>
+      </p>
+    </section>
+  </main>
+</div>
+
+@if (studentFormOpen) {
+  <div
+    class="dialog-overlay"
+    (click)="!saving && closeAdmission()"
+    (keydown.escape)="!saving && closeAdmission()"
+    role="presentation"
+  >
+    <section
+      class="modal-card student-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="student-form-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-heading">
+        <div>
+          <p class="eyebrow">NEW RECORD</p>
+          <h2 id="student-form-title">{{ 'add_student' | translate }}</h2>
+          <p class="modal-subtitle">{{ 'enter_student_class_and_guardian_details' | translate }}</p>
+        </div>
+        <button type="button" class="modal-close" aria-label="Close" (click)="!saving && closeAdmission()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <form #admission="ngForm" (ngSubmit)="admission.valid && createStudent()">
+        <div class="modal-scroll-body">
+          <div class="form-section-title">
+            <span class="section-step">01</span>
+            <span>{{ 'student_details' | translate }}</span>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>{{ 'admission_number' | translate }}</span>
+              <input
+                class="form-control"
+                name="admissionNumber"
+                required
+                maxlength="40"
+                placeholder="e.g. 2026-0041"
+                [(ngModel)]="newStudent.admissionNumber"
+              />
+            </label>
+            <label>
+              <span>{{ 'date_of_birth' | translate }}</span>
+              <input class="form-control" name="dateOfBirth" type="date" required [(ngModel)]="newStudent.dateOfBirth" />
+            </label>
+            <label>
+              <span>{{ 'first_name' | translate }}</span>
+              <input class="form-control" name="firstName" required maxlength="80" [(ngModel)]="newStudent.firstName" />
+            </label>
+            <label>
+              <span>{{ 'middle_name' | translate }} <span class="optional">{{ 'optional' | translate }}</span></span>
+              <input class="form-control" name="middleName" maxlength="80" [(ngModel)]="newStudent.middleName" />
+            </label>
+            <label>
+              <span>{{ 'last_name' | translate }}</span>
+              <input class="form-control" name="lastName" required maxlength="80" [(ngModel)]="newStudent.lastName" />
+            </label>
+            <label>
+              <span>{{ 'gender' | translate }}</span>
+              <select class="form-select" name="gender" required [(ngModel)]="newStudent.gender">
+                <option value="">{{ 'select_gender' | translate }}</option>
+                <option value="FEMALE">{{ 'female' | translate }}</option>
+                <option value="MALE">{{ 'male' | translate }}</option>
+                <option value="OTHER">{{ 'other' | translate }}</option>
+                <option value="PREFER_NOT_TO_SAY">{{ 'prefer_not_to_say' | translate }}</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-section-title">
+            <span class="section-step">02</span>
+            <span>{{ 'class_placement' | translate }}</span>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>{{ 'academic_year' | translate }}</span>
+              <select class="form-select" name="academicYearId" required [(ngModel)]="newStudent.academicYearId">
+                <option value="">{{ 'select_year' | translate }}</option>
+                @for (year of years; track year.id) {
+                  <option [value]="year.id">{{ year.name }}{{ year.isCurrent ? ' (Current)' : '' }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              <span>{{ 'class_section' | translate }}</span>
+              <select class="form-select" name="sectionId" required [(ngModel)]="newStudent.sectionId">
+                <option value="">{{ 'select_section' | translate }}</option>
+                @for (schoolClass of classes; track schoolClass.id) {
+                  @for (section of schoolClass.sections; track section.id) {
+                    <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option>
+                  }
+                }
+              </select>
+            </label>
+          </div>
+
+          <div class="form-section-title">
+            <span class="section-step">03</span>
+            <span>{{ 'primary_guardian' | translate }}</span>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>{{ 'first_name' | translate }}</span>
+              <input class="form-control" name="guardianFirstName" required maxlength="80" [(ngModel)]="newStudent.guardianFirstName" />
+            </label>
+            <label>
+              <span>{{ 'last_name' | translate }}</span>
+              <input class="form-control" name="guardianLastName" required maxlength="80" [(ngModel)]="newStudent.guardianLastName" />
+            </label>
+            <label>
+              <span>{{ 'phone_number' | translate }}</span>
+              <input
+                class="form-control"
+                name="guardianPhone"
+                type="tel"
+                required
+                placeholder="+91 98765 43210"
+                [(ngModel)]="newStudent.guardianPhone"
+              />
+            </label>
+            <label>
+              <span>{{ 'email' | translate }} <span class="optional">{{ 'optional' | translate }}</span></span>
+              <input class="form-control" name="guardianEmail" type="email" [(ngModel)]="newStudent.guardianEmail" />
+            </label>
+            <label>
+              <span>{{ 'relationship' | translate }}</span>
+              <select class="form-select" name="guardianRelationship" required [(ngModel)]="newStudent.guardianRelationship">
+                <option value="">{{ 'select_relationship' | translate }}</option>
+                <option value="Mother">{{ 'mother' | translate }}</option>
+                <option value="Father">{{ 'father' | translate }}</option>
+                <option value="Guardian">{{ 'guardian' | translate }}</option>
+                <option value="Grandparent">{{ 'grandparent' | translate }}</option>
+                <option value="Other">{{ 'other' | translate }}</option>
+              </select>
+            </label>
+          </div>
+
+          @if (error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+        </div>
+
+        <footer class="modal-actions">
+          <button class="button secondary-button" type="button" (click)="!saving && closeAdmission()">
+            {{ 'cancel' | translate }}
+          </button>
+          <button class="button primary-button" type="submit" [disabled]="saving || admission.invalid">
+            {{ (saving ? 'saving' : 'save_student') | translate }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+@if (setupOpen) {
+  <div class="dialog-overlay" (click)="setupOpen = false" role="presentation">
+    <section
+      class="modal-card setup-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="setup-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-heading">
+        <div>
+          <p class="eyebrow">GET ORGANIZED</p>
+          <h2 id="setup-title">{{ 'academic_setup' | translate }}</h2>
+          <p class="modal-subtitle">Set up the academic year, classes, and sections used for student enrollment.</p>
+        </div>
+        <button type="button" class="modal-close" aria-label="Close" (click)="setupOpen = false">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <div class="modal-scroll-body">
+        <div class="setup-columns">
+          <form class="setup-panel" (ngSubmit)="createYear()">
+            <div class="setup-panel-head">
+              <span class="setup-number">01</span>
+              <h3>{{ 'academic_year' | translate }}</h3>
             </div>
-            <footer class="modal-actions">
-              <button type="button" (click)="profileDraft = null; profileMessage = ''">{{ 'cancel' | translate }}</button>
-              @if (profileConflict) { <button type="button" (click)="showStudent(selectedStudent)">{{ 'reload_profile' | translate }}</button> }
-              <button class="primary-button" type="submit" [disabled]="edit.invalid || saving || profileConflict">{{ (saving ? 'saving' : 'save') | translate }}</button>
-            </footer>
-          </fieldset>
-        </form>
-      } @else if (detailLoading) { <p>Loading student profile…</p> } @else { <div class="detail-body"><div class="detail-block"><span>Student</span><strong>{{ selectedStudent.gender | titlecase }} · Born {{ selectedStudent.dateOfBirth | date:'d MMMM yyyy':undefined:language.locale() }}</strong><small>Admitted {{ selectedStudent.admittedAt | date:'d MMM yyyy':undefined:language.locale() }}</small></div><div class="detail-block"><span>{{ 'class_placement' | translate }}</span>@for (enrollment of selectedStudent.enrollments; track enrollment.id) { <strong>{{ enrollment.section.schoolClass.name }} · Section {{ enrollment.section.name }}</strong><small>{{ enrollment.academicYear.name }} · {{ enrollment.status | titlecase }}</small> } @empty { <small>No enrollment has been added.</small> }</div><div class="detail-block"><span>{{ 'guardians_heading' | translate }}</span>@for (guardianLink of selectedStudent.guardians; track guardianLink.guardian.id) { <strong>{{ guardianLink.guardian.firstName }} {{ guardianLink.guardian.lastName }} <small>({{ guardianLink.relationship }})</small></strong><small>{{ guardianLink.guardian.phone }} · {{ guardianLink.guardian.email || ('guardian_no_email' | translate) }}</small><app-guardian-contact [studentId]="selectedStudent.id" [contact]="guardianLink.guardian"
-        (saved)="guardianSaved(selectedStudent)" (reload)="showStudent(selectedStudent)" /> } @empty { <small>{{ 'guardian_none' | translate }}</small> }</div></div> }@if (!detailLoading && !profileDraft && selectedStudent.updatedAt) { <app-student-documents [studentId]="selectedStudent.id" /> }@if (!profileDraft) {<footer class="modal-actions">@if (!detailLoading && selectedStudent.updatedAt) {<a class="button secondary-button" [routerLink]="['/school/students',selectedStudent.id,'id-card']">{{ 'student_id_card' | translate }}</a><button type="button" class="primary-button" (click)="editProfile(selectedStudent)">{{ 'edit_profile' | translate }}</button>}<button class="button secondary-button" type="button" (click)="closeProfile()">{{ 'close' | translate }}</button></footer>}</section></div>
-    }
-  
+            <label>
+              <span>Year name</span>
+              <input class="form-control" name="yearName" required placeholder="2026–2027" [(ngModel)]="newYear.name" />
+            </label>
+            <div class="form-grid">
+              <label>
+                <span>Starts</span>
+                <input class="form-control" name="yearStart" type="date" required [(ngModel)]="newYear.startDate" />
+              </label>
+              <label>
+                <span>Ends</span>
+                <input class="form-control" name="yearEnd" type="date" required [(ngModel)]="newYear.endDate" />
+              </label>
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" name="isCurrent" [(ngModel)]="newYear.isCurrent" />
+              <span>Set as current academic year</span>
+            </label>
+            <button class="button primary-button full-button" type="submit" [disabled]="saving">
+              <i class="bi bi-plus-lg"></i> Add academic year
+            </button>
+            <div class="existing-list">
+              @for (year of years; track year.id) {
+                <span class="chip-item">
+                  {{ year.name }}
+                  @if (year.isCurrent) {
+                    <b class="chip-badge">Current</b>
+                  }
+                </span>
+              } @empty {
+                <small class="muted-empty">No academic year added yet.</small>
+              }
+            </div>
+          </form>
+
+          <div class="setup-panel">
+            <div class="setup-panel-head">
+              <span class="setup-number">02</span>
+              <h3>Classes &amp; sections</h3>
+            </div>
+            <form class="stack-form" (ngSubmit)="createClass()">
+              <div class="form-grid">
+                <label>
+                  <span>Class name</span>
+                  <input class="form-control" name="className" required placeholder="e.g. Grade 1" [(ngModel)]="newClass.name" />
+                </label>
+                <label>
+                  <span>Display order</span>
+                  <input class="form-control" name="classOrder" type="number" min="0" [(ngModel)]="newClass.sortOrder" />
+                </label>
+              </div>
+              <button class="button secondary-button full-button" type="submit" [disabled]="saving">
+                <i class="bi bi-plus-lg"></i> Add class
+              </button>
+            </form>
+
+            <form class="section-form stack-form" (ngSubmit)="createSection()">
+              <div class="form-grid">
+                <label>
+                  <span>Choose class</span>
+                  <select class="form-select" name="sectionClassId" required [(ngModel)]="newSection.schoolClassId">
+                    <option value="">Select class</option>
+                    @for (schoolClass of classes; track schoolClass.id) {
+                      <option [value]="schoolClass.id">{{ schoolClass.name }}</option>
+                    }
+                  </select>
+                </label>
+                <label>
+                  <span>Section name</span>
+                  <input class="form-control" name="sectionName" required placeholder="A" [(ngModel)]="newSection.name" />
+                </label>
+              </div>
+              <button class="button secondary-button full-button" type="submit" [disabled]="saving">
+                <i class="bi bi-plus-lg"></i> Add section
+              </button>
+            </form>
+
+            <div class="existing-list">
+              @for (schoolClass of classes; track schoolClass.id) {
+                <span class="chip-item">
+                  {{ schoolClass.name }}
+                  <small class="chip-count">{{ schoolClass.sections.length }} sections</small>
+                </span>
+              } @empty {
+                <small class="muted-empty">No classes added yet.</small>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (error) {
+          <p class="form-error" role="alert">{{ error }}</p>
+        }
+      </div>
+
+      <footer class="modal-actions">
+        <button class="button primary-button" type="button" (click)="setupOpen = false">Done</button>
+      </footer>
+    </section>
+  </div>
+}
+
+@if (selectedStudent) {
+  <div class="dialog-overlay" (click)="closeProfile()" role="presentation">
+    <section
+      class="modal-card detail-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="student-detail-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-heading">
+        <div class="profile-head-copy">
+          <span class="student-avatar lg" [class]="'student-avatar lg tint-' + (selectedStudent.firstName.charCodeAt(0) % 5)">
+            {{ initials(selectedStudent) }}
+          </span>
+          <div>
+            <p class="eyebrow">STUDENT PROFILE</p>
+            <h2 id="student-detail-title">{{ selectedStudent.firstName }} {{ selectedStudent.lastName }}</h2>
+            <p class="modal-subtitle">
+              <span class="admission-code">{{ selectedStudent.admissionNumber }}</span>
+            </p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" aria-label="Close" (click)="closeProfile()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <div class="modal-scroll-body">
+        @if (profileMessage) {
+          <p class="status-banner" role="status">{{ profileMessage | translate }}</p>
+        }
+
+        @if (profileDraft; as draft) {
+          <form #edit="ngForm" (ngSubmit)="edit.valid && saveProfile()">
+            <fieldset [disabled]="saving">
+              <legend>{{ 'edit_profile' | translate }}</legend>
+              <div class="form-grid">
+                <label>
+                  <span>{{ 'first_name' | translate }}</span>
+                  <input class="form-control" name="firstName" required maxlength="80" [(ngModel)]="draft.firstName" />
+                </label>
+                <label>
+                  <span>{{ 'middle_name' | translate }}</span>
+                  <input class="form-control" name="middleName" maxlength="80" [(ngModel)]="draft.middleName" />
+                </label>
+                <label>
+                  <span>{{ 'last_name' | translate }}</span>
+                  <input class="form-control" name="lastName" required maxlength="80" [(ngModel)]="draft.lastName" />
+                </label>
+                <label>
+                  <span>{{ 'date_of_birth' | translate }}</span>
+                  <input class="form-control" name="birthDate" type="date" required [(ngModel)]="draft.dateOfBirth" />
+                </label>
+                <label>
+                  <span>{{ 'gender' | translate }}</span>
+                  <select class="form-select" name="gender" required [(ngModel)]="draft.gender">
+                    @for (value of ['FEMALE','MALE','OTHER','PREFER_NOT_TO_SAY']; track value) {
+                      <option [value]="value">{{ value.toLowerCase() | translate }}</option>
+                    }
+                  </select>
+                </label>
+              </div>
+              <footer class="modal-actions inline-actions">
+                <button class="button secondary-button" type="button" (click)="profileDraft = null; profileMessage = ''">
+                  {{ 'cancel' | translate }}
+                </button>
+                @if (profileConflict) {
+                  <button class="button secondary-button" type="button" (click)="showStudent(selectedStudent)">
+                    {{ 'reload_profile' | translate }}
+                  </button>
+                }
+                <button
+                  class="button primary-button"
+                  type="submit"
+                  [disabled]="edit.invalid || saving || profileConflict"
+                >
+                  {{ (saving ? 'saving' : 'save') | translate }}
+                </button>
+              </footer>
+            </fieldset>
+          </form>
+        } @else if (detailLoading) {
+          <div class="empty-state">
+            <span class="loader"></span>
+            <strong>Loading student profile…</strong>
+          </div>
+        } @else {
+          <div class="detail-body">
+            <div class="detail-block">
+              <span class="detail-label">Student</span>
+              <strong>
+                {{ selectedStudent.gender | titlecase }} · Born
+                {{ selectedStudent.dateOfBirth | date:'d MMMM yyyy':undefined:language.locale() }}
+              </strong>
+              <small>Admitted {{ selectedStudent.admittedAt | date:'d MMM yyyy':undefined:language.locale() }}</small>
+            </div>
+
+            <div class="detail-block">
+              <span class="detail-label">{{ 'class_placement' | translate }}</span>
+              @for (enrollment of selectedStudent.enrollments; track enrollment.id) {
+                <div class="detail-row">
+                  <strong>{{ enrollment.section.schoolClass.name }} · Section {{ enrollment.section.name }}</strong>
+                  <small>{{ enrollment.academicYear.name }} · {{ enrollment.status | titlecase }}</small>
+                </div>
+              } @empty {
+                <small>No enrollment has been added.</small>
+              }
+            </div>
+
+            <div class="detail-block">
+              <span class="detail-label">{{ 'guardians_heading' | translate }}</span>
+              @for (guardianLink of selectedStudent.guardians; track guardianLink.guardian.id) {
+                <div class="guardian-item">
+                  <strong>
+                    {{ guardianLink.guardian.firstName }} {{ guardianLink.guardian.lastName }}
+                    <small class="relation-tag">({{ guardianLink.relationship }})</small>
+                  </strong>
+                  <small>
+                    {{ guardianLink.guardian.phone }} ·
+                    {{ guardianLink.guardian.email || ('guardian_no_email' | translate) }}
+                  </small>
+                  <app-guardian-contact
+                    [studentId]="selectedStudent.id"
+                    [contact]="guardianLink.guardian"
+                    (saved)="guardianSaved(selectedStudent)"
+                    (reload)="showStudent(selectedStudent)"
+                  />
+                </div>
+              } @empty {
+                <small>{{ 'guardian_none' | translate }}</small>
+              }
+            </div>
+          </div>
+        }
+
+        @if (!detailLoading && !profileDraft && selectedStudent.updatedAt) {
+          <app-student-documents [studentId]="selectedStudent.id" />
+        }
+      </div>
+
+      @if (!profileDraft) {
+        <footer class="modal-actions">
+          @if (!detailLoading && selectedStudent.updatedAt) {
+            <a class="button secondary-button" [routerLink]="['/school/students', selectedStudent.id, 'id-card']">
+              <i class="bi bi-person-badge"></i>
+              <span>{{ 'student_id_card' | translate }}</span>
+            </a>
+            <button type="button" class="button primary-button" (click)="editProfile(selectedStudent)">
+              <i class="bi bi-pencil-square"></i>
+              <span>{{ 'edit_profile' | translate }}</span>
+            </button>
+          }
+          <button class="button secondary-button" type="button" (click)="closeProfile()">
+            {{ 'close' | translate }}
+          </button>
+        </footer>
+      }
+    </section>
+  </div>
+}

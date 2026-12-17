@@ -1,43 +1,615 @@
+<div class="learning-workspace nested-page">
+  <main class="learning-main container-fluid">
+    <header class="topbar">
+      <div class="crumb">
+        <i class="bi bi-book-half"></i>
+        <span>School workspace</span>
+        <span class="sep">/</span>
+        <b>{{ 'homework_learning' | translate }}</b>
+      </div>
+      <span class="school-pill">
+        <i class="bi bi-building"></i>
+        <span>{{ schoolName }}</span>
+      </span>
+    </header>
 
-    <div class="learning-workspace nested-page">
-      
+    <section class="content">
+      @if (error) {
+        <div class="notice error" role="alert">
+          <div class="notice-body">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ error }}</span>
+          </div>
+          <button type="button" class="notice-close" aria-label="Dismiss" (click)="error = ''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
+      @if (success) {
+        <div class="notice success" role="status">
+          <div class="notice-body">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>{{ success }}</span>
+          </div>
+          <button type="button" class="notice-close" aria-label="Dismiss" (click)="success = ''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
 
-      <main class="learning-main container-fluid">
-        <header class="topbar"><div>School workspace <span>/</span> <b>{{ 'homework_learning' | translate }}</b></div><span>{{ schoolName }}</span></header>
-        <section class="content">
-          @if (error) { <div class="notice error" role="alert">{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }
-          @if (success) { <div class="notice success" role="status">{{ success }}<button type="button" aria-label="Dismiss" (click)="success = ''">×</button></div> }
-          <div class="heading"><div><p class="eyebrow">CLASSROOM &amp; CURRICULUM</p><h1>{{ 'homework_learning' | translate }}</h1><p>Create class tasks, share resources, and track student submissions with feedback.</p></div><button class="primary" type="button" (click)="toggleCreate()">{{ view === 'materials' ? (showMaterialForm ? 'Close form' : '+ Add learning link') : (showTaskForm ? 'Close form' : '+ Create task') }}</button></div>
-          <div class="tabs" role="tablist" aria-label="Homework and learning views"><button type="button" role="tab" [attr.aria-selected]="view === 'tasks'" [class.active]="view === 'tasks'" (click)="setView('tasks')">Tasks <span>{{ tasks.length }}</span></button><button type="button" role="tab" [attr.aria-selected]="view === 'materials'" [class.active]="view === 'materials'" (click)="setView('materials')">{{ 'learning_materials' | translate }} <span>{{ materials.length }}</span></button><button type="button" role="tab" [attr.aria-selected]="view === 'submissions'" [class.active]="view === 'submissions'" (click)="setView('submissions')">Submission tracking</button></div>
+      <div class="heading">
+        <div>
+          <p class="eyebrow">CLASSROOM &amp; CURRICULUM</p>
+          <h1>{{ 'homework_learning' | translate }}</h1>
+          <p class="subtitle">Create class tasks, share resources, and track student submissions with feedback.</p>
+        </div>
+        <button class="button primary" type="button" (click)="toggleCreate()">
+          <i class="bi" [class.bi-x-lg]="(view === 'materials' && showMaterialForm) || (view !== 'materials' && showTaskForm)" [class.bi-plus-lg]="!((view === 'materials' && showMaterialForm) || (view !== 'materials' && showTaskForm))"></i>
+          <span>{{
+            view === 'materials'
+              ? (showMaterialForm ? 'Close form' : 'Add learning link')
+              : (showTaskForm ? 'Close form' : 'Create task')
+          }}</span>
+        </button>
+      </div>
 
-          @if (view === 'tasks') {
-            @if (showTaskForm) { <section class="card form-card"><div class="card-heading"><div><h2>{{ 'create_a_class_task' | translate }}</h2><p>Save it as a draft, then publish it to create a submission tracker for the active section roster.</p></div></div><form class="task-form" (ngSubmit)="createTask()"><label>Title<input name="taskTitle" required minlength="2" maxlength="160" [(ngModel)]="taskForm.title" placeholder="Read chapter 4 and answer questions" /></label><label>{{ 'content_title_hi' | translate }}<input class="form-control" name="taskFormtitleHi" lang="hi" maxlength="160" [(ngModel)]="taskForm.titleHi" /></label><label>Type<select name="taskType" [(ngModel)]="taskForm.type"><option value="HOMEWORK">{{ 'homework' | translate }}</option><option value="ASSIGNMENT">Assignment</option><option value="PROJECT">Project</option><option value="READING">Reading</option></select></label><label>{{ 'academic_year' | translate }}<select name="taskYear" required [(ngModel)]="taskForm.academicYearId"><option value="">{{ 'select_year' | translate }}</option>@for (year of years; track year.id) { <option [value]="year.id">{{ year.name }}</option> }</select></label><label>{{ 'class_section' | translate }}<select name="taskSection" required [(ngModel)]="taskForm.sectionId"><option value="">{{ 'select_section' | translate }}</option>@for (schoolClass of classes; track schoolClass.id) { @for (section of schoolClass.sections; track section.id) { <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option> } }</select></label><label>{{ 'subject' | translate }}<select name="taskSubject" required [(ngModel)]="taskForm.subjectId"><option value="">Select subject</option>@for (subject of subjects; track subject.id) { <option [value]="subject.id">{{ subject.name }} · {{ subject.code }}</option> }</select></label><label>Due date<input name="taskDueDate" type="date" required [(ngModel)]="taskForm.dueDate" /></label><label>Maximum score <small>{{ 'optional' | translate }}</small><input name="taskMaximumScore" type="number" min="0.01" max="10000" step="0.01" [(ngModel)]="taskForm.maximumScore" /></label><app-content-editor class="instructions" fieldId="taskInstructions" language="en" labelKey="content_instructions_en" [limit]="10000" [text]="taskForm.instructions"><textarea lang="en" #writingArea id="taskInstructions" name="taskInstructions" required minlength="1" maxlength="10000" rows="3" [(ngModel)]="taskForm.instructions"></textarea></app-content-editor><app-content-editor fieldId="taskForminstructionsHi" language="hi" labelKey="content_instructions_hi" [limit]="10000" [text]="taskForm.instructionsHi"><textarea #writingArea id="taskForminstructionsHi" class="form-control" name="taskForminstructionsHi" lang="hi" maxlength="10000" [(ngModel)]="taskForm.instructionsHi" rows="2"></textarea></app-content-editor><button class="primary form-submit" type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Save draft' }}</button></form></section> }
+      <div class="tabs" role="tablist" aria-label="Homework and learning views">
+        <button type="button" role="tab" [attr.aria-selected]="view === 'tasks'" [class.active]="view === 'tasks'" (click)="setView('tasks')">
+          <i class="bi bi-journal-check"></i>
+          <span>Tasks</span>
+          <span class="tab-count">{{ tasks.length }}</span>
+        </button>
+        <button type="button" role="tab" [attr.aria-selected]="view === 'materials'" [class.active]="view === 'materials'" (click)="setView('materials')">
+          <i class="bi bi-link-45deg"></i>
+          <span>{{ 'learning_materials' | translate }}</span>
+          <span class="tab-count">{{ materials.length }}</span>
+        </button>
+        <button type="button" role="tab" [attr.aria-selected]="view === 'submissions'" [class.active]="view === 'submissions'" (click)="setView('submissions')">
+          <i class="bi bi-clipboard2-check"></i>
+          <span>Submission tracking</span>
+        </button>
+      </div>
 
-            <section class="card"><div class="card-heading"><div><h2>{{ 'class_tasks' | translate }}</h2><p>Drafts can be published to build an active-roster tracker; closed tasks remain available for review.</p></div><span class="count-chip">{{ tasks.length }} total</span></div>
-              @if (loading) { <div class="empty"><span class="spinner"></span><b>Loading learning workspace</b></div> }
-              @else if (!tasks.length) { <div class="empty"><span class="empty-icon">✎</span><b>No tasks yet</b><small>Create a homework task, assignment, project, or reading activity for a class section.</small><button class="primary" type="button" (click)="showTaskForm = true">Create first task</button></div> }
-              @else { <div class="task-list">@for (task of tasks; track task.id) { <article class="task-row"><div class="task-mark">{{ task.type === 'PROJECT' ? '◇' : task.type === 'READING' ? '▤' : '✎' }}</div><div class="task-details"><div class="task-title"><h3>{{ (task.title | schoolText:task.translations:language.currentLanguage():'title') }}</h3><span class="status-badge" [class]="'status-badge ' + task.status.toLowerCase()">{{ task.status | titlecase }}</span><span class="type-badge">{{ task.type | titlecase }}</span></div><p>{{ task.section.schoolClass.name }} · {{ task.section.name }} <span>·</span> {{ task.subject.name }} <span>·</span> {{ task.academicYear.name }}</p><small>Due {{ task.dueDate | date:'EEE, d MMM yyyy':undefined:language.locale() }} @if (task.maximumScore !== null) { <span>·</span> {{ task.maximumScore }} points } <span>·</span> {{ task.submissionCounts['SUBMITTED'] || 0 }} submitted · {{ task.submissionCounts['LATE'] || 0 }} late · {{ task.submissionCounts['MISSING'] || 0 }} missing</small><div class="instructions-preview" style="white-space: pre-wrap; overflow-wrap: anywhere">{{ (task.instructions | schoolText:task.translations:language.currentLanguage():'instructions') }}</div></div><div class="task-actions">@if (task.status === 'DRAFT') { <button type="button" class="secondary" (click)="publishTask(task)">Publish</button> } @if (task.status === 'PUBLISHED') { <button type="button" class="secondary" (click)="closeTask(task)">Close task</button> }@if (task.status !== 'DRAFT') { <button type="button" class="primary small" (click)="openSubmissions(task)">Track &amp; feedback</button> }</div></article> }</div> }
-            </section>
-          }
+      @if (view === 'tasks') {
+        @if (showTaskForm) {
+          <section class="panel-card form-card">
+            <div class="card-heading">
+              <div>
+                <h2>{{ 'create_a_class_task' | translate }}</h2>
+                <p>Save it as a draft, then publish it to create a submission tracker for the active section roster.</p>
+              </div>
+            </div>
+            <form class="task-form" #taskNgForm="ngForm" (ngSubmit)="taskNgForm.valid && createTask()">
+              <label>
+                <span>Title</span>
+                <input
+                  class="form-control"
+                  name="taskTitle"
+                  required
+                  minlength="2"
+                  maxlength="160"
+                  [(ngModel)]="taskForm.title"
+                  placeholder="Read chapter 4 and answer questions"
+                />
+              </label>
+              <label>
+                <span>{{ 'content_title_hi' | translate }}</span>
+                <input class="form-control" name="taskFormtitleHi" lang="hi" maxlength="160" [(ngModel)]="taskForm.titleHi" />
+              </label>
+              <label>
+                <span>Type</span>
+                <select class="form-select" name="taskType" [(ngModel)]="taskForm.type">
+                  <option value="HOMEWORK">{{ 'homework' | translate }}</option>
+                  <option value="ASSIGNMENT">Assignment</option>
+                  <option value="PROJECT">Project</option>
+                  <option value="READING">Reading</option>
+                </select>
+              </label>
+              <label>
+                <span>{{ 'academic_year' | translate }}</span>
+                <select class="form-select" name="taskYear" required [(ngModel)]="taskForm.academicYearId">
+                  <option value="">{{ 'select_year' | translate }}</option>
+                  @for (year of years; track year.id) {
+                    <option [value]="year.id">{{ year.name }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>{{ 'class_section' | translate }}</span>
+                <select class="form-select" name="taskSection" required [(ngModel)]="taskForm.sectionId">
+                  <option value="">{{ 'select_section' | translate }}</option>
+                  @for (schoolClass of classes; track schoolClass.id) {
+                    @for (section of schoolClass.sections; track section.id) {
+                      <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option>
+                    }
+                  }
+                </select>
+              </label>
+              <label>
+                <span>{{ 'subject' | translate }}</span>
+                <select class="form-select" name="taskSubject" required [(ngModel)]="taskForm.subjectId">
+                  <option value="">Select subject</option>
+                  @for (subject of subjects; track subject.id) {
+                    <option [value]="subject.id">{{ subject.name }} · {{ subject.code }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>Due date</span>
+                <input class="form-control" name="taskDueDate" type="date" required [(ngModel)]="taskForm.dueDate" />
+              </label>
+              <label>
+                <span>Maximum score <small class="optional">{{ 'optional' | translate }}</small></span>
+                <input
+                  class="form-control"
+                  name="taskMaximumScore"
+                  type="number"
+                  min="0.01"
+                  max="10000"
+                  step="0.01"
+                  placeholder="e.g. 100"
+                  [(ngModel)]="taskForm.maximumScore"
+                />
+              </label>
 
-          @if (view === 'materials') {
-            @if (showMaterialForm) { <section class="card form-card"><div class="card-heading"><div><h2>{{ 'share_a_learning_resource' | translate }}</h2><p>Add an HTTPS link to a reading, video, practice activity, or other class resource.</p></div></div><form class="material-form" (ngSubmit)="createMaterial()"><label>Resource title<input name="materialTitle" required minlength="2" maxlength="160" [(ngModel)]="materialForm.title" placeholder="Fractions practice video" /></label><label>{{ 'content_title_hi' | translate }}<input class="form-control" name="materialFormtitleHi" lang="hi" maxlength="160" [(ngModel)]="materialForm.titleHi" /></label><label>{{ 'academic_year' | translate }}<select name="materialYear" required [(ngModel)]="materialForm.academicYearId"><option value="">{{ 'select_year' | translate }}</option>@for (year of years; track year.id) { <option [value]="year.id">{{ year.name }}</option> }</select></label><label>{{ 'class_section' | translate }}<select name="materialSection" required [(ngModel)]="materialForm.sectionId"><option value="">{{ 'select_section' | translate }}</option>@for (schoolClass of classes; track schoolClass.id) { @for (section of schoolClass.sections; track section.id) { <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option> } }</select></label><label>{{ 'subject' | translate }} <small>{{ 'optional' | translate }}</small><select name="materialSubject" [(ngModel)]="materialForm.subjectId"><option value="">All subjects</option>@for (subject of subjects; track subject.id) { <option [value]="subject.id">{{ subject.name }} · {{ subject.code }}</option> }</select></label><label class="wide">HTTPS resource URL<input name="resourceUrl" type="url" required maxlength="2048" [(ngModel)]="materialForm.resourceUrl" placeholder="https://school-resource.example/lesson" /></label><app-content-editor class="wide" fieldId="materialDescription" language="en" labelKey="content_description_en" [limit]="1000" [text]="materialForm.description"><textarea lang="en" #writingArea id="materialDescription" name="materialDescription" maxlength="1000" rows="2" [(ngModel)]="materialForm.description"></textarea></app-content-editor><app-content-editor fieldId="materialFormdescriptionHi" language="hi" labelKey="content_description_hi" [limit]="1000" [text]="materialForm.descriptionHi"><textarea #writingArea id="materialFormdescriptionHi" class="form-control" name="materialFormdescriptionHi" lang="hi" maxlength="1000" [(ngModel)]="materialForm.descriptionHi" rows="2"></textarea></app-content-editor><button class="primary form-submit" type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Share resource' }}</button></form></section> }
-            <section class="card"><div class="card-heading"><div><h2>{{ 'learning_materials' | translate }}</h2><p>Resources are scoped to a school section and academic year.</p></div><span class="count-chip">{{ materials.length }} active</span></div>
-              @if (loading) { <div class="empty"><span class="spinner"></span><b>Loading learning materials</b></div> }
-              @else if (!materials.length) { <div class="empty"><span class="empty-icon">▤</span><b>No learning links yet</b><small>Share an HTTPS resource with a section to add useful study material.</small><button class="primary" type="button" (click)="showMaterialForm = true">Add first link</button></div> }
-              @else { <div class="material-grid">@for (material of materials; track material.id) { <article class="material-card"><div class="material-icon">↗</div><div class="material-content"><span class="material-subject">{{ material.subject?.name || 'Class resource' }}</span><h3>{{ (material.title | schoolText:material.translations:language.currentLanguage():'title') }}</h3><p style="white-space: pre-wrap; overflow-wrap: anywhere">{{ (material.description | schoolText:material.translations:language.currentLanguage():'description') || 'Shared learning resource' }}</p><small>{{ material.section.schoolClass.name }} · {{ material.section.name }} · {{ material.academicYear.name }}</small><a [href]="material.resourceUrl" target="_blank" rel="noopener noreferrer">Open resource ↗</a></div><button class="archive-button" type="button" (click)="archiveMaterial(material)" [disabled]="saving" [attr.aria-label]="'Archive ' + material.title" title="Archive resource">Archive</button></article> }</div> }
-            </section>
-          }
+              <app-content-editor
+                class="wide"
+                fieldId="taskInstructions"
+                language="en"
+                labelKey="content_instructions_en"
+                [limit]="10000"
+                [text]="taskForm.instructions"
+              >
+                <textarea
+                  lang="en"
+                  #writingArea
+                  id="taskInstructions"
+                  name="taskInstructions"
+                  required
+                  minlength="1"
+                  maxlength="10000"
+                  rows="3"
+                  [(ngModel)]="taskForm.instructions"
+                ></textarea>
+              </app-content-editor>
 
-          @if (view === 'submissions') {
-            @if (selectedTask) { <section class="card"><div class="card-heading submission-heading"><div><p class="eyebrow">{{ selectedTask.subject.name }} · {{ selectedTask.section.schoolClass.name }} {{ selectedTask.section.name }}</p><h2>{{ (selectedTask.title | schoolText:selectedTask.translations:language.currentLanguage():'title') }}</h2><p>Due {{ selectedTask.dueDate | date:'EEE, d MMM yyyy':undefined:language.locale() }} · {{ selectedTask.status | titlecase }}</p></div><button type="button" class="secondary" (click)="view = 'tasks'">Back to tasks</button></div><div class="task-instructions" style="white-space: pre-wrap; overflow-wrap: anywhere">{{ (selectedTask.instructions | schoolText:selectedTask.translations:language.currentLanguage():'instructions') }}</div>
-                <div class="tracking-note"><b>School-side submission tracker</b><span>Record the submission state and any score or feedback. Student self-submission and file upload will be available in the student portal phase.</span></div>
-                @if (rosterLoading) { <div class="empty compact"><span class="spinner"></span><b>Loading active section roster</b></div> }
-                @else { <div class="table-wrap"><table><thead><tr><th>STUDENT</th><th>ADMISSION NO.</th><th>SUBMISSION</th><th>SCORE</th><th>TEACHER FEEDBACK</th></tr></thead><tbody>@if (!students.length) { <tr><td colspan="5"><div class="empty compact"><b>No active students in this section</b><small>Review the section's student enrollments in Student Management.</small></div></td></tr> } @else { @for (student of students; track student.id) { <tr><td><b>{{ student.firstName }} {{ student.middleName ? student.middleName + ' ' : '' }}{{ student.lastName }}</b><small>{{ student.submittedAt ? ('Updated ' + (student.submittedAt | date:'d MMM, h:mm a':undefined:language.locale())) : 'No student submission time' }}</small></td><td><code>{{ student.admissionNumber }}</code></td><td><select [name]="'submission-status-' + student.id" [(ngModel)]="student.status" (ngModelChange)="setStudentStatus(student, $event)"><option value="PENDING">Pending</option><option value="SUBMITTED">Submitted</option><option value="LATE">{{ 'late' | translate }}</option><option value="MISSING">Missing</option><option value="EXCUSED">{{ 'excused' | translate }}</option></select></td><td><input class="score-input" [name]="'submission-score-' + student.id" type="number" min="0" [max]="selectedTask.maximumScore || 10000" step="0.01" [(ngModel)]="student.score" [disabled]="!selectedTask.maximumScore || (student.status !== 'SUBMITTED' &amp;&amp; student.status !== 'LATE')" [placeholder]="selectedTask.maximumScore ? '—' : 'No score'" /></td><td><textarea class="feedback-input" [name]="'submission-feedback-' + student.id" maxlength="3000" rows="2" [(ngModel)]="student.feedback" [disabled]="student.status === 'PENDING'" placeholder="Add feedback or next steps"></textarea></td></tr> } }</tbody></table></div><footer class="table-footer"><span>{{ submissionSummary }} · All changes are recorded in the school audit log.</span><button class="primary" type="button" (click)="saveSubmissions()" [disabled]="saving || !students.length">{{ saving ? 'Saving…' : 'Save tracker &amp; feedback' }}</button></footer> }
-              </section> }
-            @else { <section class="card"><div class="empty"><span class="empty-icon">✓</span><b>Select a published task to track submissions</b><small>Open a task from the Tasks tab to view the active student roster and save feedback.</small><button class="primary" type="button" (click)="view = 'tasks'">View tasks</button></div></section> }
+              <app-content-editor
+                class="wide"
+                fieldId="taskForminstructionsHi"
+                language="hi"
+                labelKey="content_instructions_hi"
+                [limit]="10000"
+                [text]="taskForm.instructionsHi"
+              >
+                <textarea
+                  #writingArea
+                  id="taskForminstructionsHi"
+                  class="form-control"
+                  name="taskForminstructionsHi"
+                  lang="hi"
+                  maxlength="10000"
+                  [(ngModel)]="taskForm.instructionsHi"
+                  rows="2"
+                ></textarea>
+              </app-content-editor>
+
+              <div class="form-actions wide">
+                <button class="button secondary" type="button" (click)="showTaskForm = false">Cancel</button>
+                <button class="button primary form-submit" type="submit" [disabled]="saving || taskNgForm.invalid">
+                  {{ saving ? 'Saving…' : 'Save draft' }}
+                </button>
+              </div>
+            </form>
+          </section>
+        }
+
+        <section class="panel-card">
+          <div class="card-heading">
+            <div>
+              <h2>{{ 'class_tasks' | translate }}</h2>
+              <p>Drafts can be published to build an active-roster tracker; closed tasks remain available for review.</p>
+            </div>
+            <span class="count-chip">{{ tasks.length }} total</span>
+          </div>
+
+          @if (loading) {
+            <div class="empty">
+              <span class="spinner"></span>
+              <b>Loading learning workspace</b>
+              <small>Getting class tasks, resources, and rosters.</small>
+            </div>
+          } @else if (!tasks.length) {
+            <div class="empty">
+              <span class="empty-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
+              <b>No tasks yet</b>
+              <small>Create a homework task, assignment, project, or reading activity for a class section.</small>
+              <button class="button primary" type="button" (click)="showTaskForm = true">
+                <i class="bi bi-plus-lg"></i>
+                <span>Create first task</span>
+              </button>
+            </div>
+          } @else {
+            <div class="task-list">
+              @for (task of tasks; track task.id) {
+                <article class="task-row">
+                  <div class="task-mark" [class]="task.type.toLowerCase()" aria-hidden="true">
+                    <i
+                      class="bi"
+                      [class.bi-kanban]="task.type === 'PROJECT'"
+                      [class.bi-book]="task.type === 'READING'"
+                      [class.bi-file-earmark-text]="task.type === 'ASSIGNMENT'"
+                      [class.bi-pencil-square]="task.type === 'HOMEWORK'"
+                    ></i>
+                  </div>
+
+                  <div class="task-details">
+                    <div class="task-title">
+                      <h3>{{ task.title | schoolText:task.translations:language.currentLanguage():'title' }}</h3>
+                      <span class="status-badge" [class]="'status-badge ' + task.status.toLowerCase()">
+                        {{ task.status | titlecase }}
+                      </span>
+                      <span class="type-badge">{{ task.type | titlecase }}</span>
+                    </div>
+
+                    <p class="task-meta">
+                      <span>{{ task.section.schoolClass.name }} · {{ task.section.name }}</span>
+                      <span class="dot">•</span>
+                      <span>{{ task.subject.name }}</span>
+                      <span class="dot">•</span>
+                      <span>{{ task.academicYear.name }}</span>
+                    </p>
+
+                    <div class="task-stats">
+                      <span class="due-tag">
+                        <i class="bi bi-calendar-event"></i>
+                        Due {{ task.dueDate | date:'EEE, d MMM yyyy':undefined:language.locale() }}
+                      </span>
+                      @if (task.maximumScore !== null) {
+                        <span class="stat-pill">{{ task.maximumScore }} pts</span>
+                      }
+                      <span class="stat-pill submitted">{{ task.submissionCounts['SUBMITTED'] || 0 }} submitted</span>
+                      <span class="stat-pill late">{{ task.submissionCounts['LATE'] || 0 }} late</span>
+                      <span class="stat-pill missing">{{ task.submissionCounts['MISSING'] || 0 }} missing</span>
+                    </div>
+
+                    <div class="instructions-preview">
+                      {{ task.instructions | schoolText:task.translations:language.currentLanguage():'instructions' }}
+                    </div>
+                  </div>
+
+                  <div class="task-actions">
+                    @if (task.status === 'DRAFT') {
+                      <button type="button" class="button secondary small" (click)="publishTask(task)" [disabled]="saving">
+                        <i class="bi bi-send"></i>
+                        <span>Publish</span>
+                      </button>
+                    }
+                    @if (task.status === 'PUBLISHED') {
+                      <button type="button" class="button secondary small" (click)="closeTask(task)" [disabled]="saving">
+                        <i class="bi bi-lock"></i>
+                        <span>Close task</span>
+                      </button>
+                    }
+                    @if (task.status !== 'DRAFT') {
+                      <button type="button" class="button primary small" (click)="openSubmissions(task)">
+                        <i class="bi bi-clipboard2-check"></i>
+                        <span>Track &amp; feedback</span>
+                      </button>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
           }
         </section>
-      </main>
-    </div>
-  
+      }
+
+      @if (view === 'materials') {
+        @if (showMaterialForm) {
+          <section class="panel-card form-card">
+            <div class="card-heading">
+              <div>
+                <h2>{{ 'share_a_learning_resource' | translate }}</h2>
+                <p>Add an HTTPS link to a reading, video, practice activity, or other class resource.</p>
+              </div>
+            </div>
+            <form class="material-form" #materialNgForm="ngForm" (ngSubmit)="materialNgForm.valid && createMaterial()">
+              <label>
+                <span>Resource title</span>
+                <input
+                  class="form-control"
+                  name="materialTitle"
+                  required
+                  minlength="2"
+                  maxlength="160"
+                  [(ngModel)]="materialForm.title"
+                  placeholder="Fractions practice video"
+                />
+              </label>
+              <label>
+                <span>{{ 'content_title_hi' | translate }}</span>
+                <input class="form-control" name="materialFormtitleHi" lang="hi" maxlength="160" [(ngModel)]="materialForm.titleHi" />
+              </label>
+              <label>
+                <span>{{ 'academic_year' | translate }}</span>
+                <select class="form-select" name="materialYear" required [(ngModel)]="materialForm.academicYearId">
+                  <option value="">{{ 'select_year' | translate }}</option>
+                  @for (year of years; track year.id) {
+                    <option [value]="year.id">{{ year.name }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>{{ 'class_section' | translate }}</span>
+                <select class="form-select" name="materialSection" required [(ngModel)]="materialForm.sectionId">
+                  <option value="">{{ 'select_section' | translate }}</option>
+                  @for (schoolClass of classes; track schoolClass.id) {
+                    @for (section of schoolClass.sections; track section.id) {
+                      <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option>
+                    }
+                  }
+                </select>
+              </label>
+              <label>
+                <span>{{ 'subject' | translate }} <small class="optional">{{ 'optional' | translate }}</small></span>
+                <select class="form-select" name="materialSubject" [(ngModel)]="materialForm.subjectId">
+                  <option value="">All subjects</option>
+                  @for (subject of subjects; track subject.id) {
+                    <option [value]="subject.id">{{ subject.name }} · {{ subject.code }}</option>
+                  }
+                </select>
+              </label>
+              <label class="wide">
+                <span>HTTPS resource URL</span>
+                <input
+                  class="form-control"
+                  name="resourceUrl"
+                  type="url"
+                  required
+                  maxlength="2048"
+                  [(ngModel)]="materialForm.resourceUrl"
+                  placeholder="https://school-resource.example/lesson"
+                />
+              </label>
+
+              <app-content-editor
+                class="wide"
+                fieldId="materialDescription"
+                language="en"
+                labelKey="content_description_en"
+                [limit]="1000"
+                [text]="materialForm.description"
+              >
+                <textarea
+                  lang="en"
+                  #writingArea
+                  id="materialDescription"
+                  name="materialDescription"
+                  maxlength="1000"
+                  rows="2"
+                  [(ngModel)]="materialForm.description"
+                ></textarea>
+              </app-content-editor>
+
+              <app-content-editor
+                class="wide"
+                fieldId="materialFormdescriptionHi"
+                language="hi"
+                labelKey="content_description_hi"
+                [limit]="1000"
+                [text]="materialForm.descriptionHi"
+              >
+                <textarea
+                  #writingArea
+                  id="materialFormdescriptionHi"
+                  class="form-control"
+                  name="materialFormdescriptionHi"
+                  lang="hi"
+                  maxlength="1000"
+                  [(ngModel)]="materialForm.descriptionHi"
+                  rows="2"
+                ></textarea>
+              </app-content-editor>
+
+              <div class="form-actions wide">
+                <button class="button secondary" type="button" (click)="showMaterialForm = false">Cancel</button>
+                <button class="button primary form-submit" type="submit" [disabled]="saving || materialNgForm.invalid">
+                  {{ saving ? 'Saving…' : 'Share resource' }}
+                </button>
+              </div>
+            </form>
+          </section>
+        }
+
+        <section class="panel-card">
+          <div class="card-heading">
+            <div>
+              <h2>{{ 'learning_materials' | translate }}</h2>
+              <p>Resources are scoped to a school section and academic year.</p>
+            </div>
+            <span class="count-chip">{{ materials.length }} active</span>
+          </div>
+
+          @if (loading) {
+            <div class="empty">
+              <span class="spinner"></span>
+              <b>Loading learning materials</b>
+            </div>
+          } @else if (!materials.length) {
+            <div class="empty">
+              <span class="empty-icon" aria-hidden="true"><i class="bi bi-link-45deg"></i></span>
+              <b>No learning links yet</b>
+              <small>Share an HTTPS resource with a section to add useful study material.</small>
+              <button class="button primary" type="button" (click)="showMaterialForm = true">
+                <i class="bi bi-plus-lg"></i>
+                <span>Add first link</span>
+              </button>
+            </div>
+          } @else {
+            <div class="material-grid">
+              @for (material of materials; track material.id) {
+                <article class="material-card">
+                  <div class="material-top">
+                    <span class="material-subject">{{ material.subject?.name || 'Class resource' }}</span>
+                    <button
+                      class="archive-button"
+                      type="button"
+                      (click)="archiveMaterial(material)"
+                      [disabled]="saving"
+                      [attr.aria-label]="'Archive ' + material.title"
+                      title="Archive resource"
+                    >
+                      <i class="bi bi-archive"></i> Archive
+                    </button>
+                  </div>
+                  <h3>{{ material.title | schoolText:material.translations:language.currentLanguage():'title' }}</h3>
+                  <p class="material-desc">
+                    {{ (material.description | schoolText:material.translations:language.currentLanguage():'description') || 'Shared learning resource' }}
+                  </p>
+                  <div class="material-footer">
+                    <small>{{ material.section.schoolClass.name }} · {{ material.section.name }} · {{ material.academicYear.name }}</small>
+                    <a class="resource-link" [href]="material.resourceUrl" target="_blank" rel="noopener noreferrer">
+                      <span>Open resource</span>
+                      <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      @if (view === 'submissions') {
+        @if (selectedTask) {
+          <section class="panel-card">
+            <div class="card-heading submission-heading">
+              <div>
+                <p class="eyebrow">{{ selectedTask.subject.name }} · {{ selectedTask.section.schoolClass.name }} {{ selectedTask.section.name }}</p>
+                <h2>{{ selectedTask.title | schoolText:selectedTask.translations:language.currentLanguage():'title' }}</h2>
+                <p>Due {{ selectedTask.dueDate | date:'EEE, d MMM yyyy':undefined:language.locale() }} · {{ selectedTask.status | titlecase }}</p>
+              </div>
+              <button type="button" class="button secondary" (click)="view = 'tasks'">
+                <i class="bi bi-arrow-left"></i>
+                <span>Back to tasks</span>
+              </button>
+            </div>
+
+            <div class="task-instructions">
+              {{ selectedTask.instructions | schoolText:selectedTask.translations:language.currentLanguage():'instructions' }}
+            </div>
+
+            <div class="tracking-note">
+              <i class="bi bi-info-circle-fill"></i>
+              <div>
+                <b>School-side submission tracker</b>
+                <span>Record the submission state and any score or feedback. Student self-submission and file upload will be available in the student portal phase.</span>
+              </div>
+            </div>
+
+            @if (rosterLoading) {
+              <div class="empty compact">
+                <span class="spinner"></span>
+                <b>Loading active section roster</b>
+              </div>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>STUDENT</th>
+                      <th>ADMISSION NO.</th>
+                      <th>SUBMISSION</th>
+                      <th>SCORE</th>
+                      <th>TEACHER FEEDBACK</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @if (!students.length) {
+                      <tr>
+                        <td colspan="5">
+                          <div class="empty compact">
+                            <b>No active students in this section</b>
+                            <small>Review the section's student enrollments in Student Management.</small>
+                          </div>
+                        </td>
+                      </tr>
+                    } @else {
+                      @for (student of students; track student.id) {
+                        <tr>
+                          <td>
+                            <b>{{ student.firstName }} {{ student.middleName ? student.middleName + ' ' : '' }}{{ student.lastName }}</b>
+                            <small>{{
+                              student.submittedAt
+                                ? ('Updated ' + (student.submittedAt | date:'d MMM, h:mm a':undefined:language.locale()))
+                                : 'No student submission time'
+                            }}</small>
+                          </td>
+                          <td><code class="adm-code">{{ student.admissionNumber }}</code></td>
+                          <td>
+                            <select
+                              class="form-select status-select"
+                              [name]="'submission-status-' + student.id"
+                              [(ngModel)]="student.status"
+                              (ngModelChange)="setStudentStatus(student, $event)"
+                            >
+                              <option value="PENDING">Pending</option>
+                              <option value="SUBMITTED">Submitted</option>
+                              <option value="LATE">{{ 'late' | translate }}</option>
+                              <option value="MISSING">Missing</option>
+                              <option value="EXCUSED">{{ 'excused' | translate }}</option>
+                            </select>
+                          </td>
+                          <td>
+                            <input
+                              class="form-control score-input"
+                              [name]="'submission-score-' + student.id"
+                              type="number"
+                              min="0"
+                              [max]="selectedTask.maximumScore || 10000"
+                              step="0.01"
+                              [(ngModel)]="student.score"
+                              [disabled]="!selectedTask.maximumScore || (student.status !== 'SUBMITTED' && student.status !== 'LATE')"
+                              [placeholder]="selectedTask.maximumScore ? '—' : 'No score'"
+                            />
+                          </td>
+                          <td>
+                            <textarea
+                              class="form-control feedback-input"
+                              [name]="'submission-feedback-' + student.id"
+                              maxlength="3000"
+                              rows="2"
+                              [(ngModel)]="student.feedback"
+                              [disabled]="student.status === 'PENDING'"
+                              placeholder="Add feedback or next steps"
+                            ></textarea>
+                          </td>
+                        </tr>
+                      }
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <footer class="table-footer">
+                <span>{{ submissionSummary }} · All changes are recorded in the school audit log.</span>
+                <button class="button primary" type="button" (click)="saveSubmissions()" [disabled]="saving || !students.length">
+                  {{ saving ? 'Saving…' : 'Save tracker & feedback' }}
+                </button>
+              </footer>
+            }
+          </section>
+        } @else {
+          <section class="panel-card">
+            <div class="empty">
+              <span class="empty-icon" aria-hidden="true"><i class="bi bi-clipboard2-check"></i></span>
+              <b>Select a published task to track submissions</b>
+              <small>Open a task from the Tasks tab to view the active student roster and save feedback.</small>
+              <button class="button primary" type="button" (click)="view = 'tasks'">View tasks</button>
+            </div>
+          </section>
+        }
+      }
+    </section>
+  </main>
+</div>

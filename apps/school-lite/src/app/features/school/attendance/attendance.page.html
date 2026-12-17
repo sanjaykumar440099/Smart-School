@@ -1,31 +1,396 @@
+<div class="attendance-workspace nested-page">
+  <main class="attendance-main container-fluid">
+    <header class="topbar">
+      <div class="crumb">
+        <i class="bi bi-calendar2-check"></i>
+        <span>School workspace</span>
+        <span class="sep">/</span>
+        <b>{{ 'attendance' | translate }}</b>
+      </div>
+      <span class="school-pill">
+        <i class="bi bi-building"></i>
+        <span>{{ schoolName }}</span>
+      </span>
+    </header>
 
-    <div class="attendance-workspace nested-page">
-      
+    <section class="content">
+      @if (error) {
+        <div class="error-banner" role="alert">
+          <div class="alert-body">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ error }}</span>
+          </div>
+          <button type="button" class="alert-close" aria-label="Dismiss" (click)="error = ''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
 
-      <main class="attendance-main container-fluid">
-        <header class="topbar"><div class="crumb">School workspace <span>/</span> <b>{{ 'attendance' | translate }}</b></div><span class="school-name">{{ schoolName }}</span></header>
-        <section class="content">
-          @if (error) { <div class="error-banner" role="alert">{{ error }}<button type="button" aria-label="Dismiss" (click)="error = ''">×</button></div> }
-          <div class="heading"><div><p class="eyebrow">DAILY SCHOOL RECORDS</p><h1>{{ 'attendance' | translate }}</h1><p>Mark student and staff attendance, then review daily records by date.</p></div><label class="date-picker">Attendance date<input name="attendanceDate" type="date" [(ngModel)]="attendanceDate" (ngModelChange)="onAttendanceDateChanged()" /></label></div>
-          <div class="mode-tabs" role="tablist" aria-label="Attendance type"><button type="button" role="tab" [attr.aria-selected]="kind === 'STUDENT'" [class.active]="kind === 'STUDENT'" (click)="selectKind('STUDENT')">Student attendance</button><button type="button" role="tab" [attr.aria-selected]="kind === 'STAFF'" [class.active]="kind === 'STAFF'" (click)="selectKind('STAFF')">Staff attendance</button></div>
-          @if (kind === 'STUDENT') { <div class="scope-bar"><label>{{ 'academic_year' | translate }}<select name="yearId" [(ngModel)]="academicYearId" (ngModelChange)="onScopeChanged()"><option value="">Select academic year</option>@for (year of years; track year.id) { <option [value]="year.id">{{ year.name }}{{ year.isCurrent ? ' · Current' : '' }}</option> }</select></label><label>{{ 'class_section' | translate }}<select name="sectionId" [(ngModel)]="sectionId" (ngModelChange)="onScopeChanged()"><option value="">{{ 'select_section' | translate }}</option>@for (schoolClass of classes; track schoolClass.id) { @for (section of schoolClass.sections; track section.id) { <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option> } }</select></label><span class="scope-note">Roster follows active enrollments</span></div> }
+      <div class="heading">
+        <div>
+          <p class="eyebrow">DAILY SCHOOL RECORDS</p>
+          <h1>{{ 'attendance' | translate }}</h1>
+          <p class="subtitle">Mark student and staff attendance, then review daily records by date.</p>
+        </div>
+        <label class="date-picker">
+          <span>Attendance date</span>
+          <input
+            class="form-control"
+            name="attendanceDate"
+            type="date"
+            [(ngModel)]="attendanceDate"
+            (ngModelChange)="onAttendanceDateChanged()"
+          />
+        </label>
+      </div>
 
-          <section class="stats-grid" aria-label="Attendance totals"><article class="stat present"><span>{{ 'present' | translate }}</span><b>{{ counts.PRESENT }}</b></article><article class="stat absent"><span>{{ 'absent' | translate }}</span><b>{{ counts.ABSENT }}</b></article><article class="stat late"><span>{{ 'late' | translate }}</span><b>{{ counts.LATE }}</b></article><article class="stat excused"><span>{{ 'excused' | translate }}</span><b>{{ counts.EXCUSED }}</b></article><article class="stat unmarked"><span>Not marked</span><b>{{ counts.UNMARKED }}</b></article></section>
+      <div class="controls-row">
+        <div class="mode-tabs" role="tablist" aria-label="Attendance type">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="kind === 'STUDENT'"
+            [class.active]="kind === 'STUDENT'"
+            (click)="selectKind('STUDENT')"
+          >
+            <i class="bi bi-mortarboard"></i>
+            <span>Student attendance</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="kind === 'STAFF'"
+            [class.active]="kind === 'STAFF'"
+            (click)="selectKind('STAFF')"
+          >
+            <i class="bi bi-person-badge"></i>
+            <span>Staff attendance</span>
+          </button>
+        </div>
+      </div>
 
-          <section class="roster-card"><header class="card-head"><div><h2>{{ kind === 'STUDENT' ? 'Student roster' : 'Staff roster' }}</h2><p>{{ scopeDescription }} <span>·</span> {{ rosterCount }} people</p></div><div class="bulk-actions"><button type="button" (click)="markAll('PRESENT')" [disabled]="loading || !rosterCount">All present</button><button type="button" (click)="markAll('ABSENT')" [disabled]="loading || !rosterCount">All absent</button></div></header>
-            <div class="table-scroll"><table><thead><tr>@if (kind === 'STUDENT') { <th>STUDENT</th><th>ADMISSION NO.</th> } @else { <th>STAFF MEMBER</th><th>EMPLOYEE ID</th> }<th>{{ kind === 'STUDENT' ? 'CLASS ROSTER' : 'ROLE' }}</th><th>ATTENDANCE</th><th>NOTE <small>{{ 'optional' | translate }}</small></th></tr></thead><tbody>
-              @if (loading) { <tr><td colspan="5"><div class="empty"><span class="spinner"></span><b>Loading attendance roster</b><small>Getting the selected school records.</small></div></td></tr> }
-              @else if (kind === 'STUDENT' && (!academicYearId || !sectionId)) { <tr><td colspan="5"><div class="empty"><span class="empty-icon">♙</span><b>Select an academic year and section</b><small>Students with active enrollments in that class will appear here.</small></div></td></tr> }
-              @else if (!rosterCount) { <tr><td colspan="5"><div class="empty"><span class="empty-icon">◷</span><b>{{ kind === 'STUDENT' ? 'No active students in this section' : 'No active staff profiles yet' }}</b><small>{{ kind === 'STUDENT' ? 'Add student enrollments in Student Management before taking attendance.' : 'Add teachers and staff in the team directory before taking attendance.' }}</small></div></td></tr> }
-              @else if (kind === 'STUDENT') { @for (student of students; track student.id) { <tr><td><div class="person"><span class="initials">{{ initials(student.firstName, student.lastName) }}</span><span><b>{{ student.firstName }} {{ student.middleName ? student.middleName + ' ' : '' }}{{ student.lastName }}</b><small>Active student</small></span></div></td><td><code>{{ student.admissionNumber }}</code></td><td><span class="roster-type">Enrolled</span></td><td><select class="mark-select" [class]="'mark-select status-' + (student.status || 'none').toLowerCase()" [name]="'student-status-' + student.id" [(ngModel)]="student.status"><option [ngValue]="null">Not marked</option><option value="PRESENT">{{ 'present' | translate }}</option><option value="ABSENT">{{ 'absent' | translate }}</option><option value="LATE">{{ 'late' | translate }}</option><option value="EXCUSED">{{ 'excused' | translate }}</option></select></td><td><input class="note-input" [name]="'student-note-' + student.id" placeholder="Add a note" maxlength="300" [(ngModel)]="student.note" /></td></tr> } }
-              @else { @for (member of staff; track member.id) { <tr><td><div class="person"><span class="initials staff-avatar">{{ initials(member.firstName, member.lastName) }}</span><span><b>{{ member.firstName }} {{ member.middleName ? member.middleName + ' ' : '' }}{{ member.lastName }}</b><small>{{ member.department || 'School team' }}</small></span></div></td><td><code>{{ member.employeeNumber }}</code></td><td><span class="roster-type">{{ member.designation }}</span></td><td><select class="mark-select" [class]="'mark-select status-' + (member.status || 'none').toLowerCase()" [name]="'staff-status-' + member.id" [(ngModel)]="member.status"><option [ngValue]="null">Not marked</option><option value="PRESENT">{{ 'present' | translate }}</option><option value="ABSENT">{{ 'absent' | translate }}</option><option value="LATE">{{ 'late' | translate }}</option><option value="EXCUSED">{{ 'excused' | translate }}</option></select></td><td><input class="note-input" [name]="'staff-note-' + member.id" placeholder="Add a note" maxlength="300" [(ngModel)]="member.note" /></td></tr> } }
-            </tbody></table></div><footer class="roster-footer"><span>{{ markedCount }} of {{ rosterCount }} marked · Changes are saved to this school’s attendance register.</span><button type="button" class="save-button" (click)="saveAttendance()" [disabled]="saving || loading || !markedCount">{{ saving ? 'Saving…' : 'Save attendance' }}</button></footer>
-          </section>
+      @if (kind === 'STUDENT') {
+        <div class="scope-bar">
+          <label class="scope-field">
+            <span>{{ 'academic_year' | translate }}</span>
+            <select class="form-select" name="yearId" [(ngModel)]="academicYearId" (ngModelChange)="onScopeChanged()">
+              <option value="">Select academic year</option>
+              @for (year of years; track year.id) {
+                <option [value]="year.id">{{ year.name }}{{ year.isCurrent ? ' · Current' : '' }}</option>
+              }
+            </select>
+          </label>
+          <label class="scope-field">
+            <span>{{ 'class_section' | translate }}</span>
+            <select class="form-select" name="sectionId" [(ngModel)]="sectionId" (ngModelChange)="onScopeChanged()">
+              <option value="">{{ 'select_section' | translate }}</option>
+              @for (schoolClass of classes; track schoolClass.id) {
+                @for (section of schoolClass.sections; track section.id) {
+                  <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option>
+                }
+              }
+            </select>
+          </label>
+          <span class="scope-note">
+            <i class="bi bi-info-circle"></i>
+            <span>Roster follows active enrollments</span>
+          </span>
+        </div>
+      }
 
-          <section class="report-card"><header class="card-head"><div><h2>{{ 'attendance_report' | translate }}</h2><p>Daily marked totals for the selected date range.</p></div><div class="report-filters"><label>From<input name="reportFrom" type="date" [(ngModel)]="reportFrom" /></label><label>To<input name="reportTo" type="date" [(ngModel)]="reportTo" /></label>@if (kind === 'STUDENT') { <label>{{ 'section' | translate }}<select name="reportSection" [(ngModel)]="reportSectionId"><option value="">All sections</option>@for (schoolClass of classes; track schoolClass.id) { @for (section of schoolClass.sections; track section.id) { <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option> } }</select></label> }<button type="button" (click)="loadReport()" [disabled]="reportLoading">{{ reportLoading ? 'Loading…' : 'Run report' }}</button></div></header>
-            <div class="table-scroll"><table class="report-table"><thead><tr><th>DATE</th><th>PRESENT</th><th>ABSENT</th><th>LATE</th><th>EXCUSED</th><th>TOTAL MARKED</th></tr></thead><tbody>@if (reportLoading) { <tr><td colspan="6"><div class="empty compact"><span class="spinner"></span><b>Loading report</b></div></td></tr> } @else if (!reportRows.length) { <tr><td colspan="6"><div class="empty compact"><b>No attendance records in this range</b><small>Recorded totals will appear after attendance is saved.</small></div></td></tr> } @else { @for (row of reportRows; track row.date) { <tr><td><b>{{ row.date | date:'EEE, d MMM yyyy':undefined:language.locale() }}</b></td><td>{{ row.PRESENT }}</td><td>{{ row.ABSENT }}</td><td>{{ row.LATE }}</td><td>{{ row.EXCUSED }}</td><td><b>{{ row.totalMarked }}</b></td></tr> } }</tbody></table></div>
-          </section>
-        </section>
-      </main>
-    </div>
-  
+      <section class="stats-grid" aria-label="Attendance totals">
+        <article class="stat present">
+          <div class="stat-top">
+            <span>{{ 'present' | translate }}</span>
+            <span class="stat-icon" aria-hidden="true"><i class="bi bi-check-circle-fill"></i></span>
+          </div>
+          <b>{{ counts.PRESENT }}</b>
+        </article>
+
+        <article class="stat absent">
+          <div class="stat-top">
+            <span>{{ 'absent' | translate }}</span>
+            <span class="stat-icon" aria-hidden="true"><i class="bi bi-x-circle-fill"></i></span>
+          </div>
+          <b>{{ counts.ABSENT }}</b>
+        </article>
+
+        <article class="stat late">
+          <div class="stat-top">
+            <span>{{ 'late' | translate }}</span>
+            <span class="stat-icon" aria-hidden="true"><i class="bi bi-clock-fill"></i></span>
+          </div>
+          <b>{{ counts.LATE }}</b>
+        </article>
+
+        <article class="stat excused">
+          <div class="stat-top">
+            <span>{{ 'excused' | translate }}</span>
+            <span class="stat-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+          </div>
+          <b>{{ counts.EXCUSED }}</b>
+        </article>
+
+        <article class="stat unmarked">
+          <div class="stat-top">
+            <span>Not marked</span>
+            <span class="stat-icon" aria-hidden="true"><i class="bi bi-dash-circle"></i></span>
+          </div>
+          <b>{{ counts.UNMARKED }}</b>
+        </article>
+      </section>
+
+      <section class="roster-card">
+        <header class="card-head">
+          <div>
+            <h2>{{ kind === 'STUDENT' ? 'Student roster' : 'Staff roster' }}</h2>
+            <p class="card-sub">{{ scopeDescription }} <span class="dot">·</span> {{ rosterCount }} people</p>
+          </div>
+          <div class="bulk-actions">
+            <button type="button" class="button secondary small" (click)="markAll('PRESENT')" [disabled]="loading || !rosterCount">
+              <i class="bi bi-check2-all"></i>
+              <span>All present</span>
+            </button>
+            <button type="button" class="button secondary small" (click)="markAll('ABSENT')" [disabled]="loading || !rosterCount">
+              <i class="bi bi-x-lg"></i>
+              <span>All absent</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                @if (kind === 'STUDENT') {
+                  <th>STUDENT</th>
+                  <th>ADMISSION NO.</th>
+                } @else {
+                  <th>STAFF MEMBER</th>
+                  <th>EMPLOYEE ID</th>
+                }
+                <th>{{ kind === 'STUDENT' ? 'CLASS ROSTER' : 'ROLE' }}</th>
+                <th>ATTENDANCE</th>
+                <th>NOTE <small class="optional">{{ 'optional' | translate }}</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (loading) {
+                <tr>
+                  <td colspan="5">
+                    <div class="empty">
+                      <span class="spinner"></span>
+                      <b>Loading attendance roster</b>
+                      <small>Getting the selected school records.</small>
+                    </div>
+                  </td>
+                </tr>
+              } @else if (kind === 'STUDENT' && (!academicYearId || !sectionId)) {
+                <tr>
+                  <td colspan="5">
+                    <div class="empty">
+                      <span class="empty-icon" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
+                      <b>Select an academic year and section</b>
+                      <small>Students with active enrollments in that class will appear here.</small>
+                    </div>
+                  </td>
+                </tr>
+              } @else if (!rosterCount) {
+                <tr>
+                  <td colspan="5">
+                    <div class="empty">
+                      <span class="empty-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                      <b>{{ kind === 'STUDENT' ? 'No active students in this section' : 'No active staff profiles yet' }}</b>
+                      <small>{{
+                        kind === 'STUDENT'
+                          ? 'Add student enrollments in Student Management before taking attendance.'
+                          : 'Add teachers and staff in the team directory before taking attendance.'
+                      }}</small>
+                    </div>
+                  </td>
+                </tr>
+              } @else if (kind === 'STUDENT') {
+                @for (student of students; track student.id) {
+                  <tr>
+                    <td>
+                      <div class="person">
+                        <span class="initials">{{ initials(student.firstName, student.lastName) }}</span>
+                        <span class="person-meta">
+                          <b>{{ student.firstName }} {{ student.middleName ? student.middleName + ' ' : '' }}{{ student.lastName }}</b>
+                          <small>Active student</small>
+                        </span>
+                      </div>
+                    </td>
+                    <td><code class="id-code">{{ student.admissionNumber }}</code></td>
+                    <td><span class="roster-type">Enrolled</span></td>
+                    <td>
+                      <select
+                        class="form-select mark-select"
+                        [class]="'form-select mark-select status-' + (student.status || 'none').toLowerCase()"
+                        [name]="'student-status-' + student.id"
+                        [(ngModel)]="student.status"
+                      >
+                        <option [ngValue]="null">Not marked</option>
+                        <option value="PRESENT">{{ 'present' | translate }}</option>
+                        <option value="ABSENT">{{ 'absent' | translate }}</option>
+                        <option value="LATE">{{ 'late' | translate }}</option>
+                        <option value="EXCUSED">{{ 'excused' | translate }}</option>
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        class="form-control note-input"
+                        [name]="'student-note-' + student.id"
+                        placeholder="Add a note"
+                        maxlength="300"
+                        [(ngModel)]="student.note"
+                      />
+                    </td>
+                  </tr>
+                }
+              } @else {
+                @for (member of staff; track member.id) {
+                  <tr>
+                    <td>
+                      <div class="person">
+                        <span class="initials staff-avatar">{{ initials(member.firstName, member.lastName) }}</span>
+                        <span class="person-meta">
+                          <b>{{ member.firstName }} {{ member.middleName ? member.middleName + ' ' : '' }}{{ member.lastName }}</b>
+                          <small>{{ member.department || 'School team' }}</small>
+                        </span>
+                      </div>
+                    </td>
+                    <td><code class="id-code">{{ member.employeeNumber }}</code></td>
+                    <td><span class="roster-type">{{ member.designation }}</span></td>
+                    <td>
+                      <select
+                        class="form-select mark-select"
+                        [class]="'form-select mark-select status-' + (member.status || 'none').toLowerCase()"
+                        [name]="'staff-status-' + member.id"
+                        [(ngModel)]="member.status"
+                      >
+                        <option [ngValue]="null">Not marked</option>
+                        <option value="PRESENT">{{ 'present' | translate }}</option>
+                        <option value="ABSENT">{{ 'absent' | translate }}</option>
+                        <option value="LATE">{{ 'late' | translate }}</option>
+                        <option value="EXCUSED">{{ 'excused' | translate }}</option>
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        class="form-control note-input"
+                        [name]="'staff-note-' + member.id"
+                        placeholder="Add a note"
+                        maxlength="300"
+                        [(ngModel)]="member.note"
+                      />
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="roster-footer">
+          <span class="footer-meta">
+            <strong>{{ markedCount }} of {{ rosterCount }}</strong> marked · Changes are saved to this school’s attendance register.
+          </span>
+          <button
+            type="button"
+            class="button primary save-button"
+            (click)="saveAttendance()"
+            [disabled]="saving || loading || !markedCount"
+          >
+            <i class="bi bi-check2-circle"></i>
+            <span>{{ saving ? 'Saving…' : 'Save attendance' }}</span>
+          </button>
+        </footer>
+      </section>
+
+      <section class="report-card">
+        <header class="card-head report-head">
+          <div>
+            <h2>{{ 'attendance_report' | translate }}</h2>
+            <p class="card-sub">Daily marked totals for the selected date range.</p>
+          </div>
+          <div class="report-filters">
+            <label class="report-field">
+              <span>From</span>
+              <input class="form-control" name="reportFrom" type="date" [(ngModel)]="reportFrom" />
+            </label>
+            <label class="report-field">
+              <span>To</span>
+              <input class="form-control" name="reportTo" type="date" [(ngModel)]="reportTo" />
+            </label>
+            @if (kind === 'STUDENT') {
+              <label class="report-field">
+                <span>{{ 'section' | translate }}</span>
+                <select class="form-select" name="reportSection" [(ngModel)]="reportSectionId">
+                  <option value="">All sections</option>
+                  @for (schoolClass of classes; track schoolClass.id) {
+                    @for (section of schoolClass.sections; track section.id) {
+                      <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option>
+                    }
+                  }
+                </select>
+              </label>
+            }
+            <button type="button" class="button secondary run-report-btn" (click)="loadReport()" [disabled]="reportLoading">
+              <i class="bi bi-bar-chart-line"></i>
+              <span>{{ reportLoading ? 'Loading…' : 'Run report' }}</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="table-scroll">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>DATE</th>
+                <th>PRESENT</th>
+                <th>ABSENT</th>
+                <th>LATE</th>
+                <th>EXCUSED</th>
+                <th>TOTAL MARKED</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (reportLoading) {
+                <tr>
+                  <td colspan="6">
+                    <div class="empty compact">
+                      <span class="spinner"></span>
+                      <b>Loading report</b>
+                    </div>
+                  </td>
+                </tr>
+              } @else if (!reportRows.length) {
+                <tr>
+                  <td colspan="6">
+                    <div class="empty compact">
+                      <span class="empty-icon sm" aria-hidden="true"><i class="bi bi-calendar2-week"></i></span>
+                      <b>No attendance records in this range</b>
+                      <small>Recorded totals will appear after attendance is saved.</small>
+                    </div>
+                  </td>
+                </tr>
+              } @else {
+                @for (row of reportRows; track row.date) {
+                  <tr>
+                    <td><b>{{ row.date | date:'EEE, d MMM yyyy':undefined:language.locale() }}</b></td>
+                    <td><span class="count-pill present">{{ row.PRESENT }}</span></td>
+                    <td><span class="count-pill absent">{{ row.ABSENT }}</span></td>
+                    <td><span class="count-pill late">{{ row.LATE }}</span></td>
+                    <td><span class="count-pill excused">{{ row.EXCUSED }}</span></td>
+                    <td><b>{{ row.totalMarked }}</b></td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>

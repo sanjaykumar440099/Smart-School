@@ -1,157 +1,624 @@
-<main class="inventory-shell container-fluid">
-  <header class="inventory-header">
-    <div><p class="eyebrow">SCHOOL OPERATIONS</p><h1>{{ 'inventory' | translate }}</h1><p>Track supplies, storage locations, supplier orders and stock changes.</p></div>
-    <div class="header-actions"><a class="btn btn-outline-secondary" routerLink="/school/dashboard">{{ 'dashboard' | translate }}</a><button class="btn btn-outline-secondary" type="button" (click)="logout()">{{ 'sign_out' | translate }}</button></div>
-  </header>
-  @if (error) { <p class="notice error" role="alert">{{ error }}</p> }
-  @if (success) { <p class="notice success" role="status">{{ success }}</p> }
-  @if (loading) { <p class="empty-card">Loading inventory workspace...</p> }
-  @else {
-    <section class="inventory-stats">
-      <article><span>Active items</span><strong>{{ items.length }}</strong></article>
-      <article><span>Storage locations</span><strong>{{ locations.length }}</strong></article>
-      <article><span>At or below reorder level</span><strong>{{ lowStockItems.length }}</strong></article>
-      <article><span>Orders awaiting receipt</span><strong>{{ pendingPurchaseOrders.length }}</strong></article>
-    </section>
+<div class="inventory-workspace nested-page">
+  <main class="inventory-shell container-fluid">
+    <header class="topbar">
+      <div class="crumb">
+        <a routerLink="/school/dashboard" class="crumb-link">
+          <i class="bi bi-box-seam"></i>
+          <span>School workspace</span>
+        </a>
+        <span class="sep">/</span>
+        <b>{{ 'inventory' | translate }}</b>
+      </div>
+      <div class="header-actions">
+        <a class="button secondary small" routerLink="/school/dashboard">
+          <i class="bi bi-house"></i>
+          <span>{{ 'dashboard' | translate }}</span>
+        </a>
+        <button class="button secondary small" type="button" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>{{ 'sign_out' | translate }}</span>
+        </button>
+      </div>
+    </header>
 
-    <div class="inventory-forms">
-      <section class="inventory-panel">
-        <header><div><p class="eyebrow">CATALOG</p><h2>{{ 'add_a_stock_item' | translate }}</h2></div></header>
-        <form (ngSubmit)="createItem()">
-          <div class="form-row">
-            <label>Item name<input class="form-control" name="itemName" required minlength="2" maxlength="160" [(ngModel)]="itemForm.name" /></label>
-            <label>SKU (optional)<input class="form-control" name="itemSku" maxlength="40" [(ngModel)]="itemForm.sku" /></label>
+    <div class="inventory-body">
+      <header class="inventory-header">
+        <div>
+          <p class="eyebrow">SCHOOL OPERATIONS</p>
+          <h1>{{ 'inventory' | translate }}</h1>
+          <p class="subtitle">Track supplies, storage locations, supplier orders and stock changes.</p>
+        </div>
+      </header>
+
+      @if (error) {
+        <div class="notice error" role="alert">
+          <div class="notice-body">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ error }}</span>
           </div>
-          <div class="form-row">
-            <label>Category<input class="form-control" name="itemCategory" maxlength="80" [(ngModel)]="itemForm.category" /></label>
-            <label>Unit<input class="form-control" name="itemUnit" required maxlength="40" [(ngModel)]="itemForm.unit" placeholder="each, box, kg" /></label>
+          <button type="button" class="notice-close" aria-label="Dismiss" (click)="error = ''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
+      @if (success) {
+        <div class="notice success" role="status">
+          <div class="notice-body">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>{{ success }}</span>
           </div>
-          <label>Reorder when total stock reaches<input class="form-control" type="number" name="reorderLevel" min="0" max="1000000" required [(ngModel)]="itemForm.reorderLevel" /></label>
-          <button class="btn btn-primary" [disabled]="saving">Add item</button>
-        </form>
-      </section>
+          <button type="button" class="notice-close" aria-label="Dismiss" (click)="success = ''">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      }
 
-      <section class="inventory-panel">
-        <header><div><p class="eyebrow">STORAGE</p><h2>{{ 'add_a_location' | translate }}</h2></div></header>
-        <form (ngSubmit)="createLocation()">
-          <label>Location code<input class="form-control" name="locationCode" required minlength="2" maxlength="32" [(ngModel)]="locationForm.code" placeholder="STORE-1" /></label>
-          <label>Location name<input class="form-control" name="locationName" required minlength="2" maxlength="120" [(ngModel)]="locationForm.name" placeholder="Main store room" /></label>
-          <p class="hint">Use a separate location for each storeroom or campus store.</p>
-          <button class="btn btn-primary" [disabled]="saving">Add location</button>
-        </form>
-      </section>
+      @if (loading) {
+        <div class="inventory-panel empty-card">
+          <span class="spinner"></span>
+          <b>Loading inventory workspace…</b>
+          <small>Getting stock items, storage locations, suppliers, and purchase orders.</small>
+        </div>
+      } @else {
+        <section class="inventory-stats" aria-label="Inventory summary">
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Active items</span>
+              <span class="stat-icon blue" aria-hidden="true"><i class="bi bi-box-seam-fill"></i></span>
+            </div>
+            <strong>{{ items.length }}</strong>
+            <small>In catalog</small>
+          </article>
 
-      <section class="inventory-panel wide">
-        <header><div><p class="eyebrow">STOCK CONTROL</p><h2>{{ 'record_a_stock_movement' | translate }}</h2><p class="hint">Receipts add stock, issues remove stock, and adjustments apply a signed quantity change.</p></div></header>
-        <form class="movement-form" (ngSubmit)="recordMovement()">
-          <label>Item<select class="form-select" name="movementItem" required [(ngModel)]="movementForm.itemId"><option value="">Choose item</option>@for (item of items; track item.id) { <option [value]="item.id">{{ item.name }} ({{ item.unit }})</option> }</select></label>
-          <label>Location<select class="form-select" name="movementLocation" required [(ngModel)]="movementForm.locationId"><option value="">Choose location</option>@for (location of locations; track location.id) { <option [value]="location.id">{{ location.code }} · {{ location.name }}</option> }</select></label>
-          <label>Movement<select class="form-select" name="movementType" [(ngModel)]="movementForm.movementType"><option value="RECEIPT">Receipt</option><option value="ISSUE">Issue</option><option value="ADJUSTMENT">Adjustment</option></select></label>
-          <label>Quantity<input class="form-control" type="number" name="movementQuantity" [min]="movementForm.movementType === 'ADJUSTMENT' ? -1000000 : 1" [max]="1000000" required [(ngModel)]="movementForm.quantity" /></label>
-          <label>Note (optional)<input class="form-control" name="movementNote" maxlength="500" [(ngModel)]="movementForm.note" placeholder="Reference or reason" /></label>
-          <button class="btn btn-primary" [disabled]="saving || !items.length || !locations.length">Record movement</button>
-        </form>
-      </section>
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Storage locations</span>
+              <span class="stat-icon violet" aria-hidden="true"><i class="bi bi-geo-alt-fill"></i></span>
+            </div>
+            <strong>{{ locations.length }}</strong>
+            <small>Active store rooms</small>
+          </article>
 
-      <section class="inventory-panel wide">
-        <header><div><p class="eyebrow">LOCATION TRANSFER</p><h2>{{ 'move_stock_between_locations' | translate }}</h2><p class="hint">The transfer records paired stock changes and cannot make the source balance negative.</p></div></header>
-        <form class="movement-form transfer-form" (ngSubmit)="createTransfer()">
-          <label>Item<select class="form-select" name="transferItem" required [(ngModel)]="transferForm.itemId"><option value="">Choose item</option>@for (item of items; track item.id) { <option [value]="item.id">{{ item.name }} ({{ item.unit }})</option> }</select></label>
-          <label>From<select class="form-select" name="transferFrom" required [(ngModel)]="transferForm.fromLocationId"><option value="">Choose source</option>@for (location of locations; track location.id) { <option [value]="location.id">{{ location.code }} - {{ location.name }}</option> }</select></label>
-          <label>To<select class="form-select" name="transferTo" required [(ngModel)]="transferForm.toLocationId"><option value="">Choose destination</option>@for (location of locations; track location.id) { <option [value]="location.id" [disabled]="location.id === transferForm.fromLocationId">{{ location.code }} - {{ location.name }}</option> }</select></label>
-          <label>Quantity<input class="form-control" type="number" name="transferQuantity" min="1" [max]="transferAvailableStock" required [(ngModel)]="transferForm.quantity" /></label>
-          <label>Note (optional)<input class="form-control" name="transferNote" maxlength="500" [(ngModel)]="transferForm.note" /></label>
-          <p class="hint available-stock">Available at source: {{ transferAvailableStock }}</p>
-          <button class="btn btn-primary" [disabled]="saving || !items.length || locations.length < 2 || transferForm.fromLocationId === transferForm.toLocationId || transferAvailableStock < 1">Transfer stock</button>
-        </form>
-      </section>
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>At or below reorder level</span>
+              <span class="stat-icon amber" aria-hidden="true"><i class="bi bi-exclamation-triangle-fill"></i></span>
+            </div>
+            <strong>{{ lowStockItems.length }}</strong>
+            <small>Needs restocking</small>
+          </article>
 
-      <section class="inventory-panel">
-        <header><div><p class="eyebrow">SUPPLIERS</p><h2>{{ 'add_a_supplier' | translate }}</h2></div></header>
-        <form (ngSubmit)="createSupplier()">
-          <div class="form-row">
-            <label>Supplier code<input class="form-control" name="supplierCode" required minlength="2" maxlength="32" [(ngModel)]="supplierForm.code" placeholder="SUP-001" /></label>
-            <label>Supplier name<input class="form-control" name="supplierName" required minlength="2" maxlength="160" [(ngModel)]="supplierForm.name" /></label>
-          </div>
-          <label>Contact person<input class="form-control" name="supplierContact" maxlength="120" [(ngModel)]="supplierForm.contactName" /></label>
-          <div class="form-row">
-            <label>{{ 'email' | translate }}<input class="form-control" type="email" name="supplierEmail" maxlength="254" [(ngModel)]="supplierForm.email" /></label>
-            <label>Phone<input class="form-control" name="supplierPhone" maxlength="40" [(ngModel)]="supplierForm.phone" /></label>
-          </div>
-          <label>Address<input class="form-control" name="supplierAddress" maxlength="500" [(ngModel)]="supplierForm.address" /></label>
-          <button class="btn btn-primary" [disabled]="saving">Add supplier</button>
-        </form>
-      </section>
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Orders awaiting receipt</span>
+              <span class="stat-icon green" aria-hidden="true"><i class="bi bi-truck"></i></span>
+            </div>
+            <strong>{{ pendingPurchaseOrders.length }}</strong>
+            <small>Open purchase orders</small>
+          </article>
+        </section>
 
-      <section class="inventory-panel">
-        <header><div><p class="eyebrow">PURCHASING</p><h2>{{ 'create_purchase_order' | translate }}</h2><p class="hint">Stock changes only when a delivery is received.</p></div></header>
-        <form (ngSubmit)="createPurchaseOrder()">
-          <div class="form-row">
-            <label>Supplier<select class="form-select" name="purchaseSupplier" required [(ngModel)]="purchaseForm.supplierId"><option value="">Choose supplier</option>@for (supplier of suppliers; track supplier.id) { <option [value]="supplier.id">{{ supplier.code }} · {{ supplier.name }}</option> }</select></label>
-            <label>Receiving location<select class="form-select" name="purchaseLocation" required [(ngModel)]="purchaseForm.locationId"><option value="">Choose location</option>@for (location of locations; track location.id) { <option [value]="location.id">{{ location.code }} · {{ location.name }}</option> }</select></label>
-          </div>
-          <label>Expected delivery (optional)<input class="form-control" type="date" name="expectedAt" [(ngModel)]="purchaseForm.expectedAt" /></label>
-          @for (line of purchaseForm.lines; track $index; let i = $index) {
-            <div class="purchase-line">
-              <label>Item<select class="form-select" [name]="'purchaseItem' + i" required [(ngModel)]="line.itemId"><option value="">Choose item</option>@for (item of items; track item.id) { <option [value]="item.id" [disabled]="isItemSelected(item.id, i)">{{ item.name }} ({{ item.unit }})</option> }</select></label>
-              <div class="form-row">
-                <label>Quantity<input class="form-control" type="number" [name]="'purchaseQuantity' + i" min="1" max="100000" required [(ngModel)]="line.orderedQuantity" /></label>
-                <label>Unit cost (optional)<input class="form-control" type="number" [name]="'purchaseCost' + i" min="0" max="10000000" step="0.01" [(ngModel)]="line.unitCost" /></label>
+        <div class="inventory-forms">
+          <section class="inventory-panel">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">CATALOG</p>
+                <h2>{{ 'add_a_stock_item' | translate }}</h2>
               </div>
-              @if (purchaseForm.lines.length > 1) { <button class="btn btn-sm btn-outline-secondary remove-line" type="button" (click)="removePurchaseLine(i)">Remove line</button> }
+            </header>
+            <form class="stack-form" #itemNgForm="ngForm" (ngSubmit)="itemNgForm.valid && createItem()">
+              <div class="form-row">
+                <label>
+                  <span>Item name</span>
+                  <input class="form-control" name="itemName" required minlength="2" maxlength="160" [(ngModel)]="itemForm.name" />
+                </label>
+                <label>
+                  <span>SKU <small class="optional">(optional)</small></span>
+                  <input class="form-control" name="itemSku" maxlength="40" [(ngModel)]="itemForm.sku" />
+                </label>
+              </div>
+              <div class="form-row">
+                <label>
+                  <span>Category</span>
+                  <input class="form-control" name="itemCategory" maxlength="80" [(ngModel)]="itemForm.category" />
+                </label>
+                <label>
+                  <span>Unit</span>
+                  <input class="form-control" name="itemUnit" required maxlength="40" [(ngModel)]="itemForm.unit" placeholder="each, box, kg" />
+                </label>
+              </div>
+              <label>
+                <span>Reorder when total stock reaches</span>
+                <input class="form-control" type="number" name="reorderLevel" min="0" max="1000000" required [(ngModel)]="itemForm.reorderLevel" />
+              </label>
+              <div class="form-submit-row">
+                <button class="button primary" type="submit" [disabled]="saving || itemNgForm.invalid">
+                  <i class="bi bi-plus-lg"></i>
+                  <span>Add item</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="inventory-panel">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">STORAGE</p>
+                <h2>{{ 'add_a_location' | translate }}</h2>
+              </div>
+            </header>
+            <form class="stack-form" #locationNgForm="ngForm" (ngSubmit)="locationNgForm.valid && createLocation()">
+              <label>
+                <span>Location code</span>
+                <input class="form-control" name="locationCode" required minlength="2" maxlength="32" [(ngModel)]="locationForm.code" placeholder="STORE-1" />
+              </label>
+              <label>
+                <span>Location name</span>
+                <input class="form-control" name="locationName" required minlength="2" maxlength="120" [(ngModel)]="locationForm.name" placeholder="Main store room" />
+              </label>
+              <p class="hint">Use a separate location for each storeroom or campus store.</p>
+              <div class="form-submit-row">
+                <button class="button primary" type="submit" [disabled]="saving || locationNgForm.invalid">
+                  <i class="bi bi-plus-lg"></i>
+                  <span>Add location</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="inventory-panel wide">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">STOCK CONTROL</p>
+                <h2>{{ 'record_a_stock_movement' | translate }}</h2>
+                <p class="hint">Receipts add stock, issues remove stock, and adjustments apply a signed quantity change.</p>
+              </div>
+            </header>
+            <form class="movement-form" #movementNgForm="ngForm" (ngSubmit)="movementNgForm.valid && recordMovement()">
+              <label>
+                <span>Item</span>
+                <select class="form-select" name="movementItem" required [(ngModel)]="movementForm.itemId">
+                  <option value="">Choose item</option>
+                  @for (item of items; track item.id) {
+                    <option [value]="item.id">{{ item.name }} ({{ item.unit }})</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>Location</span>
+                <select class="form-select" name="movementLocation" required [(ngModel)]="movementForm.locationId">
+                  <option value="">Choose location</option>
+                  @for (location of locations; track location.id) {
+                    <option [value]="location.id">{{ location.code }} · {{ location.name }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>Movement</span>
+                <select class="form-select" name="movementType" [(ngModel)]="movementForm.movementType">
+                  <option value="RECEIPT">Receipt</option>
+                  <option value="ISSUE">Issue</option>
+                  <option value="ADJUSTMENT">Adjustment</option>
+                </select>
+              </label>
+              <label>
+                <span>Quantity</span>
+                <input
+                  class="form-control"
+                  type="number"
+                  name="movementQuantity"
+                  [min]="movementForm.movementType === 'ADJUSTMENT' ? -1000000 : 1"
+                  [max]="1000000"
+                  required
+                  [(ngModel)]="movementForm.quantity"
+                />
+              </label>
+              <label class="span-2">
+                <span>Note <small class="optional">(optional)</small></span>
+                <input class="form-control" name="movementNote" maxlength="500" [(ngModel)]="movementForm.note" placeholder="Reference or reason" />
+              </label>
+              <div class="form-submit-row wide-span">
+                <button class="button primary" type="submit" [disabled]="saving || movementNgForm.invalid || !items.length || !locations.length">
+                  <i class="bi bi-arrow-left-right"></i>
+                  <span>Record movement</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="inventory-panel wide">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">LOCATION TRANSFER</p>
+                <h2>{{ 'move_stock_between_locations' | translate }}</h2>
+                <p class="hint">The transfer records paired stock changes and cannot make the source balance negative.</p>
+              </div>
+            </header>
+            <form class="movement-form transfer-form" #transferNgForm="ngForm" (ngSubmit)="transferNgForm.valid && createTransfer()">
+              <label>
+                <span>Item</span>
+                <select class="form-select" name="transferItem" required [(ngModel)]="transferForm.itemId">
+                  <option value="">Choose item</option>
+                  @for (item of items; track item.id) {
+                    <option [value]="item.id">{{ item.name }} ({{ item.unit }})</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>From</span>
+                <select class="form-select" name="transferFrom" required [(ngModel)]="transferForm.fromLocationId">
+                  <option value="">Choose source</option>
+                  @for (location of locations; track location.id) {
+                    <option [value]="location.id">{{ location.code }} - {{ location.name }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>To</span>
+                <select class="form-select" name="transferTo" required [(ngModel)]="transferForm.toLocationId">
+                  <option value="">Choose destination</option>
+                  @for (location of locations; track location.id) {
+                    <option [value]="location.id" [disabled]="location.id === transferForm.fromLocationId">{{ location.code }} - {{ location.name }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>Quantity</span>
+                <input
+                  class="form-control"
+                  type="number"
+                  name="transferQuantity"
+                  min="1"
+                  [max]="transferAvailableStock"
+                  required
+                  [(ngModel)]="transferForm.quantity"
+                />
+              </label>
+              <label class="span-2">
+                <span>Note <small class="optional">(optional)</small></span>
+                <input class="form-control" name="transferNote" maxlength="500" [(ngModel)]="transferForm.note" />
+              </label>
+              <div class="transfer-footer wide-span">
+                <span class="stock-pill">Available at source: <strong>{{ transferAvailableStock }}</strong></span>
+                <button
+                  class="button primary"
+                  type="submit"
+                  [disabled]="saving || transferNgForm.invalid || !items.length || locations.length < 2 || transferForm.fromLocationId === transferForm.toLocationId || transferAvailableStock < 1"
+                >
+                  <i class="bi bi-shuffle"></i>
+                  <span>Transfer stock</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="inventory-panel">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">SUPPLIERS</p>
+                <h2>{{ 'add_a_supplier' | translate }}</h2>
+              </div>
+            </header>
+            <form class="stack-form" #supplierNgForm="ngForm" (ngSubmit)="supplierNgForm.valid && createSupplier()">
+              <div class="form-row">
+                <label>
+                  <span>Supplier code</span>
+                  <input class="form-control" name="supplierCode" required minlength="2" maxlength="32" [(ngModel)]="supplierForm.code" placeholder="SUP-001" />
+                </label>
+                <label>
+                  <span>Supplier name</span>
+                  <input class="form-control" name="supplierName" required minlength="2" maxlength="160" [(ngModel)]="supplierForm.name" />
+                </label>
+              </div>
+              <label>
+                <span>Contact person</span>
+                <input class="form-control" name="supplierContact" maxlength="120" [(ngModel)]="supplierForm.contactName" />
+              </label>
+              <div class="form-row">
+                <label>
+                  <span>{{ 'email' | translate }}</span>
+                  <input class="form-control" type="email" name="supplierEmail" maxlength="254" [(ngModel)]="supplierForm.email" />
+                </label>
+                <label>
+                  <span>Phone</span>
+                  <input class="form-control" name="supplierPhone" maxlength="40" [(ngModel)]="supplierForm.phone" />
+                </label>
+              </div>
+              <label>
+                <span>Address</span>
+                <input class="form-control" name="supplierAddress" maxlength="500" [(ngModel)]="supplierForm.address" />
+              </label>
+              <div class="form-submit-row">
+                <button class="button primary" type="submit" [disabled]="saving || supplierNgForm.invalid">
+                  <i class="bi bi-plus-lg"></i>
+                  <span>Add supplier</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="inventory-panel">
+            <header class="panel-head">
+              <div>
+                <p class="eyebrow">PURCHASING</p>
+                <h2>{{ 'create_purchase_order' | translate }}</h2>
+                <p class="hint">Stock changes only when a delivery is received.</p>
+              </div>
+            </header>
+            <form class="stack-form" #purchaseNgForm="ngForm" (ngSubmit)="purchaseNgForm.valid && createPurchaseOrder()">
+              <div class="form-row">
+                <label>
+                  <span>Supplier</span>
+                  <select class="form-select" name="purchaseSupplier" required [(ngModel)]="purchaseForm.supplierId">
+                    <option value="">Choose supplier</option>
+                    @for (supplier of suppliers; track supplier.id) {
+                      <option [value]="supplier.id">{{ supplier.code }} · {{ supplier.name }}</option>
+                    }
+                  </select>
+                </label>
+                <label>
+                  <span>Receiving location</span>
+                  <select class="form-select" name="purchaseLocation" required [(ngModel)]="purchaseForm.locationId">
+                    <option value="">Choose location</option>
+                    @for (location of locations; track location.id) {
+                      <option [value]="location.id">{{ location.code }} · {{ location.name }}</option>
+                    }
+                  </select>
+                </label>
+              </div>
+              <label>
+                <span>Expected delivery <small class="optional">(optional)</small></span>
+                <input class="form-control" type="date" name="expectedAt" [(ngModel)]="purchaseForm.expectedAt" />
+              </label>
+
+              @for (line of purchaseForm.lines; track $index; let i = $index) {
+                <div class="purchase-line">
+                  <label>
+                    <span>Item</span>
+                    <select class="form-select" [name]="'purchaseItem' + i" required [(ngModel)]="line.itemId">
+                      <option value="">Choose item</option>
+                      @for (item of items; track item.id) {
+                        <option [value]="item.id" [disabled]="isItemSelected(item.id, i)">{{ item.name }} ({{ item.unit }})</option>
+                      }
+                    </select>
+                  </label>
+                  <div class="form-row">
+                    <label>
+                      <span>Quantity</span>
+                      <input class="form-control" type="number" [name]="'purchaseQuantity' + i" min="1" max="100000" required [(ngModel)]="line.orderedQuantity" />
+                    </label>
+                    <label>
+                      <span>Unit cost <small class="optional">(optional)</small></span>
+                      <input class="form-control" type="number" [name]="'purchaseCost' + i" min="0" max="10000000" step="0.01" [(ngModel)]="line.unitCost" />
+                    </label>
+                  </div>
+                  @if (purchaseForm.lines.length > 1) {
+                    <button class="button secondary small remove-line" type="button" (click)="removePurchaseLine(i)">
+                      Remove line
+                    </button>
+                  }
+                </div>
+              }
+
+              <label>
+                <span>Order note</span>
+                <input class="form-control" name="purchaseNotes" maxlength="500" [(ngModel)]="purchaseForm.notes" />
+              </label>
+              <div class="purchase-actions">
+                <button class="button secondary small" type="button" (click)="addPurchaseLine()" [disabled]="purchaseForm.lines.length >= 10">
+                  <i class="bi bi-plus-lg"></i>
+                  <span>Add item line</span>
+                </button>
+                <button class="button primary" type="submit" [disabled]="saving || purchaseNgForm.invalid || !suppliers.length || !items.length || !locations.length">
+                  Create order
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <section class="inventory-panel inventory-directory">
+          <header class="panel-head split">
+            <div>
+              <p class="eyebrow">PURCHASE ORDERS</p>
+              <h2>{{ 'supplier_orders_and_receipts' | translate }}</h2>
+            </div>
+            <span class="low-stock-count">{{ pendingPurchaseOrders.length }} awaiting receipt</span>
+          </header>
+          @if (!purchaseOrders.length) {
+            <p class="empty-copy">Create a purchase order to track supplier deliveries.</p>
+          } @else {
+            <div class="purchase-order-list">
+              @for (order of purchaseOrders; track order.id) {
+                <article class="purchase-order-card">
+                  <header class="order-head">
+                    <div>
+                      <strong>{{ order.orderNumber }}</strong>
+                      <small>{{ order.supplier.code }} · {{ order.supplier.name }} · {{ order.location.code }}</small>
+                    </div>
+                    <span class="order-status" [class.complete]="order.status === 'RECEIVED'" [class.cancelled]="order.status === 'CANCELLED'">
+                      {{ order.status }}
+                    </span>
+                  </header>
+                  <p class="hint">
+                    Ordered {{ order.orderedAt | date:'d MMM y':undefined:language.locale() }}
+                    @if (order.expectedAt) { · Expected {{ order.expectedAt | date:'d MMM y':undefined:language.locale() }} }
+                  </p>
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr><th>Item</th><th>Ordered</th><th>Received</th><th>Remaining</th></tr>
+                      </thead>
+                      <tbody>
+                        @for (line of order.lines; track line.id) {
+                          <tr>
+                            <td>{{ line.item.name }}</td>
+                            <td>{{ line.orderedQuantity }} {{ line.item.unit }}</td>
+                            <td>{{ line.receivedQuantity }} {{ line.item.unit }}</td>
+                            <td>{{ line.orderedQuantity - line.receivedQuantity }} {{ line.item.unit }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  @if (order.notes) {
+                    <p class="hint">{{ order.notes }}</p>
+                  }
+                  @if (order.status === 'ORDERED' || order.status === 'PARTIALLY_RECEIVED') {
+                    <div class="purchase-actions">
+                      <button class="button secondary small" type="button" (click)="openReceipt(order)">
+                        {{ receivingOrderId === order.id ? 'Close receipt' : 'Receive stock' }}
+                      </button>
+                      @if (order.status === 'ORDERED') {
+                        <button class="button danger-outline small" type="button" (click)="cancelPurchaseOrder(order)" [disabled]="saving">
+                          Cancel order
+                        </button>
+                      }
+                    </div>
+                  }
+                  @if (receivingOrderId === order.id) {
+                    <form class="receipt-form" (ngSubmit)="receivePurchaseOrder(order)">
+                      <h3>Record delivery</h3>
+                      <div class="receipt-grid">
+                        @for (line of order.lines; track line.id) {
+                          @if (line.orderedQuantity > line.receivedQuantity) {
+                            <label>
+                              <span>{{ line.item.name }} · {{ line.orderedQuantity - line.receivedQuantity }} {{ line.item.unit }} remaining</span>
+                              <input
+                                class="form-control"
+                                type="number"
+                                [name]="'receive' + line.itemId"
+                                min="0"
+                                [max]="line.orderedQuantity - line.receivedQuantity"
+                                [(ngModel)]="receiptQuantities[line.itemId]"
+                              />
+                            </label>
+                          }
+                        }
+                      </div>
+                      <div class="form-submit-row">
+                        <button class="button primary small" type="submit" [disabled]="saving">Record receipt</button>
+                      </div>
+                    </form>
+                  }
+                </article>
+              }
             </div>
           }
-          <label>Order note<input class="form-control" name="purchaseNotes" maxlength="500" [(ngModel)]="purchaseForm.notes" /></label>
-          <div class="purchase-actions"><button class="btn btn-outline-secondary" type="button" (click)="addPurchaseLine()" [disabled]="purchaseForm.lines.length >= 10">Add item line</button><button class="btn btn-primary" [disabled]="saving || !suppliers.length || !items.length || !locations.length">Create order</button></div>
-        </form>
-      </section>
+        </section>
+
+        <section class="inventory-panel inventory-directory">
+          <header class="panel-head">
+            <div>
+              <p class="eyebrow">TRANSFER HISTORY</p>
+              <h2>{{ 'stock_moved_between_locations' | translate }}</h2>
+            </div>
+          </header>
+          @if (!transfers.length) {
+            <p class="empty-copy">Location transfers will appear here.</p>
+          } @else {
+            <div class="purchase-order-list">
+              @for (transfer of transfers; track transfer.id) {
+                <article class="purchase-order-card transfer-record">
+                  <header class="order-head">
+                    <div>
+                      <strong>{{ transfer.transferNumber }}</strong>
+                      <small>{{ transfer.item.name }} ({{ transfer.item.unit }})</small>
+                    </div>
+                    <time>{{ transfer.createdAt | date:'d MMM y, h:mm a':undefined:language.locale() }}</time>
+                  </header>
+                  <p class="transfer-route">
+                    <strong>{{ transfer.quantity }} {{ transfer.item.unit }}</strong> ·
+                    {{ transfer.fromLocation.code }} {{ transfer.fromLocation.name }} →
+                    {{ transfer.toLocation.code }} {{ transfer.toLocation.name }}
+                  </p>
+                  @if (transfer.note) {
+                    <small class="hint">{{ transfer.note }}</small>
+                  }
+                </article>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="inventory-panel inventory-directory">
+          <header class="panel-head split">
+            <div>
+              <p class="eyebrow">STOCK ON HAND</p>
+              <h2>{{ 'inventory_by_location' | translate }}</h2>
+            </div>
+            <span class="low-stock-count" [class.warn]="lowStockItems.length > 0">{{ lowStockItems.length }} low stock</span>
+          </header>
+          @if (!items.length) {
+            <p class="empty-copy">Add an inventory item to start tracking supplies.</p>
+          } @else {
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    @for (location of locations; track location.id) {
+                      <th>{{ location.code }}</th>
+                    }
+                    <th>Total</th>
+                    <th>Reorder level</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of items; track item.id) {
+                    <tr [class.low-stock-row]="item.reorderLevel > 0 && totalStock(item) <= item.reorderLevel">
+                      <td>
+                        <strong>{{ item.name }}</strong>
+                        <small>{{ item.sku || item.unit }}</small>
+                      </td>
+                      <td>{{ item.category || '—' }}</td>
+                      @for (location of locations; track location.id) {
+                        <td>{{ stockAt(item, location.id) }} {{ item.unit }}</td>
+                      }
+                      <td><strong>{{ totalStock(item) }} {{ item.unit }}</strong></td>
+                      <td>{{ item.reorderLevel || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+
+        <section class="inventory-panel inventory-directory">
+          <header class="panel-head">
+            <div>
+              <p class="eyebrow">MOVEMENT LOG</p>
+              <h2>Recent receipts, issues and adjustments</h2>
+            </div>
+          </header>
+          @if (!movements.length) {
+            <p class="empty-copy">Stock movement history will appear here.</p>
+          } @else {
+            <div class="movement-list">
+              @for (movement of movements; track movement.id) {
+                <article class="movement-row">
+                  <div>
+                    <strong>{{ movement.item.name }}</strong>
+                    <small>{{ movement.item.sku || movement.item.unit }} · {{ movement.location.code }} · {{ movement.movementType }}</small>
+                  </div>
+                  <strong class="qty-badge" [class.negative]="movement.quantityChange < 0">
+                    {{ movement.quantityChange > 0 ? '+' : '' }}{{ movement.quantityChange }} {{ movement.item.unit }}
+                  </strong>
+                  <time>{{ movement.createdAt | date:'d MMM y, h:mm a':undefined:language.locale() }}</time>
+                  <small class="move-note">{{ movement.note || '—' }}</small>
+                </article>
+              }
+            </div>
+          }
+        </section>
+
+        <p class="inventory-footnote">
+          <i class="bi bi-info-circle"></i>
+          <span>Purchase order receipts update stock and the movement ledger together. Received quantities cannot exceed the ordered amount; an order with recorded receipts cannot be cancelled.</span>
+        </p>
+      }
     </div>
-
-    <section class="inventory-panel inventory-directory">
-      <header><div><p class="eyebrow">PURCHASE ORDERS</p><h2>{{ 'supplier_orders_and_receipts' | translate }}</h2></div><span class="low-stock-count">{{ pendingPurchaseOrders.length }} awaiting receipt</span></header>
-      @if (!purchaseOrders.length) { <p class="empty-copy">Create a purchase order to track supplier deliveries.</p> }
-      <div class="purchase-order-list">
-        @for (order of purchaseOrders; track order.id) {
-          <article class="purchase-order-card">
-            <header><div><strong>{{ order.orderNumber }}</strong><small>{{ order.supplier.code }} · {{ order.supplier.name }} · {{ order.location.code }}</small></div><span class="order-status" [class.complete]="order.status === 'RECEIVED'" [class.cancelled]="order.status === 'CANCELLED'">{{ order.status }}</span></header>
-            <p class="hint">Ordered {{ order.orderedAt | date:'d MMM y':undefined:language.locale() }}@if (order.expectedAt) { · Expected {{ order.expectedAt | date:'d MMM y':undefined:language.locale() }} }</p>
-            <div class="table-wrap"><table><thead><tr><th>Item</th><th>Ordered</th><th>Received</th><th>Remaining</th></tr></thead><tbody>@for (line of order.lines; track line.id) { <tr><td>{{ line.item.name }}</td><td>{{ line.orderedQuantity }} {{ line.item.unit }}</td><td>{{ line.receivedQuantity }} {{ line.item.unit }}</td><td>{{ line.orderedQuantity - line.receivedQuantity }} {{ line.item.unit }}</td></tr> }</tbody></table></div>
-            @if (order.notes) { <p class="hint">{{ order.notes }}</p> }
-            @if (order.status === 'ORDERED' || order.status === 'PARTIALLY_RECEIVED') {
-              <div class="purchase-actions"><button class="btn btn-outline-primary" type="button" (click)="openReceipt(order)">{{ receivingOrderId === order.id ? 'Close receipt' : 'Receive stock' }}</button>@if (order.status === 'ORDERED') { <button class="btn btn-outline-danger" type="button" (click)="cancelPurchaseOrder(order)" [disabled]="saving">Cancel order</button> }</div>
-            }
-            @if (receivingOrderId === order.id) {
-              <form class="receipt-form" (ngSubmit)="receivePurchaseOrder(order)">
-                <h3>Record delivery</h3>
-                @for (line of order.lines; track line.id) {
-                  @if (line.orderedQuantity > line.receivedQuantity) { <label>{{ line.item.name }} · {{ line.orderedQuantity - line.receivedQuantity }} {{ line.item.unit }} remaining<input class="form-control" type="number" [name]="'receive' + line.itemId" min="0" [max]="line.orderedQuantity - line.receivedQuantity" [(ngModel)]="receiptQuantities[line.itemId]" /></label> }
-                }
-                <button class="btn btn-primary" [disabled]="saving">Record receipt</button>
-              </form>
-            }
-          </article>
-        }
-      </div>
-    </section>
-
-    <section class="inventory-panel inventory-directory">
-      <header><div><p class="eyebrow">TRANSFER HISTORY</p><h2>{{ 'stock_moved_between_locations' | translate }}</h2></div></header>
-      @if (!transfers.length) { <p class="empty-copy">Location transfers will appear here.</p> }
-      <div class="purchase-order-list">@for (transfer of transfers; track transfer.id) { <article class="purchase-order-card transfer-record"><header><div><strong>{{ transfer.transferNumber }}</strong><small>{{ transfer.item.name }} ({{ transfer.item.unit }})</small></div><time>{{ transfer.createdAt | date:'d MMM y, h:mm a':undefined:language.locale() }}</time></header><p><strong>{{ transfer.quantity }} {{ transfer.item.unit }}</strong> · {{ transfer.fromLocation.code }} {{ transfer.fromLocation.name }} → {{ transfer.toLocation.code }} {{ transfer.toLocation.name }}</p>@if (transfer.note) { <small>{{ transfer.note }}</small> }</article> }</div>
-    </section>
-
-    <section class="inventory-panel inventory-directory">
-      <header><div><p class="eyebrow">STOCK ON HAND</p><h2>{{ 'inventory_by_location' | translate }}</h2></div><span class="low-stock-count">{{ lowStockItems.length }} low stock</span></header>
-      @if (!items.length) { <p class="empty-copy">Add an inventory item to start tracking supplies.</p> }
-      @else { <div class="table-wrap"><table><thead><tr><th>Item</th><th>Category</th>@for (location of locations; track location.id) { <th>{{ location.code }}</th> }<th>Total</th><th>Reorder level</th></tr></thead><tbody>@for (item of items; track item.id) { <tr [class.low-stock-row]="item.reorderLevel > 0 && totalStock(item) <= item.reorderLevel"><td><strong>{{ item.name }}</strong><small>{{ item.sku || item.unit }}</small></td><td>{{ item.category || '—' }}</td>@for (location of locations; track location.id) { <td>{{ stockAt(item, location.id) }} {{ item.unit }}</td> }<td><strong>{{ totalStock(item) }} {{ item.unit }}</strong></td><td>{{ item.reorderLevel || '—' }}</td></tr> }</tbody></table></div> }
-    </section>
-
-    <section class="inventory-panel inventory-directory">
-      <header><div><p class="eyebrow">MOVEMENT LOG</p><h2>Recent receipts, issues and adjustments</h2></div></header>
-      @if (!movements.length) { <p class="empty-copy">Stock movement history will appear here.</p> }
-      <div class="movement-list">@for (movement of movements; track movement.id) { <article><div><strong>{{ movement.item.name }}</strong><small>{{ movement.item.sku || movement.item.unit }} · {{ movement.location.code }} · {{ movement.movementType }}</small></div><strong [class.negative]="movement.quantityChange < 0">{{ movement.quantityChange > 0 ? '+' : '' }}{{ movement.quantityChange }} {{ movement.item.unit }}</strong><time>{{ movement.createdAt | date:'d MMM y, h:mm a':undefined:language.locale() }}</time><small>{{ movement.note || '—' }}</small></article> }</div>
-    </section>
-
-    <p class="inventory-footnote">Purchase order receipts update stock and the movement ledger together. Received quantities cannot exceed the ordered amount; an order with recorded receipts cannot be cancelled.</p>
-  }
-</main>
+  </main>
+</div>
