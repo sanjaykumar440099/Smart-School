@@ -1,9 +1,10 @@
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StaffService } from '../services/staff.service';
+import { TeacherLoginComponent } from './teacher-login/teacher-login.component';
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -35,17 +36,18 @@ interface StaffMember {
 }
 interface StaffPageData { items: StaffMember[]; page: number; pageSize: number; total: number; totalPages: number }
 interface StaffSummary { activeTeachers: number; activeOtherStaff: number; subjects: number; assignments: number }
-interface Dashboard { school: { name: string } }
+interface Dashboard { school: { name: string }; permissions: string[] }
 
 @Component({
   selector: 'app-staff-page',
-  imports: [TranslatePipe, DatePipe, FormsModule, TitleCasePipe],
+  imports: [TranslatePipe, DatePipe, FormsModule, TitleCasePipe, TeacherLoginComponent],
   templateUrl: './staff.page.html',
 
 
   styleUrl: './staff.page.scss',
 })
 export class StaffPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   readonly language = inject(LanguageService);
   private readonly api = inject(StaffService);
   private readonly router = inject(Router);
@@ -62,6 +64,7 @@ export class StaffPage implements OnInit {
   loading = true;
   saving = false;
   profileLoading = false;
+  canManageLogins = false;
   error = '';
   search = '';
   typeFilter = '';
@@ -89,6 +92,7 @@ export class StaffPage implements OnInit {
         firstValueFrom(this.api.get<SchoolClass[]>('/classes')),
       ]);
       this.schoolName = dashboard.school.name;
+      this.canManageLogins = dashboard.permissions.includes('school:members:manage');
       this.summary = summary;
       this.subjects = subjects;
       this.years = years;
@@ -98,6 +102,7 @@ export class StaffPage implements OnInit {
     } catch {
       this.error = 'The staff workspace could not be loaded. Check your school access and try again.';
       this.loading = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -112,7 +117,7 @@ export class StaffPage implements OnInit {
       this.pageData = await firstValueFrom(this.api.get<StaffPageData>('/staff', { params }));
     } catch {
       this.error = 'Staff records could not be loaded. Please try again.';
-    } finally { this.loading = false; }
+    } finally { this.loading = false; this.changes.markForCheck(); }
   }
 
   onSearchChanged(): void {
@@ -168,10 +173,16 @@ export class StaffPage implements OnInit {
     this.profileLoading = true;
     this.newAssignment = { subjectId: '', academicYearId: this.years.find((year) => year.isCurrent)?.id ?? '', sectionId: '' };
     try {
-      this.selectedMember = await firstValueFrom(this.api.get<StaffMember>(`/staff/${member.id}`));
+      const profile = await firstValueFrom(this.api.get<StaffMember>(`/staff/${member.id}`));
+      if (this.selectedMember?.id === member.id) this.selectedMember = profile;
     } catch {
+      if (this.selectedMember?.id !== member.id) return;
+      this.selectedMember = null;
       this.error = 'The staff profile could not be loaded.';
-    } finally { this.profileLoading = false; }
+    } finally {
+      if (!this.selectedMember || this.selectedMember.id === member.id) this.profileLoading = false;
+      this.changes.markForCheck();
+    }
   }
 
   async assignSubject(): Promise<void> {

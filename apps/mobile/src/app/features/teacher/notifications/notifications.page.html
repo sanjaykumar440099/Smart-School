@@ -1,0 +1,24 @@
+<h1>{{ 'updates' | translate }}</h1>
+<div class="actions">
+  @for (key of tabs; track key) {
+    <button [disabled]="store.busy()" [attr.aria-pressed]="tab() === key" (click)="choose(key)">
+      {{ key | translate }}
+    </button>
+  }
+</div>
+@for (item of items(); track item.id) {
+  <article class="panel">
+    @if (item.startDate || item.publishedAt || item.createdAt; as date) {
+      <small>{{ locale.date(date) }}</small>
+    }
+    <h2>{{ store.title(item) }}</h2>
+    <p>{{ store.text(item) }}</p>
+    @if (item.resourceUrl?.startsWith('https://')) {
+      <a [href]="item.resourceUrl" target="_blank" rel="noopener noreferrer">{{ 'open' | translate }} ↗</a>
+    }
+  </article>
+} @empty {
+  @if (!store.busy()) {
+    <p class="empty">{{ 'empty' | translate }}</p>
+  }
+}

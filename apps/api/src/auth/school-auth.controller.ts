@@ -4,7 +4,7 @@ import { Throttle } from '@nestjs/throttler';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AuthService, type TokenPair } from './auth.service.js';
-import { LoginDto } from './dto/login.dto.js';
+import { ChangeSchoolPasswordDto, SchoolLoginDto } from './dto/login.dto.js';
 import { RefreshDto } from './dto/refresh.dto.js';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from './school-access-token.guard.js';
 import { requestTenantHost } from '../security/tenant-host.js';
@@ -18,7 +18,7 @@ export class SchoolAuthController {
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Sign in a member of the school resolved from the verified request hostname' })
-  login(@Body() input: LoginDto, @Ip() ip: string, @Req() request: Request): Promise<TokenPair> {
+  login(@Body() input: SchoolLoginDto, @Ip() ip: string, @Req() request: Request): Promise<TokenPair> {
     return this.auth.schoolLogin(input, requestTenantHost(request), { ip, requestId: randomUUID() });
   }
 
@@ -34,6 +34,16 @@ export class SchoolAuthController {
   @ApiOperation({ summary: 'Revoke a school session refresh token' })
   logout(@Body() input: RefreshDto) {
     return this.auth.logout(input.refreshToken);
+  }
+
+  @Post('change-password')
+  @HttpCode(200)
+  @UseGuards(SchoolAccessTokenGuard)
+  @Throttle({default:{limit:5,ttl:60000}})
+  @ApiBearerAuth()
+  @ApiOperation({summary:'Verify current school password, change password and revoke refresh sessions'})
+  change(@Body() input:ChangeSchoolPasswordDto,@Req() request:AuthenticatedSchoolRequest){
+    return this.auth.changeSchoolPassword(request.schoolUser.id,request.schoolUser.schoolId,input.currentPassword,input.newPassword);
   }
 
   @Post('session')

@@ -109,6 +109,7 @@ export class SchoolAdminController {
     try {
       return await this.prisma.$transaction(async (tx) => {
         let user = await tx.platformUser.findUnique({ where: { email } });
+        const accountCreated = !user;
         if (user?.platformRole) {
           throw new ConflictException({ code: 'PLATFORM_ACCOUNT_CANNOT_JOIN_SCHOOL', message: 'Platform administrator accounts cannot be added as school members.' });
         }
@@ -124,6 +125,7 @@ export class SchoolAdminController {
             data: {
               email,
               passwordHash,
+              mustChangePassword: role.code === 'TEACHER',
               firstName: input.firstName.trim(),
               lastName: input.lastName.trim(),
             },
@@ -143,7 +145,7 @@ export class SchoolAdminController {
             metadata: { email, roleCode: role.code },
           },
         });
-        return { ...membership, user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName }, role };
+        return { ...membership, accountCreated, user: { id: user.id, email: user.email, firstName: user.firstName, lastName: user.lastName }, role };
       });
     } catch (error) {
       if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {

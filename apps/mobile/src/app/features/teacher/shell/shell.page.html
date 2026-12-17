@@ -1,0 +1,57 @@
+<div class="teacher" [class.night]="locale.dark()">
+  <header>
+    <a routerLink="/teacher" class="identity">
+      @if (store.school.branding().logoUrl; as logo) {
+        <img [src]="logo" alt="" />
+      }
+      <span
+        >{{ store.school.schoolName() }}<small>{{ 'teacher' | translate }}</small></span
+      ></a
+    >
+    <a class="bell" routerLink="/teacher/notifications" [attr.aria-label]="'updates' | translate"
+      ><ion-icon [icon]="bell"
+    /></a>
+  </header>
+  <ion-content>
+    <ion-refresher slot="fixed" (ionRefresh)="pull($event)"><ion-refresher-content /></ion-refresher>
+    <main>
+      @if (store.offline()) {
+        <div class="warn" role="status">{{ 'offline' | translate }}</div>
+      }
+      @if (store.error()) {
+        <div class="warn" role="alert">
+          {{ store.error() | translate }}
+          @if (!store.overview()) { <button (click)="store.logout()">{{ 'logout' | translate }}</button> }
+          @if (store.retryable) {
+            <button (click)="store.retry()">
+              {{ 'retry' | translate }}
+            </button>
+          } @else {
+            <button (click)="store.error.set('')">{{ 'dismiss' | translate }}</button>
+          }
+        </div>
+      }
+      @if (store.busy()) {
+        <div role="status" [attr.aria-label]="'loading' | translate">
+          <ion-skeleton-text [animated]="true" />
+          @if (!store.overview()) {
+            <ion-skeleton-text class="large" />
+          }
+        </div>
+      }
+      @if (store.overview()) {
+        <router-outlet />
+      }</main
+  ></ion-content>
+  <nav [attr.aria-label]="'menu' | translate">
+    @for (tab of tabs; track tab.key) {
+      <a
+        [routerLink]="tab.url"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        ><ion-icon [icon]="tab.icon" />{{ tab.key | translate }}</a
+      >
+    }
+  </nav>
+</div>

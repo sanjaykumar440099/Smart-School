@@ -4,6 +4,7 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular';
 @Component({
   selector: 'smart-school-mobile',
   imports: [IonApp, IonRouterOutlet],
-  template: '<ion-app><ion-router-outlet /></ion-app>',
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
 })
 export class MobileApp {}

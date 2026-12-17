@@ -1,0 +1,51 @@
+<h1>{{ 'profile' | translate }}</h1>
+@if (store.overview()?.teacher; as user) {
+  <section class="panel">
+    <b>{{ user.firstName }} {{ user.lastName }}</b
+    ><small>{{ user.email }}</small
+    ><small>{{ store.school.schoolName() }}</small>
+  </section>
+}
+<div class="panel">
+  <label
+    >{{ 'language' | translate
+    }}<select #lang [value]="locale.language()" (change)="locale.use(lang.value)">
+      <option value="en">{{ 'english' | translate }}</option>
+      <option value="hi">{{ 'hindi' | translate }}</option>
+    </select></label
+  >
+  <button (click)="locale.toggle()" [attr.aria-pressed]="locale.dark()">
+    {{ (locale.dark() ? 'light' : 'dark') | translate }}
+  </button>
+</div>
+<details class="panel">
+  <summary>{{ 'editProfile' | translate }}</summary>
+  <label>{{ 'display' | translate }}<input [formControl]="name" maxlength="160" /></label
+  ><button [disabled]="store.busy() || name.invalid" (click)="update()">
+    {{ 'saveProfile' | translate }}
+  </button>
+</details>
+<details class="panel">
+  <summary>{{ 'change' | translate }}</summary>
+  <form [formGroup]="password" (ngSubmit)="change()">
+    <label
+      >{{ 'current' | translate
+      }}<input formControlName="current" type="password" autocomplete="current-password"
+    /></label>
+    <label
+      >{{ 'new' | translate }}<input formControlName="next" type="password" autocomplete="new-password"
+    /></label>
+    <label
+      >{{ 'repeat' | translate }}<input formControlName="confirm" type="password" autocomplete="new-password"
+    /></label>
+    <small>{{ 'passwordHint' | translate }}</small><button [disabled]="!valid || store.busy()">
+      {{ 'change' | translate }}
+    </button>
+  </form>
+</details>
+<section class="panel">
+  @for (link of links; track link) {
+    <a class="between" [routerLink]="'/teacher/' + link">{{ link | translate }} <span>›</span></a>
+  }
+</section>
+<button class="primary" (click)="store.logout()">{{ 'logout' | translate }}</button>

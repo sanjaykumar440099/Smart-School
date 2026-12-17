@@ -1,0 +1,138 @@
+<div class="between">
+  <h1>{{ 'homework' | translate }}</h1>
+  @if (store.active() && !writing() && !opened()) {
+    <button (click)="edit()" [disabled]="store.busy()">＋ {{ 'create' | translate }}</button>
+  }
+</div>
+@if (store.active()) {
+  <select
+    #sel
+    [attr.aria-label]="'group' | translate"
+    [disabled]="store.busy() || writing()"
+    (change)="store.selected.set(sel.value); reset()"
+  >
+    @for (a of store.assignments(); track a.id) {
+      <option [selected]="a.id === store.active()?.id" [value]="a.id">{{ store.label(a) }}</option>
+    }
+  </select>
+  @if (writing()) {
+    <form class="panel" [formGroup]="form" (ngSubmit)="save()">
+      <fieldset [disabled]="store.busy()">
+        <h2>{{ (editing() ? 'edit' : 'create') | translate }}</h2>
+        <label
+          >{{ 'type' | translate
+          }}<select formControlName="type">
+            @for (type of types; track type) {
+              <option [value]="type">{{ type | translate }}</option>
+            }
+          </select></label
+        >
+        <label>{{ 'title' | translate }}<input formControlName="title" maxlength="160" /></label>
+        <label
+          >{{ 'instructions' | translate }}<textarea rows="3" formControlName="instructions"></textarea>
+        </label>
+        <details>
+          <summary>{{ 'hindiVersion' | translate }}</summary>
+          <label>{{ 'title' | translate }}<input formControlName="titleHi" maxlength="160" /></label
+          ><label
+            >{{ 'instructions' | translate
+            }}<textarea formControlName="instructionsHi" maxlength="10000"></textarea>
+          </label>
+        </details>
+        <label>{{ 'due' | translate }}<input type="date" formControlName="dueDate" /></label>
+        <label
+          >{{ 'maximum' | translate }}<input type="number" step=".01" formControlName="maximumScore"
+        /></label>
+        <button class="primary" [disabled]="form.invalid || store.busy()">
+          {{ 'saveDraft' | translate }}</button><button type="button" (click)="reset()">
+          {{ 'cancel' | translate }}
+        </button>
+      </fieldset>
+    </form>
+  } @else if (opened(); as t) {
+    <button (click)="reset()">{{ 'back' | translate }}</button>
+    <h2>{{ store.title(t) }}</h2>
+    <form #review="ngForm" (ngSubmit)="review.valid && saveReview()">
+      <fieldset [disabled]="store.busy()">
+        @for (row of rows(); track row.id) {
+          <section class="panel">
+            <b>{{ row.firstName }} {{ row.lastName }}</b>
+            <p>{{ row.answerText }}</p>
+            <select [name]="row.id" [attr.aria-label]="'status' | translate" [(ngModel)]="row.status">
+              @for (state of states; track state) {
+                <option [value]="state">{{ state | translate }}</option>
+              }
+            </select>
+            @if (t.maximumScore && (row.status === 'SUBMITTED' || row.status === 'LATE')) {
+              <label
+                >{{ 'marks' | translate }} / {{ t.maximumScore
+                }}<input
+                  type="number"
+                  min="0"
+                  [max]="t.maximumScore"
+                  step=".01"
+                  [name]="'score' + row.id"
+                  [(ngModel)]="row.score"
+              /></label>
+            }
+            @if (row.status !== 'PENDING') {
+              <label
+                >{{ 'feedback' | translate
+                }}<textarea
+                  [name]="'feedback' + row.id"
+                  maxlength="3000"
+                  [(ngModel)]="row.feedback"
+                ></textarea>
+              </label>
+            }
+          </section>
+        } @empty {
+          <p class="empty">{{ 'empty' | translate }}</p>
+        }
+        <button class="primary" [disabled]="!rows().length || !review.valid || store.busy()">
+          {{ 'save' | translate }}
+        </button>
+      </fieldset>
+    </form>
+  } @else {
+    <select
+      #typesBox
+      [attr.aria-label]="'type' | translate"
+      (change)="filter.set(typesBox.value)"
+      [value]="filter()"
+    >
+      <option value="">{{ 'all' | translate }}</option>
+      @for (type of types; track type) {
+        <option [value]="type">{{ type | translate }}</option>
+      }
+    </select>
+    @for (t of visible(); track t.id) {
+      <section class="panel">
+        <small>{{ t.type | translate }} · {{ t.status | translate }}</small>
+        <h2>{{ store.title(t) }}</h2>
+        <p>{{ (locale.language() === 'hi' && t.translations?.[0]?.instructions) || t.instructions }}</p>
+        <small>{{ 'due' | translate }} · {{ locale.date(t.dueDate) }}</small>
+        <div class="actions">
+          @if (t.status === 'DRAFT') {
+            @if (t.canEdit) {
+              <button [disabled]="store.busy()" (click)="edit(t)">{{ 'edit' | translate }}</button><button [disabled]="store.busy()" (click)="action(t, true)">
+                {{ 'delete' | translate }}
+              </button>
+            }
+            <button [disabled]="store.busy()" (click)="action(t, false)">
+              {{ 'publish' | translate }}
+            </button>
+          } @else {
+            <button [disabled]="store.busy()" (click)="open(t)">{{ 'review' | translate }}</button>
+          }
+        </div>
+      </section>
+    } @empty {
+      @if (!store.busy()) {
+        <p class="empty">{{ 'empty' | translate }}</p>
+      }
+    }
+  }
+} @else {
+  <p class="empty">{{ 'unassigned' | translate }}</p>
+}

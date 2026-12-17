@@ -1104,3 +1104,5 @@ tbody tr[tabindex] {
     flex: 1 1 9rem;
   }
 }
+:host :is(button.btn-outline-primary,.secondary-button,.button.secondary) { border-radius:5px; }
+:host .profile-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }

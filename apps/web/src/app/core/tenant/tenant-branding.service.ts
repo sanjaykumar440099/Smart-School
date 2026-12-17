@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { environment } from '../../../environments/environment';
 import {
   DEFAULT_TENANT_BRANDING,
   TenantBranding,
@@ -72,7 +73,11 @@ export class TenantBrandingService {
     const cleanAssetUrl = (value: unknown): string | null => {
       if (typeof value !== 'string') return null;
       try {
-        const url = new URL(value, this.document.baseURI);
+        // Image requests bypass the HTTP interceptor used for tenant configuration.
+        const base = value.startsWith('/api/v1/public/assets/')
+          ? new URL(environment.apiUrl, this.document.baseURI)
+          : this.document.baseURI;
+        const url = new URL(value, base);
         return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null;
       } catch {
         return null;

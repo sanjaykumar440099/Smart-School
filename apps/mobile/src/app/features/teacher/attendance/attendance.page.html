@@ -1,0 +1,71 @@
+<h1>{{ (students ? 'students' : 'attendance') | translate }}</h1>
+@if (store.active()) {
+  <label
+    >{{ 'group' | translate
+    }}<select #sel [disabled]="store.busy()" (change)="store.selected.set(sel.value); load()">
+      @for (a of store.assignments(); track a.id) {
+        <option [value]="a.id" [selected]="a.id === store.active()?.id">{{ store.label(a) }}</option>
+      }
+    </select></label
+  >
+  <label
+    >{{ 'history' | translate
+    }}<input
+      type="date"
+      [disabled]="store.busy()"
+      [value]="date()"
+      #day
+      (change)="date.set(day.value); load()"
+  /></label>
+  <input
+    type="search"
+    #filter
+    [placeholder]="'findStudent' | translate"
+    [attr.aria-label]="'findStudent' | translate"
+    (input)="query.set(filter.value)"
+  />
+  @if (!students && rows().length) {
+    <button (click)="all()" [disabled]="store.busy()">
+      {{ 'presentAll' | translate }}
+    </button>
+  }
+  @for (row of visible().slice(0, limit()); track row.id) {
+    <section class="panel">
+      <small>{{ row.admissionNumber }}</small><b>{{ row.firstName }} {{ row.lastName }}</b>
+      @if (students) {
+        <details>
+          <summary>{{ 'details' | translate }}</summary>
+          {{ store.label(store.active()!) }}
+          <p>{{ locale.date(date()) }} · {{ row.status || 'unset' | translate }}</p>
+          {{ row.note }}
+        </details>
+      } @else {
+        <select
+          [disabled]="store.busy()"
+          [attr.aria-label]="row.firstName + ' ' + row.lastName"
+          [ngModel]="row.status"
+          (ngModelChange)="mark(row.id, $event)"
+        >
+          <option [ngValue]="null" disabled>{{ 'unset' | translate }}</option>
+          @for (option of options; track option) {
+            <option [value]="option">{{ option | translate }}</option>
+          }
+        </select>
+      }
+    </section>
+  } @empty {
+    @if (!store.busy()) {
+      <p class="empty">{{ 'empty' | translate }}</p>
+    }
+  }
+  @if (visible().length > limit()) {
+    <button (click)="limit.set(limit() + 25)">{{ 'load' | translate }}</button>
+  }
+  @if (!students && rows().length) {
+    <button class="primary" [disabled]="store.busy() || !complete()" (click)="save()">
+      {{ 'saveAttendance' | translate }}
+    </button>
+  }
+} @else {
+  <p class="empty">{{ 'unassigned' | translate }}</p>
+}

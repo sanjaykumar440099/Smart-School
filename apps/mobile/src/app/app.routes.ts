@@ -10,13 +10,16 @@ export const routes: Routes = [
     path: 'parent',
     canActivate: [mobileRoleGuard],
     data: { roles: ['PARENT'] },
-    loadComponent: () => import('../../../web/src/app/pages/parent/parent-portal.page').then((page) => page.ParentPortalPage),
+    loadComponent: () =>
+      import('../../../web/src/app/features/parent/pages/parent-portal.page').then(
+        (page) => page.ParentPortalPage,
+      ),
   },
   {
     path: 'teacher',
     canActivate: [mobileRoleGuard],
     data: { roles: ['TEACHER'] },
-    loadComponent: () => import('./pages/teacher.page').then((page) => page.TeacherMobilePage),
+    loadChildren: () => import('./features/teacher/teacher.routes').then((m) => m.teacherRoutes),
   },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' },
