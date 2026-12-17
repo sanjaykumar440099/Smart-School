@@ -247,6 +247,7 @@ model SchoolAuditLog {
 }
 
 model AcademicYear {
+  routines SchoolRoutine[]
   id               String                   @id @default(uuid()) @db.Uuid
   name             String                   @unique @db.VarChar(40)
   startDate        DateTime                 @db.Date
@@ -277,6 +278,7 @@ model SchoolClass {
 }
 
 model Section {
+  timetables SchoolTimetable[]
   id               String                   @id @default(uuid()) @db.Uuid
   schoolClassId    String                   @db.Uuid
   name             String                   @db.VarChar(40)
@@ -379,6 +381,7 @@ model StudentEnrollment {
 }
 
 model StaffMember {
+  substitutions SchoolTimetableSubstitution[]
   id             String                   @id @default(uuid()) @db.Uuid
   employeeNumber String                   @unique @db.VarChar(40)
   firstName      String                   @db.VarChar(80)
@@ -412,6 +415,7 @@ model Subject {
 }
 
 model StaffSubjectAssignment {
+  scheduledEntries SchoolTimetableEntry[]
   id             String       @id @default(uuid()) @db.Uuid
   staffMemberId  String       @db.Uuid
   subjectId      String       @db.Uuid
@@ -1243,4 +1247,132 @@ model StudentDocument {
 
   @@unique([studentId, digest])
   @@index([studentId, uploadedAt])
+}
+
+enum PeriodKind {
+ ASSEMBLY
+ TEACHING
+ SHORT_BREAK
+ LUNCH_BREAK
+ SPORTS
+ ACTIVITY
+ FREE_PERIOD
+ OTHER
+}
+enum TimetableStatus {
+ DRAFT
+ PUBLISHED
+ ARCHIVED
+}
+enum ScheduleChange {
+ CANCELLED
+ SPECIAL_CLASS
+ RESCHEDULED
+ EXAM
+ HALF_DAY
+ ACTIVITY
+}
+model SchoolRoutine {
+ id String @id @default(uuid()) @db.Uuid
+ academicYearId String @db.Uuid
+ academicYear AcademicYear @relation(fields:[academicYearId], references:[id],onDelete:Restrict)
+ name String @db.VarChar(100)
+ startTime String @db.VarChar(5)
+ endTime String @db.VarChar(5)
+ workingDays Int[]
+ timezone String @default("Asia/Kolkata")
+ effectiveFrom DateTime @db.Date
+ effectiveTo DateTime @db.Date
+ isActive Boolean @default(true)
+ createdBy String @db.Uuid
+ updatedBy String @db.Uuid
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ periods SchoolPeriod[]
+ timetables SchoolTimetable[]
+ @@unique([academicYearId,name])
+}
+model SchoolPeriod {
+ id String @id @default(uuid()) @db.Uuid
+ routineId String @db.Uuid
+ routine SchoolRoutine @relation(fields:[routineId],references:[id],onDelete:Cascade)
+ dayOfWeek Int?
+ displayOrder Int
+ name String @db.VarChar(100)
+ type PeriodKind
+ startTime String @db.VarChar(5)
+ endTime String @db.VarChar(5)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ entries SchoolTimetableEntry[]
+ @@unique([routineId,dayOfWeek,displayOrder])
+}
+model SchoolTimetable {
+ id String @id @default(uuid()) @db.Uuid
+ routineId String @db.Uuid
+ routine SchoolRoutine @relation(fields:[routineId],references:[id],onDelete:Restrict)
+ sectionId String @db.Uuid
+ section Section @relation(fields:[sectionId],references:[id],onDelete:Restrict)
+ name String @db.VarChar(100)
+ version Int
+ effectiveFrom DateTime @db.Date
+ effectiveTo DateTime @db.Date
+ status TimetableStatus @default(DRAFT)
+ publishedAt DateTime?
+ publishedBy String? @db.Uuid
+ archivedAt DateTime?
+ createdBy String @db.Uuid
+ updatedBy String @db.Uuid
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ entries SchoolTimetableEntry[]
+ @@unique([sectionId,version])
+ @@index([status,effectiveFrom,effectiveTo])
+}
+model SchoolTimetableEntry {
+ id String @id @default(uuid()) @db.Uuid
+ timetableId String @db.Uuid
+ timetable SchoolTimetable @relation(fields:[timetableId],references:[id],onDelete:Cascade)
+ dayOfWeek Int
+ periodId String @db.Uuid
+ period SchoolPeriod @relation(fields:[periodId],references:[id],onDelete:Restrict)
+ assignmentId String @db.Uuid
+ assignment StaffSubjectAssignment @relation(fields:[assignmentId],references:[id],onDelete:Restrict)
+ room String? @db.VarChar(60)
+ remarks String? @db.VarChar(300)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ substitutions SchoolTimetableSubstitution[]
+ exceptions SchoolTimetableException[]
+ @@unique([timetableId,dayOfWeek,periodId])
+ @@index([assignmentId])
+}
+model SchoolTimetableSubstitution {
+ id String @id @default(uuid()) @db.Uuid
+ entryId String @db.Uuid
+ entry SchoolTimetableEntry @relation(fields:[entryId],references:[id],onDelete:Restrict)
+ date DateTime @db.Date
+ substituteTeacherId String @db.Uuid
+ substituteTeacher StaffMember @relation(fields:[substituteTeacherId],references:[id],onDelete:Restrict)
+ reason String @db.VarChar(300)
+ assignedBy String @db.Uuid
+ cancelledAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([entryId,date])
+ @@index([substituteTeacherId,date])
+}
+model SchoolTimetableException {
+ id String @id @default(uuid()) @db.Uuid
+ entryId String @db.Uuid
+ entry SchoolTimetableEntry @relation(fields:[entryId],references:[id],onDelete:Restrict)
+ date DateTime @db.Date
+ type ScheduleChange
+ startTime String? @db.VarChar(5)
+ endTime String? @db.VarChar(5)
+ reason String @db.VarChar(300)
+ createdBy String @db.Uuid
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([entryId,date])
 }

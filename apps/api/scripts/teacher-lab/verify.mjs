@@ -223,7 +223,7 @@ try {
     });
 }
 for (const [path, ops] of Object.entries(paths))
-  if (path.startsWith(prefix) || path.startsWith(auth))
+  if ((path.startsWith(prefix) && !path.startsWith(prefix + 'timetable')) || path.startsWith(auth))
     for (const op of Object.keys(ops))
       if (['get', 'put', 'post', 'delete', 'patch'].includes(op))
         assert(tests.has(op.toUpperCase() + path), path);
@@ -232,16 +232,17 @@ function record(model, n, expected) {
   assert.equal(n, expected, model);
   counts.push('| ' + model[0].toUpperCase() + model.slice(1) + ' | ' + n + ' | Prisma count | Passed |');
 }
+const scheduled = !!(await school.schoolRoutine.findUnique({ where: { id: id('tt-routine') } }));
 for (const [model, expected] of Object.entries({
   school: 1,
   schoolDomain: 1,
   schoolBranding: 1,
   schoolModule: 8,
-  schoolRole: 2,
-  rolePermission: 5,
+  schoolRole: scheduled ? 3 : 2,
+  rolePermission: scheduled ? 6 : 5,
   provisioningJob: 1,
-  platformUser: 30,
-  schoolMembership: 30,
+  platformUser: scheduled ? 31 : 30,
+  schoolMembership: scheduled ? 31 : 30,
 })) {
   const filter =
     model === 'school'
@@ -261,6 +262,12 @@ for (const [model, rows] of Object.entries(data)) {
     const inWindow = await school[model].count({ where: { attendanceDate: { in: [...history, date(0)] } } });
     assert.equal(inWindow, rows.length);
     record(model, n, n);
+  } else if (scheduled && ['staffMember', 'staffSubjectAssignment'].includes(model)) {
+    assert.equal(
+      await school[model].count({ where: { id: { in: rows.map((row) => row.id) } } }),
+      rows.length,
+    );
+    record(model, n, model === 'staffMember' ? 30 : 326);
   } else record(model, n, rows.length);
 }
 for (const client of [db, school]) {

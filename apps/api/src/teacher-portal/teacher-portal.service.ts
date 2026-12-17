@@ -392,7 +392,7 @@ export class TeacherPortalService {
     );
   }
 
-  private async teacherStaff(schoolId: string, email: string, role: string) {
+  async teacherStaff(schoolId: string, email: string, role: string) {
     if (role !== 'TEACHER')
       throw new ForbiddenException({
         code: 'TEACHER_ROLE_REQUIRED',

@@ -1,3 +1,5 @@
+import { ScheduleService } from '../timetable/schedule.service.js';
+import { ScheduleController, TeacherScheduleController } from '../timetable/schedule.controller.js';
 import { Module } from '@nestjs/common';
 import { AttendanceModule } from '../attendance/attendance.module.js';
 import { AuthModule } from '../auth/auth.module.js';
@@ -9,7 +11,7 @@ import { TeacherPortalService } from './teacher-portal.service.js';
 
 @Module({
   imports: [AuthModule, AttendanceModule, LearningModule, ExaminationsModule],
-  controllers: [TeacherPortalController],
-  providers: [TeacherPortalService, SchoolPermissionsGuard],
+  controllers: [ScheduleController, TeacherScheduleController, TeacherPortalController],
+  providers: [ScheduleService, TeacherPortalService, SchoolPermissionsGuard],
 })
 export class TeacherPortalModule {}
