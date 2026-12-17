@@ -1,0 +1,65 @@
+.hero {
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      circle at 105% 0,
+      #ffffff28 0 23%,
+      transparent 23% 29%,
+      #ffffff12 29% 38%,
+      transparent 38%
+    ),
+    linear-gradient(122deg, #243cab, var(--ss-primary) 53%, #09766f);
+  color: white;
+  padding: 22px;
+  font-size: 13px;
+  box-shadow: 0 10px 24px #263d921d;
+}
+.hero h1 {
+  margin: 10px 0 4px;
+  font-size: 26px;
+}
+.stats {
+  display: flex;
+  padding-top: 15px;
+  border-top: 1px solid #ffffff42;
+  gap: 8px;
+}
+.stats div {
+  flex: 1;
+  font-size: 12px;
+}
+.stats b {
+  display: block;
+  font-size: 23px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tiles a {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  color: inherit;
+  font-weight: 600;
+}
+ion-icon {
+  padding: 10px;
+  background: var(--tint);
+  color: var(--brand);
+  border-radius: 14px;
+  font-size: 23px;
+}
+.tiles a:nth-child(2) ion-icon {
+  color: #07745d;
+  background: #d4f6ed;
+}
+.tiles a:nth-child(3) ion-icon {
+  color: #ab5200;
+  background: #fff0da;
+}
+.tiles a:nth-child(4) ion-icon {
+  color: #7732b8;
+  background: #f2e6ff;
+}

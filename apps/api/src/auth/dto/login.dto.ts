@@ -23,3 +23,9 @@ export class SchoolLoginDto extends LoginDto {
   @MaxLength(128)
   newPassword?: string;
 }
+export class ChangeSchoolPasswordDto{
+  @ApiProperty({writeOnly:true})
+  @IsString() @MinLength(1) @MaxLength(256) currentPassword!:string;
+  @ApiProperty({writeOnly:true,minLength:8,maxLength:128})
+  @IsString() @Matches(/\S/) @MinLength(8) @MaxLength(128) newPassword!:string;
+}

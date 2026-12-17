@@ -1,0 +1,7 @@
+article h2 {
+  margin: 8px 0;
+}
+button[aria-pressed='true'] {
+  background: var(--brand);
+  color: var(--paper);
+}

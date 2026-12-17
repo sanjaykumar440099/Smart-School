@@ -26,7 +26,7 @@ async function bootstrap(): Promise<void> {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
-  const explicitCorsOrigins = new Set(configuredCorsOrigins);
+  const explicitCorsOrigins = new Set([...configuredCorsOrigins,'capacitor://localhost','https://localhost']);
   const platformPrisma = app.get(PlatformPrismaService);
   const tenantOriginCache = new Map<string, { allowed: boolean; expiresAt: number }>();
   const isTenantOrigin = async (origin: string): Promise<boolean> => {

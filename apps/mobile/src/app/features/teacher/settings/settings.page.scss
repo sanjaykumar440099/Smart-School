@@ -1,0 +1,7 @@
+.panel a {
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+}
+.panel a:last-child {
+  border: 0;
+}

@@ -34,9 +34,9 @@ export class TenantConfigService {
   private readonly branding = inject(TenantBrandingService);
   private readonly document = inject(DOCUMENT);
 
-  async initialize(): Promise<void> {
-    const hostname = this.document.defaultView?.location.hostname.toLowerCase();
-    if (isLocalDevelopmentHost(hostname)) return;
+  async initialize(tenantHost?:string): Promise<boolean> {
+    const hostname = tenantHost??this.document.defaultView?.location.hostname.toLowerCase();
+    if (isLocalDevelopmentHost(hostname)) return false;
 
     try {
       const config = await firstValueFrom(
@@ -56,8 +56,9 @@ export class TenantConfigService {
         themeMode: config.branding.themeMode === 'DARK' ? 'dark' : 'light',
         defaultLanguage: config.branding.defaultLanguage === 'HI' ? 'hi' : 'en',
       });
+      return true;
     } catch {
-      // Unknown development hosts and offline API startup use the platform defaults.
+      return false;
     }
   }
 }

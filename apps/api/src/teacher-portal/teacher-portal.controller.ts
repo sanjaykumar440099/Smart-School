@@ -1,7 +1,27 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Put, Query, Req, UseGuards } from '@nestjs/common';
+import { TeacherProfileDto } from './teacher-profile.dto.js';
+import {
+  Body,
+  Delete,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
-import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
+import {
+  SchoolAccessTokenGuard,
+  type AuthenticatedSchoolRequest,
+} from '../auth/school-access-token.guard.js';
+import {
+  RequireModule,
+  RequirePermissions,
+  SchoolPermissionsGuard,
+} from '../auth/school-permissions.guard.js';
 import { StudentAttendanceRosterQueryDto } from '../attendance/dto/attendance-roster-query.dto.js';
 import { MarkStudentAttendanceDto } from '../attendance/dto/mark-attendance.dto.js';
 import { RecordExamMarksDto } from '../examinations/dto/record-exam-marks.dto.js';
@@ -16,20 +36,79 @@ import { TeacherPortalService } from './teacher-portal.service.js';
 export class TeacherPortalController {
   constructor(private readonly teacher: TeacherPortalService) {}
 
+  @Get('bulletin')
+  @RequireModule('communications')
+  @RequirePermissions('school:teacher:portal:read')
+  @ApiOperation({
+    summary: 'Read personal notifications, published announcements and school calendar for assigned sections',
+  })
+  bulletin(@Req() request: AuthenticatedSchoolRequest) {
+    return this.teacher.bulletin(request.schoolUser);
+  }
+
+  @Get('materials')
+  @RequireModule('learning')
+  @RequirePermissions('school:teacher:learning:manage')
+  @ApiOperation({ summary: 'Read learning materials for assigned subjects and sections' })
+  materials(@Req() request: AuthenticatedSchoolRequest) {
+    return this.teacher.materials(request.schoolUser);
+  }
+
+  @Put('homework/:taskId')
+  @RequireModule('learning')
+  @RequirePermissions('school:teacher:learning:manage')
+  @ApiOperation({ summary: 'Update own draft without changing its teaching assignment' })
+  edit(
+    @Param('taskId', ParseUUIDPipe) id: string,
+    @Body() input: CreateLearningTaskDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.teacher.draft(request.schoolUser, id, input);
+  }
+
+  @Delete('homework/:taskId')
+  @RequireModule('learning')
+  @RequirePermissions('school:teacher:learning:manage')
+  @ApiOperation({ summary: 'Delete own draft before publication' })
+  remove(@Param('taskId', ParseUUIDPipe) id: string, @Req() request: AuthenticatedSchoolRequest) {
+    return this.teacher.draft(request.schoolUser, id);
+  }
+
+  @Put('profile')
+  @RequireModule('staff')
+  @RequirePermissions('school:teacher:portal:read')
+  @ApiOperation({ summary: 'Change only your school display name' })
+  profile(@Body() input: TeacherProfileDto, @Req() request: AuthenticatedSchoolRequest) {
+    return this.teacher.profile(request.schoolUser, input.displayName.trim());
+  }
+
   @Get('overview')
   @RequireModule('staff')
   @RequirePermissions('school:teacher:portal:read')
   @ApiOperation({ summary: 'Get a teacher profile and assigned class subjects' })
   overview(@Req() request: AuthenticatedSchoolRequest) {
-    return this.teacher.overview(request.schoolUser.schoolId, request.schoolUser.email, request.schoolUser.role);
+    return this.teacher.overview(
+      request.schoolUser.schoolId,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      request.schoolUser.id,
+    );
   }
 
   @Get('attendance/roster')
   @RequireModule('attendance')
   @RequirePermissions('school:teacher:attendance:manage')
   @ApiOperation({ summary: 'Get attendance for an assigned class section' })
-  attendanceRoster(@Query() query: StudentAttendanceRosterQueryDto, @Req() request: AuthenticatedSchoolRequest) {
-    return this.teacher.attendanceRoster(request.schoolUser.schoolId, request.schoolUser.email, request.schoolUser.role, query);
+  attendanceRoster(
+    @Query() query: StudentAttendanceRosterQueryDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.teacher.attendanceRoster(
+      request.schoolUser.schoolId,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      query,
+    );
   }
 
   @Post('attendance')
@@ -37,7 +116,13 @@ export class TeacherPortalController {
   @RequirePermissions('school:teacher:attendance:manage')
   @ApiOperation({ summary: 'Record attendance for an assigned class section' })
   markAttendance(@Body() input: MarkStudentAttendanceDto, @Req() request: AuthenticatedSchoolRequest) {
-    return this.teacher.markAttendance(request.schoolUser.schoolId, request.schoolUser.id, request.schoolUser.email, request.schoolUser.role, input);
+    return this.teacher.markAttendance(
+      request.schoolUser.schoolId,
+      request.schoolUser.id,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      input,
+    );
   }
 
   @Get('homework')
@@ -45,7 +130,12 @@ export class TeacherPortalController {
   @RequirePermissions('school:teacher:learning:manage')
   @ApiOperation({ summary: 'List homework tasks for assigned subjects and sections' })
   homework(@Req() request: AuthenticatedSchoolRequest) {
-    return this.teacher.homework(request.schoolUser.schoolId, request.schoolUser.email, request.schoolUser.role);
+    return this.teacher.homework(
+      request.schoolUser.schoolId,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      request.schoolUser.id,
+    );
   }
 
   @Post('homework')
@@ -53,23 +143,46 @@ export class TeacherPortalController {
   @RequirePermissions('school:teacher:learning:manage')
   @ApiOperation({ summary: 'Create homework for an assigned subject and section' })
   createHomework(@Body() input: CreateLearningTaskDto, @Req() request: AuthenticatedSchoolRequest) {
-    return this.teacher.createHomework(request.schoolUser.schoolId, request.schoolUser.id, request.schoolUser.email, request.schoolUser.role, input);
+    return this.teacher.createHomework(
+      request.schoolUser.schoolId,
+      request.schoolUser.id,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      input,
+    );
   }
 
   @Post('homework/:taskId/publish')
   @RequireModule('learning')
   @RequirePermissions('school:teacher:learning:manage')
   @ApiOperation({ summary: 'Publish homework to its active class roster' })
-  publishHomework(@Param('taskId', ParseUUIDPipe) taskId: string, @Req() request: AuthenticatedSchoolRequest) {
-    return this.teacher.publishHomework(request.schoolUser.schoolId, request.schoolUser.id, request.schoolUser.email, request.schoolUser.role, taskId);
+  publishHomework(
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.teacher.publishHomework(
+      request.schoolUser.schoolId,
+      request.schoolUser.id,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      taskId,
+    );
   }
 
   @Get('homework/:taskId/submissions')
   @RequireModule('learning')
   @RequirePermissions('school:teacher:learning:manage')
   @ApiOperation({ summary: 'View homework submission status for an assigned class' })
-  homeworkSubmissions(@Param('taskId', ParseUUIDPipe) taskId: string, @Req() request: AuthenticatedSchoolRequest) {
-    return this.teacher.homeworkSubmissions(request.schoolUser.schoolId, request.schoolUser.email, request.schoolUser.role, taskId);
+  homeworkSubmissions(
+    @Param('taskId', ParseUUIDPipe) taskId: string,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.teacher.homeworkSubmissions(
+      request.schoolUser.schoolId,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      taskId,
+    );
   }
 
   @Put('homework/:taskId/submissions')
@@ -81,7 +194,14 @@ export class TeacherPortalController {
     @Body() input: RecordLearningSubmissionsDto,
     @Req() request: AuthenticatedSchoolRequest,
   ) {
-    return this.teacher.recordHomeworkSubmissions(request.schoolUser.schoolId, request.schoolUser.id, request.schoolUser.email, request.schoolUser.role, taskId, input);
+    return this.teacher.recordHomeworkSubmissions(
+      request.schoolUser.schoolId,
+      request.schoolUser.id,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      taskId,
+      input,
+    );
   }
 
   @Get('exams')
@@ -89,15 +209,27 @@ export class TeacherPortalController {
   @RequirePermissions('school:teacher:exams:manage')
   @ApiOperation({ summary: 'List unfinished exam schedules for assigned subjects and sections' })
   examSchedules(@Req() request: AuthenticatedSchoolRequest) {
-    return this.teacher.examSchedules(request.schoolUser.schoolId, request.schoolUser.email, request.schoolUser.role);
+    return this.teacher.examSchedules(
+      request.schoolUser.schoolId,
+      request.schoolUser.email,
+      request.schoolUser.role,
+    );
   }
 
   @Get('exams/:scheduleId/marks')
   @RequireModule('examinations')
   @RequirePermissions('school:teacher:exams:manage')
   @ApiOperation({ summary: 'Get the student marks roster for an assigned exam schedule' })
-  examMarksRoster(@Param('scheduleId', ParseUUIDPipe) scheduleId: string, @Req() request: AuthenticatedSchoolRequest) {
-    return this.teacher.examMarksRoster(request.schoolUser.schoolId, request.schoolUser.email, request.schoolUser.role, scheduleId);
+  examMarksRoster(
+    @Param('scheduleId', ParseUUIDPipe) scheduleId: string,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
+    return this.teacher.examMarksRoster(
+      request.schoolUser.schoolId,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      scheduleId,
+    );
   }
 
   @Post('exams/:scheduleId/marks')
@@ -109,6 +241,13 @@ export class TeacherPortalController {
     @Body() input: RecordExamMarksDto,
     @Req() request: AuthenticatedSchoolRequest,
   ) {
-    return this.teacher.recordExamMarks(request.schoolUser.schoolId, request.schoolUser.id, request.schoolUser.email, request.schoolUser.role, scheduleId, input);
+    return this.teacher.recordExamMarks(
+      request.schoolUser.schoolId,
+      request.schoolUser.id,
+      request.schoolUser.email,
+      request.schoolUser.role,
+      scheduleId,
+      input,
+    );
   }
 }

@@ -219,6 +219,20 @@ export class AuthService {
     return this.tokenPair(stored.platformUserId, role, nextRawToken, stored.schoolId ?? undefined);
   }
 
+  async changeSchoolPassword(id:string,schoolId:string,current:string,next:string){
+    const user=await this.prisma.platformUser.findFirst({where:{id,isActive:true,mustChangePassword:false,platformRole:null},select:{passwordHash:true}});
+    if(!user||current===next||!await argon2.verify(user.passwordHash,current).catch(()=>false))
+      throw new BadRequestException({code:'PASSWORD_CHANGE_INVALID',message:'Check current and new passwords.'});
+    const passwordHash=await argon2.hash(next,{type:argon2.argon2id});
+    await this.prisma.$transaction(async tx=>{
+      const result=await tx.platformUser.updateMany({where:{id,isActive:true,passwordHash:user.passwordHash},data:{passwordHash}});
+      if(!result.count)throw new UnauthorizedException();
+      await tx.refreshToken.updateMany({where:{platformUserId:id,revokedAt:null},data:{revokedAt:new Date()}});
+      await tx.platformAuditLog.create({data:{actorUserId:id,schoolId,action:'auth.school.password_changed',entityType:'PlatformUser',entityId:id}});
+    });
+    return {success:true};
+  }
+
   async logout(rawRefreshToken: string): Promise<{ success: true }> {
     await this.prisma.refreshToken.updateMany({
       where: { tokenHash: this.hashToken(rawRefreshToken), revokedAt: null },

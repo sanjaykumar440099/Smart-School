@@ -1,0 +1,44 @@
+@if (store.overview(); as data) {
+  <section class="hero">
+    <div>{{ locale.date(now) }}</div>
+    <h1>{{ 'hello' | translate }}, {{ data.teacher.displayName || data.teacher.firstName }}!</h1>
+    <p>{{ data.academicYear?.name || ('noYear' | translate) }}</p>
+    <div class="stats">
+      @for (
+        stat of [
+          { key: 'classes', value: store.sections() },
+          { key: 'subjects', value: store.subjects() },
+          { key: 'allocations', value: store.assignments().length },
+        ];
+        track stat.key
+      ) {
+        <div>
+          <b>{{ locale.number(stat.value) }}</b
+          >{{ stat.key | translate }}
+        </div>
+      }
+    </div>
+  </section>
+  <h2>{{ 'quick' | translate }}</h2>
+  <div class="tiles">
+    @for (link of links; track link.key) {
+      <a class="panel" [routerLink]="link.key"><ion-icon [icon]="link.icon" />{{ link.key | translate }}</a>
+    }
+  </div>
+  <div class="between">
+    <h2>{{ 'myClasses' | translate }}</h2>
+    <a routerLink="classes">{{ 'all' | translate }}</a>
+  </div>
+  @for (a of store.assignments().slice(0, 4); track a.id) {
+    <a class="panel between" routerLink="classes" (click)="store.selected.set(a.id)"
+      ><span
+        ><b>{{ a.subject.name }}</b
+        ><small
+          >{{ a.section.schoolClass.name }} · {{ a.section.name }} · {{ a.academicYear.name }}</small
+        ></span
+      ><span aria-hidden="true">›</span></a
+    >
+  } @empty {
+    <p class="empty">{{ 'unassigned' | translate }}</p>
+  }
+}

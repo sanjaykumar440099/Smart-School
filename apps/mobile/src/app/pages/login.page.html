@@ -1,0 +1,130 @@
+<ion-content [fullscreen]="true" class="login-content">
+  <main class="login-shell">
+    <section class="brand-block" aria-label="{{ 'signinLabel' | translate }}">
+      <div class="brand-row">
+        @if (branding.branding().logoUrl; as logoUrl) {
+          <img class="brand-logo" [src]="logoUrl" alt="" />
+        } @else {
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M5 18.5 24 9l19 9.5L24 28 5 18.5Z" fill="currentColor" />
+              <path d="M12 23v9.5c6.4 6 17.6 6 24 0V23l-12 6-12-6Z" fill="currentColor" />
+              <path d="M42 20v11" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+        }
+        <div>
+          <strong>{{ branding.schoolName() }}</strong
+          ><small>{{ 'tagline' | translate }}</small>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-sun"></span><span class="art-building building-one"></span
+        ><span class="art-building building-two"></span>
+        <span class="art-book"><i></i><i></i></span>
+        <span class="art-caption">{{ 'caption' | translate }}</span>
+      </div>
+    </section>
+
+    <form class="login-card" (ngSubmit)="submit()">
+      @if (tenant.native && !tenant.host()) {
+        <h1>{{ 'chooseSchool' | translate }}</h1>
+        <ion-item class="field"
+          ><ion-input
+            name="domain"
+            type="text"
+            [label]="'schoolDomain' | translate"
+            labelPlacement="stacked"
+            [(ngModel)]="domain"
+            autocapitalize="off"
+        /></ion-item>
+      } @else if (changing) {
+        <p class="eyebrow">{{ 'first' | translate }}</p>
+        <h1 aria-live="polite">{{ 'change' | translate }}</h1>
+        <p class="account">{{ email }}</p>
+        <p class="card-hint">{{ 'passwordHint' | translate }}</p>
+        <ion-item lines="none" class="field">
+          <ion-input
+            label="{{ 'new' | translate }}"
+            labelPlacement="stacked"
+            [type]="showPasswords ? 'text' : 'password'"
+            autocomplete="new-password"
+            name="newPassword"
+            required
+            [(ngModel)]="newPassword"
+          />
+        </ion-item>
+        <ion-item lines="none" class="field">
+          <ion-input
+            label="{{ 'repeat' | translate }}"
+            labelPlacement="stacked"
+            [type]="showPasswords ? 'text' : 'password'"
+            autocomplete="new-password"
+            name="confirm"
+            required
+            [(ngModel)]="confirm"
+          />
+        </ion-item>
+        <label class="show-passwords"
+          ><input type="checkbox" name="showPasswords" [(ngModel)]="showPasswords" />
+          {{ 'show' | translate }}</label
+        >
+        <p class="validation" aria-live="polite">
+          {{ (newPassword || confirm) && passwordIssue ? (passwordIssue | translate) : '' }}
+        </p>
+      } @else {
+        <p class="eyebrow">{{ 'welcome' | translate }}</p>
+        <h1>{{ 'signTitle' | translate }}</h1>
+        <p class="card-hint">{{ 'signHint' | translate }}</p>
+
+        <ion-item lines="none" class="field">
+          <ion-label position="stacked">{{ 'email' | translate }}</ion-label>
+          <ion-input
+            type="email"
+            name="email"
+            autocomplete="username"
+            required
+            [(ngModel)]="email"
+            placeholder="{{ 'sample' | translate }}"
+          />
+        </ion-item>
+        <ion-item lines="none" class="field">
+          <ion-label position="stacked">{{ 'password' | translate }}</ion-label>
+          <ion-input
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            [(ngModel)]="password"
+            placeholder="{{ 'placeholder' | translate }}"
+          />
+        </ion-item>
+      }
+      @if (error) {
+        <ion-note color="danger" class="error-note" role="alert">{{ error | translate }}</ion-note>
+      }
+      <ion-button expand="block" type="submit" [disabled]="busy || (changing && !!passwordIssue)">
+        @if (busy) {
+          <ion-spinner name="crescent" />
+        } @else if (tenant.native && !tenant.host()) {
+          {{ 'continue' | translate }}
+        } @else if (changing) {
+          {{ 'saveLogin' | translate }}
+        } @else {
+          {{ 'signIn' | translate }}
+        }
+      </ion-button>
+      @if (changing) {
+        <button type="button" [disabled]="busy" (click)="reset()">{{ 'returnLogin' | translate }}</button>
+      } @else {
+        @if (tenant.native && tenant.host()) {
+          <button type="button" (click)="tenant.forget()">
+            {{ 'switchSchool' | translate }}
+          </button>
+        }
+        <p class="roles-note">{{ 'web' | translate }}</p>
+      }
+    </form>
+    <footer><span class="secure-mark" aria-hidden="true">✓</span> {{ 'secure' | translate }}</footer>
+  </main>
+</ion-content>

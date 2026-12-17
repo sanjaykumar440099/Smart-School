@@ -1,0 +1,64 @@
+<h1>{{ 'examinations' | translate }}</h1>
+@if (store.active()) {
+  <select
+    #sel
+    [attr.aria-label]="'group' | translate"
+    [disabled]="store.busy()"
+    (change)="store.selected.set(sel.value); reset()"
+  >
+    @for (a of store.assignments(); track a.id) {
+      <option [selected]="a.id === store.active()?.id" [value]="a.id">{{ store.label(a) }}</option>
+    }
+  </select>
+  @for (exam of visible(); track exam.id) {
+    <button class="panel between" [disabled]="store.busy()" (click)="open(exam)">
+      {{ exam.examination.name }}<small>{{ locale.date(exam.examDate) }} · {{ exam.startTime }}</small>
+    </button>
+  } @empty {
+    @if (!store.busy()) {
+      <p class="empty">{{ 'empty' | translate }}</p>
+    }
+  }
+  @if (current(); as exam) {
+    <h2>{{ exam.examination.name }} · {{ 'marks' | translate }} / {{ locale.number(exam.maximumMarks) }}</h2>
+    <form #marksForm="ngForm" (ngSubmit)="marksForm.valid && save()">
+      <fieldset [disabled]="store.busy()">
+        @for (row of rows(); track row.id) {
+          <section class="panel">
+            <b>{{ row.firstName }} {{ row.lastName }}</b
+            ><small>{{ row.admissionNumber }}</small>
+            <select
+              [name]="'status' + row.id"
+              [attr.aria-label]="'status' | translate"
+              [(ngModel)]="row.status"
+            >
+              @for (state of states; track state) {
+                <option [value]="state">{{ state | translate }}</option>
+              }
+            </select>
+            @if (row.status === 'SCORED') {
+              <label
+                >{{ 'marks' | translate
+                }}<input
+                  [name]="row.id"
+                  type="number"
+                  step=".01"
+                  min="0"
+                  [max]="exam.maximumMarks"
+                  required
+                  [(ngModel)]="row.marks"
+              /></label>
+            }
+          </section>
+        } @empty {
+          <p class="empty">{{ 'empty' | translate }}</p>
+        }
+        <button class="primary" [disabled]="!rows().length || !marksForm.valid || store.busy()">
+          {{ 'saveMarks' | translate }}
+        </button>
+      </fieldset>
+    </form>
+  }
+} @else {
+  <p class="empty">{{ 'unassigned' | translate }}</p>
+}

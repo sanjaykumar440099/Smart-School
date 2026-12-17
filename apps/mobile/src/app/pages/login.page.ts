@@ -1,3 +1,6 @@
+import { MobileTenantService } from '../core/services/mobile-tenant.service';
+import { TenantConfigService } from '../../../../web/src/app/core/tenant/tenant-config.service';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -8,118 +11,25 @@ import { TenantBrandingService } from '../../../../web/src/app/core/tenant/tenan
 
 @Component({
   selector: 'mobile-login-page',
-  imports: [FormsModule, IonButton, IonContent, IonInput, IonItem, IonLabel, IonNote, IonSpinner],
-  template: `
-    <ion-content [fullscreen]="true" class="login-content">
-      <main class="login-shell">
-        <section class="brand-block" aria-label="School sign in">
-          <div class="brand-row">
-            @if (branding.branding().logoUrl; as logoUrl) {
-              <img class="brand-logo" [src]="logoUrl" [alt]="branding.schoolName() + ' logo'" />
-            } @else {
-              <div class="brand-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none"><path d="M5 18.5 24 9l19 9.5L24 28 5 18.5Z" fill="currentColor"/><path d="M12 23v9.5c6.4 6 17.6 6 24 0V23l-12 6-12-6Z" fill="currentColor"/><path d="M42 20v11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-              </div>
-            }
-            <div><strong>{{ branding.schoolName() }}</strong><small>Learn · Grow · Excel</small></div>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <span class="art-sun"></span><span class="art-building building-one"></span><span class="art-building building-two"></span>
-            <span class="art-book"><i></i><i></i></span>
-            <span class="art-caption">A brighter future starts here</span>
-          </div>
-        </section>
-
-        <form class="login-card" (ngSubmit)="submit()">
-          @if (changing) {
-            <p class="eyebrow">FIRST SIGN-IN</p>
-            <h1 aria-live="polite">Change password</h1>
-            <p class="account">{{ email }}</p>
-            <p class="card-hint">Choose a new password with 8–128 characters. You can use a phrase with spaces.</p>
-            <ion-item lines="none" class="field">
-              <ion-input label="New password" labelPlacement="stacked" [type]="showPasswords ? 'text' : 'password'" autocomplete="new-password" name="newPassword" required [(ngModel)]="newPassword" />
-            </ion-item>
-            <ion-item lines="none" class="field">
-              <ion-input label="Confirm new password" labelPlacement="stacked" [type]="showPasswords ? 'text' : 'password'" autocomplete="new-password" name="confirm" required [(ngModel)]="confirm" />
-            </ion-item>
-            <label class="show-passwords"><input type="checkbox" name="showPasswords" [(ngModel)]="showPasswords" /> Show passwords</label>
-            <p class="validation" aria-live="polite">{{ newPassword || confirm ? passwordIssue : '' }}</p>
-          } @else {
-            <p class="eyebrow">WELCOME BACK</p>
-            <h1>Sign in to your school</h1>
-            <p class="card-hint">Parents and teachers, use your school account.</p>
-
-            <ion-item lines="none" class="field">
-              <ion-label position="stacked">Email address</ion-label>
-              <ion-input type="email" name="email" autocomplete="username" required [(ngModel)]="email" placeholder="you@school.edu" />
-            </ion-item>
-            <ion-item lines="none" class="field">
-              <ion-label position="stacked">Password</ion-label>
-              <ion-input type="password" name="password" autocomplete="current-password" required [(ngModel)]="password" placeholder="Enter your password" />
-            </ion-item>
-          }
-          @if (error) { <ion-note color="danger" class="error-note" role="alert">{{ error }}</ion-note> }
-          <ion-button expand="block" type="submit" [disabled]="busy || (changing && !!passwordIssue)">
-            @if (busy) { <ion-spinner name="crescent" /> } @else if (changing) { Save password and sign in } @else { Sign in }
-          </ion-button>
-          @if (changing) {
-            <button type="button" [disabled]="busy" (click)="reset()">Back to sign in</button>
-          } @else {
-            <p class="roles-note">School admins sign in on the web.</p>
-          }
-        </form>
-        <footer><span class="secure-mark" aria-hidden="true">✓</span> Secure access provided by your school</footer>
-      </main>
-    </ion-content>
-  `,
-  styles: [`
-    :host { display:block; height:100%; }
-    .login-content { --background:#edf6ef; }
-    .login-shell { --mobile-accent:#0aa466; --mobile-accent-soft:#e6f6ed; min-height:100%; display:flex; flex-direction:column; justify-content:center; width:min(100% - 2rem,27rem); margin:auto; padding:1.4rem 0 1rem; }
-    .brand-block { overflow:hidden; position:relative; padding:1rem 1.15rem 0; border-radius:1.5rem 1.5rem 0 0; background:linear-gradient(145deg,#e8f7ed,#f8fcf8 65%,#e6f3ee); }
-    .brand-row { position:relative; z-index:1; display:flex; align-items:center; gap:.75rem; color:#123c2b; }
-    .brand-row strong,.brand-row small { display:block; }
-    .brand-row strong { font-size:1.05rem; font-weight:800; letter-spacing:-.035em; }
-    .brand-row small { margin-top:.12rem; color:#74857a; font-size:.68rem; }
-    .brand-icon,.brand-logo { width:2.8rem; height:2.8rem; flex:0 0 2.8rem; border-radius:.9rem; }
-    .brand-icon { display:grid; place-items:center; background:var(--mobile-accent); color:#fff; }
-    .brand-icon svg { width:2rem; height:2rem; }
-    .brand-logo { object-fit:contain; padding:.2rem; background:#fff; }
-    .hero-art { position:relative; height:clamp(8rem,31vw,10rem); margin:.65rem -.2rem 0; overflow:hidden; border-radius:1rem 1rem 0 0; background:linear-gradient(180deg,#d6edfc,#f3faf8); }
-    .hero-art::before,.hero-art::after { position:absolute; bottom:-2.8rem; width:13rem; height:6.5rem; border-radius:50%; background:#b9e7bb; content:""; }
-    .hero-art::before { left:-2.6rem; }
-    .hero-art::after { right:-2.1rem; background:#9bdc9e; }
-    .art-sun { position:absolute; top:1.1rem; right:16%; width:2.2rem; height:2.2rem; border-radius:50%; background:#ffdf91; }
-    .art-building { position:absolute; z-index:1; bottom:.65rem; display:block; width:4rem; height:4.5rem; border-radius:.35rem .35rem 0 0; background:#a4d9ad; clip-path:polygon(50% 0,100% 24%,100% 100%,0 100%,0 24%); }
-    .building-one { left:20%; transform:scale(.8); opacity:.72; }
-    .building-two { right:20%; height:5rem; background:#91cda0; }
-    .art-book { position:absolute; z-index:2; left:calc(50% - 1.5rem); bottom:.45rem; width:3rem; height:2.2rem; display:flex; gap:2px; transform:rotate(-7deg); }
-    .art-book i { flex:1; border-radius:.55rem .2rem .2rem .25rem; background:#fff; box-shadow:0 2px 7px #244d3520; }
-    .art-book i+ i { border-radius:.2rem .55rem .25rem .2rem; }
-    .art-caption { position:absolute; z-index:3; left:1rem; top:1rem; max-width:60%; color:#275c41; font-size:.62rem; font-weight:700; }
-    .login-card { position:relative; z-index:2; margin-top:-.55rem; padding:1.4rem; border:1px solid #e9eeeb; border-radius:1.25rem; background:#fff; box-shadow:0 1rem 2.8rem #15342518; }
-    .eyebrow { margin:0 0 .35rem; color:var(--mobile-accent); font-size:.64rem; letter-spacing:.14em; font-weight:800; }
-    .login-card h1 { margin:0; color:#17231c; font-size:1.55rem; font-weight:800; letter-spacing:-.025em; }
-    .card-hint,.roles-note { color:#52685b; font-size:.75rem; line-height:1.45; }
-    .card-hint { margin:.3rem 0 1rem; }
-    .field { --background:#fff; --border-color:#dfe8e2; --border-radius:.72rem; --padding-start:.75rem; --inner-padding-end:.75rem; margin:.65rem 0; border:1px solid #e1e9e3; border-radius:.72rem; }
-    ion-label { color:#53665a!important; font-size:.72rem!important; font-weight:700!important; }
-    ion-input { min-height:2.55rem; color:#26372c; font-size:.84rem; }
-    ion-button { text-transform:none; letter-spacing:normal; height:3rem; margin:1.1rem 0 .45rem; --border-radius:.72rem; --background:var(--mobile-accent); font-size:.9rem; font-weight:750; }
-    .login-card button { display:block; margin:auto; background:transparent; color:#076645; padding:.65rem 0; font-weight:600; }
-    .account { margin:.35rem 0; overflow-wrap:anywhere; font-size:.85rem; font-weight:600; color:#076645; }
-    .show-passwords { display:flex; align-items:center; gap:.5rem; min-height:2.5rem; font-size:.85rem; color:#26372c; }
-    .show-passwords input { width:1.1rem; height:1.1rem; accent-color:var(--mobile-accent); }
-    .validation { margin:0; color:#a52828; font-size:.8rem; }
-    .roles-note { margin:.65rem 0 0; text-align:center; }
-    .error-note { display:block; padding:.45rem .2rem 0; font-size:.75rem; }
-    footer { display:flex; align-items:center; justify-content:center; gap:.4rem; padding:1rem .5rem 0; color:#546b5c; font-size:.68rem; }
-    .secure-mark { display:grid; place-items:center; width:1rem; height:1rem; border-radius:50%; background:#e1f4e7; color:#13834d; font-size:.65rem; font-weight:800; }
-    @media(max-height:740px) { .login-shell { justify-content:flex-start; padding-top:.7rem; } .hero-art { height:7rem; } }
-  `],
+  imports: [
+    TranslatePipe,
+    FormsModule,
+    IonButton,
+    IonContent,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonNote,
+    IonSpinner,
+  ],
+  templateUrl: './login.page.html',
+  styleUrl: './login.page.scss',
 })
 export class MobileLoginPage implements OnInit {
   private readonly changes = inject(ChangeDetectorRef);
+  readonly tenant = inject(MobileTenantService);
+  private config = inject(TenantConfigService);
+  domain = '';
   changing = false;
   showPasswords = false;
   newPassword = '';
@@ -127,11 +37,10 @@ export class MobileLoginPage implements OnInit {
 
   get passwordIssue(): string {
     const length = Array.from(this.newPassword).length;
-    if (!this.newPassword.trim() || length < 8 || length > 128)
-      return 'Use 8–128 characters, including at least one non-space character.';
-    if (this.newPassword === this.password) return 'Choose a different password from your temporary one.';
-    if (!this.confirm) return 'Enter your new password again to confirm it.';
-    return this.confirm === this.newPassword ? '' : 'The passwords do not match.';
+    if (!this.newPassword.trim() || length < 8 || length > 128) return 'length';
+    if (this.newPassword === this.password) return 'different';
+    if (!this.confirm) return 'again';
+    return this.confirm === this.newPassword ? '' : 'mismatch';
   }
 
   reset(): void {
@@ -165,14 +74,22 @@ export class MobileLoginPage implements OnInit {
     this.busy = true;
     this.error = '';
     try {
-      await this.sessions.loginSchool(this.email.trim(), this.password, this.changing ? this.newPassword : undefined);
+      if (this.tenant.native && !this.tenant.host()) {
+        if (!(await this.tenant.select(this.domain, this.config))) this.error = 'unknownSchool';
+        return;
+      }
+      await this.sessions.loginSchool(
+        this.email.trim(),
+        this.password,
+        this.changing ? this.newPassword : undefined,
+      );
       this.reset();
       const dashboard = this.dashboardForSession();
       if (dashboard) {
         await this.router.navigateByUrl(dashboard, { replaceUrl: true });
       } else {
         await this.sessions.logout();
-        this.error = 'This app is for parent and teacher accounts. Use the web app for school administration.';
+        this.error = 'roleError';
       }
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.error?.code === 'PASSWORD_CHANGE_REQUIRED') {
@@ -180,7 +97,7 @@ export class MobileLoginPage implements OnInit {
         return;
       }
       this.reset();
-      this.error = 'Sign in failed. Check your account, password, and school address.';
+      this.error = 'loginError';
     } finally {
       this.busy = false;
       this.changes.markForCheck();

@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpBackend, HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -20,6 +20,7 @@ export interface AuthSession extends TokenPair {
   expiresAt: number;
 }
 
+export const NATIVE_SCHOOL_HOST=new InjectionToken<()=>string>('Native school host');
 const SESSION_STORAGE_KEY = 'smart-school.auth-session.v1';
 
 @Injectable({ providedIn: 'root' })
@@ -27,6 +28,7 @@ export class SessionService {
   private readonly http = inject(HttpClient);
   private readonly refreshHttp = new HttpClient(inject(HttpBackend));
   private readonly document = inject(DOCUMENT);
+  private readonly nativeHost=inject(NATIVE_SCHOOL_HOST,{optional:true});
   private readonly current = signal<AuthSession | null>(this.readStoredSession());
   private refreshInFlight: Promise<boolean> | null = null;
 
@@ -71,7 +73,7 @@ export class SessionService {
     if (!session) return Promise.resolve(false);
     const endpoint = session.kind === 'platform' ? 'platform' : 'school';
     this.refreshInFlight = firstValueFrom(
-      this.refreshHttp.post<TokenPair>(`${environment.apiUrl.replace(/\/+$/, '')}/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }).pipe(timeout({ first: 15_000 })),
+      this.refreshHttp.post<TokenPair>(`${environment.apiUrl.replace(/\/+$/, '')}/auth/${endpoint}/refresh`, { refreshToken: session.refreshToken }, this.nativeHost ? {headers:{"X-Tenant-Host":this.nativeHost()}} : {}).pipe(timeout({ first: 15_000 })),
     ).then((tokens) => {
       if (this.current() !== session) return false;
       this.setSession({ ...session, ...tokens, expiresAt: Date.now() + tokens.expiresIn * 1000 });
@@ -147,6 +149,7 @@ export class SessionService {
   }
 
   private sessionStorage(): Storage | null {
+    if(this.nativeHost)return null; // Keep native tokens in memory only.
     try {
       return this.document.defaultView?.sessionStorage ?? null;
     } catch {
