@@ -1,5 +1,4 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '@smart-school/database-clients/school';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
 import type { AttendanceReportQueryDto } from './dto/attendance-report-query.dto.js';
 import type { StudentAttendanceRosterQueryDto, StaffAttendanceRosterQueryDto } from './dto/attendance-roster-query.dto.js';

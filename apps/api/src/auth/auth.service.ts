@@ -297,7 +297,7 @@ export class AuthService {
     const candidate = input.trim().replace(/\.$/, '').toLowerCase();
     const hostname = domainToASCII(candidate);
     const label = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
-    if (/[\/\\?#@:\s]/.test(candidate) || !hostname || hostname.length > 253 || !new RegExp(`^(?:${label})(?:\\.(?:${label}))*$`).test(hostname)) {
+    if (/[/\\?#@:\s]/.test(candidate) || !hostname || hostname.length > 253 || !new RegExp(`^(?:${label})(?:\\.(?:${label}))*$`).test(hostname)) {
       throw new UnauthorizedException({ code: 'INVALID_TENANT_DOMAIN', message: 'Tenant domain is not authorized.' });
     }
     return hostname;

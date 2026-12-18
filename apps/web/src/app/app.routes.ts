@@ -86,6 +86,7 @@ export const routes: Routes = [
     path: 'platform',
     loadComponent: () => import('./features/platform/layout/platform-shell').then(m => m.PlatformShell),
     children: [
+      {path:'website-builder',canActivate:[sessionGuard],data:{sessionKind:'platform'},loadChildren:()=>import('./features/platform/website-builder/website-builder.routes').then(m=>m.routes)},
       ...['transport','parents','notifications','support','search'].map(mode=>({
         path:mode, canActivate:[sessionGuard],data:{sessionKind:'platform',mode},
         loadComponent:()=>import('./features/platform/operations/platform-operations.page').then(m=>m.PlatformOperationsPage),
@@ -175,6 +176,11 @@ export const routes: Routes = [
     data: { sessionKind: 'school' },
     loadComponent: () => import('./features/school/analytics/analytics.page').then((page) => page.SchoolAnalyticsPage),
   },
+  {path:'website/:school',canActivate:[route=>{
+    const slug=route.paramMap.get('school')??'';
+    if(location.hostname==='localhost'&&/^[a-z0-9-]{1,63}$/.test(slug))location.replace(location.protocol+'//'+slug+'.localhost:'+location.port+'/');
+    return false;
+  }],loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   {path:'p/:slug',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   {path:'',pathMatch:'full',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   { path: '**', redirectTo: '' },

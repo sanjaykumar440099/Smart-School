@@ -1,4 +1,5 @@
-import { TemplateController,WebsiteController,PublicWebsiteController } from './website/website.controller.js';
+import {BuilderController} from './website/builder.controller.js';
+import { WebsiteController,PublicWebsiteController } from './website/website.controller.js';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
@@ -26,7 +27,7 @@ import { SchoolAnalyticsModule } from './analytics/analytics.module.js';
 import { TeacherPortalModule } from './teacher-portal/teacher-portal.module.js';
 
 @Module({
-  controllers: [HealthController,TemplateController,WebsiteController,PublicWebsiteController],
+  controllers: [BuilderController,HealthController,WebsiteController,PublicWebsiteController],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,

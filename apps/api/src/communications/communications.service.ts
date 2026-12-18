@@ -65,7 +65,7 @@ export class CommunicationsService {
   }
 
   async adminOverview(schoolId: string) {
-    const [data] = await Promise.all([this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
+    const data = await this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const [classes, announcements, events, threads] = await Promise.all([
         client.schoolClass.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: { id: true, name: true, sections: { orderBy: { name: 'asc' }, select: { id: true, name: true } } } }),
         client.schoolAnnouncement.findMany({ include: { translations: true, section: { select: { name: true, schoolClass: { select: { name: true } } } } }, orderBy: { createdAt: 'desc' }, take: 100 }),
@@ -73,7 +73,7 @@ export class CommunicationsService {
         client.communicationThread.findMany({ include: { guardian: { select: { firstName: true, lastName: true } }, messages: { orderBy: { createdAt: 'desc' }, take: 1 } }, orderBy: { lastMessageAt: 'desc' }, take: 100 }),
       ]);
       return { classes, announcements, events, threads };
-    })]);
+    });
     const parentIds = [...new Set(data.threads.map(({ parentUserId }) => parentUserId))];
     const users = parentIds.length ? await this.platform.platformUser.findMany({ where: { id: { in: parentIds } }, select: { id: true, email: true, firstName: true, lastName: true } }) : [];
     const userById = new Map(users.map((user) => [user.id, user]));

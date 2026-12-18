@@ -4,7 +4,6 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import type { Prisma } from '@smart-school/database-clients/school';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
-import type { AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
 import type { CreateAcademicYearDto } from './dto/create-academic-year.dto.js';
 import type { CreateClassDto } from './dto/create-class.dto.js';
 import type { CreateSectionDto } from './dto/create-section.dto.js';

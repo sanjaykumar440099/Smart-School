@@ -1,4 +1,15 @@
 {
+  "BUILDER": {
+    "framing": "Frame height",
+    "wide": "Wide",
+    "tall": "Tall",
+    "focus": "Image focus",
+    "motion": "Motion",
+    "drift": "Slow zoom",
+    "still": "Still",
+    "accentColor": "Accent color",
+    "left": "Left",
+    "right": "Right","desktop":"Desktop","tablet":"Tablet","mobile":"Mobile","title":"Title","description":"Description","image":"Image","url":"Url","padding":"Padding","margin":"Margin","radius":"Radius","fontSize":"FontSize","color":"Color","background":"Background","font":"Font","shadow":"Shadow","border":"Border","maxWidth":"MaxWidth","minHeight":"MinHeight","gap":"Gap","limit":"Limit","overlay":"Overlay","align":"Align","vertical":"Vertical","none":"None","soft":"Soft","deep":"Deep","banner":"Banner","start":"Start","center":"Center","end":"End","stretch":"Stretch","header":"Header","footer":"Footer","gallery":"Gallery","events":"Events","notice":"Notice","about":"About","principal":"Principal","statistics":"Statistics","admissions":"Admissions","announcement":"Announcement","accordion":"Accordion","map":"Map","links":"Links","spacer":"Spacer","divider":"Divider","text":"Text","button":"Button","testimonials":"Testimonials","faculty":"Faculty","facilities":"Facilities","videos":"Videos","contact":"Contact","enquiry":"Enquiry","achievements":"Achievements","downloads":"Downloads"},
   "APP": {
     "NAME": "Smart School"
   },

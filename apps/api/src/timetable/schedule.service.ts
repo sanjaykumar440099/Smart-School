@@ -60,7 +60,13 @@ export class ScheduleService {
     if (id) await this.editable(tx, id);
     const year = await tx.academicYear.findUniqueOrThrow({ where: { id: b.academicYearId } });
     const data = {
-      ...b,
+      academicYearId: b.academicYearId,
+      name: b.name,
+      startTime: b.startTime,
+      endTime: b.endTime,
+      workingDays: b.workingDays,
+      timezone: b.timezone,
+      isActive: b.isActive,
       effectiveFrom: new Date(b.effectiveFrom),
       effectiveTo: new Date(b.effectiveTo),
       updatedBy: u.id,
@@ -89,7 +95,7 @@ export class ScheduleService {
     const routineId = create ? id : (await tx.schoolPeriod.findUniqueOrThrow({ where: { id } })).routineId;
     const r = await this.editable(tx, routineId);
     if (!b) return tx.schoolPeriod.delete({ where: { id } });
-    const data = { ...b, dayOfWeek: b.dayOfWeek ?? null, routineId };
+    const data = { name: b.name, type: b.type, displayOrder: b.displayOrder, startTime: b.startTime, endTime: b.endTime, dayOfWeek: b.dayOfWeek ?? null, routineId };
     const p = create
       ? await tx.schoolPeriod.create({ data })
       : await tx.schoolPeriod.update({ where: { id }, data });
@@ -104,7 +110,9 @@ export class ScheduleService {
   async plan(tx: Tx, u: User, b: Plan, id?: string) {
     const r = await tx.schoolRoutine.findUniqueOrThrow({ where: { id: b.routineId } });
     const data = {
-      ...b,
+      name: b.name,
+      routineId: b.routineId,
+      sectionId: b.sectionId,
       effectiveFrom: new Date(b.effectiveFrom),
       effectiveTo: new Date(b.effectiveTo),
       updatedBy: u.id,
@@ -176,7 +184,9 @@ export class ScheduleService {
     await this.draft(tx, timetableId);
     if (!items.length) return tx.schoolTimetableEntry.delete({ where: { id } });
     const rows = items.map((e) => ({
-      ...e,
+      assignmentId: e.assignmentId,
+      dayOfWeek: e.dayOfWeek,
+      periodId: e.periodId,
       timetableId,
       room: e.room?.trim() ?? null,
       remarks: e.remarks ?? null,
@@ -247,7 +257,7 @@ export class ScheduleService {
         })
       )
         conflict('Cancelled period');
-      const data = { ...b, date, assignedBy: u.id, cancelledAt: null };
+      const data = { entryId: b.entryId, substituteTeacherId: b.substituteTeacherId, reason: b.reason, date, assignedBy: u.id, cancelledAt: null };
       const old = await tx.schoolTimetableSubstitution.findUnique({ where: { entryId_date: where } });
       if (old && !id && !old.cancelledAt) conflict('Substitution already exists');
       const result = old
@@ -289,7 +299,7 @@ export class ScheduleService {
         })))
     )
       conflict('Assigned teacher unavailable');
-    const data = { ...b, date, startTime: b.startTime ?? null, endTime: b.endTime ?? null, createdBy: u.id };
+    const data = { entryId: b.entryId, type: b.type, reason: b.reason, date, startTime: b.startTime ?? null, endTime: b.endTime ?? null, createdBy: u.id };
     const result = id
       ? await tx.schoolTimetableException.update({ where: { id }, data })
       : await tx.schoolTimetableException.create({ data });

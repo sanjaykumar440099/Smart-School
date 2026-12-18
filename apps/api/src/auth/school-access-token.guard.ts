@@ -96,7 +96,7 @@ export class SchoolAccessTokenGuard implements CanActivate {
     const hostname = domainToASCII(candidate);
     const label = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
     if (
-      /[\/\\?#@:\s]/.test(candidate) ||
+      /[/\\?#@:\s]/.test(candidate) ||
       !hostname ||
       hostname.length > 253 ||
       !new RegExp(`^(?:${label})(?:\\.(?:${label}))*$`).test(hostname)

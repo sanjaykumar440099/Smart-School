@@ -1,3 +1,17 @@
-@if(site();as current){<school-website [data]="current.content" [template]="current.template" [slug]="slug" [media]="asset" [logo]="brand.branding().logoUrl||''"/>}
-@else if(fallback()){<app-welcome-page/>}
-@else{<progress aria-label="Loading"></progress>}
+@if (site(); as current) {
+  <school-website
+    [data]="current.content" [design]="current.design"
+    [template]="current.template"
+    [slug]="slug"
+    [media]="asset"
+    [logo]="brand.branding().logoUrl || ''"
+  />
+} @else if (fallback()) {
+  @if (platform) {
+    <app-welcome-page />
+  } @else {
+    <school-coming-soon [school]="brand.branding()" />
+  }
+} @else {
+  <progress aria-label="Loading"></progress>
+}

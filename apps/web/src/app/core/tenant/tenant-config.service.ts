@@ -40,7 +40,7 @@ export class TenantConfigService {
 
     try {
       const config = await firstValueFrom(
-        this.http.get<PublicTenantConfig>('/api/v1/public/tenant-config'),
+        this.http.get<PublicTenantConfig>('/api/v1/public/tenant-config', { timeout: 5000 }),
       );
       this.branding.apply({
         schoolName: config.tenant.name,

@@ -15,7 +15,7 @@
 @if(r['image']){<img loading="lazy" [src]="media()(r['image'])" [alt]="text(r,'alt')||text(r)" (click)="zoom.set(r)">}
 </ng-template>
 <ng-template #social>@for(r of list('social');track r['id']){<a [href]="href(r)" target="_blank" rel="noopener noreferrer">{{text(r)}}</a>}</ng-template>
-@if(text(cfg,'announcement')||cfg['phone']||cfg['email']){
+<ng-template #mast let-cfg>@if(text(cfg,'announcement')||cfg['phone']||cfg['email']){
 <div class="strip"><div [class.ticker]="cfg['scroll']==='1'">{{text(cfg,'announcement')}} @if(cfg['scroll']==='1'){@for(n of list('notices');track n['id']){ · {{text(n)}} }}</div><span>{{cfg['phone']}} {{cfg['email']}}</span><ng-container *ngTemplateOutlet="social"/></div>}
 <header [class]="cfg['header']" [class.stuck]="cfg['sticky']==='1'">
  <a class="brand" href="/" (click)="preview()&&$event.preventDefault()">
@@ -27,23 +27,8 @@
  @if(cfg['login']==='1'){<a href="/login" (click)="preview()&&$event.preventDefault()">{{tr('Login','लॉगिन')}}</a>}
  @if(cfg['apply']==='1'){<a class="cta" [href]="cfg['admissionUrl']||'/#enquire'" (click)="preview()&&$event.preventDefault()">{{tr('Apply','आवेदन')}} ↗</a>}</div>
 </header>
-@if(slug()){
- @if(page();as p){
- <section class="page">@if(p['bannerImage']){<img class="wide-image" [src]="media()(p['bannerImage'])" alt="">}
- <a href="/">{{tr('Home','होम')}}</a><h1>{{text(p)}}</h1>
- <ng-container *ngTemplateOutlet="photo;context:{$implicit:p}"/>
- <div [innerHTML]="rich(text(p,'description'))"></div>
- <ng-container *ngTemplateOutlet="video;context:{$implicit:p['video']}"/>
- @if(p['document']){<a class="cta" [href]="href(p)">{{tr('Download','डाउनलोड')}}</a>}
- @for(child of list('pages');track child['id']){@if(child['parent']===p['id']){<a [href]="'/p/'+child['slug']">{{text(child)}}</a>}}
- </section>
- }@else{<section>{{tr('Page unavailable','पृष्ठ उपलब्ध नहीं है')}}</section>}
-}@else{
-<main>
-@for(block of list('sections');track block['id']){
- @let type=block['type'];
- @if(type==='hero'){
- @if(banner();as b){
+</ng-template>
+ <ng-template #hero let-cfg>@if(banner();as b){
  <div id="hero" [class]="'hero '+cfg['banner']+' '+cfg['effect']" (mouseenter)="paused.set(cfg['pause']==='1')" (mouseleave)="paused.set(false)">
  @for(current of [b];track current['id']){
  <div class="visual">
@@ -61,7 +46,45 @@
  @if(cfg['arrows']==='1'){<button (click)="next(1)" [attr.aria-label]="tr('Next','अगला')">›</button>}
  </div>}
  </div>}
- }@else{
+ </ng-template>
+ <ng-template #foot let-cfg><footer [class]="cfg['footer']"><div class="foot">
+ <div>@if(cfg['footerLogo']){<img [src]="media()(cfg['footerLogo'])" alt="">}<h3>{{text(cfg)}}</h3><p>{{text(cfg,'footerAbout')||text(cfg,'about')}}</p><ng-container *ngTemplateOutlet="social"/></div>
+ @for(c of columns();track c){@if(menu('footer','',c).length){<div><strong>{{text(cfg,'footerHeading')}}</strong><ng-container *ngTemplateOutlet="nav;context:{$implicit:menu('footer','',c)}"/></div>}}
+ <div>{{text(cfg,'footerAddress')||text(cfg,'address')}}<p>{{cfg['footerEmail']||cfg['email']}}</p>{{cfg['footerPhone']||cfg['phone']}}</div>
+ </div><ng-container *ngTemplateOutlet="video;context:{$implicit:cfg['footerMap']}"/>
+ <small>{{text(cfg,'copyright')}} {{text(cfg,'privacy')}} {{text(cfg,'terms')}}</small>
+</footer>
+</ng-template>
+ <ng-template #contact let-kind><div id="enquire"><div><h3>{{kind==='admission'?tr('Admission enquiry','प्रवेश पूछताछ'):tr('Contact us','संपर्क करें')}}</h3><strong>{{text(cfg)}}</strong><p>{{text(cfg,'address')}}</p><p>{{cfg['phone']}} · {{cfg['email']}}</p></div>
+ <form [formGroup]="form" (ngSubmit)="form.controls.kind.setValue(kind);submit()">
+ <select hidden formControlName="kind" [attr.aria-label]="tr('Enquiry type','पूछताछ प्रकार')"><option value="admission">{{tr('Admission enquiry','प्रवेश पूछताछ')}}</option><option value="contact">{{tr('Contact us','संपर्क करें')}}</option></select>
+ <input formControlName="name" [placeholder]="tr('Full name','पूरा नाम')"><input formControlName="email" type="email" [placeholder]="tr('Email','ईमेल')"><input formControlName="phone" type="tel" [placeholder]="tr('Phone','फोन')">
+ <input formControlName="company" tabindex="-1" hidden autocomplete="off">
+ <textarea formControlName="message" [placeholder]="tr('Your message','संदेश')"></textarea>
+ @if(form.touched&&form.invalid){<small>{{tr('Enter a name, valid email, phone and message.','नाम, सही ईमेल, फोन और संदेश दर्ज करें।')}}</small>}
+ <button class="cta" [disabled]="preview()||busy()||form.invalid">{{tr('Send enquiry','भेजें')}}</button><span role="status">{{message()}}</span></form></div>
+ </ng-template>
+ @if(design()){
+ <layout-tree [view]="this" [parts]="{mast,hero,foot,contact}" />
+ }@else{<ng-container *ngTemplateOutlet="mast;context:{$implicit:cfg}"/>}
+ @if(!design() || (slug()&&!dynamic())){
+ @if(slug()){
+ @if(page();as p){
+ <section class="page">@if(p['bannerImage']){<img class="wide-image" [src]="media()(p['bannerImage'])" alt="">}
+ <a href="/">{{tr('Home','होम')}}</a><h1>{{text(p)}}</h1>
+ <ng-container *ngTemplateOutlet="photo;context:{$implicit:p}"/>
+ <div [innerHTML]="rich(text(p,'description'))"></div>
+ <ng-container *ngTemplateOutlet="video;context:{$implicit:p['video']}"/>
+ @if(p['document']){<a class="cta" [href]="href(p)">{{tr('Download','डाउनलोड')}}</a>}
+ @for(child of list('pages');track child['id']){@if(child['parent']===p['id']){<a [href]="'/p/'+child['slug']">{{text(child)}}</a>}}
+ </section>
+ }@else{<section>{{tr('Page unavailable','पृष्ठ उपलब्ध नहीं है')}}</section>}
+}@else{
+<main>
+@for(block of list('sections');track block['id']){
+ @let type=block['type'];
+ @if(type==='hero'){
+ <ng-container *ngTemplateOutlet="hero;context:{$implicit:cfg}"/>}@else{
  <section [id]="type" [class]="type+' '+block['layout']" [style.background]="block['background']">
  <h2>{{text(block)}}</h2>
  <ng-container *ngTemplateOutlet="photo;context:{$implicit:block}"/>
@@ -103,12 +126,8 @@
  </section>}
 }
 </main>}
-<footer [class]="cfg['footer']"><div class="foot">
- <div>@if(cfg['footerLogo']){<img [src]="media()(cfg['footerLogo'])" alt="">}<h3>{{text(cfg)}}</h3><p>{{text(cfg,'footerAbout')||text(cfg,'about')}}</p><ng-container *ngTemplateOutlet="social"/></div>
- @for(c of columns();track c){@if(menu('footer','',c).length){<div><strong>{{text(cfg,'footerHeading')}}</strong><ng-container *ngTemplateOutlet="nav;context:{$implicit:menu('footer','',c)}"/></div>}}
- <div>{{text(cfg,'footerAddress')||text(cfg,'address')}}<p>{{cfg['footerEmail']||cfg['email']}}</p>{{cfg['footerPhone']||cfg['phone']}}</div>
- </div><ng-container *ngTemplateOutlet="video;context:{$implicit:cfg['footerMap']}"/>
- <small>{{text(cfg,'copyright')}} {{text(cfg,'privacy')}} {{text(cfg,'terms')}}</small>
-</footer>
+}
+@if(design()&&slug()&&!dynamic()&&footer()){<ng-container *ngTemplateOutlet="foot;context:{$implicit:cfg}"/>}
+@if(!design()){<ng-container *ngTemplateOutlet="foot;context:{$implicit:cfg}"/>}
 @if(zoom();as r){<button class="light" (click)="close()"><img [src]="media()(r['image'])" [alt]="text(r,'alt')"><span>{{text(r)}} · {{text(r,'description')}} ×</span></button>}
 </div>

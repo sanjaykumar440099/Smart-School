@@ -31,7 +31,7 @@ describe('TenantDatabaseClientManager', () => {
     disconnectSpy = vi.spyOn(SchoolPrismaClient.prototype, '$disconnect').mockImplementation(async function (this: SchoolPrismaClient) {
       activeClients.delete(this);
     });
-    secretSpy = vi.spyOn(LocalEncryptedSecretStore.prototype, 'get').mockResolvedValue({ connectionString: 'postgresql://school:secret@localhost:5432/school' });
+    secretSpy = vi.spyOn(LocalEncryptedSecretStore.prototype, 'get').mockResolvedValue({databaseName:'school',username:'school',password:'secret', connectionString: 'postgresql://school:secret@localhost:5432/school' });
     const platform = {
       school: {
         findFirst: vi.fn(async ({ where }: { where: { id: string } }) => ({ databaseSecretRef: `local-secret://school/${where.id}` })),

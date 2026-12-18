@@ -413,7 +413,7 @@ export class SchoolRegistrationService {
     const hostname = domainToASCII(candidate);
     const labelPattern = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
     if (
-      /[\/\\?#@:\s]/.test(candidate) ||
+      /[/\\?#@:\s]/.test(candidate) ||
       !hostname ||
       hostname.length > 253 ||
       !new RegExp(`^(?:${labelPattern})(?:\\.(?:${labelPattern}))*$`).test(hostname)

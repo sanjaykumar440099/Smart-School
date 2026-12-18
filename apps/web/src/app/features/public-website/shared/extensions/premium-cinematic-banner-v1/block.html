@@ -1,0 +1,134 @@
+@let v = view();
+@let settings = v.s();
+@let count = slides().length;
+@if (current(); as item) {
+  <section
+    id="hero"
+    aria-roledescription="carousel"
+    [attr.aria-label]="v.tr('School highlights', 'विद्यालय की झलकियाँ')"
+    [class.tall]="style()['framing'] === 'tall'"
+    [class.drift]="style()['motion'] !== 'still' && !stopped() && !v.editing()"
+    [style.--gold]="style()['accentColor'] || '#ffda86'"
+    (mouseenter)="hovering.set(true)"
+    (mouseleave)="hovering.set(false)"
+    (touchstart)="touch($event)"
+    (touchend)="swipe($event)"
+    (keydown.arrowleft)="step(-1)"
+    (keydown.arrowright)="step(1)"
+  >
+    @for (r of [item]; track r['id']) {
+      <picture class="visual">
+        @if (r['mobile']) {
+          <source media="(max-width: 640px)" [srcset]="v.media()(r['mobile'])" />
+        }
+        <img
+          [src]="v.media()(r['image'])"
+          [alt]="v.text(r, 'alt')"
+          fetchpriority="high"
+          draggable="false"
+          [style.object-position]="style()['focus'] || 'center'"
+        />
+      </picture>
+      <div
+        class="wash"
+        [style.background]="r['overlay'] || '#071929'"
+        [style.opacity]="(+r['opacity'] || 0) / 180"
+      ></div>
+      <div
+        class="shade"
+        [class.right]="r['align'] === 'right'"
+        [class.center]="r['align'] === 'center'"
+      ></div>
+      <div
+        class="copy"
+        [class.right]="r['align'] === 'right'"
+        [class.center]="r['align'] === 'center'"
+        [style.color]="r['textColor'] || '#fff'"
+        [attr.lang]="v.hi() ? 'hi' : 'en'"
+      >
+        @if (v.text(r, 'subtitle'); as sub) {
+          <div class="eyebrow">{{ sub }}</div>
+        }
+        <h1>{{ v.text(r) }}</h1>
+        @if (v.text(r, 'description'); as detail) {
+          <p>{{ detail }}</p>
+        }
+        @if (v.text(r, 'buttonText') && r['url']) {
+          <a
+            [style.color]="buttonInk()"
+            [href]="v.href(r)"
+            (click)="v.navigate($event, r)"
+            (focus)="stopped.set(true)"
+          >
+            {{ v.text(r, 'buttonText') }} <span aria-hidden="true">↗</span>
+          </a>
+        }
+      </div>
+    }
+    @if (count > 1) {
+      <div class="rail">
+        <div class="meter" [attr.aria-live]="stopped() || !autoplay() ? 'polite' : 'off'">
+          <strong>{{ number(active() + 1) }}</strong>
+          <span class="line"><i [style.width.%]="(100 * (active() + 1)) / count"></i></span>
+          {{ number(count) }}
+        </div>
+        @if (settings['dots'] !== '0') {
+          <div class="frames">
+            @for (r of slides(); track r['id']) {
+              <button
+                type="button"
+                [attr.aria-current]="active() === $index ? 'true' : null"
+                [attr.aria-label]="
+                  v.tr('Show slide ', 'स्लाइड दिखाएँ ') + number($index + 1) + ' ' + v.text(r)
+                "
+                (click)="index.set($index); stopped.set(true)"
+              >
+                <img [src]="v.media()(r['image'])" alt="" loading="lazy" draggable="false" />
+              </button>
+            }
+          </div>
+        }
+        <div class="nav">
+          @if (settings['arrows'] !== '0') {
+            <button
+              type="button"
+              [attr.aria-label]="v.tr('Previous slide', 'पिछली स्लाइड')"
+              (click)="step(-1); stopped.set(true)"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+            </button>
+          }
+          @if (autoplay()) {
+            <button
+              type="button"
+              [attr.aria-label]="stopped() ? v.tr('Play', 'चलाएँ') : v.tr('Pause', 'रोकें')"
+              (click)="stopped.set(!stopped())"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path [attr.d]="stopped() ? 'M7 4L19 12 7 20Z' : 'M9 5v14M15 5v14'" />
+              </svg>
+            </button>
+          }
+          @if (settings['arrows'] !== '0') {
+            <button
+              type="button"
+              [attr.aria-label]="v.tr('Next slide', 'अगली स्लाइड')"
+              (click)="step(1); stopped.set(true)"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </section>
+} @else if (v.preview() || v.editing()) {
+  <p class="empty">
+    {{
+      v.tr(
+        'Add a published image in Website Management → Banners.',
+        'वेबसाइट प्रबंधन → बैनर में प्रकाशित चित्र जोड़ें।'
+      )
+    }}
+  </p>
+}

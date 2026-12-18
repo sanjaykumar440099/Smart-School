@@ -1,0 +1,9 @@
+@let hi = school().defaultLanguage === 'hi';
+<main [attr.lang]="hi ? 'hi' : 'en'">
+  <section>
+    @if (school().logoUrl; as logo) { <img [src]="logo" alt="" (error)="$any($event.target).hidden = true"> }
+    <strong>{{ school().schoolName }}</strong>
+    <h1>{{ hi ? 'वेबसाइट जल्द ही उपलब्ध होगी' : 'Website Coming Soon' }}</h1>
+    <a routerLink="/login">{{ hi ? 'स्कूल लॉगिन' : 'School login' }} →</a>
+  </section>
+</main>

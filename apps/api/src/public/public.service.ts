@@ -165,7 +165,7 @@ export class PublicService {
 
     if (
       !candidate ||
-      /[\/\\?#@:\s]/.test(candidate) ||
+      /[/\\?#@:\s]/.test(candidate) ||
       !normalized ||
       !validHostname.test(normalized)
     ) {

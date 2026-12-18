@@ -1,0 +1,22 @@
+main {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  background: linear-gradient(155deg, var(--ss-background, white), color-mix(in srgb, var(--ss-primary) 12%, white));
+}
+section {
+  background: white;
+  color: #132342;
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-width: 40rem;
+  padding: clamp(2rem, 7vw, 5rem);
+  border-radius: 1rem;
+  border-top: 5px solid var(--ss-primary);
+  box-shadow: 0 1rem 4rem #142f5814;
+}
+img { width: 5rem; height: 5rem; object-fit: contain; margin-bottom: 1rem; }
+strong { display: block; }
+h1 { margin: 1rem 0 2rem; font-size: clamp(1.7rem, 4vw, 2.5rem); }
+a { display: inline-block; background: var(--ss-primary); color: var(--ss-primary-contrast); padding: .8rem 1.4rem; border-radius: 5px; }

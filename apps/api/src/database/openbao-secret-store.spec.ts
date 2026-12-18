@@ -8,12 +8,17 @@ import {
   LocalEncryptedSecretStore,
   OpenBaoSecretStore,
   validateProductionSecretStore,
-} from '../../../../packages/secret-store/src/index.mjs';
-let directory;
-const credentialFiles = [];
+} from '@smart-school/secret-store';
+
+function requestUrl(input: Parameters<typeof globalThis.fetch>[0]): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
+const credentialFiles: string[] = [];
 const originalNodeExtraCaCerts = process.env.NODE_EXTRA_CA_CERTS;
-async function store(fetch, extra = {}) {
-  directory = await mkdtemp(join(tmpdir(), 'bao-test-'));
+async function store(fetch:typeof globalThis.fetch, extra = {}) {
+  const directory = await mkdtemp(join(tmpdir(), 'bao-test-'));
   const roleIdFile = join(directory, 'role');
   const secretIdFile = join(directory, 'secret');
   const caCertificateFile = join(directory, 'ca.crt');
@@ -34,7 +39,7 @@ async function store(fetch, extra = {}) {
     ...extra,
   });
 }
-function response(status, body = {}) {
+function response(status:number, body = {}) {
   if (status === 204) return new Response(null, { status });
   return new Response(JSON.stringify(body), {
     status,
@@ -51,10 +56,10 @@ afterEach(async () => {
 });
 describe('OpenBaoSecretStore', () => {
   it('logs in with AppRole and uses KV v2 with a deterministic hashed path', async () => {
-    const calls = [];
+    const calls:[string,RequestInit][] = [];
     const s = await store(async (url, init) => {
-      calls.push([String(url), init]);
-      return String(url).endsWith('/login')
+      calls.push([requestUrl(url), init??{}]);
+      return requestUrl(url).endsWith('/login')
         ? response(200, {
             auth: { client_token: 'token', lease_duration: 3600 },
           })
@@ -71,12 +76,12 @@ describe('OpenBaoSecretStore', () => {
       '/v1/smart-school/data/schools/' +
         createHash('sha256').update(ref).digest('hex'),
     );
-    expect(calls[1][1].headers['x-vault-token']).toBe('token');
+    expect(new Headers(calls[1][1].headers).get('x-vault-token')).toBe('token');
   });
   it('shares one login across concurrent operations', async () => {
     let logins = 0;
     const s = await store(async (url) => {
-      if (String(url).endsWith('/login')) {
+      if (requestUrl(url).endsWith('/login')) {
         logins++;
         await new Promise((r) => setTimeout(r, 10));
         return response(200, {
@@ -101,7 +106,7 @@ describe('OpenBaoSecretStore', () => {
   it('reauthenticates on token expiry response once', async () => {
     let calls = 0;
     const s = await store(async (url) => {
-      if (String(url).endsWith('/login'))
+      if (requestUrl(url).endsWith('/login'))
         return response(200, {
           auth: { client_token: 't' + ++calls, lease_duration: 3600 },
         });
@@ -116,7 +121,7 @@ describe('OpenBaoSecretStore', () => {
     let logins = 0;
     let reads = 0;
     const s = await store(async (url) => {
-      if (String(url).endsWith('/login'))
+      if (requestUrl(url).endsWith('/login'))
         return response(200, {
           auth: { client_token: `token-${++logins}`, lease_duration: 3600 },
         });
@@ -134,7 +139,7 @@ describe('OpenBaoSecretStore', () => {
     let logins = 0;
     let reads = 0;
     const s = await store(async (url) => {
-      if (String(url).endsWith('/login'))
+      if (requestUrl(url).endsWith('/login'))
         return response(200, {
           auth: { client_token: `token-${++logins}`, lease_duration: 3600 },
         });
@@ -151,23 +156,23 @@ describe('OpenBaoSecretStore', () => {
   it('does not blindly retry ambiguous put failures', async () => {
     let writes = 0;
     const s = await store(async (url) => {
-      if (String(url).endsWith('/login'))
+      if (requestUrl(url).endsWith('/login'))
         return response(200, {
           auth: { client_token: 't', lease_duration: 3600 },
         });
       writes++;
       throw new Error('socket hang up');
     });
-    await expect(s.put('a', { password: 's' })).rejects.toMatchObject({
+    await expect(s.put('a', { password: 's', databaseName:'demo',username:'demo',connectionString:'postgresql://localhost/demo' })).rejects.toMatchObject({
       code: 'CONNECTION_ERROR',
     });
     expect(writes).toBe(1);
   });
   it('supports soft delete through the KV v2 data endpoint', async () => {
-    const paths = [];
+    const paths:[string,string|undefined][] = [];
     const s = await store(async (url, init) => {
-      paths.push([String(url), init.method]);
-      return String(url).endsWith('/login')
+      paths.push([requestUrl(url), init?.method]);
+      return requestUrl(url).endsWith('/login')
         ? response(200, { auth: { client_token: 't', lease_duration: 3600 } })
         : response(204);
     });
@@ -176,10 +181,10 @@ describe('OpenBaoSecretStore', () => {
   });
   it('rejects redirects without following them or forwarding the token', async () => {
     let calls = 0;
-    let operationInit;
+    let operationInit:RequestInit|undefined;
     const s = await store(async (url, init) => {
       calls += 1;
-      if (String(url).endsWith('/login'))
+      if (requestUrl(url).endsWith('/login'))
         return response(200, {
           auth: { client_token: 'token', lease_duration: 3600 },
         });
@@ -191,11 +196,11 @@ describe('OpenBaoSecretStore', () => {
       code: 'REDIRECT_REJECTED',
     });
     expect(calls).toBe(2);
-    expect(operationInit.redirect).toBe('manual');
+    expect(operationInit?.redirect).toBe('manual');
   });
   it('surfaces permission denial without response content', async () => {
     const s = await store(async (url) =>
-      String(url).endsWith('/login')
+      requestUrl(url).endsWith('/login')
         ? response(200, { auth: { client_token: 't', lease_duration: 3600 } })
         : response(403, { errors: ['secret leakage'] }),
     );
@@ -344,16 +349,17 @@ describe('OpenBaoSecretStore', () => {
       login = 0;
     const s = await store(
       async (url) =>
-        String(url).endsWith('/login')
+        requestUrl(url).endsWith('/login')
           ? response(200, {
               auth: { client_token: 't' + ++login, lease_duration: 3600 },
             })
           : response(200, { data: { data: {} } }),
       { now: () => now },
     );
-    await s.login();
+    await s.get('ref');
+    expect(login).toBe(1);
     now += 3571_000;
-    await s.login();
+    await s.get('ref');
     expect(login).toBe(2);
   });
 });

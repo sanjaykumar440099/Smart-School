@@ -1,4 +1,15 @@
 {
+  "BUILDER": {
+    "framing": "फ़्रेम की ऊँचाई",
+    "wide": "चौड़ा",
+    "tall": "लंबा",
+    "focus": "चित्र का केंद्र",
+    "motion": "गतिशीलता",
+    "drift": "धीमा ज़ूम",
+    "still": "स्थिर",
+    "accentColor": "प्रमुख रंग",
+    "left": "बायाँ",
+    "right": "दायाँ","desktop":"डेस्कटॉप","tablet":"टैबलेट","mobile":"मोबाइल","title":"शीर्षक","description":"विवरण","image":"चित्र","url":"लिंक","padding":"भीतरी अंतर","margin":"बाहरी अंतर","radius":"गोलाई","fontSize":"अक्षर आकार","color":"रंग","background":"पृष्ठभूमि","font":"फ़ॉन्ट","shadow":"छाया","border":"किनारा","maxWidth":"अधिकतम चौड़ाई","minHeight":"न्यूनतम ऊँचाई","gap":"अंतर","limit":"सीमा","overlay":"परत","align":"संरेखण","vertical":"लंबवत","none":"कोई नहीं","soft":"हल्का","deep":"गहरा","banner":"बैनर","start":"आरंभ","center":"मध्य","end":"अंत","stretch":"फैलाएँ","header":"शीर्ष","footer":"पादलेख","gallery":"गैलरी","events":"कार्यक्रम","notice":"सूचना","about":"परिचय","principal":"प्रधानाचार्य","statistics":"आँकड़े","admissions":"प्रवेश","announcement":"घोषणा","accordion":"प्रश्नोत्तर","map":"नक्शा","links":"लिंक","spacer":"रिक्ति","divider":"विभाजक","text":"पाठ","button":"बटन","testimonials":"प्रशंसापत्र","faculty":"शिक्षक","facilities":"सुविधाएँ","videos":"वीडियो","contact":"संपर्क","enquiry":"पूछताछ","achievements":"उपलब्धियाँ","downloads":"डाउनलोड"},
   "APP": {
     "NAME": "स्मार्ट स्कूल"
   },

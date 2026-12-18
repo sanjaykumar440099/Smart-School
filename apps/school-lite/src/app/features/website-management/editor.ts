@@ -8,7 +8,7 @@ import {TenantBrandingService} from '../../core/tenant/tenant-branding.service';
 import {WebsiteService} from './services/website.service';
 import {tools,labels,fields,uploads,switches,bilingual,Workspace,Lead} from './models/editor';
 import {WebsiteView} from '../../../../../web/src/app/features/public-website/shared/site';
-import {Content,Row} from '../../../../../web/src/app/features/public-website/models/site';
+import {Content,Row,Block} from '../../../../../web/src/app/features/public-website/models/site';
 
 @Component({selector:'website-editor',imports:[NgTemplateOutlet,RouterLink,DatePipe,FormsModule,ReactiveFormsModule,WebsiteView],providers:[WebsiteService],templateUrl:'./editor.html',styleUrl:'./editor.scss'})
 export class WebsiteEditor{
@@ -36,17 +36,30 @@ export class WebsiteEditor{
  readonly rows=computed(()=>this.content().lists[this.tool()]??[]);
  readonly single=computed(()=>this.singles.includes(this.tool()));
  readonly item=computed(()=>this.single()?this.content().settings:this.rows().find(r=>r['id']===this.selected()));
+ readonly instances=computed(()=>{
+ const visit=(n:Block):Block[]=>[n,...(n.columns?.flatMap(c=>c.flatMap(visit))??[])];
+ return this.state()?.draftDesign?.pages.flatMap(p=>p.blocks.flatMap(visit)).filter(n=>n.key!=='row')||[]
+ });
+ readonly restrictions=computed(()=>{
+ const w=this.state(),k=this.tool();if(!w?.draftDesign)return [];
+ const visit=(n:Block):Block[]=>[n,...(n.columns?.flatMap(c=>c.flatMap(visit))??[])];
+ return w.draftDesign.pages.flatMap(p=>p.blocks.flatMap(visit)).filter(n=>{
+ const c=w.components.find(x=>x.key===n.key);return c&&(c.source===k||c.category===k||(k==='slider'&&c.category==='banner')||(k==='appearance'&&['header','footer'].includes(c.category)))})
+ });
+ readonly restricted=computed(()=>this.restrictions().some(n=>n.locked||n.editable.length<4));
+ allowed(field:string){
+ const key=field.replace(/Hi$/,'');
+ const group=['image','mobile','video','images','cover','logo'].includes(key)?'image':['document','url','page'].includes(key)?'url':key==='title'?'title':'description';
+ return this.restrictions().every(n=>!n.locked&&n.editable.includes(group))
+ }
  readonly keys=computed(()=>{
  const k=this.tool();if(!fields[k])return [];
- const keys=fields[k].split(' ').filter(x=>!(k==='banners'&&x==='video'&&!this.state()?.template.options['banner'].includes('video'))&&!(x==='column'&&this.item()?.['position']!=='footer'));
- return [...keys.flatMap(x=>bilingual.includes(x)?[x,x+'Hi']:[x]),...(this.single()?[]:['active','public'])];
+ const keys=fields[k].split(' ').filter(x=>(x!=='instance'||this.instances().length>0)&&!(k==='banners'&&x==='video'&&!this.state()?.draftDesign&&this.content().settings['banner']!=='video')&&!(x==='column'&&this.item()?.['position']!=='footer'));
+ return [...keys.flatMap(x=>bilingual.includes(x)?[x,x+'Hi']:[x]),...(this.single()?[]:['active','public'])].filter(f=>this.allowed(f));
  });
- readonly display=computed(()=>{
- const data=structuredClone(this.content());const t=this.state()?.template;if(!t)return data;
- for(const k of ['header','footer','banner','gallery'])if(!t.options[k].includes(data.settings[k]))data.settings[k]=t.defaults[k];
- for(const r of data.lists['sections']||[])if(!t.options['layout'].includes(r['layout']))r['layout']=t.options['layout'][0];
- return data;
- });
+ readonly mediaQuery=signal('');
+ readonly matches=computed(()=>{const content=this.content();const q=this.mediaQuery().trim().toLowerCase();const rows=Object.values(content.lists).flat();return this.service.index().map(a=>{const refs=rows.filter(row=>Object.values(row).some(v=>v.includes(a.id)));return {...a,uses:refs.length+Number(Object.values(content.settings).includes(a.id)),name:refs.map(r=>this.name(r)).join(', ')||a.id.slice(0,8)}}).filter(a=>this.service.photos()[a.id]&&(a.name+a.id).toLowerCase().includes(q))});
+ gallery(open:boolean){if(open)void this.run(()=>this.service.images(this.content(),true))}
  readonly previewWidth=signal(1200);
  readonly previewPage=signal('');
  drag=-1;crop=signal<{file:File;url:string;k:string}|null>(null);ratio='16:9';zoom=1;cropX=50;cropY=50;
@@ -59,7 +72,7 @@ export class WebsiteEditor{
  for(const [k,v] of Object.entries(this.form.getRawValue()))if(r[k]!==v&&(v||k in r))r[k]=v;
  this.touch();
  });
- void this.run(async()=>{this.apply(await this.service.load());if(this.state()?.assignedTemplate){await this.refreshInbox();await this.service.images(this.content())}});
+ void this.run(async()=>{this.apply(await this.service.load());if(this.state()?.available){await this.refreshInbox();await this.service.images(this.content())}});
  }
  tr(en:string,hi:string){return this.lang.currentLanguage()==='hi'?hi:en}
  title(k:string){const v=tools.find(a=>a[0]===k);return v?this.tr(v[1],v[2]):this.tr(k==='slider'?'Slider settings':k,k==='slider'?'स्लाइडर सेटिंग':k)}
@@ -69,15 +82,15 @@ export class WebsiteEditor{
  publicUrl(){return location.protocol+'//'+this.state()?.hostname+(location.port?':'+location.port:'')+'/'}
  total(k:string){return k==='admission'||k==='enquiries'?this.state()?.counts[k==='admission'?'admission':'contact']||0:this.content().lists[k].filter(x=>k!=='media'||x['image']).length}
  async refreshInbox(){this.inbox.set((await this.service.inbox()).map(l=>({...l,followUp:l.followUp?.slice(0,10)||''})))}
- apply(w:Workspace){this.state.set(w);if(!w.assignedTemplate)return;this.content.set(w.draft);this.dirty.set(false);this.bind()}
+ apply(w:Workspace){this.state.set(w);if(!w.available)return;this.content.set(w.draft);this.dirty.set(false);this.bind()}
  bind(id=this.selected()){
  this.selected.set(id);
  for(const k of Object.keys(this.form.controls))this.form.removeControl(k,{emitEvent:false});
  const r=this.item();if(!r)return;
  for(const k of this.keys().concat(this.tool()==='menus'?['column']:[])){
  let value=r[k]??'';
- const opts=this.state()?.template.options[k];
- if(opts&&!opts.includes(value))value=this.state()?.template.defaults[k]||opts[0];
+ const opts=this.state()?.schema.options[k];
+ if(opts&&!opts.includes(value))value=opts[0];
  this.form.addControl(k,new FormControl(value,{nonNullable:true}),{emitEvent:false});
  }
  }
@@ -86,7 +99,7 @@ export class WebsiteEditor{
  const k=this.tool(),id=crypto.randomUUID();
  const r:Row={id,title:'',active:'1',public:'0'};
  if(k==='menus')Object.assign(r,{position:'header',column:'1'});
- if(k==='sections')Object.assign(r,{type:'welcome',layout:this.state()?.template.options['layout'][0]});
+ if(k==='sections')Object.assign(r,{type:'welcome',layout:this.state()?.schema.options['layout'][0]});
  if(k==='banners')Object.assign(r,{align:'left',overlay:'#081829',opacity:'40',textColor:'#ffffff'});
  if(k==='media')r['album']=this.content().lists['albums'][0]?.['id']||'';
  this.content().lists[k]=[r,...this.rows()];this.touch();this.bind(id);
@@ -97,17 +110,18 @@ export class WebsiteEditor{
  }
  remove(i:number){if(!confirm(this.tr('Remove this item from the draft?','ड्राफ़्ट से हटाएँ?')))return;
  const id=this.rows()[i]['id'];this.content().lists[this.tool()]=this.rows().filter(x=>x['id']!==id);this.touch();if(this.selected()===id)this.bind('')}
- reset(){const t=this.state()!.template;Object.assign(this.content().settings,t.defaults);for(const k of ['logo','favicon','tagline','taglineHi'])delete this.content().settings[k];this.touch();this.bind()}
+
  options(k:string):{value:string;label:string}[]|null{
+ if(k==='instance')return [{value:'',label:this.tr('Automatic','स्वचालित')},...this.instances().map(n=>({value:n.id,label:n.key+' · '+n.id.slice(0,6)}))];
  if(['parent','page','album'].includes(k))return (this.content().lists[k==='album'?'albums':k==='page'?'pages':this.tool()]||[]).filter(r=>r!==this.item()&&(k!=='parent'||r['position']===this.item()?.['position'])).map(r=>({value:r['id'],label:this.name(r)}));
- const t=this.state()!.template;
+ const t=this.state()!.schema;
  return (k==='type'?t.sections:t.options[k])?.map(value=>({value,label:this.option(value)}))??null
  }
  option(v:string){
- const hi:Record<string,string>={hero:'बैनर',welcome:'स्वागत',about:'परिचय',map:'मानचित्र',videos:'वीडियो',classic:'पारंपरिक',centered:'मध्य',stacked:'दो पंक्तियाँ',columns:'स्तंभ',dark:'गहरा',light:'हल्का',slider:'स्लाइडर',split:'विभाजित',grid:'ग्रिड',lightbox:'लाइटबॉक्स',transparent:'पारदर्शी',minimal:'सरल',fullscreen:'पूर्ण स्क्रीन',video:'वीडियो',masonry:'मेसनरी',carousel:'कैरोसेल',playful:'रंगीन',illustration:'चित्र',digital:'डिजिटल',nature:'प्रकृति',panorama:'विस्तृत',square:'चौकोर',soft:'गोल कोने',pill:'गोल',en:'अंग्रेज़ी',hi:'हिन्दी',header:'हेडर',footer:'फुटर',cards:'कार्ड',wide:'चौड़ा',left:'बाएँ',right:'दाएँ',center:'मध्य',fade:'फीका',slide:'स्लाइड'};
+ const hi:Record<string,string>={hero:'बैनर',welcome:'स्वागत',about:'परिचय',map:'मानचित्र',videos:'वीडियो',split:'विभाजित',square:'चौकोर',soft:'गोल कोने',pill:'गोल',en:'अंग्रेज़ी',hi:'हिन्दी',header:'हेडर',footer:'फुटर',cards:'कार्ड',wide:'चौड़ा',left:'बाएँ',right:'दाएँ',center:'मध्य',fade:'फीका',slide:'स्लाइड'};
  return this.tr(v[0].toUpperCase()+v.slice(1),hi[v]||this.title(v))
  }
- inputType(k:string){return this.state()?.template.colors.includes(k)||['textColor','overlay'].includes(k)?'color':['start','end'].includes(k)?'date':['time','endTime'].includes(k)?'time':['priority','opacity','duration','columns','radius'].includes(k)?'number':'text'}
+ inputType(k:string){return this.state()?.schema.colors.includes(k)||['textColor','overlay'].includes(k)?'color':['start','end'].includes(k)?'date':['time','endTime'].includes(k)?'time':['priority','opacity','duration','columns','radius'].includes(k)?'number':'text'}
  async run(fn:()=>Promise<void>){
  if(this.busy())return;this.busy.set(true);this.failed.set(false);this.notice.set('');
  try{await fn()}catch(e:unknown){this.failed.set(true);const error=e as {status?:number;error?:{message?:string}};
@@ -157,7 +171,7 @@ export class WebsiteEditor{
  if(k==='images')continue;
  if(i){this.add();if(album)this.form.controls['album'].setValue(album)}
  this.form.controls[k].setValue(id);
- if(k==='image'&&!this.item()?.['title']&&file instanceof File){const name=file.name.replace(/\.[^.]+$/,'');this.form.controls['title'].setValue(name);this.form.controls['alt']?.setValue(name)}
+ if(k==='image'&&!this.item()?.['title']&&file instanceof File){const name=file.name.replace(/\.[^.]+$/,'');this.form.controls['title']?.setValue(name);this.form.controls['alt']?.setValue(name)}
  }
  if(k==='images')this.form.controls[k].setValue(ids.join(','))
  })

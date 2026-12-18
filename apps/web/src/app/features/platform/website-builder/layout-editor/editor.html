@@ -1,0 +1,308 @@
+<div class="studio">
+  <header>
+    <h1><i class="bi bi-window-stack"></i> {{ t('Website Builder', 'वेबसाइट निर्माता') }}</h1>
+    <select
+      aria-label="School"
+      [(ngModel)]="school"
+      [disabled]="busy()"
+      (ngModelChange)="schoolChanged()"
+    >
+      @for (s of schools; track s.id) {
+        <option [value]="s.id">{{ s.name }} · {{ s.slug }}</option>
+      }
+    </select>
+    <a routerLink="/platform/schools">{{ t('Exit', 'बाहर जाएँ') }} ↗</a>
+  </header>
+  <nav>
+    @for (x of nav; track $index) {
+      <button [class.active]="tab === $index" (click)="go($index)">{{ t(x[0], x[1]) }}</button>
+    }
+  </nav>
+  @if (busy()) {
+    <progress></progress>
+  }
+  @if (message()) {
+    <p role="status">{{ message() }}</p>
+  }
+  <ng-template #library>
+    <input type="search" [placeholder]="t('Search components', 'घटक खोजें')" [(ngModel)]="query" />
+    <select [(ngModel)]="category" aria-label="Category">
+      <option value="">{{ t('All categories', 'सभी श्रेणियाँ') }}</option>
+      <option value="stars">★ {{ t('Favorites', 'पसंदीदा') }}</option>
+      <option value="recent">{{ t('Recent', 'हाल के') }}</option>
+      @for (c of categories; track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+    <div class="tiles">
+      @for (c of filtered; track c.key) {
+        <div
+          class="tile"
+          draggable="true"
+          (dragstart)="drag($event, c.key)"
+          [attr.data-key]="c.key"
+          [title]="c.source"
+        >
+          <button (click)="star(c.key)" class="star">
+            {{ favorites.includes(c.key) ? '★' : '☆' }}
+          </button>
+          <button (click)="tab = 3; insert(c.key)">
+            @if (c.thumbnail?.startsWith('/assets/website-builder/')) {
+              <img class="capture" [src]="c.thumbnail" alt="" />
+            } @else {
+              <span
+                class="thumb"
+                [class]="'thumb ' + c.category"
+                [style.--tone]="(($index * 41) % 360) + 'deg'"
+                ><b></b><b></b><b></b
+              ></span>
+            }
+            {{ t(c.name, c.hi) }}<small>{{ c.key }} · v{{ c.version }}</small>
+          </button>
+        </div>
+      }
+    </div>
+  </ng-template>
+  @if (tab === 0) {
+    <div class="intro">
+      <div>
+        <small>{{ t('DESIGN WORKSPACE', 'डिज़ाइन कार्यक्षेत्र') }}</small>
+        <h2>{{ t('Build a school website', 'विद्यालय की वेबसाइट बनाएँ') }}</h2>
+        <button (click)="open()">＋ {{ t('New layout', 'नया लेआउट') }}</button>
+        @if (hasRecovery()) {
+          <button (click)="recover()">{{ t('Recover autosave', 'सहेजा काम खोलें') }}</button>
+        }
+      </div>
+      <div class="numbers">
+        <strong>{{ specs.length }}</strong>{{ t('Components', 'घटक')
+        }}<strong>{{ layouts.length }}</strong
+        >{{ t('Layouts', 'लेआउट') }}
+      </div>
+    </div>
+  }
+  @if (tab === 0 || tab === 2) {
+    <h2>{{ t('Reusable layouts', 'पुनः उपयोग योग्य लेआउट') }}</h2>
+    <div class="cards">
+      @for (l of layouts; track l.id) {
+        <article>
+          <div class="mini">
+            @for (n of l.versions[0].design.pages[0].blocks; track n.id) {
+              <div [class]="n.key.split('-')[0]">{{ n.key }}</div>
+            }
+          </div>
+          <h3>{{ l.name }}</h3>
+          <small>v{{ l.revision }} · {{ l.updatedAt.slice(0, 10) }}</small>
+          <div>
+            <button class="primary" (click)="open(l)">{{ t('Edit', 'संपादित करें') }}</button><button
+              (click)="manage(l, 'copy')"
+            >
+              {{ t('Duplicate', 'प्रतिलिपि') }}</button
+            ><button (click)="manage(l, 'history')">{{ t('History', 'इतिहास') }}</button
+            ><button (click)="manage(l, 'archive')" aria-label="Archive">×</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+  @if (tab === 1) {
+    <article class="library"><ng-container *ngTemplateOutlet="library" /></article>
+  }
+  @if (tab === 3) {
+    <div class="tools">
+      <input [(ngModel)]="name" aria-label="Layout name" />
+      <button (click)="undo()" [disabled]="!past.length" title="Undo">↶</button
+      ><button (click)="undo(false)" [disabled]="!future.length" title="Redo">↷</button>
+      @for (size of [1440, 820, 390]; track size) {
+        <button [class.active]="width === size" (click)="width = size">{{ size }}px</button>
+      }
+      <button (click)="preview = !preview">
+        {{ preview ? t('Edit', 'संपादन') : t('Preview', 'पूर्वावलोकन') }}
+      </button>
+      <button (click)="persist()" [disabled]="busy()">{{ t('Save draft', 'ड्राफ़्ट सहेजें') }}</button>
+      <button (click)="persist(true)" [disabled]="busy()">
+        {{ t('Save as copy', 'प्रतिलिपि सहेजें') }}
+      </button>
+      <button
+        class="primary"
+        (click)="assign()"
+        [disabled]="busy() || !info || !design.pages[0].blocks.length"
+      >
+        {{ t('Assign to school', 'विद्यालय को सौंपें') }}
+      </button>
+    </div>
+    <div class="panels" [class.preview]="preview">
+      @if (!preview) {
+        <article class="library">
+          <h3>{{ t('Components', 'घटक') }}</h3>
+          <select [(ngModel)]="ratio" aria-label="Columns">
+            @for (r of widths; track r) {
+              <option>{{ r }}</option>
+            }</select
+          ><button class="primary" (click)="insert('row')">＋ {{ t('Add row', 'पंक्ति जोड़ें') }}</button
+          ><ng-container *ngTemplateOutlet="library" />
+        </article>
+      }
+      <div class="desk">
+        <div class="tools">
+          <select [(ngModel)]="page" (ngModelChange)="chosen = undefined" aria-label="Page">
+            @for (x of design.pages; track x.slug) {
+              <option [ngValue]="$index">{{ x.slug }}</option>
+            }
+          </select>
+          @if (!preview) {
+            <input [(ngModel)]="slug" placeholder="page-slug" /><button (click)="addPage()">
+              ＋ {{ t('Page', 'पृष्ठ') }}
+            </button>
+          }
+        </div>
+        @if (sample) {
+          <div class="sheet" [style.width.px]="width">
+            <school-website
+              [data]="sample"
+              template="components"
+              [slug]="page ? design.pages[page].slug : ''"
+              [design]="design"
+              [preview]="true"
+              [editing]="!preview"
+              [selected]="chosen?.id || ''"
+              (pick)="chosen = $event"
+              (move)="drop($event)"
+              [media]="media"
+            />
+          </div>
+        }
+      </div>
+      @if (!preview) {
+        <article class="props">
+          <h3>{{ t('Properties', 'गुण') }}</h3>
+          @if (chosen; as n) {
+            <strong>{{ n.key }}</strong>
+            <div class="tools">
+              <button (click)="action('up')">↑</button><button (click)="action('down')">↓</button
+              ><button (click)="action('copy')">⧉</button
+              ><button (click)="action('remove')">×</button>
+            </div>
+            @if (n.widths) {
+              <label
+                >{{ t('Column widths', 'स्तंभ चौड़ाई')
+                }}<input [value]="n.widths.join('/')" (change)="resize($any($event.target).value)"
+              /></label>
+            }
+            @if (n.key !== 'row') {
+              <label
+                ><input type="checkbox" [checked]="n.locked" (change)="lock()" />
+                {{ t('Lock content', 'सामग्री लॉक करें') }}</label
+              >
+              @if (!n.locked) {
+                <h4>{{ t('Editable fields', 'संपादन योग्य फ़ील्ड') }}</h4>
+                @for (f of fields; track f) {
+                  <label
+                    ><input
+                      type="checkbox"
+                      [checked]="n.editable.includes(f)"
+                      (change)="toggle('editable', f)"
+                    />
+                    {{ label(f) }}</label
+                  >
+                }
+              }
+            }
+            <h4>{{ t('Hide on', 'यहाँ छिपाएँ') }}</h4>
+            @for (f of ['desktop', 'tablet', 'mobile']; track f) {
+              <label
+                ><input
+                  type="checkbox"
+                  [checked]="n.hide.includes(f)"
+                  (change)="toggle('hide', f)"
+                />
+                {{ label(f) }}</label
+              >
+            }
+            <h4>{{ t('Style & spacing', 'शैली और अंतर') }}</h4>
+            @for (r of rules; track r.key) {
+              <label
+                >{{ label(r.key) }}
+                @if (r.max || r.values[0] === 'color') {
+                  <input
+                    [type]="r.max ? 'number' : 'color'"
+                    min="0"
+                    [max]="r.max"
+                    [ngModel]="n.style[r.key]"
+                    (change)="
+                      set(
+                        r.key,
+                        r.max ? $any($event.target).valueAsNumber : $any($event.target).value
+                      )
+                    "
+                  />
+                } @else {
+                  <select [ngModel]="n.style[r.key] || ''" (ngModelChange)="set(r.key, $event)">
+                    <option value="">—</option>
+                    @for (v of r.values; track v) {
+                      <option [value]="v">{{ label(v) }}</option>
+                    }
+                  </select>
+                }
+              </label>
+            }
+          } @else {
+            <p>{{ t('Select a section to edit its design.', 'डिज़ाइन बदलने के लिए अनुभाग चुनें।') }}</p>
+          }
+        </article>
+      }
+    </div>
+  }
+  @if (tab === 4) {
+    <article>
+      <h2>{{ info?.name }}</h2>
+      <p>
+        {{ host }} ·
+        {{
+          info?.website?.pending
+            ? t('Pending publication', 'प्रकाशन बाकी')
+            : t('School website', 'विद्यालय वेबसाइट')
+        }}
+      </p>
+      <button class="primary" (click)="go(2)">{{ t('Choose layout', 'लेआउट चुनें') }}</button>
+      @if (info?.website?.draftDesign) {
+        <button (click)="open(null, info.website.draftDesign)">
+          {{ t('Customize assigned layout', 'सौंपा लेआउट बदलें') }}
+        </button>
+      }
+      @for (change of info?.website?.designHistory; track change.id) {
+        <p>
+          {{ change.version.layout.name }} · v{{ change.version.revision }} · {{ change.createdAt }}
+          <button (click)="assign(change.versionId)">
+            {{ t('Restore to draft', 'ड्राफ़्ट में वापस लाएँ') }}
+          </button>
+        </p>
+      }
+    </article>
+  }
+  @if (tab === 5) {
+    <h2>{{ t('Published school media', 'प्रकाशित मीडिया') }}</h2>
+    <div class="cards">
+      @for (id of images; track id) {
+        <img loading="lazy" [src]="media(id)" alt="" />
+      }
+    </div>
+  }
+  @if (tab === 6) {
+    <article>
+      <select #layout (change)="manage(layouts[+layout.value], 'history')">
+        <option disabled selected>{{ t('Choose layout', 'लेआउट चुनें') }}</option>
+        @for (l of layouts; track l.id) {
+          <option [value]="$index">{{ l.name }}</option>
+        }
+      </select>
+      @for (v of versions; track v.id) {
+        <p>
+          v{{ v.revision }} · {{ v.createdAt }} · {{ compare(v) }}
+          {{ t('changes since this version', 'इस संस्करण के बाद बदलाव') }} ·
+          {{ v.design.pages[0].blocks.length }} {{ t('sections', 'अनुभाग') }}
+          <button (click)="open(current, v.design)">{{ t('Open version', 'संस्करण खोलें') }}</button>
+        </p>
+      }
+    </article>
+  }
+</div>

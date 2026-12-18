@@ -28,7 +28,7 @@ export class PlatformConsoleService {
     };
     const [items, total, statusCounts, databases, plans, modules] = await this.db.$transaction([
       this.db.school.findMany({ skip: (q.page - 1) * 5, take: 5, where, orderBy: [{ name: 'asc' }, { id: 'asc' }], select: {
-        id: true, name: true, slug: true, status: true, databaseSecretRef: true,
+        id: true, name: true, slug: true, status: true,
         domains: { where: { isPrimary: true }, select: { hostname: true } },
         modules: { where: { enabled: true }, select: { moduleCode: true } },
         subscription: { select: { status: true, billingInterval: true, startsAt: true, endsAt: true, planId: true, plan: { select: { name: true } } } },
@@ -46,8 +46,7 @@ export class PlatformConsoleService {
           students = await this.tenants.withSchoolClient(school.id, db => db.student.count({ where: { status: 'ACTIVE' } }));
         } catch { students = null; }
       }
-      const { databaseSecretRef, ...row } = school;
-      return { ...row, databaseProvisioned: ['ACTIVE', 'SUSPENDED', 'ARCHIVED'].includes(row.status), students };
+      return { ...school, databaseProvisioned: ['ACTIVE', 'SUSPENDED', 'ARCHIVED'].includes(school.status), students };
     }));
     const counts = Object.fromEntries(statusCounts.map(row => [row.status, row._count]));
     return { items: rows, total, pageSize: 5,
@@ -292,7 +291,7 @@ export class PlatformConsoleService {
       const merchant = await tx.schoolMerchantOnboarding.findUnique({ where: { schoolId } });
       if (merchant?.stage !== 'VERIFIED' || !merchant.merchantRef) throw new ConflictException('Verify the merchant account before recording a statement.');
       const id = randomUUID();
-      const inserted = await tx.providerSettlement.createMany({ data: [{ ...input, id, schoolId, merchantRef: merchant.merchantRef, provider: merchant.provider, statementDate: new Date(input.statementDate) }], skipDuplicates: true });
+      const inserted = await tx.providerSettlement.createMany({ data: [{ statementRef: input.statementRef, schoolAmount: input.schoolAmount, platformFee: input.platformFee, id, schoolId, merchantRef: merchant.merchantRef, provider: merchant.provider, statementDate: new Date(input.statementDate) }], skipDuplicates: true });
       if (!inserted.count) throw new ConflictException('This merchant statement has already been recorded.');
       await this.audit(tx, actor, schoolId, 'settlement.statement.record', 'ProviderSettlement', id);
       return { id };

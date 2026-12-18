@@ -9,11 +9,11 @@ describe('PublicService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.PUBLIC_ASSET_BASE_URL = 'https://cdn.smart-school.test/';
+    vi.stubEnv('PUBLIC_API_ORIGIN', 'https://api.smart-school.test/');
   });
 
   afterEach(() => {
-    delete process.env.PUBLIC_ASSET_BASE_URL;
+    vi.unstubAllEnvs();
   });
 
   it('uses only the normalized verified hostname and returns public branding', async () => {
@@ -24,7 +24,7 @@ describe('PublicService', () => {
         slug: 'sunrise',
         branding: {
           browserTitle: 'Sunrise School',
-          logoObjectKey: 'schools/6f0bbdc6-7738-4e48-aad6-8a89adf8e7ae/branding/logo final.svg',
+          logoObjectKey: 'schools/6f0bbdc6-7738-4e48-aad6-8a89adf8e7ae/branding/logo-12345678-1234-4321-8765-123456789abc.webp',
           faviconObjectKey: null,
           primaryColor: '#0055aa',
           secondaryColor: '#168b87',
@@ -53,7 +53,7 @@ describe('PublicService', () => {
       }),
     );
     expect(result.tenant.name).toBe('Sunrise School');
-    expect(result.branding.logoUrl).toBe('https://cdn.smart-school.test/schools/6f0bbdc6-7738-4e48-aad6-8a89adf8e7ae/branding/logo%20final.svg');
+    expect(result.branding.logoUrl).toBe('https://api.smart-school.test/api/v1/public/assets/6f0bbdc6-7738-4e48-aad6-8a89adf8e7ae/logo-12345678-1234-4321-8765-123456789abc.webp?tenantHost=sunrise.example');
     expect(result.branding.defaultLanguage).toBe('HI');
     expect(result.modules).toEqual(['attendance', 'dashboard']);
   });

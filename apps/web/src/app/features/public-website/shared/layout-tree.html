@@ -1,0 +1,48 @@
+@let v = view();
+<ng-template #tree let-list>
+  @for (n of list; track n.id) {
+    <div
+      class="node"
+      [class]="'node ' + n.key"
+      [class.edit]="v.editing()"
+      [class.active]="v.editing() && v.selected() === n.id"
+      [class.noMobile]="n.hide.includes('mobile')"
+      [class.noTablet]="n.hide.includes('tablet')"
+      [class.noDesktop]="n.hide.includes('desktop')"
+      [ngStyle]="styles(n)"
+      [attr.draggable]="v.editing()"
+      (dragstart)="drag($event, n)"
+      (click)="select($event, n)"
+      (dragover)="v.editing() && $event.preventDefault()"
+      (drop)="drop($event, list, $index)"
+    >
+      @if (v.editing()) {
+        <small>{{ n.key }} {{ n.locked ? '🔒' : '' }}</small>
+      }
+      @if (n.key === 'row') {
+        <div
+          class="grid"
+          [style.grid-template-columns]="grid(n)"
+          [style.gap.px]="n.style.gap ?? 16"
+          [style.align-items]="n.style.vertical"
+        >
+          @for (col of n.columns; track $index) {
+            <div class="cell">
+              <ng-container *ngTemplateOutlet="tree; context: { $implicit: col }" />
+            </div>
+          }
+        </div>
+      } @else if (types()[n.key + '@' + n.version]; as type) {
+        <ng-container *ngComponentOutlet="type; inputs: { view: v, block: n, parts: parts() }" />
+      } @else if (!known(n)) {
+        <p role="status">{{ v.tr('Section unavailable', 'अनुभाग उपलब्ध नहीं है') }}</p>
+      }
+    </div>
+  }
+  @if (v.editing()) {
+    <div class="zone" (dragover)="$event.preventDefault()" (drop)="drop($event, list, list.length)">
+      {{ v.tr('Drop component here', 'यहाँ घटक छोड़ें') }}
+    </div>
+  }
+</ng-template>
+<ng-container *ngTemplateOutlet="tree; context: { $implicit: v.blocks() }" />

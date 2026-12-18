@@ -1,5 +1,3 @@
-import {TemplateGallery} from '../schools/website-templates/template-gallery/gallery';
-import {LanguageService} from '../../../core/i18n/language.service';
 import { PlatformConsoleApiService } from '../services/platform-console-api.service';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
@@ -32,7 +30,7 @@ interface Ledger {
 const emptyStatement = () => ({ statementRef: '', statementDate: '', schoolAmount: '', platformFee: '' });
 const newMerchant = (): Merchant => ({ provider: 'CASHFREE', stage: 'DRAFT', merchantRef: '' });
 @Component({
-  selector: 'app-school-workspace', imports: [TemplateGallery, RouterLink, FormsModule, DatePipe, CurrencyPipe],
+  selector: 'app-school-workspace', imports: [RouterLink, FormsModule, DatePipe, CurrencyPipe],
   templateUrl: './school-workspace.html', styleUrl: './school-workspace.scss',
 })
 export class SchoolWorkspace {
@@ -44,8 +42,7 @@ export class SchoolWorkspace {
   readonly notice = signal('');
   readonly challenge = signal<Challenge | null>(null);
   readonly ledger = signal<Ledger | null>(null);
-  readonly language=inject(LanguageService);
-  readonly tabs = ['Overview', 'Information', 'Administrators', 'Branding', 'Website Templates', 'Domains', 'Modules', 'Subscription', 'Finance'] as const;
+  readonly tabs = ['Overview', 'Information', 'Administrators', 'Branding', 'Website Design', 'Domains', 'Modules', 'Subscription', 'Finance'] as const;
   readonly tab = signal<typeof this.tabs[number]>('Overview');
   readonly colors = Object.entries(colors) as [keyof typeof colors, string][];
   profile: Record<string, string> = {};

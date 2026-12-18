@@ -1,4 +1,4 @@
-import { IsDateString, IsInt, IsNumber, IsString, IsUUID, Matches, Max, Min, MaxLength } from 'class-validator';
+import { IsDateString, IsInt, IsNumber, IsString, IsUUID, Matches, Max, Min } from 'class-validator';
 
 export class CreateExamScheduleDto {
   @IsUUID()

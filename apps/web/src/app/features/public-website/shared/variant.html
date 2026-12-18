@@ -1,0 +1,131 @@
+@let v = view();@let k = category();@let n = block();@let item = record();@let cfg = v.s();
+<div [class]="k + ' ' + n.key" [id]="k === 'notice' ? 'notices' : k">
+  @switch (k) {
+    @case ('header') {
+      <ng-container *ngTemplateOutlet="parts()['mast']; context: { $implicit: config() }" />
+    }
+    @case ('footer') {
+      <ng-container *ngTemplateOutlet="parts()['foot']; context: { $implicit: config() }" />
+    }
+    @case ('banner') {
+      <ng-container *ngTemplateOutlet="parts()['hero']; context: { $implicit: config() }" />
+    }
+    @case ('divider') {
+      <hr />
+    }
+    @case ('spacer') {
+      <div [style.height.px]="n.style['minHeight'] || 48"></div>
+    }
+    @case ('contact') {
+      <section>
+        <ng-container *ngTemplateOutlet="parts()['contact']; context: { $implicit: 'contact' }" />
+      </section>
+    }
+    @case ('enquiry') {
+      <section>
+        <ng-container *ngTemplateOutlet="parts()['contact']; context: { $implicit: 'admission' }" />
+      </section>
+    }
+    @case ('announcement') {
+      <aside>{{ v.text(cfg, 'announcement') }}</aside>
+    }
+    @case ('map') {
+      @if (v.embed(cfg['map']); as map) {
+        <iframe [src]="map" title="Map" loading="lazy"></iframe>
+      }
+    }
+    @case ('button') {
+      <section>
+        <a class="action" [href]="v.href(item)" (click)="v.navigate($event, item)">{{
+          v.text(item, 'buttonText') || v.text(item)
+        }}</a>
+      </section>
+    }
+    @case ('image') {
+      @if (item['image']) {
+        <img [src]="v.media()(item['image'])" [alt]="v.text(item)" />
+      }
+    }
+    @default {
+      <section>
+        @if (!['text', 'about'].includes(k)) {
+          <h2>{{ v.text(item) || v.tr(spec().name, spec().hi) }}</h2>
+        }
+        @if (n.key === 'notice-03') {
+          @for (row of rows(); track $index) {
+            <button [class.on]="index() === $index" (click)="index.set($index)">
+              {{ v.text(row) }}
+            </button>
+          }
+        }
+        <div class="cards">
+          @for (r of visible(); track $index) {
+            @if (k === 'accordion') {
+              <details>
+                <summary>{{ v.text(r) }}</summary>
+                <div [innerHTML]="v.rich(v.text(r, 'description'))"></div>
+              </details>
+            } @else if (k === 'gallery') {
+              <button class="photo" (click)="v.zoom.set(r)">
+                <img
+                  loading="lazy"
+                  [src]="v.media()(r['image'])"
+                  [alt]="v.text(r, 'alt') || v.text(r)"
+                />
+              </button>
+            } @else if (k === 'videos') {
+              @if (v.embed(r['video']); as video) {
+                <iframe [src]="video" [title]="v.text(r)" loading="lazy"></iframe>
+              }
+            } @else {
+              <article>
+                @if (n.key === 'facilities-01') {
+                  <i
+                    class="bi"
+                    [class]="
+                      'bi ' + ['bi-book', 'bi-trophy', 'bi-music-note', 'bi-bus-front'][$index % 4]
+                    "
+                  ></i>
+                } @else if (r['image'] && n.key !== 'about-03') {
+                  <img
+                    loading="lazy"
+                    [src]="v.media()(r['image'])"
+                    [alt]="v.text(r, 'alt') || v.text(r)"
+                  />
+                }
+                <div>
+                  @if (k === 'events') {
+                    <time>{{ r['start'] }} · {{ v.text(r, 'venue') }}</time>
+                  }
+                  @if (k === 'statistics') {
+                    <strong>{{ count(r['value']) }}</strong>
+                  }
+                  <h3>{{ v.text(r) }}</h3>
+                  <small>{{ v.text(r, 'subtitle') }}</small>
+                  <div [innerHTML]="v.rich(v.text(r, 'description'))"></div>
+                  @if (r['url'] || r['document']) {
+                    <a [href]="v.href(r)" (click)="v.navigate($event, r)"
+                      >{{ v.tr('Open', 'खोलें') }} ↗</a
+                    >
+                  }
+                </div>
+              </article>
+            }
+          }
+        </div>
+        @if (carousel() && rows().length > 1 && k !== 'notice') {
+          <div class="arrows">
+            <button [attr.aria-label]="v.tr('Previous', 'पिछला')" (click)="next(-1)">←</button>
+            {{ index() + 1 }} / {{ rows().length }}
+            <button [attr.aria-label]="v.tr('Next', 'अगला')" (click)="next(1)">→</button>
+          </div>
+        }
+        @if (k === 'admissions') {
+          <a class="action" href="#enquire">{{
+            v.tr('Apply for admission', 'प्रवेश के लिए आवेदन करें')
+          }}</a>
+        }
+      </section>
+    }
+  }
+</div>

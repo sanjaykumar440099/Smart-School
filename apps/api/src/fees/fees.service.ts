@@ -450,7 +450,8 @@ export class FeesService {
   }
 
   async pendingReport(schoolId: string, query: FeeInvoiceQueryDto) {
-    return this.listInvoices(schoolId, { ...query, status: 'PENDING' });
+    const { academicYearId, sectionId, search, page, pageSize } = query;
+    return this.listInvoices(schoolId, { academicYearId, sectionId, search, page, pageSize, status: 'PENDING' });
   }
 
   async invoiceDetail(schoolId: string, invoiceId: string) {
