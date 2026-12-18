@@ -67,3 +67,5 @@
     display: none;
   }
 }
+
+.node.pinned:not(.edit){position:sticky;top:0;z-index:15}

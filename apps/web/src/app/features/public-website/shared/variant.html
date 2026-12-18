@@ -1,5 +1,5 @@
 @let v = view();@let k = category();@let n = block();@let item = record();@let cfg = v.s();
-<div [class]="k + ' ' + n.key" [id]="k === 'notice' ? 'notices' : k">
+<div [class.editorial]="premium()" [class]="k + ' ' + n.key" [id]="k === 'notice' ? 'notices' : k">
   @switch (k) {
     @case ('header') {
       <ng-container *ngTemplateOutlet="parts()['mast']; context: { $implicit: config() }" />
@@ -27,7 +27,7 @@
       </section>
     }
     @case ('announcement') {
-      <aside>{{ v.text(cfg, 'announcement') }}</aside>
+      <aside><span>{{ v.text(cfg, 'announcement') }}</span></aside>
     }
     @case ('map') {
       @if (v.embed(cfg['map']); as map) {
@@ -48,8 +48,8 @@
     }
     @default {
       <section>
-        @if (!['text', 'about'].includes(k)) {
-          <h2>{{ v.text(item) || v.tr(spec().name, spec().hi) }}</h2>
+        @if (!['text', 'about'].includes(k) && !(premium()&&['statistics','admissions'].includes(k))) {
+          <h2>{{ (premium() ? heading(k) : '') || v.text(item) || v.tr(spec().name, spec().hi) }}</h2>
         }
         @if (n.key === 'notice-03') {
           @for (row of rows(); track $index) {
@@ -58,7 +58,10 @@
             </button>
           }
         }
-        <div class="cards">
+        @if(premium()&&k==='gallery'){
+<div class="filters"><button [class.on]="!album()" (click)="album.set('')">{{v.tr('All','सभी')}}</button>
+@for(a of v.list('albums');track a['id']){<button [class.on]="album()===a['id']" (click)="album.set(a['id'])">{{v.text(a)}}</button>}</div>}
+<div class="cards">
           @for (r of visible(); track $index) {
             @if (k === 'accordion') {
               <details>
@@ -79,6 +82,9 @@
               }
             } @else {
               <article>
+@if(premium()&&k==='about'&&v.list('media')[0];as pic){<img class="inset" [src]="v.media()(pic['image'])" alt="">}
+@if(premium()&&k==='testimonials'&&!r['image']){<b class="avatar">{{v.text(r).slice(0,1)}}</b>}
+@if(premium()&&k==='links'){<em>0{{$index+1}}</em>}
                 @if (n.key === 'facilities-01') {
                   <i
                     class="bi"
@@ -98,14 +104,15 @@
                     <time>{{ r['start'] }} · {{ v.text(r, 'venue') }}</time>
                   }
                   @if (k === 'statistics') {
-                    <strong>{{ count(r['value']) }}</strong>
+                    <strong>{{ count(r['value']) }}{{premium()?'+':''}}</strong>
                   }
+                  @if(premium()&&k==='news'){<time>{{r['start']}}</time>}
                   <h3>{{ v.text(r) }}</h3>
                   <small>{{ v.text(r, 'subtitle') }}</small>
                   <div [innerHTML]="v.rich(v.text(r, 'description'))"></div>
                   @if (r['url'] || r['document']) {
                     <a [href]="v.href(r)" (click)="v.navigate($event, r)"
-                      >{{ v.tr('Open', 'खोलें') }} ↗</a
+                      >{{ premium()?(r['document']?v.tr('Download','डाउनलोड'):k==='academics'?v.tr('Explore','जानें'):v.tr('Read more','आगे पढ़ें')):v.tr('Open','खोलें') }} ↗</a
                     >
                   }
                 </div>
@@ -113,7 +120,9 @@
             }
           }
         </div>
-        @if (carousel() && rows().length > 1 && k !== 'notice') {
+        @if(premium()&&['gallery','notice','news'].includes(k)){
+@if(v.destination(k==='notice'?'notice-board':k);as dest){<a class="action" [href]="dest">{{v.tr('View all','सभी देखें')}} →</a>}}
+@if (carousel() && rows().length > 1 && k !== 'notice') {
           <div class="arrows">
             <button [attr.aria-label]="v.tr('Previous', 'पिछला')" (click)="next(-1)">←</button>
             {{ index() + 1 }} / {{ rows().length }}
@@ -121,9 +130,12 @@
           </div>
         }
         @if (k === 'admissions') {
-          <a class="action" href="#enquire">{{
+          <a class="action" [href]="premium()&&cfg['admissionUrl']||'#enquire'">{{
             v.tr('Apply for admission', 'प्रवेश के लिए आवेदन करें')
           }}</a>
+@if(premium()){
+@if(v.list('downloads')[0];as file){<a class="action" [href]="v.href(file)">{{v.tr('Download prospectus','परिचय पत्र डाउनलोड करें')}}</a>}
+<a class="action" href="#enquire">{{v.tr('Schedule a visit','भ्रमण तय करें')}}</a>}
         }
       </section>
     }

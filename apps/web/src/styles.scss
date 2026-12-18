@@ -376,3 +376,7 @@ app-root .platform-page-banner .calendar {
 app-root .platform-page-banner .calendar :is(b, small) {
   color: #162d50;
 }
+
+@font-face{font-family:'Playfair Display';font-weight:500;font-display:swap;src:url('/assets/fonts/playfair-display-latin-500-normal.woff2') format('woff2')}
+
+@font-face{font-family:'Playfair Display';font-weight:700;font-display:swap;src:url('/assets/fonts/playfair-display-latin-700-normal.woff2') format('woff2')}

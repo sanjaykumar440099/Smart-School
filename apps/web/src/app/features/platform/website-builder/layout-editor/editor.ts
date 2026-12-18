@@ -33,6 +33,7 @@ export class Builder {
     ['Media Library', 'मीडिया संग्रह'],
     ['Version History', 'संस्करण इतिहास'],
   ];
+  private readonly requestedLayout = inject(ActivatedRoute).snapshot.queryParamMap.get('layout');
   school = inject(ActivatedRoute).snapshot.queryParamMap.get('school') || '';
   tab = this.school ? 4 : 0;
   specs: Spec[] = [];
@@ -119,8 +120,14 @@ export class Builder {
       }
       this.specs = [...latest.values()];
       await this.refresh();
+      if(this.school) this.school = this.schools.find(s=>s.slug===this.school)?.id ?? this.school;
       this.school ||= this.schools.find((x) => x.website?.publishedAt)?.id || this.schools[0]?.id;
       if (this.school) await this.loadSchool();
+      if (this.requestedLayout) {
+        const matches = this.layouts.filter(l => this.layoutKey(l.name) === this.requestedLayout);
+        if (matches.length === 1) this.open(matches[0]);
+        else this.tab = 2;
+      }
     });
   }
   async run(fn: () => Promise<void>) {
@@ -160,6 +167,7 @@ export class Builder {
     this.current = l;
     this.name = l?.name || this.t('Untitled website', 'नई वेबसाइट');
     this.design = structuredClone(d ?? l?.versions[0].design ?? blank());
+    this.saved = l && !d ? JSON.stringify([l.name,this.design]) : '';
     this.chosen = undefined;
     this.page = 0;
     this.past = [];
@@ -324,6 +332,22 @@ export class Builder {
     this.chosen = undefined;
     this.changed();
   }
+  private saved = '';
+  togglePremium() {
+    if (this.design.category) delete this.design.category;
+    else this.design.category = 'Premium';
+    this.design = {...this.design};
+  }
+  layoutKey(name:string) {
+    return name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'layout';
+  }
+  exportLayout() {
+    const link = document.createElement('a');
+    link.download = this.layoutKey(this.name) + '.json';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(this.design,null,2)],{type:'application/json'}));
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  }
   async save(copy = false) {
     const id = !copy && this.current?.id;
     this.current = await this.api.call('layouts' + (id ? '/' + id : ''), id ? 'PUT' : 'POST', {
@@ -331,6 +355,7 @@ export class Builder {
       design: this.design,
       ...(id ? { revision: this.current.revision } : {}),
     });
+    this.saved = JSON.stringify([this.name,this.design]);
     await this.refresh();
     this.message.set(this.t('Layout saved', 'लेआउट सहेजा गया'));
   }
@@ -339,7 +364,7 @@ export class Builder {
   }
   assign(versionId?: string) {
     void this.run(async () => {
-      if (!versionId) await this.save();
+      if (!versionId && (!this.current || this.saved !== JSON.stringify([this.name,this.design]))) await this.save();
       this.info = await this.api.call(this.path + (versionId ? '/restore' : '/assign'), 'POST', {
         versionId: versionId || this.current.versions[0].id,
         revision: this.info.website?.revision ?? 0,

@@ -91,6 +91,8 @@ const groups = [
     'divider none Divider विभाजक',
     'spacer none Spacer अंतर',
     'accordion sections Accordion प्रश्नोत्तर',
+    'academics academics Academic_programs शैक्षणिक_कार्यक्रम',
+    'news news Latest_news ताज़ा_समाचार',
     'announcement settings Announcement_bar घोषणा',
   ].map((x) =>
     x
@@ -172,6 +174,7 @@ export interface Block {
   columns?: Block[][];
 }
 export interface Design {
+  category?: 'Premium';
   schemaVersion: 1;
   pages: { slug: string; blocks: Block[] }[];
 }
@@ -191,8 +194,9 @@ const exact = (x: unknown, keys: string) => {
 };
 export function check(input: unknown, complete = false): Design {
   const d = input as Design;
-  exact(d, 'schemaVersion pages');
+  exact(d, 'schemaVersion pages category');
   if (
+    (d.category !== undefined && d.category !== 'Premium') ||
     d.schemaVersion !== 1 ||
     !Array.isArray(d.pages) ||
     !d.pages.length ||

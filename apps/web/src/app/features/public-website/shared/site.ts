@@ -10,6 +10,13 @@ import {Row,Content,rich,Design,Block} from '../models/site';
 
 @Component({selector:'school-website',imports:[LayoutTree,NgTemplateOutlet,NgStyle,ReactiveFormsModule],templateUrl:'./site.html',styleUrl:'./site.scss'})
 export class WebsiteView{
+ readonly premium=computed(()=>this.design()?.category==='Premium');
+ destination(slug:string){return this.list('pages').some(p=>p['slug']===slug)?'/p/'+slug:''}
+ changeLanguage(){
+ this.lang.set(this.hi()?'en':'hi');
+ if(!this.preview())sessionStorage.setItem('site-language',this.lang());
+ }
+ backToTop(){window.scrollTo({top:0,behavior:'smooth'})}
  readonly design=input<Design|null>();
  readonly editing=input(false);readonly selected=input('');
  readonly pick=output<Block>();readonly move=output<{event:DragEvent;list:Block[];index:number}>();
@@ -47,7 +54,7 @@ export class WebsiteView{
  readonly page=computed(()=>this.list('pages').find(p=>p['slug']===this.slug()));
  readonly banner=computed(()=>this.list('banners')[this.slide()]??this.list('banners')[0]);
  readonly columns=computed(()=>Array.from({length:Math.min(4,Math.max(1,Number(this.s()['columns'])||3))},(_,i)=>String(i+1)));
- readonly styles=computed(()=>{const s=this.s();return {'--primary':s['primary'],'--secondary':s['secondary'],'--accent':s['accent'],'--bg':s['background'],'--head':s['headingFont'],'--body':s['bodyFont'],'--radius':s['radius']+'px','--button':s['button']==='pill'?'99px':s['button']==='square'?'0':'8px','--header':s['headerColor'],'--foot':s['footerColor'],'--footText':s['footerText']}});
+ readonly styles=computed(()=>{const s=this.s();return {'--cinematic-font':this.premium()?s['headingFont']:null,'--primary':s['primary'],'--secondary':s['secondary'],'--accent':s['accent'],'--bg':s['background'],'--head':s['headingFont'],'--body':s['bodyFont'],'--radius':s['radius']+'px','--button':s['button']==='pill'?'99px':s['button']==='square'?'0':'8px','--header':s['headerColor'],'--foot':s['footerColor'],'--footText':s['footerText']}});
  constructor(){
  effect(clean=>{
  const s=this.s();if(s['auto']!=='1'||this.paused()||this.list('banners').length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -57,6 +64,7 @@ export class WebsiteView{
  effect(clean=>{const timer=setInterval(()=>this.day.set(new Date()),60000);clean(()=>clearInterval(timer))});
  effect(clean=>{
  if(this.preview())return;
+ if(!this.lang()&&this.premium())this.lang.set(sessionStorage.getItem('site-language')||'');
  const old=this.title.getTitle(),s=this.page()??this.s();
  this.title.setTitle(this.text(s,'seoTitle')||this.text(s));
  const tags=['description','keywords'].map((name,i)=>{const previous=this.meta.getTag('name="'+name+'"')?.content;this.meta.updateTag({name,content:this.text(s,i?'keywords':'seoDescription')});return {name,previous}});
@@ -94,7 +102,7 @@ export class WebsiteView{
  @HostListener('document:keydown.escape') close(){this.zoom.set(null);this.mobile.set(false)}
  async submit(){
  if(this.preview()||this.form.invalid||this.busy())return;
- this.busy.set(true);
+ this.message.set('');this.busy.set(true);
  try{await firstValueFrom(this.http.post('/api/v1/public/website/enquiries',this.form.getRawValue()));this.form.reset();this.message.set(this.tr('Thank you. Your enquiry was received.','धन्यवाद। आपकी पूछताछ प्राप्त हुई।'))}
  catch{this.message.set(this.tr('Check your details or try again later.','जानकारी जाँचें या बाद में प्रयास करें।'))}finally{this.busy.set(false)}
  }

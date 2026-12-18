@@ -22,6 +22,12 @@ const page = (...blocks: Block[]) => ({
   pages: [{ slug: 'home', blocks }],
 });
 describe('Website builder', () => {
+  it('accepts the premium category and rejects unknown layout categories', () => {
+    const design = page(node('academics-01'));
+    expect(() => check({ ...design, category: 'Premium' })).not.toThrow();
+    expect(() => check({ ...design, category: 'Unknown' })).toThrow();
+    expect(() => check(page(node('news-01')))).not.toThrow();
+  });
   it('keeps older component contracts available while offering the newest revision', () => {
     const original = registry[0];
     const next = { ...original, version: 2, fields: ['title'] };

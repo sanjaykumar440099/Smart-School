@@ -393,11 +393,35 @@ export const variants=[
     "version": 1
   },
   {
+    "key": "academics-01",
+    "name": "Academic programs",
+    "hi": "शैक्षणिक कार्यक्रम",
+    "source": "academics",
+    "category": "academics",
+    "version": 1
+  },
+  {
+    "key": "news-01",
+    "name": "Latest news",
+    "hi": "ताज़ा समाचार",
+    "source": "news",
+    "category": "news",
+    "version": 1
+  },
+  {
     "key": "announcement-01",
     "name": "Announcement bar",
     "hi": "घोषणा",
     "source": "settings",
     "category": "announcement",
+    "version": 1
+  },
+  {
+    "key": "premium-cinematic-banner",
+    "name": "Premium Cinematic Banner",
+    "hi": "प्रीमियम सिनेमैटिक बैनर",
+    "source": "banners",
+    "category": "banner",
     "version": 1
   }
 ];

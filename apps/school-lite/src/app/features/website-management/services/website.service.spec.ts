@@ -1,0 +1,34 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { expect, it, vi } from 'vitest';
+import { WebsiteService } from './website.service';
+
+it('waits for the private media retry window and cancels on exit', async () => {
+  vi.useFakeTimers();
+  try {
+    TestBed.configureTestingModule({providers: [WebsiteService, provideHttpClient(), provideHttpClientTesting()]});
+    const service = TestBed.inject(WebsiteService);
+    const http = TestBed.inject(HttpTestingController);
+    const root = '/api/v1/school/website/media';
+    const pending = service.images({settings:{}, lists:{}},true);
+    http.expectOne(root).flush([{id:'first',mime:'image/jpeg'}, {id:'second',mime:'image/jpeg'}]);
+    await vi.advanceTimersByTimeAsync(0);
+    for (const [id,seconds] of [['first','1'],['second','5']]) {
+      http.expectOne(root+'/'+id).flush(new Blob(),{
+        status:429,statusText:'Too Many Requests',headers:{'Retry-After':seconds}
+      });
+    }
+    await vi.advanceTimersByTimeAsync(1000);
+    http.expectNone(root+'/first');
+    await vi.advanceTimersByTimeAsync(250);
+    http.expectOne(root+'/first').flush(new Blob());
+    service.ngOnDestroy();
+    await vi.advanceTimersByTimeAsync(6000);
+    await pending;
+    http.verify();
+    expect(service.asset('second')).toBe('');
+  } finally {
+    vi.useRealTimers();
+  }
+});

@@ -238,3 +238,56 @@ aside {
     animation: none;
   }
 }
+
+.editorial {
+  color:var(--primary);
+  section{padding:clamp(36px,5cqw,88px) 7%}
+  h2{font-size:clamp(30px,3.1cqw,56px);text-align:center;margin-bottom:1em;text-wrap:balance}
+  h2:after{content:'';display:block;width:55px;height:3px;background:var(--secondary);margin:18px auto}
+  article{box-shadow:none;line-height:1.7}
+  article a{display:inline-block;color:#11665e;margin:1em 0 0;font-weight:600}
+  article>div{padding:1.25em}
+  small,time{color:#12675c}
+  .action,.filters button{display:inline-block;margin:8px 6px;text-decoration:none}
+  .filters{text-align:center;margin-bottom:22px}
+  .filters button:not(.on){background:#f5f7fa;color:var(--primary)}
+  .filters .on{background:var(--primary)}
+  &.statistics{background:var(--primary);color:white}
+  &.statistics section{padding:3% 5%}
+  &.statistics h2,&.admissions h2{display:none}
+  &.statistics .cards{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+  &.statistics article,&.admissions article{background:transparent;color:white}
+  &.statistics strong{color:#efd480}
+  &.statistics h3{font:500 15px var(--body);margin-top:12px}
+  &.announcement aside{white-space:nowrap;overflow:hidden;border-radius:0;background:var(--primary);color:white}
+  aside span{display:inline-block;animation:marquee 28s linear infinite}
+  aside:hover span{animation-play-state:paused}
+  &.about article{position:relative;gap:6%}
+  &.about .inset{position:absolute;width:19%;bottom:1%;left:29%;border:6px solid white}
+  &.about img:not(.inset){aspect-ratio:1.22}
+  &.principal,&.facilities,&.testimonials,&.events,&.links{background:#f5f7fa}
+  &.principal article,&.events article{gap:3%}
+  &.principal img{max-height:380px;object-position:50% 32%}
+  &.academics article,&.achievements article{border-bottom:3px solid var(--secondary)}
+  &.links article{display:flex;align-items:center;border-left:2px solid var(--accent);padding-left:20px}
+  em{font:500 2em var(--head);color:#93700c}
+  &.news,&.notice{container-type:inline-size}
+  &.news section,&.notice section{padding:48px 7%}
+  &.news .cards{grid-template-columns:1fr}
+  &.news article,&.notice article{border-bottom:1px solid #dce3ea;border-radius:0}
+  &.news article{display:flex;align-items:center}
+  &.news img{width:28%;aspect-ratio:1}
+  &.notice article>div{padding:10px}
+  &.gallery,&.testimonials{max-width:none;text-align:center}
+  &.gallery .photo{width:100%}
+  &.testimonials article{max-width:800px;margin:auto;width:100%;padding-top:1.5em}
+  &.testimonials img,.avatar{width:76px;height:76px;border-radius:50%;margin:auto}
+  .avatar{display:grid;place-items:center;background:var(--primary);color:white}
+  &.admissions{text-align:center;color:white}
+  &.admissions h3{font-size:clamp(30px,3.6cqw,58px)}
+  &.admissions img{display:none}
+  @container(min-width:1150px){&.academics .cards,&.facilities .cards{grid-template-columns:repeat(4,1fr)}&.links .cards{grid-template-columns:repeat(3,1fr)}}
+  @container(max-width:719px){&.about .inset{display:none}&.gallery .cards{columns:2}&.news article{display:block}&.news img{width:100%;aspect-ratio:2}}
+}
+@keyframes marquee{from{transform:translateX(50vw)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.editorial aside span{animation:none;white-space:normal}}

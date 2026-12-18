@@ -92,7 +92,7 @@ h1 {
   max-width: 12ch;
   text-wrap: balance;
   font:
-    500 clamp(52px, 6.35cqw, 114px)/1.025 Georgia,
+    500 clamp(52px, 6.35cqw, 114px)/1.025 var(--cinematic-font,Georgia),
     serif;
   letter-spacing: -0.045em;
   color: inherit;

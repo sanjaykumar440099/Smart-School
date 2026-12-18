@@ -94,7 +94,12 @@ export class WebsiteEditor{
  this.form.addControl(k,new FormControl(value,{nonNullable:true}),{emitEvent:false});
  }
  }
- touch(){this.content.update(d=>({...d,lists:{...d.lists}}));this.dirty.set(true);this.notice.set('')}
+ touch(){const group=this.tool(),item=this.item();
+ this.content.update(d=>{
+ const lists={...d.lists};
+ if(group==='menus')lists[group]=lists[group].map(row=>row===item?{...row}:row);
+ return {...d,lists};
+ });this.dirty.set(true);this.notice.set('')}
  add(){
  const k=this.tool(),id=crypto.randomUUID();
  const r:Row={id,title:'',active:'1',public:'0'};

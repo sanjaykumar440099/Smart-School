@@ -1,5 +1,5 @@
 @let cfg=s();
-<div class="site" [class]="'site '+template()" [ngStyle]="styles()" [attr.lang]="hi()?'hi':'en'">
+<div class="site" [class.premium]="premium()" [class]="'site '+template()" [ngStyle]="styles()" [attr.lang]="hi()?'hi':'en'">
 <ng-template #nav let-rows>
  @for(m of rows;track m['id']){
  <div class="link">
@@ -14,18 +14,23 @@
 <ng-template #photo let-r>
 @if(r['image']){<img loading="lazy" [src]="media()(r['image'])" [alt]="text(r,'alt')||text(r)" (click)="zoom.set(r)">}
 </ng-template>
-<ng-template #social>@for(r of list('social');track r['id']){<a [href]="href(r)" target="_blank" rel="noopener noreferrer">{{text(r)}}</a>}</ng-template>
+<ng-template #social>@for(r of list('social');track r['id']){<a [href]="href(r)" target="_blank" rel="noopener noreferrer">@if(premium()){<i class="bi" [class.bi-youtube]="r['title']==='YouTube'" [class.bi-facebook]="r['title']==='Facebook'"></i> }{{text(r)}}</a>}</ng-template>
 <ng-template #mast let-cfg>@if(text(cfg,'announcement')||cfg['phone']||cfg['email']){
-<div class="strip"><div [class.ticker]="cfg['scroll']==='1'">{{text(cfg,'announcement')}} @if(cfg['scroll']==='1'){@for(n of list('notices');track n['id']){ · {{text(n)}} }}</div><span>{{cfg['phone']}} {{cfg['email']}}</span><ng-container *ngTemplateOutlet="social"/></div>}
+@if(premium()){
+<div class="info-strip"><a [href]="'tel:'+cfg['phone']">{{cfg['phone']}}</a><a [href]="'mailto:'+cfg['email']">{{cfg['email']}}</a><span>{{text(cfg,'address')}}</span>
+<a [href]="cfg['admissionUrl']">{{tr('Admission enquiry','प्रवेश पूछताछ')}}</a>
+@if(cfg['login']==='1'){<a href="/login">{{tr('Parent login','अभिभावक लॉगिन')}}</a><a href="/login">{{tr('Student login','छात्र लॉगिन')}}</a>}
+<ng-container *ngTemplateOutlet="social"/></div>
+}@else{<div class="strip"><div [class.ticker]="cfg['scroll']==='1'">{{text(cfg,'announcement')}} @if(cfg['scroll']==='1'){@for(n of list('notices');track n['id']){ · {{text(n)}} }}</div><span>{{cfg['phone']}} {{cfg['email']}}</span><ng-container *ngTemplateOutlet="social"/></div>}}
 <header [class]="cfg['header']" [class.stuck]="cfg['sticky']==='1'">
- <a class="brand" href="/" (click)="preview()&&$event.preventDefault()">
+ <a class="brand" href="/" (click)="preview() ? $event.preventDefault() : true">
  @if(cfg['logo']||logo()){<img [src]="cfg['logo']?media()(cfg['logo']):logo()" alt="">}@else{<span class="crest">✦</span>}
  <span>{{text(cfg)}}<small>{{text(cfg,'tagline')}}</small><small>{{text(cfg,'affiliation')}}</small></span></a>
  <button class="toggle" (click)="mobile.set(!mobile())" [attr.aria-expanded]="mobile()" [attr.aria-label]="tr('Menu','मेनू')">☰</button>
  <nav [class.open]="mobile()"><ng-container *ngTemplateOutlet="nav;context:{$implicit:menu('header')}"/></nav>
- <div class="tools"><button (click)="lang.set(hi()?'en':'hi')">{{hi()?'English':'हिन्दी'}}</button>
- @if(cfg['login']==='1'){<a href="/login" (click)="preview()&&$event.preventDefault()">{{tr('Login','लॉगिन')}}</a>}
- @if(cfg['apply']==='1'){<a class="cta" [href]="cfg['admissionUrl']||'/#enquire'" (click)="preview()&&$event.preventDefault()">{{tr('Apply','आवेदन')}} ↗</a>}</div>
+ <div class="tools"><button (click)="changeLanguage()">{{hi()?'English':'हिन्दी'}}</button>
+ @if(!premium()&&cfg['login']==='1'){<a href="/login" (click)="preview() ? $event.preventDefault() : true">{{tr('Login','लॉगिन')}}</a>}
+ @if(cfg['apply']==='1'){<a class="cta" [href]="cfg['admissionUrl']||'/#enquire'" (click)="preview() ? $event.preventDefault() : true">{{premium()?tr('Apply Now','आवेदन करें'):tr('Apply','आवेदन')}} ↗</a>}</div>
 </header>
 </ng-template>
  <ng-template #hero let-cfg>@if(banner();as b){
@@ -49,13 +54,19 @@
  </ng-template>
  <ng-template #foot let-cfg><footer [class]="cfg['footer']"><div class="foot">
  <div>@if(cfg['footerLogo']){<img [src]="media()(cfg['footerLogo'])" alt="">}<h3>{{text(cfg)}}</h3><p>{{text(cfg,'footerAbout')||text(cfg,'about')}}</p><ng-container *ngTemplateOutlet="social"/></div>
- @for(c of columns();track c){@if(menu('footer','',c).length){<div><strong>{{text(cfg,'footerHeading')}}</strong><ng-container *ngTemplateOutlet="nav;context:{$implicit:menu('footer','',c)}"/></div>}}
+ @for(c of columns();track c){@if(menu('footer','',c).length){<div><strong>{{premium()?(c==='1'?tr('Quick links','त्वरित लिंक'):tr('Academics & admissions','शिक्षा और प्रवेश')):text(cfg,'footerHeading')}}</strong><ng-container *ngTemplateOutlet="nav;context:{$implicit:menu('footer','',c)}"/></div>}}
  <div>{{text(cfg,'footerAddress')||text(cfg,'address')}}<p>{{cfg['footerEmail']||cfg['email']}}</p>{{cfg['footerPhone']||cfg['phone']}}</div>
  </div><ng-container *ngTemplateOutlet="video;context:{$implicit:cfg['footerMap']}"/>
- <small>{{text(cfg,'copyright')}} {{text(cfg,'privacy')}} {{text(cfg,'terms')}}</small>
+ <small>{{text(cfg,'copyright')}} @if(premium()){
+@if(destination('privacy-policy');as url){<a [href]="url">{{tr('Privacy policy','गोपनीयता नीति')}}</a>}
+@if(destination('terms-and-conditions');as url){<a [href]="url">{{tr('Terms and conditions','नियम और शर्तें')}}</a>}
+<button (click)="backToTop()">{{tr('Back to top','ऊपर जाएँ')}} ↑</button>
+}@else{ {{text(cfg,'privacy')}} {{text(cfg,'terms')}} }</small>
 </footer>
 </ng-template>
- <ng-template #contact let-kind><div id="enquire"><div><h3>{{kind==='admission'?tr('Admission enquiry','प्रवेश पूछताछ'):tr('Contact us','संपर्क करें')}}</h3><strong>{{text(cfg)}}</strong><p>{{text(cfg,'address')}}</p><p>{{cfg['phone']}} · {{cfg['email']}}</p></div>
+ <ng-template #contact let-kind><div id="enquire"><div><h3>{{kind==='admission'?tr('Admission enquiry','प्रवेश पूछताछ'):tr('Contact us','संपर्क करें')}}</h3><strong>{{text(cfg)}}</strong><p>{{text(cfg,'address')}}</p><p>{{cfg['phone']}} · {{cfg['email']}}</p> @if(premium()){
+@if(list('pages');as pages){@for(row of pages;track row['id']){@if(row['type']==='contact'&&!slug()){<p>{{text(row,'description')}}</p>}}}
+@if(embed(cfg['map']);as map){<iframe title="Map" [src]="map" loading="lazy"></iframe>}}</div>
  <form [formGroup]="form" (ngSubmit)="form.controls.kind.setValue(kind);submit()">
  <select hidden formControlName="kind" [attr.aria-label]="tr('Enquiry type','पूछताछ प्रकार')"><option value="admission">{{tr('Admission enquiry','प्रवेश पूछताछ')}}</option><option value="contact">{{tr('Contact us','संपर्क करें')}}</option></select>
  <input formControlName="name" [placeholder]="tr('Full name','पूरा नाम')"><input formControlName="email" type="email" [placeholder]="tr('Email','ईमेल')"><input formControlName="phone" type="tel" [placeholder]="tr('Phone','फोन')">
@@ -71,11 +82,24 @@
  @if(slug()){
  @if(page();as p){
  <section class="page">@if(p['bannerImage']){<img class="wide-image" [src]="media()(p['bannerImage'])" alt="">}
- <a href="/">{{tr('Home','होम')}}</a><h1>{{text(p)}}</h1>
+ <a href="/">{{tr('Home','होम')}}</a>@if(premium()){ / {{text(p)}} }<h1>{{text(p)}}</h1>
  <ng-container *ngTemplateOutlet="photo;context:{$implicit:p}"/>
  <div [innerHTML]="rich(text(p,'description'))"></div>
  <ng-container *ngTemplateOutlet="video;context:{$implicit:p['video']}"/>
  @if(p['document']){<a class="cta" [href]="href(p)">{{tr('Download','डाउनलोड')}}</a>}
+ @if(premium()){
+ @let source=p['type'];
+ @if(source==='contact'||(source==='admissions'&&('/p/'+slug())===cfg['admissionUrl'])){
+ <ng-container *ngTemplateOutlet="contact;context:{$implicit:source==='contact'?'contact':'admission'}"/>
+ }@else if(source==='admissions'){<a class="cta" [href]="cfg['admissionUrl']">{{tr('Apply now','आवेदन करें')}}</a>}
+ @else if(source){
+ <div class="records">@for(r of list(source==='gallery'?'media':source);track r['id']){
+ <article><ng-container *ngTemplateOutlet="photo;context:{$implicit:r}"/><h3>{{text(r)}}</h3>
+ <small>{{text(r,'subtitle')}} {{r['start']}} {{text(r,'venue')}}</small><div [innerHTML]="rich(text(r,'description'))"></div>
+ @if(r['document']||r['url']&&r['url']!=='/p/'+slug()){<a [href]="href(r)">{{r['document']?tr('Download','डाउनलोड'):tr('Explore','देखें')}} ↗</a>}</article>
+ }</div>}
+ @if(slug()==='news'&&destination('events')){<a class="cta" href="/p/events">{{tr('Events','कार्यक्रम')}}</a>}
+ }
  @for(child of list('pages');track child['id']){@if(child['parent']===p['id']){<a [href]="'/p/'+child['slug']">{{text(child)}}</a>}}
  </section>
  }@else{<section>{{tr('Page unavailable','पृष्ठ उपलब्ध नहीं है')}}</section>}

@@ -6,6 +6,7 @@ export interface Site {
 }
 const fonts = [
   'Poppins',
+  'Playfair Display',
   'Georgia',
   'Arial',
   'Verdana',

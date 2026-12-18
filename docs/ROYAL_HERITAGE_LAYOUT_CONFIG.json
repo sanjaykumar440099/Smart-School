@@ -1,0 +1,295 @@
+{
+  "pages": [
+    {
+      "slug": "home",
+      "blocks": [
+        {
+          "id": "428d9bc4-38d7-4027-ad61-ee2a3a6f1023",
+          "key": "header-04",
+          "hide": [],
+          "style": {
+            "background": "#ffffff"
+          },
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "918fc320-2d3b-46b2-9091-2087cd8ea92d",
+          "key": "premium-cinematic-banner",
+          "hide": [],
+          "style": {
+            "focus": "center",
+            "motion": "drift",
+            "framing": "wide",
+            "accentColor": "#ffda86"
+          },
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "d4db5b08-df3c-4776-94c3-cdb41e72a818",
+          "key": "announcement-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "91622338-2018-4354-b96c-f6737571502f",
+          "key": "about-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "b423eb8a-00bb-4548-ad35-97a7185b3755",
+          "key": "statistics-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "a7cc5856-e6e0-4147-988d-b3e623dc7e04",
+          "key": "principal-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "01267eb5-404b-41b5-9e68-098cd1239472",
+          "key": "academics-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "77d446ae-068a-4f7b-82b4-6e636ff96676",
+          "key": "links-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "a21eb1f8-9a64-4d1e-ba2a-1f84b7a451bd",
+          "key": "facilities-02",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "83862aa8-b20b-4933-bd52-948763866fa0",
+          "key": "row",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "widths": [
+            50,
+            50
+          ],
+          "columns": [
+            [
+              {
+                "id": "6491c462-8749-4c35-8018-68829c21c49b",
+                "key": "news-01",
+                "hide": [],
+                "style": {
+                  "limit": 3
+                },
+                "locked": false,
+                "version": 1,
+                "editable": [
+                  "title",
+                  "description",
+                  "image",
+                  "url"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "84dc880e-77a0-4d39-88e5-6fda517a2b9a",
+                "key": "notice-01",
+                "hide": [],
+                "style": {
+                  "limit": 5
+                },
+                "locked": false,
+                "version": 1,
+                "editable": [
+                  "title",
+                  "description",
+                  "image",
+                  "url"
+                ]
+              }
+            ]
+          ],
+          "version": 1,
+          "editable": []
+        },
+        {
+          "id": "d51f6b84-de73-4dbb-a6aa-239792d3b996",
+          "key": "events-03",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "cefe2a29-bcbc-458a-93f4-089289826175",
+          "key": "gallery-02",
+          "hide": [],
+          "style": {
+            "limit": 15
+          },
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "c621f453-4485-4432-bbac-55dac5d738bb",
+          "key": "achievements-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "17831ef8-949f-4d22-94ac-6870e69fde03",
+          "key": "testimonials-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "c2beb55a-1d08-451c-b45a-cb3351174413",
+          "key": "admissions-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "1d5544a1-79e2-4e54-aadc-6d762d6b2114",
+          "key": "contact-01",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        },
+        {
+          "id": "469273d3-487f-4cc3-9592-5b94d617e8ae",
+          "key": "footer-02",
+          "hide": [],
+          "style": {},
+          "locked": false,
+          "version": 1,
+          "editable": [
+            "title",
+            "description",
+            "image",
+            "url"
+          ]
+        }
+      ]
+    }
+  ],
+  "category": "Premium",
+  "schemaVersion": 1
+}

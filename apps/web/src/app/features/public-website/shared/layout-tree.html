@@ -5,6 +5,7 @@
       class="node"
       [class]="'node ' + n.key"
       [class.edit]="v.editing()"
+      [class.pinned]="v.premium() && n.key.startsWith('header-') && v.s()['sticky']==='1'"
       [class.active]="v.editing() && v.selected() === n.id"
       [class.noMobile]="n.hide.includes('mobile')"
       [class.noTablet]="n.hide.includes('tablet')"

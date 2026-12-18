@@ -91,6 +91,7 @@
             }
           </div>
           <h3>{{ l.name }}</h3>
+@if (l.versions[0].design.category) {<small>Premium · {{ layoutKey(l.name) }} · v{{l.versions[0].revision}}.0 · {{t('Active','सक्रिय')}}</small>}
           <small>v{{ l.revision }} · {{ l.updatedAt.slice(0, 10) }}</small>
           <div>
             <button class="primary" (click)="open(l)">{{ t('Edit', 'संपादित करें') }}</button><button
@@ -110,6 +111,8 @@
   @if (tab === 3) {
     <div class="tools">
       <input [(ngModel)]="name" aria-label="Layout name" />
+<label><input type="checkbox" [checked]="design.category === 'Premium'" (change)="togglePremium()" /> Premium</label>
+<button (click)="exportLayout()">Export JSON</button>
       <button (click)="undo()" [disabled]="!past.length" title="Undo">↶</button
       ><button (click)="undo(false)" [disabled]="!future.length" title="Redo">↷</button>
       @for (size of [1440, 820, 390]; track size) {

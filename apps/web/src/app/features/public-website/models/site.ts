@@ -8,5 +8,5 @@ export function rich(value:string){
 }
 
 export interface Block{id:string;key:string;version:number;style:Record<string,any>;hide:string[];locked:boolean;editable:string[];widths?:number[];columns?:Block[][]}
-export interface Design{schemaVersion:1;pages:{slug:string;blocks:Block[]}[]}
+export interface Design{category?:'Premium';schemaVersion:1;pages:{slug:string;blocks:Block[]}[]}
 export interface Spec{thumbnail?:string;defaultConfig?:Record<string,string>;key:string;name:string;hi:string;category:string;source:string;fields:string[];style:Record<string,number|string[]>;version:number}
