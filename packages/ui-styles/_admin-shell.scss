@@ -1,7 +1,10 @@
 :host { display: block; }
 
 .workspace {
-  --rail-width: clamp(13rem, 16.5vw, 17rem);
+  --expanded-rail: clamp(13rem, 16.5vw, 17rem);
+  --rail-width: var(--expanded-rail);
+  --menu-duration: 260ms;
+  --menu-motion: var(--menu-duration) cubic-bezier(.22, 1, .36, 1);
   --toolbar-height: 4.25rem;
   display: grid;
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
@@ -97,13 +100,40 @@ nav small { margin-left:auto; font-size:.75rem; padding:.05rem .45rem; border-ra
 @media (min-width: 901px) {
   aside nav { flex: 1 0 auto; align-content: space-between; }
   .workspace.compact { --rail-width: 4.5rem; }
-  .compact aside { padding-inline: .5rem; }
-  .compact :is(.brand, nav a, .sign-out) {
-    justify-content: center;
-    padding-inline: 0;
+  .workspace { transition: grid-template-columns var(--menu-motion); }
+  aside {
+    min-width: 0;
+    overflow-x: hidden;
+    transition: padding-inline var(--menu-motion);
   }
-  .compact :is(.brand span, nav span, nav small, .sign-out span) { display: none; }
-  .compact :is(nav a, .sign-out) i { font-size: 1.15rem; }
+  aside nav { grid-template-columns: minmax(0, 1fr); }
+  aside :is(.brand, nav > a, .nav-group-toggle, .sidebar-profile, .sign-out) {
+    min-width: 0;
+    overflow: hidden;
+    transition: padding-inline var(--menu-motion);
+  }
+  aside :is(nav > a, .nav-group-toggle, .sign-out) > i:first-child {
+    flex: 0 0 1.25rem;
+    text-align: center;
+    font-size: 1.1rem;
+  }
+  // Keep text at its expanded width while the rail clips it.
+  aside :is(.brand > span, nav > a span, nav small, .nav-group-toggle span, .sidebar-profile > span:last-child, .sign-out span) {
+    flex-shrink: 0;
+    transition: opacity 130ms ease 65ms;
+  }
+  aside .brand > span { flex-basis: calc(var(--expanded-rail) - 5.75rem); }
+  aside nav > a span { max-width: calc(var(--expanded-rail) - 5rem); }
+  aside .brand > span, aside nav > a span { overflow-wrap: anywhere; }
+  aside :is(.brand, nav > a, .nav-group-toggle, .sidebar-profile, .sign-out) { flex-shrink: 0; }
+  .compact aside { padding-inline: .5rem; }
+  .compact aside :is(nav > a, .nav-group-toggle, .sign-out) { padding-inline: 1.125rem 0; }
+  .compact aside .brand { padding-inline: calc((3.5rem - var(--logo-size, 3.15rem)) / 2) 0; }
+  .compact aside :is(.brand > span, nav > a span, nav small, .nav-group-toggle span, .nav-chevron, .sidebar-profile > span:last-child, .sign-out span) {
+    opacity: 0;
+    transition: opacity 90ms ease;
+  }
+  .compact aside .nav-submenu { display: none; }
 }
 
 @media (max-width: 900px) {
@@ -113,7 +143,10 @@ nav small { margin-left:auto; font-size:.75rem; padding:.05rem .45rem; border-ra
 
   .mobile-toggle { display: grid; }
   aside {
-    display: none;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(-100%);
+    transition: transform var(--menu-motion), visibility 0s var(--menu-duration);
     position: fixed;
     z-index: 5;
     inset: var(--toolbar-height) auto auto 0;
@@ -122,7 +155,17 @@ nav small { margin-left:auto; font-size:.75rem; padding:.05rem .45rem; border-ra
     max-height: calc(100dvh - var(--toolbar-height));
     box-shadow: 0 .75rem 1.5rem #152c5426;
   }
-  .menu-open aside { display: flex; }
+  .menu-open aside {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace { --menu-duration: 0s; }
+  .workspace aside * { transition: none !important; }
 }
 
 @media (max-width: 560px) {

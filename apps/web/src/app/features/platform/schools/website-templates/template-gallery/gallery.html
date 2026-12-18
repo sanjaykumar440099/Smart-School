@@ -1,0 +1,21 @@
+<section>
+<div class="top"><div><small>{{tr('ASSIGNED TEMPLATE','निर्धारित टेम्पलेट')}}</small><h2>{{label(current().assignedTemplate)}}</h2>
+{{tr('Published layout','प्रकाशित लेआउट')}} · {{label(current().liveTemplate)}}</div>
+@if(current().hostname&&current().liveTemplate){<a [href]="url()" target="_blank" rel="noopener">{{tr('Visit website','वेबसाइट देखें')}} ↗</a>}</div>
+<p>{{tr('Select a layout. School administrators manage content and decide when to publish.','लेआउट चुनें। स्कूल प्रशासक सामग्री और प्रकाशन नियंत्रित करेंगे।')}}</p>
+@if(error()){<button (click)="ngOnInit()">{{tr('Unable to update. Reload','अपडेट नहीं हुआ। फिर लोड करें')}}</button>}
+<div class="gallery">@for(t of templates();track t.id){
+<article [class.current]="current().assignedTemplate===t.id">
+<div class="thumb" [style.background]="t.defaults['primary']"><div></div><img [src]="'/assets/website/'+[0,5,2,3,4][$index]+'.webp'" alt=""><strong [style.font-family]="t.defaults['headingFont']">{{t.demo?.lists?.['banners']?.[0]?.['title']}}</strong></div>
+<h3>{{label(t.id)}}</h3><div class="actions">
+<button (click)="selected.set(t);preview.showModal()">{{tr('Preview','पूर्वावलोकन')}}</button>
+<button class="assign" [disabled]="busy()||current().assignedTemplate===t.id" (click)="assign(t)">{{current().assignedTemplate===t.id?tr('✓ Assigned','✓ आवंटित'):tr('Assign','आवंटित करें')}}</button></div></article>}</div>
+<h3>{{tr('Assignment history','आवंटन इतिहास')}}</h3>
+@for(a of current().assignments;track $index){<p>{{label(a.template)}} · {{a.createdAt|date:'medium'}}</p>}
+</section>
+<dialog #preview (close)="selected.set(null)">
+@if(selected();as t){<div class="bar"><strong>{{label(t.id)}}</strong>
+@for(w of [1280,768,390];track w){<button [class.assign]="width()===w" (click)="width.set(w)">{{[tr('Desktop','डेस्कटॉप'),tr('Tablet','टैबलेट'),tr('Mobile','मोबाइल')][$index]}}</button>}
+<button (click)="preview.close()" [attr.aria-label]="tr('Close','बंद करें')">✕</button></div>
+<div class="viewport"><div [style.width.px]="width()"><school-website [data]="t.demo!" [template]="t.id" [media]="photo" [preview]="true"/></div></div>}
+</dialog>

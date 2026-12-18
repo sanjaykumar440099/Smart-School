@@ -6,20 +6,43 @@
   [attr.aria-label]="'search' | translate"
   (input)="filter(searchBox.value)"
 />
-@for (a of matches().slice(0, limit()); track a.id) {
-  <section class="panel" [class.selected]="store.active()?.id === a.id">
-    <small>{{ a.academicYear.name }} · {{ a.subject.code }}</small>
-    <h2>{{ a.section.schoolClass.name }} · {{ a.section.name }}</h2>
-    <p>{{ a.subject.name }}</p>
-    <div class="actions">
-      @for (link of ['students', 'attendance', 'homework', 'examinations']; track link) {
-        <a [routerLink]="'/teacher/' + link" (click)="store.selected.set(a.id)">{{ link | translate }}</a>
-      }
+@if (tt.loading()) {
+<p role="status">{{ 'tt.loading' | translate }}</p>
+} @else if (tt.error()) {
+<div role="alert">
+  {{ 'tt.failed' | translate }}
+  <button (click)="tt.load('weekly')">{{ 'tt.retry' | translate }}</button>
+</div>
+} @for (a of matches().slice(0, limit()); track a.id) {
+<section class="panel" [class.selected]="store.active()?.id === a.id">
+  <small>{{ a.academicYear.name }} · {{ a.subject.code }}</small>
+  <h2>{{ a.section.schoolClass.name }} · {{ a.section.name }}</h2>
+  <p>{{ a.subject.name }}</p>
+  @if (tt.week() && !tt.error()) { @if (schedule().get(a.id); as scheduleItem) {
+  <div class="timings">
+    <div class="total">
+      <span>{{ 'tt.scheduledWeek' | translate }}</span>
+      <strong>{{ scheduleItem.minutes }} {{ 'tt.min' | translate }}</strong>
     </div>
-  </section>
+    @for (period of scheduleItem.periods; track $index) {
+    <div class="period">
+      <b>{{ period.day | translate }}</b>
+      <span>{{ period.time }}</span>
+      <small>{{ period.minutes }} {{ 'tt.min' | translate }}</small>
+    </div>
+    }
+  </div>
+  } @else {
+  <small>{{ 'tt.noneThisWeek' | translate }}</small>
+  } }
+  <div class="actions">
+    @for (link of ['students', 'attendance', 'homework', 'examinations']; track link) {
+    <a [routerLink]="'/teacher/' + link" (click)="store.selected.set(a.id)">{{ link | translate }}</a>
+    }
+  </div>
+</section>
 } @empty {
-  <p class="empty">{{ (query() ? 'empty' : 'unassigned') | translate }}</p>
-}
-@if (matches().length > limit()) {
-  <button (click)="limit.set(limit() + 12)">{{ 'load' | translate }}</button>
+<p class="empty">{{ (query() ? 'empty' : 'unassigned') | translate }}</p>
+} @if (matches().length > limit()) {
+<button (click)="limit.set(limit() + 12)">{{ 'load' | translate }}</button>
 }

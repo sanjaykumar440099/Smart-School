@@ -16,9 +16,10 @@ assert(
   'Local development only',
 );
 assert(!process.env.SECRET_STORE_DRIVER || process.env.SECRET_STORE_DRIVER === 'local');
-export const slug = 'teacher-lab',
+const sunrise = /[\\/](seed-|verify-|audit-)?sunrise\.mjs$/.test(process.argv[1]);
+export const slug = sunrise ? 'sunrise-public-school' : 'teacher-lab',
   host = slug + '.localhost',
-  marker = 'ionic-teacher-lab-v1';
+  marker = sunrise ? 'sunrise-timetable-v1' : 'ionic-teacher-lab-v1';
 export const id = (key) =>
   createHash('sha256')
     .update(marker + ':' + key)
@@ -50,6 +51,7 @@ export const perms = {
     'teacher:exams:manage',
   ],
   PARENT: ['portal:read'],
+  ...(sunrise ? { SCHOOL_ADMIN: ['staff:manage'] } : {}),
 };
 const checkUrl = (url, name) => {
   const u = new URL(url);
@@ -139,7 +141,7 @@ export async function provision() {
         data: {
           id: schoolId,
           slug,
-          name: 'Sahyadri Public School',
+          name: sunrise ? 'Sunrise Public School' : 'Sahyadri Public School',
           databaseName,
           databaseSecretRef: secretRef,
           databaseServerRef: 'local-postgres',
@@ -160,7 +162,8 @@ export async function provision() {
             id: roleId,
             schoolId,
             code,
-            displayName: code === 'TEACHER' ? 'Teacher' : 'Parent',
+            displayName:
+              code === 'TEACHER' ? 'Teacher' : code === 'SCHOOL_ADMIN' ? 'Timetable administrator' : 'Parent',
             isSystem: true,
           },
         });

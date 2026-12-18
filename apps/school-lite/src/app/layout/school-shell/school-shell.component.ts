@@ -1,3 +1,4 @@
+import { tools } from '../../features/website-management/models/editor';
 import { LanguageService } from "../../core/i18n/language.service";
 import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { Component, inject, signal } from "@angular/core";
@@ -29,6 +30,9 @@ export class SchoolShell {
   readonly brandLogoFailed = signal(false);
   readonly userRole = signal("");
   readonly unreadCount = signal(0);
+  isSchoolAdmin(){return this.auth.session()?.role==='SCHOOL_ADMIN'}
+  readonly websiteTools=tools;
+  readonly websiteOpen=signal(this.router.url.startsWith('/school/website/'));
   readonly timetableOpen=signal(false);
   readonly timetableLinks=['daily-routine','manage-periods','class-timetable','teacher-timetable','assign-teachers','teacher-availability','substitute-teachers','teacher-workload','reports'];
   canSchedule(){return this.auth.session()?.permissions?.includes('school:staff:manage')||this.permissions.has('school:staff:manage')}
@@ -154,6 +158,15 @@ export class SchoolShell {
       });
     }
   }
+  toggleGroup(group: typeof this.academicsOpen) {
+    if (this.collapsed() && !this.menuOpen()) {
+      this.collapsed.set(false);
+      group.set(true);
+    } else {
+      group.update((open) => !open);
+    }
+  }
+
   toggleMenu() {
     this.menuOpen.update((open) => !open);
   }

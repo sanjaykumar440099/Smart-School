@@ -175,10 +175,7 @@ export const routes: Routes = [
     data: { sessionKind: 'school' },
     loadComponent: () => import('./features/school/analytics/analytics.page').then((page) => page.SchoolAnalyticsPage),
   },
-  {
-    path: '',
-    loadComponent: () =>
-      import('./features/public/pages/welcome.page').then((page) => page.WelcomePage),
-  },
+  {path:'p/:slug',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
+  {path:'',pathMatch:'full',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   { path: '**', redirectTo: '' },
 ];

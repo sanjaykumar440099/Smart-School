@@ -85,7 +85,81 @@ model PlatformUser {
   @@index([platformRole, isActive])
 }
 
+model Website {
+  schoolId String @id @db.Uuid
+  school School @relation(fields:[schoolId],references:[id],onDelete:Cascade)
+  assignedTemplate String
+  revision Int @default(1)
+  draft Json
+  live Json?
+  liveTemplate String?
+  publishedAt DateTime?
+  updatedAt DateTime @updatedAt
+  pending Boolean @default(true)
+  assignments WebsiteAssignment[]
+  versions WebsiteVersion[]
+  assets WebsiteAsset[]
+  enquiries WebsiteEnquiry[]
+}
+
+model WebsiteAssignment {
+  id String @id @default(uuid()) @db.Uuid
+  schoolId String @db.Uuid
+  website Website @relation(fields:[schoolId],references:[schoolId],onDelete:Cascade)
+  template String
+  actor String @db.Uuid
+  createdAt DateTime @default(now())
+  @@index([schoolId,createdAt])
+}
+
+model WebsiteVersion {
+  id String @id @default(uuid()) @db.Uuid
+  schoolId String @db.Uuid
+  website Website @relation(fields:[schoolId],references:[schoolId],onDelete:Cascade)
+  template String
+  revision Int
+  content Json
+  actor String @db.Uuid
+  createdAt DateTime @default(now())
+  @@unique([schoolId,revision])
+}
+
+model WebsiteAsset {
+  id String @id @default(uuid()) @db.Uuid
+  schoolId String @db.Uuid
+  website Website @relation(fields:[schoolId],references:[schoolId],onDelete:Cascade)
+  mime String
+  data Bytes
+  createdAt DateTime @default(now())
+  @@index([schoolId,id])
+}
+
+enum WebsiteLeadStatus {
+  NEW
+  CONTACTED
+  FOLLOW_UP
+  CONVERTED
+  CLOSED
+}
+
+model WebsiteEnquiry {
+  id String @id @default(uuid()) @db.Uuid
+  schoolId String @db.Uuid
+  website Website @relation(fields:[schoolId],references:[schoolId],onDelete:Cascade)
+  kind String
+  name String
+  email String
+  phone String
+  message String
+  remarks String @default("")
+  followUp DateTime? @db.Date
+  status WebsiteLeadStatus @default(NEW)
+  createdAt DateTime @default(now())
+  @@index([schoolId,kind,status,createdAt])
+}
+
 model School {
+  website Website?
   gpsDevices BusGpsDevice[]
   id                    String               @id @default(uuid()) @db.Uuid
   name                  String               @db.VarChar(160)

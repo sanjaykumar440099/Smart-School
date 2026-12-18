@@ -247,6 +247,7 @@ model SchoolAuditLog {
 }
 
 model AcademicYear {
+  homerooms SectionHomeroom[]
   routines SchoolRoutine[]
   id               String                   @id @default(uuid()) @db.Uuid
   name             String                   @unique @db.VarChar(40)
@@ -278,6 +279,7 @@ model SchoolClass {
 }
 
 model Section {
+  homerooms SectionHomeroom[]
   timetables SchoolTimetable[]
   id               String                   @id @default(uuid()) @db.Uuid
   schoolClassId    String                   @db.Uuid
@@ -381,6 +383,8 @@ model StudentEnrollment {
 }
 
 model StaffMember {
+  homerooms SectionHomeroom[]
+  leaveRequests StaffLeaveRequest[]
   substitutions SchoolTimetableSubstitution[]
   id             String                   @id @default(uuid()) @db.Uuid
   employeeNumber String                   @unique @db.VarChar(40)
@@ -1247,6 +1251,39 @@ model StudentDocument {
 
   @@unique([studentId, digest])
   @@index([studentId, uploadedAt])
+}
+
+model SectionHomeroom {
+  id String @id @default(uuid()) @db.Uuid
+  academicYearId String @db.Uuid
+  sectionId String @db.Uuid
+  staffMemberId String @db.Uuid
+  room String @db.VarChar(80)
+  academicYear AcademicYear @relation(fields:[academicYearId],references:[id])
+  section Section @relation(fields:[sectionId],references:[id])
+  staffMember StaffMember @relation(fields:[staffMemberId],references:[id])
+  @@unique([academicYearId,sectionId])
+  @@unique([academicYearId,room])
+}
+
+enum StaffLeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model StaffLeaveRequest {
+  id String @id @default(uuid()) @db.Uuid
+  staffMemberId String @db.Uuid
+  staffMember StaffMember @relation(fields:[staffMemberId],references:[id])
+  fromDate DateTime @db.Date
+  toDate DateTime @db.Date
+  reason String @db.VarChar(300)
+  status StaffLeaveStatus @default(PENDING)
+  reviewedByUserId String? @db.Uuid
+  reviewedAt DateTime? @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  @@unique([staffMemberId,fromDate,toDate])
 }
 
 enum PeriodKind {

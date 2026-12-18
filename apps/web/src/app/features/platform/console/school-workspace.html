@@ -4,7 +4,7 @@
   @if (notice()) { <div class="alert alert-success" role="status">{{ notice() }}</div> }
   @if (busy() && !info()) { <p class="panel" role="status">Loading school…</p> }
   @if (info(); as s) {
-    <nav class="tabs" aria-label="School settings">@for (item of tabs; track item) { <button class="soft" [class.selected]="tab() === item" (click)="open(item)" [disabled]="saving()">{{ item }}</button> }</nav>
+    <nav class="tabs" aria-label="School settings">@for (item of tabs; track item) { <button class="soft" [class.selected]="tab() === item" (click)="open(item)" [disabled]="saving()">{{ item==='Website Templates' && language.currentLanguage()==='hi'?'वेबसाइट टेम्पलेट':item }}</button> }</nav>
     <fieldset [disabled]="saving() || busy()">
     @switch (tab()) {
       @case ('Overview') {
@@ -54,6 +54,7 @@
         <label>Replace school logo<input #logo type="file" accept="image/png,image/jpeg,image/webp" (change)="upload('logo',logo)"></label>
         <label>Replace favicon<input #icon type="file" accept="image/png,image/jpeg,image/webp" (change)="upload('favicon',icon)"></label></div></section> }
       }
+      @case ('Website Templates') { @defer (on immediate) { <website-gallery [school]="s.id"/> } }
       @case ('Domains') {
         <section class="panel"><h2>School domains</h2>@for (domain of s.domains; track domain.id) { <div class="line"><div><b>{{ domain.hostname }}</b><small class="d-block">{{ domain.isPrimary ? 'Primary domain' : 'Custom domain' }}</small></div>
         @if (domain.verifiedAt) { <span class="tag">Verified</span> } @else { <div class="actions"><button class="soft" (click)="issue(domain.id)">Issue new TXT challenge</button><button class="primary" (click)="verify(domain.id)">Verify DNS</button></div> }</div> }

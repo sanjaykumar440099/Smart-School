@@ -1,0 +1,94 @@
+<div class="studio">
+ @let w=state(); @let k=tool();
+ <div class="crumb"><a routerLink="/school/website/dashboard">{{tr('Website management','वेबसाइट प्रबंधन')}}</a> / {{title(k)}}</div>
+ <header><div><h1>{{title(k)}}</h1>@if(w?.assignedTemplate){<span>{{tr(w!.template.name,w!.template.hi)}} · {{dirty()?tr('Unsaved edits','बदलाव सहेजें'):w!.pending?tr('Pending publication','प्रकाशन बाकी'):tr('Published','प्रकाशित')}}</span>}</div>
+ @if(w?.assignedTemplate){<div class="actions">
+ @if(w!.hostname&&w!.liveTemplate){<a [href]="publicUrl()" target="_blank" rel="noopener">{{tr('Visit website','वेबसाइट देखें')}} ↗</a>}
+ <button (click)="preview.showModal()">{{tr('Preview','पूर्वावलोकन')}}</button>
+ <button [disabled]="busy()||!dirty()" (click)="save()">{{tr('Save draft','ड्राफ़्ट सहेजें')}}</button>
+ <button class="primary" [disabled]="busy()||(!dirty()&&!w!.pending)" (click)="save(true)">{{tr('Publish','प्रकाशित करें')}}</button></div>}
+ </header>
+ @if(notice()){<p role="status" class="note" [class.bad]="failed()">{{notice()}}</p>}
+ @if(busy()){<progress></progress>}
+ @if(w){@if(!w.assignedTemplate){<p class="note">{{tr('Ask the platform administrator to assign a website template.','वेबसाइट टेम्पलेट के लिए प्लेटफ़ॉर्म प्रशासक से संपर्क करें।')}}</p>}
+ @else{
+ @if(w.assignedTemplate!==w.liveTemplate){<p class="note">{{tr('A new layout has been assigned. Preview and publish when ready. Your live website is unchanged.','नया लेआउट मिला है। पूर्वावलोकन करके प्रकाशित करें। लाइव वेबसाइट अभी नहीं बदली है।')}}</p>}
+ @if(k==='dashboard'){
+ <div class="summary">
+ <div class="mini"><div><ng-container *ngTemplateOutlet="view"/></div></div>
+ <div><small>{{tr('ASSIGNED DESIGN','निर्धारित डिज़ाइन')}}</small><h2>{{tr(w.template.name,w.template.hi)}}</h2>
+ <p>{{w.hostname?publicUrl():tr('No verified domain','सत्यापित डोमेन नहीं है')}}</p>
+ <p>{{tr('Last updated','अंतिम बदलाव')}} · {{w.updatedAt|date:'medium'}}</p>
+ <p>{{tr('Last published','अंतिम प्रकाशन')}} · {{(w.publishedAt|date:'medium')||'—'}}</p></div></div>
+ <div class="metrics">@for(m of metrics;track m){<a [routerLink]="['/school/website',m]"><b>{{total(m)}}</b> {{m==='admission'||m==='enquiries'?tr('New','नया'):''}} {{title(m)}}</a>}</div>
+ <div class="box"><h2>{{tr('Quick actions','त्वरित कार्य')}}</h2><div class="quick">
+ @for(m of shortcuts;track m){<a [routerLink]="['/school/website',m]" (click)="quick(m)">{{[tr('Customize website','स्वरूप बदलें'),tr('Add banner','बैनर जोड़ें'),tr('Create page','पृष्ठ बनाएँ'),tr('Add event','कार्यक्रम जोड़ें'),tr('Upload images','चित्र अपलोड करें'),title('preview'),title('publish')][$index]}} ↗</a>}
+ </div></div>
+ }@else if(k==='publish'){
+ <div class="box"><h2>{{tr('Version history','संस्करण इतिहास')}}</h2>
+ @for(v of w.versions;track v.id){<div class="line"><strong>#{{v.revision}} · {{v.template}}</strong>{{v.createdAt|date:'medium'}}<button [disabled]="busy()" (click)="restore(v.id)">{{tr('Restore to draft','ड्राफ़्ट में लाएँ')}}</button></div>}</div>
+ }@else if(k==='preview'){
+ <div class="box"><ng-container *ngTemplateOutlet="view"/></div>
+ }@else if(k==='admission'||k==='enquiries'){
+ <div class="box"><div class="actions"><input type="search" [placeholder]="tr('Search enquiries','पूछताछ खोजें')" [ngModel]="search()" (ngModelChange)="search.set($event)">
+ <select [ngModel]="filter()" (ngModelChange)="filter.set($event)"><option value="">{{tr('All statuses','सभी स्थितियाँ')}}</option>@for(st of statuses;track st){<option [value]="st">{{status(st)}}</option>}</select>
+ <button (click)="export()">{{tr('Export to Excel','एक्सेल में निर्यात')}}</button></div>
+ @for(l of leads();track l.id){<details><summary>{{l.name}} · {{l.createdAt|date}} · {{status(l.status)}}</summary>
+ <p>{{l.phone}} · {{l.email}}</p><p>{{l.message}}</p><div class="form-grid">
+ <label>{{tr('Status','स्थिति')}}<select [(ngModel)]="l.status">@for(st of statuses;track st){<option [value]="st">{{status(st)}}</option>}</select></label>
+ <label>{{tr('Follow-up date','अनुवर्ती तिथि')}}<input type="date" [(ngModel)]="l.followUp"></label>
+ <label class="full">{{tr('Internal remarks','आंतरिक टिप्पणी')}}<textarea [(ngModel)]="l.remarks"></textarea></label>
+ <button (click)="update(l)" [disabled]="busy()">{{tr('Update','अपडेट करें')}}</button></div></details>}@empty{<p>{{tr('No enquiries','कोई पूछताछ नहीं')}}</p>}</div>
+ }@else{
+ <div class="columns" [class.one]="single()">
+ @if(!single()){
+ <div class="box list">
+ <div class="actions"><button class="primary" [disabled]="busy()" (click)="add()">＋ {{tr('Add new','नया जोड़ें')}}</button>
+ @if(k==='banners'){<button (click)="showSlider()">{{title('slider')}}</button>}
+ @if(k==='albums'){<a routerLink="/school/website/media">{{title('media')}}</a>}</div>
+ @for(r of rows();track r['id'];let i=$index){
+ <div class="record" draggable="true" (dragstart)="drag=i" (dragover)="$event.preventDefault()" (drop)="move(drag,i)" [class.chosen]="selected()===r['id']">
+ <button class="entry" [disabled]="busy()" (click)="bind(r['id'])"><span>⠿ {{name(r)}}</span>
+ <small>{{r['active']==='1'&&r['public']==='1'?tr('Public','सार्वजनिक'):tr('Draft / hidden','ड्राफ़्ट / छिपा')}} {{r['slug']}}</small></button>
+ <button [disabled]="!i" (click)="move(i,i-1)">↑</button><button [disabled]="$last" (click)="move(i,i+1)">↓</button>
+ <button [attr.aria-label]="tr('Delete','हटाएँ')" (click)="remove(i)"><i class="bi bi-trash"></i></button>
+ </div>}
+ </div>}
+ <div class="box">
+ @if(item();as row){
+ <div class="actions"><h2>{{single()?title(k):name(row)}}</h2>
+ @if(k==='appearance'){<button (click)="reset()">{{tr('Reset appearance','स्वरूप रीसेट करें')}}</button>}
+ @if(k==='slider'){<button (click)="showBanners()">{{title('banners')}}</button>}
+ </div>
+ <form class="form-grid" [formGroup]="form">
+ @for(f of keys();track f){
+ <div [class.full]="f.startsWith('description')">
+ <label [for]="'cms-'+f">{{label(f)}} {{(w.template.required[single()?'settings':k]||w.template.required['other']).includes(f)?'*':''}}</label>
+ @if(switches.includes(f)){<button type="button" role="switch" [id]="'cms-'+f" [attr.aria-checked]="row[f]==='1'" (click)="form.controls[f].setValue(row[f]==='1'?'0':'1')">{{row[f]==='1'?tr('On','चालू'):tr('Off','बंद')}}</button>}
+ @else if(uploads.includes(f)){
+ <input [id]="'cms-'+f" type="file" [accept]="f==='document'?'application/pdf':'image/*'" [multiple]="f==='images'||(f==='image'&&['banners','media'].includes(k))" [disabled]="busy()" (change)="pick(f,$any($event.target))">
+ @if(row[f]){@if(f!=='document'){@for(id of row[f].split(',');track $index){@if(service.asset(id)){<img class="thumb" [src]="service.asset(id)" alt="">}}}
+ <button type="button" (click)="form.controls[f].setValue('')">{{tr('Remove','हटाएँ')}}</button>}
+ }@else if(options(f);as values){
+ <select [id]="'cms-'+f" [formControlName]="f">@if(['parent','page','album','type'].includes(f)){<option value="">—</option>}
+ @for(opt of values;track opt.value){<option [value]="opt.value">{{opt.label}}</option>}</select>
+ }@else if(f.startsWith('description')){
+ <div class="format">@for(action of formats;track $index){<button type="button" (click)="format(area,action[1],action[2])">{{action[0]}}</button>}</div>
+ <textarea #area rows="7" [id]="'cms-'+f" [formControlName]="f"></textarea>
+ }@else{<input [id]="'cms-'+f" [type]="inputType(f)" [formControlName]="f">}
+ </div>}
+ </form>
+ }@else{<p>{{tr('Select a record or add a new one. Drag rows to reorder.','रिकॉर्ड चुनें या नया जोड़ें। क्रम बदलने के लिए खींचें।')}}</p>}
+ </div></div>
+ @if(['appearance','header','sections','footer','banners','slider','pages'].includes(k)){<div class="box"><h2>{{title('preview')}}</h2><div class="live"><ng-container *ngTemplateOutlet="view"/></div></div>}
+ }
+ }}</div>
+<ng-template #view>@if(w?.assignedTemplate){<school-website [preview]="true" [logo]="brand.branding().logoUrl||''" [media]="service.asset" [data]="display()" [template]="w!.assignedTemplate" [slug]="previewPage()||(k==='pages'?item()?.['slug']||'':'')"/>}</ng-template>
+<dialog #preview><div class="actions"><button (click)="preview.close()">✕</button>@for(n of [1280,768,390];track n){<button (click)="previewWidth.set(n)">{{n}} px</button>}
+ <select [ngModel]="previewPage()" (ngModelChange)="previewPage.set($event)"><option value="">{{tr('Home','होम')}}</option>@for(p of content().lists['pages'];track p['id']){<option [value]="p['slug']">{{name(p)}}</option>}</select></div>
+ @if(preview.open){<div class="frame"><div [style.width.px]="previewWidth()"><ng-container *ngTemplateOutlet="view"/></div></div>}</dialog>
+@if(crop();as c){<div class="shade"><div class="box"><h2>{{tr('Crop image','चित्र काटें')}}</h2>
+ <img #source [src]="c.url" alt="" class="crop" [style.aspectRatio]="ratio==='original'?'auto':ratio.replace(':','/')" [style.objectPosition]="cropX+'% '+cropY+'%'">
+ <select [(ngModel)]="ratio"><option value="original">{{tr('Original','मूल')}}</option><option>16:9</option><option>1:1</option><option>4:5</option></select>
+ @if(ratio!=='original'){<label>X<input type="range" [(ngModel)]="cropX"></label><label>Y<input type="range" [(ngModel)]="cropY"></label>}
+ <button (click)="cancelCrop()">{{tr('Cancel','रद्द करें')}}</button><button class="primary" (click)="cropImage(source)">{{tr('Upload','अपलोड')}}</button></div></div>}

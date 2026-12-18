@@ -3,6 +3,7 @@ import { academicYearId } from './fixtures.mjs';
 import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+const sunrise = host === 'sunrise-public-school.localhost';
 const school = await tenant(),
   base = 'http://127.0.0.1:3000',
   root = '/api/v1/school/schedule/',
@@ -49,7 +50,7 @@ async function api(path, body, status = 200, method = body ? 'POST' : 'GET', tok
 const auth = '/api/v1/auth/school/';
 assert.equal((await api('/api/v1/public/tenant-config')).tenant.id, schoolId);
 const a = await api(auth + 'login', {
-  email: 'schedule-admin@example.test',
+  email: sunrise ? 'admin@sunrise.example.test' : 'schedule-admin@example.test',
   password: process.env.TIMETABLE_ADMIN_PASSWORD,
 });
 admin = a.accessToken;
@@ -123,7 +124,11 @@ try {
   await put(path, b);
   const slot = { periodId: period.id, dayOfWeek: 1, assignmentId: map(teacherId), room: 'Validation hall' };
   await post(path + '/entries', slot, 409);
-  await post(path + '/entries', { ...slot, assignmentId: id('mapping10-0') }, 400);
+  await post(
+    path + '/entries',
+    { ...slot, assignmentId: sunrise ? id('map10-0-0') : id('mapping10-0') },
+    400,
+  );
   await post(path + '/entries', { ...slot, assignmentId: map(id('staff9')), room: 'Room 101' }, 409);
   await post(path + '/entries', { ...slot, dayOfWeek: 7 }, 400);
   await del(path);
@@ -199,19 +204,37 @@ try {
   assert((await get('?date=' + key)).periods.some((x) => x.entryId === entry.id && x.startTime === '16:00'));
   await del('exceptions/' + changeId);
   await post(q + '/archive', {});
-  const busy = id('tt-teacher5');
+  const busy = sunrise
+    ? (
+        await school.schoolTimetableEntry.findUniqueOrThrow({
+          where: { id: id('tt-entry-14-1-0') },
+          include: { assignment: true },
+        })
+      ).assignment.staffMemberId
+    : id('tt-teacher5');
   const testEntry = id('tt-entry-10-1-0');
+  const original = await school.schoolTimetableEntry.findUniqueOrThrow({
+    where: { id: testEntry },
+    include: { assignment: true },
+  });
+  const scope = {
+    sectionId: id('section10'),
+    academicYearId,
+    staffMemberId: busy,
+    subjectId: original.assignment.subjectId,
+  };
   const mappingId = randomUUID();
   try {
-    await school.staffSubjectAssignment.create({
-      data: {
-        id: mappingId,
-        academicYearId,
-        sectionId: id('section10'),
-        subjectId: id('subject1'),
-        staffMemberId: busy,
-      },
-    });
+    if (!(await school.staffSubjectAssignment.findFirst({ where: scope })))
+      await school.staffSubjectAssignment.create({
+        data: {
+          id: mappingId,
+          academicYearId,
+          sectionId: id('section10'),
+          subjectId: original.assignment.subjectId,
+          staffMemberId: busy,
+        },
+      });
     await post(
       'substitutions',
       { entryId: testEntry, date: key, substituteTeacherId: busy, reason: 'Double booking check' },
@@ -231,7 +254,26 @@ try {
     work.weeklyMinutes,
     week.days.reduce((n, x) => n + x.teachingMinutes, 0),
   );
-  await get('/next-period');
+  assert.deepEqual((await get('/next-period')).next, today.next);
+  if (sunrise) {
+    assert.equal(today.date, dayKey);
+    assert.deepEqual(today.current, today.periods.find((p) => p.status === 'CURRENT') ?? null);
+    assert(week.days.some((x) => x.free.length) && week.days.some((x) => x.breaks.length));
+    const incoming = await school.schoolTimetableSubstitution.findFirstOrThrow({
+      where: { substituteTeacherId: teacherId, cancelledAt: null },
+    });
+    assert(
+      (await get('?date=' + iso(incoming.date))).substitutions.some((p) => p.entryId === incoming.entryId),
+    );
+    const cancelled = await school.schoolTimetableException.findFirstOrThrow({
+      where: { type: 'CANCELLED', entry: { assignment: { staffMemberId: teacherId } } },
+    });
+    assert(
+      (await get('?date=' + iso(cancelled.date))).periods.some(
+        (p) => p.entryId === cancelled.entryId && p.status === 'CANCELLED',
+      ),
+    );
+  }
   await get('/substitutions');
   const h = await school.schoolCalendarEvent.findFirstOrThrow({
     where: { eventType: 'HOLIDAY', startDate: { gte: year.startDate, lte: year.endDate } },
@@ -256,7 +298,10 @@ try {
     workload: work,
   };
   writeFileSync(
-    new URL('../../../../docs/TIMETABLE_TESTS.md', import.meta.url),
+    new URL(
+      sunrise ? '../../../../docs/SUNRISE_API.md' : '../../../../docs/TIMETABLE_TESTS.md',
+      import.meta.url,
+    ),
     [
       '# Timetable API verification · ' + dayKey,
       '',

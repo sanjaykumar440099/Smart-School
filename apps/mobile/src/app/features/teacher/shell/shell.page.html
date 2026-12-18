@@ -1,5 +1,10 @@
 <div class="teacher" [class.night]="locale.dark()">
   <header>
+    @if (showBack()) {
+      <button type="button" class="back" (click)="goBack()" [attr.aria-label]="'back' | translate">
+        <ion-icon [icon]="backIcon" aria-hidden="true" />
+      </button>
+    }
     <a routerLink="/teacher" class="identity">
       @if (store.school.branding().logoUrl; as logo) {
         <img [src]="logo" alt="" />

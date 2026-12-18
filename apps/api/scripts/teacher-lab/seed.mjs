@@ -32,13 +32,14 @@ const current = await db.platformUser.findMany({
   include: { memberships: true },
 });
 for (const existing of current) {
+  // The timetable lab may share Rahul's login. Never remove a shared account.
+  const membership = existing.memberships.find((m) => m.schoolId === schoolId);
   const index = users.findIndex((u) => u.id === existing.id && u.email === existing.email);
   assert(
     index >= 0 &&
       !existing.platformRole &&
-      existing.memberships.length === 1 &&
-      existing.memberships[0].id === memberships[index].id &&
-      existing.memberships[0].schoolId === schoolId,
+      (!cleanup || existing.memberships.length === 1) &&
+      membership?.id === memberships[index].id,
     'Account collision',
   );
   assert(
@@ -46,7 +47,7 @@ for (const existing of current) {
       existing.lastName === users[index].lastName &&
       existing.isActive &&
       !existing.mfaEnabled &&
-      existing.memberships[0].roleId === memberships[index].roleId,
+      membership.roleId === memberships[index].roleId,
     'Account has been edited',
   );
   if (index < 10)

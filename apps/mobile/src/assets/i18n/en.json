@@ -272,6 +272,8 @@
     "EXAM": "Examination",
     "HALF_DAY": "Half day",
     "RESCHEDULED": "Rescheduled",
+    "scheduledWeek": "Scheduled this week",
+    "noneThisWeek": "No periods scheduled this week",
     "short1": "Mon",
     "short2": "Tue",
     "short3": "Wed",

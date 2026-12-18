@@ -4,3 +4,35 @@
 .panel h2 {
   margin: 8px 0;
 }
+
+.timings {
+  border-block: 1px solid var(--line);
+  padding-block: 9px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.total,
+.period {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.total {
+  justify-content: space-between;
+  color: var(--sub);
+}
+.total strong,
+.period b {
+  color: var(--brand);
+}
+.period {
+  margin-top: 6px;
+}
+.period b {
+  min-width: 3em;
+}
+.period small {
+  margin: 0 0 0 auto;
+  font-size: 12px;
+}

@@ -20,7 +20,21 @@ header {
   padding: calc(10px + env(safe-area-inset-top)) 18px 10px;
   border-bottom: 1px solid var(--line);
 }
+header .back {
+  flex: 0 0 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin-inline: -8px 10px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--brand);
+}
 .identity {
+  min-width: 0;
+  margin-inline-end: auto;
+  padding-inline-end: 8px;
   display: flex;
   gap: 10px;
   align-items: center;

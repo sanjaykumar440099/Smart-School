@@ -138,14 +138,13 @@
       }
     </div>
   </header>
-  @if (menuOpen()) {
-    <button
-      type="button"
-      class="backdrop"
-      [attr.aria-label]="'collapse_sidebar' | translate"
-      (click)="clearMenus(); mobileToggle.focus()"
-    ></button>
-  }
+  <button
+    type="button"
+    class="backdrop"
+    [disabled]="!menuOpen()"
+    [attr.aria-label]="'collapse_sidebar' | translate"
+    (click)="clearMenus(); mobileToggle.focus()"
+  ></button>
   <aside id="school-navigation" [attr.aria-label]="'school_menu' | translate">
     <a
       class="brand"
@@ -175,8 +174,10 @@
             type="button"
             class="nav-group-toggle"
             [class.selected]="isAcademicsActive()"
-            [attr.aria-expanded]="academicsOpen() || isAcademicsActive()"
-            (click)="academicsOpen.update((open) => !open)"
+            [attr.aria-expanded]="(!collapsed() || menuOpen()) && (academicsOpen() || isAcademicsActive())"
+            [attr.aria-label]="'academics' | translate"
+            [title]="'academics' | translate"
+            (click)="toggleGroup(academicsOpen)"
           >
             <i class="bi bi-mortarboard"></i>
             <span>{{ "academics" | translate }}</span>
@@ -210,8 +211,14 @@
         </a>
       }
     @if(canSchedule()){
-      <button class="nav-group-toggle" [attr.aria-expanded]="timetableOpen()" [title]="'tt.management'|translate" [attr.aria-label]="'tt.management'|translate" (click)="collapsed.set(false);timetableOpen.set(!timetableOpen())"><i class="bi bi-calendar3"></i><span>{{'tt.management'|translate}}</span><i class="bi bi-chevron-down nav-chevron"></i></button>
+      <button class="nav-group-toggle" [attr.aria-expanded]="(!collapsed() || menuOpen()) && timetableOpen()" [title]="'tt.management'|translate" [attr.aria-label]="'tt.management'|translate" (click)="toggleGroup(timetableOpen)"><i class="bi bi-calendar3"></i><span>{{'tt.management'|translate}}</span><i class="bi bi-chevron-down nav-chevron"></i></button>
       @if(timetableOpen()){<div class="nav-submenu">@for(link of timetableLinks;track link){<a [routerLink]="['/school/timetable',link]" routerLinkActive="selected" (click)="clearMenus()"><span>{{'tt.'+link|translate}}</span></a>}</div>}}
+    @if(isSchoolAdmin()) {
+      <button type="button" class="nav-group-toggle" [attr.aria-expanded]="(!collapsed() || menuOpen()) && websiteOpen()" [title]="language.currentLanguage()==='hi'?'वेबसाइट प्रबंधन':'Website Management'" (click)="toggleGroup(websiteOpen)">
+        <i class="bi bi-globe2"></i><span>{{language.currentLanguage()==='hi'?'वेबसाइट प्रबंधन':'Website Management'}}</span><i class="bi bi-chevron-down nav-chevron"></i>
+      </button>
+      @if(websiteOpen()){<div class="nav-submenu">@for(item of websiteTools;track item[0]){<a [routerLink]="['/school/website',item[0]]" routerLinkActive="selected" (click)="clearMenus()"><span>{{item[language.currentLanguage()==='hi'?2:1]}}</span></a>}</div>}
+    }
     </nav>
     <div class="sidebar-profile">
       <span class="avatar">{{ userInitials() }}</span

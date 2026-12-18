@@ -1,12 +1,30 @@
-<main class="auth-page">
-  <section class="login-layout" aria-labelledby="platform-login-title">
-    <header class="brand-panel">
-      <a routerLink="/" aria-label="Smart School home"><i class="bi bi-book-half" aria-hidden="true"></i><strong>Smart School</strong></a>
-      <p>School Management SaaS</p>
-    </header>
-    <div class="login-form-panel">
-      <h1 id="platform-login-title">Super Admin Login</h1>
-      <p>Sign in to your platform account.</p>
+
+    <main class="auth-page container-fluid">
+      <section class="auth-stage" aria-label="Smart School Super Admin sign in">
+        <img class="hero-campus" src="/assets/images/super-admin-campus-reference.png" alt="Students arriving at a school campus" />
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <header class="hero-header">
+          <a class="hero-brand" routerLink="/" aria-label="Smart School home">
+            <span class="brand-symbol" aria-hidden="true"><i class="bi bi-book-half"></i><i class="bi bi-stars brand-sparkle"></i></span>
+            <span><strong>Smart <em>School</em></strong><small>Manage &#183; Connect &#183; Grow</small></span>
+          </a>
+          <p class="hero-tagline">A Complete School Management Solution<small>for a Smarter Tomorrow</small></p>
+        </header>
+        <section class="hero-benefits" aria-label="Smart School benefits">
+          <div><span><i class="bi bi-check-lg" aria-hidden="true"></i></span><strong>Streamline school operations</strong></div>
+          <div><span><i class="bi bi-check-lg" aria-hidden="true"></i></span><strong>Engage parents and teachers</strong></div>
+          <div><span><i class="bi bi-check-lg" aria-hidden="true"></i></span><strong>Grow with digital education</strong></div>
+        </section>
+
+        <section class="login-card" aria-labelledby="platform-login-title">
+          <div class="login-ribbon"><i class="bi bi-shield-check" aria-hidden="true"></i><h2 id="platform-login-title">Super Admin Login</h2></div>
+          <div class="login-card-body row g-0">
+            <aside class="welcome-panel col-12 col-md-5">
+              <div class="security-art" aria-hidden="true"><span class="security-halo"></span><i class="bi bi-shield-lock-fill security-shield"></i><i class="bi bi-person-fill security-person person-one"></i><i class="bi bi-person-fill security-person person-two"></i><i class="bi bi-gear-fill security-gear"></i></div>
+              <h1>Welcome back!</h1>
+              <p>Sign in to manage all schools and users on Smart School.</p>
+            </aside>
+            <div class="login-form-panel col-12 col-md-7">
               <form (ngSubmit)="submit()" aria-label="Super Admin credentials">
                 <label class="input-label" for="platform-email">Email address</label>
                 <div class="input-wrap"><i class="bi bi-envelope" aria-hidden="true"></i><input id="platform-email" name="email" type="email" autocomplete="username" required [(ngModel)]="email" placeholder="Enter your email address" /></div>
@@ -19,6 +37,10 @@
               </form>
               <div class="login-divider"><span></span><small>OR</small><span></span></div>
               <a class="school-login-link" routerLink="/login"><i class="bi bi-house-door" aria-hidden="true"></i> School administrator sign in</a>
-    </div>
-  </section>
-</main>
+              <p class="secure-note"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Secure access for authorized administrators</p>
+            </div>
+          </div>
+          <footer class="login-footer">&#169; 2026 Smart School <span>&#183;</span> All rights reserved</footer>
+        </section>
+      </section>
+    </main>

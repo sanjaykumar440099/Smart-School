@@ -1,0 +1,165 @@
+import {Component,inject,signal,computed} from '@angular/core';
+import {DatePipe,NgTemplateOutlet} from '@angular/common';
+import {FormControl,FormRecord,FormsModule,ReactiveFormsModule} from '@angular/forms';
+import {ActivatedRoute,RouterLink} from '@angular/router';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {LanguageService} from '../../core/i18n/language.service';
+import {TenantBrandingService} from '../../core/tenant/tenant-branding.service';
+import {WebsiteService} from './services/website.service';
+import {tools,labels,fields,uploads,switches,bilingual,Workspace,Lead} from './models/editor';
+import {WebsiteView} from '../../../../../web/src/app/features/public-website/shared/site';
+import {Content,Row} from '../../../../../web/src/app/features/public-website/models/site';
+
+@Component({selector:'website-editor',imports:[NgTemplateOutlet,RouterLink,DatePipe,FormsModule,ReactiveFormsModule,WebsiteView],providers:[WebsiteService],templateUrl:'./editor.html',styleUrl:'./editor.scss'})
+export class WebsiteEditor{
+ readonly formats=[['H2','## ',''],['B','**','**'],['I','*','*'],['•','- ',''],['▦','\n| A | B\n| 1 | 2\n',''],['↗','[','](https://)']];
+ private pendingTool='';
+ quick(k:string){if(['banners','pages','events','media'].includes(k))this.pendingTool=k}
+ showSlider(){this.tool.set('slider');this.bind('')}
+ showBanners(){this.tool.set('banners');this.bind('')}
+ readonly service=inject(WebsiteService);
+ readonly brand=inject(TenantBrandingService);
+ readonly lang=inject(LanguageService);
+ readonly state=signal<Workspace|null>(null);
+ readonly content=signal<Content>({settings:{},lists:{}});
+ readonly tool=signal('dashboard');readonly selected=signal('');
+ readonly dirty=signal(false);readonly busy=signal(false);readonly notice=signal('');readonly failed=signal(false);
+ readonly inbox=signal<Lead[]>([]);
+ readonly search=signal('');readonly filter=signal('');
+ readonly leads=computed(()=>this.inbox().filter(l=>l.kind===(this.tool()==='admission'?'admission':'contact')&&(!this.filter()||l.status===this.filter())&&[l.name,l.phone,l.email,l.message].join(' ').toLowerCase().includes(this.search().toLowerCase())));
+ readonly statuses=['NEW','CONTACTED','FOLLOW_UP','CONVERTED','CLOSED'];
+ readonly singles=['appearance','header','footer','contact','seo','slider'];
+ readonly metrics=['pages','banners','media','events','notices','admission','enquiries'];
+ readonly shortcuts=['appearance','banners','pages','events','media','preview','publish'];
+ readonly groups=tools;readonly fields=fields;readonly uploads=uploads;readonly switches=switches;
+ readonly form=new FormRecord<FormControl<string>>({});
+ readonly rows=computed(()=>this.content().lists[this.tool()]??[]);
+ readonly single=computed(()=>this.singles.includes(this.tool()));
+ readonly item=computed(()=>this.single()?this.content().settings:this.rows().find(r=>r['id']===this.selected()));
+ readonly keys=computed(()=>{
+ const k=this.tool();if(!fields[k])return [];
+ const keys=fields[k].split(' ').filter(x=>!(k==='banners'&&x==='video'&&!this.state()?.template.options['banner'].includes('video'))&&!(x==='column'&&this.item()?.['position']!=='footer'));
+ return [...keys.flatMap(x=>bilingual.includes(x)?[x,x+'Hi']:[x]),...(this.single()?[]:['active','public'])];
+ });
+ readonly display=computed(()=>{
+ const data=structuredClone(this.content());const t=this.state()?.template;if(!t)return data;
+ for(const k of ['header','footer','banner','gallery'])if(!t.options[k].includes(data.settings[k]))data.settings[k]=t.defaults[k];
+ for(const r of data.lists['sections']||[])if(!t.options['layout'].includes(r['layout']))r['layout']=t.options['layout'][0];
+ return data;
+ });
+ readonly previewWidth=signal(1200);
+ readonly previewPage=signal('');
+ drag=-1;crop=signal<{file:File;url:string;k:string}|null>(null);ratio='16:9';zoom=1;cropX=50;cropY=50;
+ constructor(){
+ inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(params=>{
+ this.tool.set(params.get('tool')||'dashboard');this.search.set('');this.filter.set('');this.selected.set('');this.previewPage.set('');this.bind();if(this.pendingTool===this.tool()){this.pendingTool='';this.add()}
+ if(this.state()&&['admission','enquiries'].includes(this.tool()))void this.refreshInbox();
+ });
+ this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(()=>{const r=this.item();if(!r)return;
+ for(const [k,v] of Object.entries(this.form.getRawValue()))if(r[k]!==v&&(v||k in r))r[k]=v;
+ this.touch();
+ });
+ void this.run(async()=>{this.apply(await this.service.load());if(this.state()?.assignedTemplate){await this.refreshInbox();await this.service.images(this.content())}});
+ }
+ tr(en:string,hi:string){return this.lang.currentLanguage()==='hi'?hi:en}
+ title(k:string){const v=tools.find(a=>a[0]===k);return v?this.tr(v[1],v[2]):this.tr(k==='slider'?'Slider settings':k,k==='slider'?'स्लाइडर सेटिंग':k)}
+ label(k:string){const x=labels[k.replace(/Hi$/,'')];return (x?this.tr(x[0],x[1]):k)+(k.endsWith('Hi')?' · हिन्दी':'')}
+ name(r:Row){return this.tr(r['title'],r['titleHi']||r['title'])||this.tr('Untitled','बिना नाम')}
+ status(k:string){return this.tr(k.replace('_',' '),['नया','संपर्क किया','अनुवर्ती','परिवर्तित','बंद'][this.statuses.indexOf(k)])}
+ publicUrl(){return location.protocol+'//'+this.state()?.hostname+(location.port?':'+location.port:'')+'/'}
+ total(k:string){return k==='admission'||k==='enquiries'?this.state()?.counts[k==='admission'?'admission':'contact']||0:this.content().lists[k].filter(x=>k!=='media'||x['image']).length}
+ async refreshInbox(){this.inbox.set((await this.service.inbox()).map(l=>({...l,followUp:l.followUp?.slice(0,10)||''})))}
+ apply(w:Workspace){this.state.set(w);if(!w.assignedTemplate)return;this.content.set(w.draft);this.dirty.set(false);this.bind()}
+ bind(id=this.selected()){
+ this.selected.set(id);
+ for(const k of Object.keys(this.form.controls))this.form.removeControl(k,{emitEvent:false});
+ const r=this.item();if(!r)return;
+ for(const k of this.keys().concat(this.tool()==='menus'?['column']:[])){
+ let value=r[k]??'';
+ const opts=this.state()?.template.options[k];
+ if(opts&&!opts.includes(value))value=this.state()?.template.defaults[k]||opts[0];
+ this.form.addControl(k,new FormControl(value,{nonNullable:true}),{emitEvent:false});
+ }
+ }
+ touch(){this.content.update(d=>({...d,lists:{...d.lists}}));this.dirty.set(true);this.notice.set('')}
+ add(){
+ const k=this.tool(),id=crypto.randomUUID();
+ const r:Row={id,title:'',active:'1',public:'0'};
+ if(k==='menus')Object.assign(r,{position:'header',column:'1'});
+ if(k==='sections')Object.assign(r,{type:'welcome',layout:this.state()?.template.options['layout'][0]});
+ if(k==='banners')Object.assign(r,{align:'left',overlay:'#081829',opacity:'40',textColor:'#ffffff'});
+ if(k==='media')r['album']=this.content().lists['albums'][0]?.['id']||'';
+ this.content().lists[k]=[r,...this.rows()];this.touch();this.bind(id);
+ }
+ move(from:number,to:number){
+ if(from<0||to<0||to>=this.rows().length||from>=this.rows().length)return;
+ const rows=[...this.rows()];rows.splice(to,0,rows.splice(from,1)[0]);this.content().lists[this.tool()]=rows;this.touch();this.drag=-1;
+ }
+ remove(i:number){if(!confirm(this.tr('Remove this item from the draft?','ड्राफ़्ट से हटाएँ?')))return;
+ const id=this.rows()[i]['id'];this.content().lists[this.tool()]=this.rows().filter(x=>x['id']!==id);this.touch();if(this.selected()===id)this.bind('')}
+ reset(){const t=this.state()!.template;Object.assign(this.content().settings,t.defaults);for(const k of ['logo','favicon','tagline','taglineHi'])delete this.content().settings[k];this.touch();this.bind()}
+ options(k:string):{value:string;label:string}[]|null{
+ if(['parent','page','album'].includes(k))return (this.content().lists[k==='album'?'albums':k==='page'?'pages':this.tool()]||[]).filter(r=>r!==this.item()&&(k!=='parent'||r['position']===this.item()?.['position'])).map(r=>({value:r['id'],label:this.name(r)}));
+ const t=this.state()!.template;
+ return (k==='type'?t.sections:t.options[k])?.map(value=>({value,label:this.option(value)}))??null
+ }
+ option(v:string){
+ const hi:Record<string,string>={hero:'बैनर',welcome:'स्वागत',about:'परिचय',map:'मानचित्र',videos:'वीडियो',classic:'पारंपरिक',centered:'मध्य',stacked:'दो पंक्तियाँ',columns:'स्तंभ',dark:'गहरा',light:'हल्का',slider:'स्लाइडर',split:'विभाजित',grid:'ग्रिड',lightbox:'लाइटबॉक्स',transparent:'पारदर्शी',minimal:'सरल',fullscreen:'पूर्ण स्क्रीन',video:'वीडियो',masonry:'मेसनरी',carousel:'कैरोसेल',playful:'रंगीन',illustration:'चित्र',digital:'डिजिटल',nature:'प्रकृति',panorama:'विस्तृत',square:'चौकोर',soft:'गोल कोने',pill:'गोल',en:'अंग्रेज़ी',hi:'हिन्दी',header:'हेडर',footer:'फुटर',cards:'कार्ड',wide:'चौड़ा',left:'बाएँ',right:'दाएँ',center:'मध्य',fade:'फीका',slide:'स्लाइड'};
+ return this.tr(v[0].toUpperCase()+v.slice(1),hi[v]||this.title(v))
+ }
+ inputType(k:string){return this.state()?.template.colors.includes(k)||['textColor','overlay'].includes(k)?'color':['start','end'].includes(k)?'date':['time','endTime'].includes(k)?'time':['priority','opacity','duration','columns','radius'].includes(k)?'number':'text'}
+ async run(fn:()=>Promise<void>){
+ if(this.busy())return;this.busy.set(true);this.failed.set(false);this.notice.set('');
+ try{await fn()}catch(e:unknown){this.failed.set(true);const error=e as {status?:number;error?:{message?:string}};
+ this.notice.set(error.status===409?this.tr('A newer revision exists. Reload before saving.','नया संस्करण मिला। फिर लोड करें।'):this.tr(error.error?.message||'Unable to complete request.','अनुरोध पूरा नहीं हुआ। आवश्यक फ़ील्ड, लिंक और तिथियाँ जाँचें।'))}
+ finally{this.busy.set(false)}
+ }
+ async save(publish=false){
+ if(publish&&!confirm(this.tr('Publish this draft for all visitors?','वेबसाइट प्रकाशित करें?')))return;
+ await this.run(async()=>{
+ if(this.dirty())this.apply(await this.service.save(this.content(),this.state()!.revision));
+ if(publish)this.apply(await this.service.action('publish',this.state()!.revision));
+ this.notice.set(publish?this.tr('Website published','वेबसाइट प्रकाशित हुई'):this.tr('Draft saved','ड्राफ़्ट सहेजा गया'));
+ })
+ }
+ restore(id:string){if(confirm(this.tr('Replace your draft with this version?','इस संस्करण से ड्राफ़्ट बदलें?')))void this.run(async()=>{this.apply(await this.service.action('restore/'+id,this.state()!.revision));await this.service.images(this.content());this.notice.set(this.tr('Draft restored','ड्राफ़्ट पुनर्स्थापित'))})}
+ update(l:Lead){void this.run(async()=>{await this.service.update(l);await this.refreshInbox();this.notice.set(this.tr('Updated','अपडेट हुआ'))})}
+ export(){
+ const cell=(s:string)=>'<Cell><Data ss:Type="String">'+String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</Data></Cell>';
+ const rows=[['Name','Phone','Email','Message','Status','Follow up','Remarks'],...this.leads().map(l=>[l.name,l.phone,l.email,l.message,l.status,l.followUp,l.remarks])];
+ const data='<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Enquiries"><Table>'+rows.map(r=>'<Row>'+r.map(cell).join('')+'</Row>').join('')+'</Table></Worksheet></Workbook>';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/vnd.ms-excel'}));a.download='enquiries.xml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }
+ format(area:HTMLTextAreaElement,open:string,close=''){
+ const start=area.selectionStart,end=area.selectionEnd;
+ area.setRangeText(open+area.value.slice(start,end)+close,start,end,'end');area.dispatchEvent(new Event('input'));area.focus()
+ }
+ async pick(k:string,el:HTMLInputElement){
+ const files=Array.from(el.files||[]);el.value='';if(!files.length)return;
+ if(files.length===1&&k!=='document'&&k!=='images'){this.zoom=1;this.cropX=this.cropY=50;this.ratio='original';this.crop.set({file:files[0],url:URL.createObjectURL(files[0]),k});return}
+ await this.send(k,files)
+ }
+ cancelCrop(){if(this.crop())URL.revokeObjectURL(this.crop()!.url);this.crop.set(null)}
+ async cropImage(img:HTMLImageElement){
+ const c=this.crop()!;if(this.ratio==='original'){this.cancelCrop();return this.send(c.k,[c.file])}
+ const ratio=this.ratio==='16:9'?16/9:this.ratio==='4:5'?.8:1;
+ const w=Math.min(img.naturalWidth,img.naturalHeight*ratio)/this.zoom,h=w/ratio;
+ const canvas=document.createElement('canvas');canvas.width=Math.min(1920,w);canvas.height=canvas.width/ratio;
+ canvas.getContext('2d')!.drawImage(img,(img.naturalWidth-w)*this.cropX/100,(img.naturalHeight-h)*this.cropY/100,w,h,0,0,canvas.width,canvas.height);
+ const file=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/webp',.9));if(file){this.cancelCrop();await this.send(c.k,[file])}
+ }
+ async send(k:string,files:Blob[]){
+ await this.run(async()=>{
+ const album=this.item()?.['album'];
+ const ids:string[]=[];
+ for(const [i,file] of files.entries()){
+ const id=await this.service.upload(file);ids.push(id);
+ if(k==='images')continue;
+ if(i){this.add();if(album)this.form.controls['album'].setValue(album)}
+ this.form.controls[k].setValue(id);
+ if(k==='image'&&!this.item()?.['title']&&file instanceof File){const name=file.name.replace(/\.[^.]+$/,'');this.form.controls['title'].setValue(name);this.form.controls['alt']?.setValue(name)}
+ }
+ if(k==='images')this.form.controls[k].setValue(ids.join(','))
+ })
+ }
+}

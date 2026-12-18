@@ -2,12 +2,14 @@ import { Routes } from '@angular/router';
 import { schoolAdminGuard } from './core/auth/school-admin.guard';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', loadComponent: () => import('./features/site/home/home.page').then(m => m.HomePage) },
+  {path:'p/:slug',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
+  {path:'',pathMatch:'full',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   { path: 'login', loadComponent: () => import('./features/auth/pages/school-login.page').then(m => m.SchoolLoginPage) },
   { path: 'school', canActivate: [schoolAdminGuard], canActivateChild: [schoolAdminGuard],
     loadComponent: () => import('./layout/school-shell/school-shell.component').then(m => m.SchoolShell),
     children: [
     { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+    {path:'website',loadChildren:()=>import('./features/website-management/website-management.routes').then(m=>m.websiteRoutes)},
     {path:'timetable',loadChildren:()=>import('./features/school/timetable/timetable.routes').then(m=>m.routes)},
     { path: 'dashboard', loadComponent: () => import('./features/overview/overview.page').then(m => m.OverviewPage) },
     { path: 'analytics', loadComponent: () => import('./features/school/analytics/analytics.page').then(m => m.SchoolAnalyticsPage) },

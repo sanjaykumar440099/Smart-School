@@ -1,6 +1,7 @@
 @use "../../../../../../packages/ui-styles/admin-shell";
 
 .workspace {
+  --logo-size: 2.55rem;
   position: relative;
 }
 .toolbar {
@@ -53,7 +54,7 @@
   .toolbar {
     left: 0;
   }
-  .menu-open aside {
+  aside {
     z-index: 19;
     height: calc(100dvh - var(--toolbar-height));
   }
@@ -64,6 +65,14 @@
     z-index: 18;
     border: 0;
     background: #09152e55;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--menu-motion), visibility 0s var(--menu-duration);
+  }
+  .menu-open .backdrop {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
   }
 }
 @media print {
@@ -138,6 +147,9 @@ aside nav a.selected i {
 .nav-group-toggle[aria-expanded="true"] .nav-chevron {
   transform: rotate(180deg);
 }
+aside nav:has(.nav-submenu) {
+  align-content: start;
+}
 .nav-submenu {
   display: grid;
   gap: 0.18rem;
@@ -210,6 +222,21 @@ aside nav a.selected i {
   font-size: 0.62rem;
   font-weight: 750;
   line-height: 1;
+}
+.sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding-inline: .575rem;
+}
+.sidebar-profile .avatar { flex: none; }
+@media (min-width: 901px) {
+  .toolbar { transition: left var(--menu-motion); }
+  .nav-group-toggle span {
+    flex: 0 0 calc(var(--expanded-rail) - 6.75rem);
+    overflow-wrap: anywhere;
+  }
+  .nav-group-toggle .nav-chevron { margin-left: auto; }
 }
 .sidebar-profile > span:last-child {
   min-width: 0;
