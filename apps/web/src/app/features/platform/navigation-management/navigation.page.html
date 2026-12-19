@@ -1,0 +1,546 @@
+<header class="mast">
+  <div>
+    <small>PLATFORM ADMINISTRATION / SCHOOL ERP</small>
+    <h1>Navigation Management</h1>
+    <p>Organize the School Admin workspace and check who can access each module.</p>
+  </div>
+  <span><i class="bi bi-layers"></i> Revision {{ data?.revision }}</span>
+</header>
+<nav>
+  @for (t of tabs; track t[0]) {
+    <a [routerLink]="['/platform/navigation', t[0]]" [class.current]="tab === t[0]"
+      ><i [class]="'bi bi-' + t[2]"></i> {{ t[1] }}</a
+    >
+  }
+</nav>
+@if (error) {
+  <p class="alert alert-danger" role="alert">
+    {{ error }} <button (click)="load()">Reload</button>
+  </p>
+}
+@if (message) {
+  <p class="alert alert-success" role="status">{{ message }}</p>
+}
+@if (data; as d) {
+  @if (tab === 'dashboard') {
+    <div class="metrics">
+      @for (s of stats; track s[0]) {
+        <article>
+          <i [class]="'bi bi-' + tabs[$index % 9][2]"></i>
+          <div>
+            {{ s[0] }}<strong>{{ s[1] }}</strong>
+          </div>
+        </article>
+      }
+    </div>
+    <section>
+      <h2>Quick actions</h2>
+      <div class="tools">
+        <button class="primary" (click)="edit()">+ Create menu</button
+        ><button (click)="edit(undefined, groups()[0]?.key)">+ Create submenu</button>
+        @for (t of tabs.slice(2, 8); track t[0]) {
+          <a [routerLink]="['/platform/navigation', t[0]]">{{ t[1] }} ↗</a>
+        }
+      </div>
+    </section>
+  }
+  @if (tab === 'history') {
+    <section>
+      <h2>{{ title }}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Revision</th>
+            <th>Time</th>
+            <th>Actor ID</th>
+            <th>Action</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (h of history; track h.revision) {
+            <tr>
+              <td>
+                <button (click)="inspect(h.revision)">#{{ h.revision }}</button>
+              </td>
+              <td>{{ h.createdAt | date: 'medium' }}</td>
+              <td>{{ h.actor }}</td>
+              <td>{{ h.action }}</td>
+              <td>{{ h.reason }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      @if (snapshot) {
+        <pre>{{ snapshot | json }}</pre>
+      }
+    </section>
+  }
+  @if (['schools', 'roles', 'preview', 'plans'].includes(tab)) {
+    <section>
+      <h2>{{ title }}</h2>
+      <div class="tools">
+        <label
+          >School<select [(ngModel)]="school" (change)="selectSchool()">
+            @for (x of d.schools; track x.id) {
+              <option [value]="x.id">{{ x.name }}</option>
+            }
+          </select></label
+        >
+        <label
+          >Role<select [(ngModel)]="role" (change)="update()">
+            @for (x of roles; track x.id) {
+              <option [value]="x.id">{{ x.displayName }}</option>
+            }
+          </select></label
+        >
+        @if (tab === 'preview') {
+          <label
+            >Subscription<select [(ngModel)]="simulation" (change)="update()">
+              <option value="">Current subscription</option>
+              @for (x of d.plans; track x.id) {
+                <option [value]="x.id">{{ x.name }}</option>
+              }
+            </select></label
+          >
+          <label><input type="checkbox" [(ngModel)]="hi" /> हिन्दी</label
+          ><label><input type="checkbox" [(ngModel)]="mobile" /> Mobile</label
+          ><label><input type="checkbox" [(ngModel)]="compact" /> Icons only</label>
+        }
+        @if (tab === 'plans') {
+          <label
+            >Plan<select [(ngModel)]="plan" (change)="update()">
+              @for (x of d.plans; track x.id) {
+                <option [value]="x.id">{{ x.name }}</option>
+              }
+            </select></label
+          >
+          <label
+            >Copy from<select [(ngModel)]="copy">
+              <option value="">Choose a plan</option>
+              @for (x of d.plans; track x.id) {
+                <option [value]="x.id">{{ x.name }}</option>
+              }
+            </select></label
+          ><button [disabled]="!copy" (click)="bulk(true)">Copy mappings</button>
+        }
+        @if (tab === 'schools') {
+          <button (click)="restore()">Restore defaults</button>
+        }
+      </div>
+      @if (!role) {
+        <p>No roles assigned to this school.</p>
+      }
+      @if (tab === 'schools' || tab === 'plans') {
+        <h3>Module access</h3>
+        @if (tab === 'schools') {
+          <p>
+            {{ currentPlan }} ·
+            {{ schoolInfo?.subscription?.status || 'Existing school assignments' }} ·
+            <a [routerLink]="['/platform/schools', school]">School workspace</a>
+          </p>
+        }
+        <p>
+          Access requires an active entitlement and an enabled school module. Allow clears a
+          restriction within those limits.
+        </p>
+        <div class="modules">
+          @for (k of d.modules; track k) {
+            <label
+              ><span
+                >{{ k }}
+                @if (tab === 'schools') {
+                  <small class="d-block">{{ assignment(k) }}</small>
+                }
+              </span>
+              @if (tab === 'schools') {
+                <select
+                  [ngModel]="d.policy.schools[school]?.[k] || 'INHERIT'"
+                  (ngModelChange)="schoolModule(k, $event)"
+                >
+                  <option>INHERIT</option>
+                  <option>ALLOW</option>
+                  <option>DENY</option>
+                </select>
+              } @else {
+                <input
+                  type="checkbox"
+                  [ngModel]="!excluded.includes(k)"
+                  (ngModelChange)="modulePlan(k, $event)"
+                />
+              }
+            </label>
+          }
+        </div>
+      }
+      @if (preview; as v) {
+        <p class="effective">Effective modules · {{ v.modules.join(', ') || 'None' }}</p>
+        @if (tab === 'preview') {
+          <div class="compare">
+            <div class="mock" [class.mobile]="mobile" [class.icons]="compact">
+              <b>{{ compact ? '' : schoolInfo?.name }}</b><ng-template #branch let-tree>
+                @for (n of tree; track n.key) {
+                  <div [title]="n.label">
+                    <i [class]="'bi bi-' + n.icon"></i> {{ compact ? '' : hi ? n.hindi : n.label
+                    }}<ng-container
+                      [ngTemplateOutlet]="branch"
+                      [ngTemplateOutletContext]="{ $implicit: n.children }"
+                    />
+                  </div>
+                }</ng-template
+              ><ng-container
+                [ngTemplateOutlet]="branch"
+                [ngTemplateOutletContext]="{ $implicit: v.tree }"
+              />
+            </div>
+            <div>
+              <h3>Hidden menu diagnostics</h3>
+              @for (m of menus; track m.key) {
+                @if (v.hidden[m.key]) {
+                  <p>
+                    <b>{{ m.label }}</b> · {{ v.hidden[m.key] }}
+                  </p>
+                }
+              }
+            </div>
+          </div>
+        }
+      }
+    </section>
+  }
+  @if (!['dashboard', 'history', 'preview'].includes(tab)) {
+    <section>
+      <div class="tools">
+        <h2>{{ title }}</h2>
+        <button (click)="fold.clear()">Expand all</button
+        ><button (click)="collapse()">Collapse all</button
+        ><button class="primary" (click)="edit()">+ Create menu</button>
+      </div>
+      <div class="tools">
+        <input type="search" placeholder="Search menus and routes" [(ngModel)]="q" />
+        <select aria-label="Filter module" [(ngModel)]="moduleFilter">
+          <option value="">All modules</option>
+          @for (k of d.modules; track k) {
+            <option>{{ k }}</option>
+          }
+        </select>
+        <select aria-label="Filter status" [(ngModel)]="status">
+          <option value="">All statuses</option>
+          <option>Active</option>
+          <option>Disabled</option>
+          <option>Archived</option>
+        </select>
+        <select aria-label="Filter subscription" [(ngModel)]="planFilter">
+          <option value="">All plans</option>
+          @for (x of d.plans; track x.id) {
+            <option [value]="x.id">{{ x.name }}</option>
+          }
+        </select>
+        @if (tab === 'plans' || tab === 'roles') {
+          <button [disabled]="!target || !!copy" (click)="bulk(true)">Show filtered</button
+          ><button [disabled]="!target || !!copy" (click)="bulk(false)">Hide filtered</button>
+        }
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Menu / Key</th>
+              <th>Hindi</th>
+              <th>Parent</th>
+              <th>Route</th>
+              <th>Module</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.m.key) {
+              @let m = row.m;
+              <tr
+                [attr.data-key]="m.key"
+                (dragover)="$event.preventDefault()"
+                (drop)="drop($event, m.parent, row.order - 1)"
+              >
+                <td>
+                  <button
+                    draggable="true"
+                    title="Drag to reorder"
+                    (dragstart)="drag = m; $event.dataTransfer?.setData('text/plain', m.key)"
+                    (dragend)="drag = undefined"
+                  >
+                    ⠿ {{ row.order }}
+                  </button>
+                </td>
+                <td [style.padding-left.px]="10 + row.depth * 19">
+                  <b>
+                    @if (m.type === 'GROUP') {
+                      <button
+                        class="fold"
+                        (click)="toggle(m)"
+                        [attr.aria-expanded]="!fold.has(m.key)"
+                      >
+                        {{ fold.has(m.key) ? '+' : '−' }}
+                      </button>
+                    }
+                    <i [class]="'bi bi-' + m.icon"></i> {{ m.label }}</b
+                  ><small>{{ m.key }}</small>
+                </td>
+                <td lang="hi">{{ m.hindi }}</td>
+                <td>{{ m.parent || '—' }}</td>
+                <td>{{ m.route || m.type }}</td>
+                <td>
+                  @if (tab === 'modules') {
+                    <select [(ngModel)]="m.module">
+                      <option value="">Route minimum</option>
+                      @for (k of d.modules; track k) {
+                        <option>{{ k }}</option>
+                      }
+                    </select>
+                  } @else {
+                    {{ m.module || '—' }}
+                  }
+                </td>
+                <td>
+                  <button [class.on]="m.enabled && !m.archived" (click)="m.enabled = !m.enabled">
+                    {{ m.archived ? 'Archived' : m.enabled ? 'Active' : 'Disabled' }}
+                  </button>
+                </td>
+                <td>
+                  <div class="actions">
+                    @if (tab === 'schools') {
+                      <select
+                        [ngModel]="m.overrides[school] || 'INHERIT'"
+                        (ngModelChange)="override(m.overrides, school, $event)"
+                      >
+                        <option>INHERIT</option>
+                        <option>ALLOW</option>
+                        <option>DENY</option>
+                      </select>
+                    }
+                    @if (tab === 'plans' || tab === 'roles') {
+                      <label
+                        ><input
+                          type="checkbox"
+                          [disabled]="!target"
+                          [ngModel]="mapped(m)"
+                          (ngModelChange)="assign(m, $event); refresh()"
+                        />
+                        Show</label
+                      >
+                    }
+                    @if (tab === 'ordering') {
+                      <button title="Move up" (click)="place(m, m.parent, row.order - 2)">↑</button
+                      ><button title="Move down" (click)="place(m, m.parent, row.order)">↓</button
+                      ><button
+                        (dragover)="$event.preventDefault()"
+                        (drop)="drop($event, '', 999)"
+                        (click)="place(m, '', 999)"
+                      >
+                        Root
+                      </button>
+                      @if (m.type === 'GROUP') {
+                        <button
+                          (dragover)="$event.preventDefault()"
+                          (drop)="drop($event, m.key, 999)"
+                        >
+                          Drop inside
+                        </button>
+                      }
+                    }
+                    <button title="Edit menu" (click)="edit(m)">
+                      <i class="bi bi-pencil-square"></i>
+                    </button>
+                    @if (m.type === 'GROUP') {
+                      <button title="Add child" (click)="edit(undefined, m.key)">+</button>
+                    }
+                    <button title="Archive or restore" (click)="archive(m, !m.archived)">
+                      <i class="bi bi-archive"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+  @if (dirty) {
+    <footer class="tools">
+      <b>Unsaved changes</b><input placeholder="Reason for this change" [(ngModel)]="reason" /><a
+        routerLink="/platform/navigation/preview"
+        >Preview</a
+      ><button (click)="reset()">Reset</button
+      ><button class="primary" [disabled]="busy" (click)="save()">Save configuration</button>
+    </footer>
+  }
+  @if (item; as m) {
+    <div class="veil">
+      <div role="dialog" aria-modal="true" class="drawer" (keydown.escape)="item = undefined">
+        <div class="tools">
+          <h2>{{ editing ? 'Edit menu' : 'Create menu' }}</h2>
+          <button aria-label="Close" (click)="item = undefined">✕</button>
+        </div>
+        <div class="body">
+          <h3>Identity and hierarchy</h3>
+          <div class="pair">
+            <label>Menu key<input [disabled]="editing" [(ngModel)]="m.key" /></label>
+            <label
+              >Menu type<select [(ngModel)]="m.type">
+                <option>GROUP</option>
+                <option>ROUTE</option>
+                <option>DIVIDER</option>
+                <option>SECTION_HEADER</option>
+              </select></label
+            >
+            <label
+              >Parent<select [(ngModel)]="m.parent">
+                <option value="">Top level</option>
+                @for (g of groups(); track g.key) {
+                  @if (g.key !== m.key) {
+                    <option [value]="g.key">{{ g.label }}</option>
+                  }
+                }
+              </select></label
+            >
+            <label>Display order<input type="number" min="1" [(ngModel)]="position" /></label>
+            <label>English label<input [(ngModel)]="m.label" /></label
+            ><label>Hindi label<input lang="hi" [(ngModel)]="m.hindi" /></label>
+            <label>English description<input [(ngModel)]="m.description" /></label
+            ><label>Hindi description<input [(ngModel)]="m.descriptionHi" /></label>
+          </div>
+          <h3>Appearance · <i [class]="'bi bi-' + m.icon"></i> {{ m.icon }}</h3>
+          <div class="tools">
+            <input type="search" placeholder="Find icon" [(ngModel)]="iconQuery" /><select
+              [(ngModel)]="category"
+            >
+              <option value="">All icons</option>
+              <option value="frequent">Frequently used</option>
+              <option value="education">Education</option>
+              <option value="people">People</option></select
+            ><button (click)="m.icon = ''">Clear</button>
+          </div>
+          <div class="picker">
+            @for (icon of icons; track icon) {
+              <button [class.primary]="icon === m.icon" [title]="icon" (click)="m.icon = icon">
+                <i [class]="'bi bi-' + icon"></i>
+              </button>
+            }
+          </div>
+          <div class="pair">
+            <label
+              >Badge<select [(ngModel)]="m.badge">
+                <option value="">None</option>
+                <option>NEW</option>
+                <option>BETA</option>
+              </select></label
+            ><label
+              >Badge color<select [(ngModel)]="m.color">
+                <option>blue</option>
+                <option>green</option>
+                <option>orange</option>
+              </select></label
+            >
+          </div>
+          <h3>Access and visibility</h3>
+          <div class="tools">
+            <label><input type="checkbox" [(ngModel)]="m.enabled" /> Enabled</label
+            ><label><input type="checkbox" [(ngModel)]="m.show" /> Show in sidebar</label
+            ><label><input type="checkbox" [(ngModel)]="m.expanded" /> Expanded</label>
+          </div>
+          @if (m.type === 'ROUTE') {
+            <label
+              >Registered route<select [(ngModel)]="m.route">
+                <option value="">Select route</option>
+                @for (r of d.routes; track r.key) {
+                  <option [value]="r.key">{{ r.key }}</option>
+                }
+              </select></label
+            >
+            @if (routeInfo; as r) {
+              <p class="effective">
+                /school/{{ r.path }} · {{ r.module }} ·
+                {{ r.admin ? 'School Admin' : r.permission }}
+              </p>
+            }
+          }
+          <label
+            >Additional module<select [(ngModel)]="m.module">
+              <option value="">Route minimum</option>
+              @for (k of d.modules; track k) {
+                <option>{{ k }}</option>
+              }
+            </select></label
+          >
+          <p>
+            Empty lists keep the existing access rules. Hold Ctrl or Cmd for multiple selections.
+          </p>
+          <div class="pair">
+            <label
+              >Required permissions<select multiple [(ngModel)]="m.permissions">
+                @for (x of d.permissions; track x) {
+                  <option>{{ x }}</option>
+                }
+              </select></label
+            >
+            <label
+              >Available plans<select multiple [(ngModel)]="m.plans">
+                @for (x of d.plans; track x.id) {
+                  <option [value]="x.id">{{ x.name }}</option>
+                }
+              </select></label
+            >
+            <label
+              >Available schools<select multiple [(ngModel)]="m.schools">
+                @for (x of d.schools; track x.id) {
+                  <option [value]="x.id">{{ x.name }}</option>
+                }
+              </select></label
+            >
+            <label
+              >Available roles<select multiple [(ngModel)]="m.roles">
+                @for (x of d.schools; track x.id) {
+                  <optgroup [label]="x.name">
+                    @for (r of d.roles; track r.id) {
+                      @if (r.schoolId === x.id) {
+                        <option [value]="r.id">{{ r.displayName }}</option>
+                      }
+                    }
+                  </optgroup>
+                }
+              </select></label
+            >
+          </div>
+          <h3>School exceptions</h3>
+          <div class="pair">
+            <label
+              >School<select [(ngModel)]="school" (change)="selectSchool()">
+                @for (x of d.schools; track x.id) {
+                  <option [value]="x.id">{{ x.name }}</option>
+                }
+              </select></label
+            ><label
+              >Visibility<select
+                [ngModel]="m.overrides[school] || 'INHERIT'"
+                (ngModelChange)="override(m.overrides, school, $event)"
+              >
+                <option>INHERIT</option>
+                <option>ALLOW</option>
+                <option>DENY</option>
+              </select></label
+            >
+          </div>
+        </div>
+        @if (error) {
+          <p role="alert">{{ error }}</p>
+        }
+        <div class="tools">
+          <button (click)="item = undefined">Cancel</button
+          ><button class="primary" (click)="apply(m)">Apply to draft</button>
+        </div>
+      </div>
+    </div>
+  }
+}

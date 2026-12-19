@@ -1,3 +1,4 @@
+import { canPerform } from '../../../core/navigation/sidebar.service';
 import { ContentEditorComponent } from '../../../shared/content-editor/content-editor.component';
 import { SchoolTextPipe, type ContentTranslation } from '../../../core/i18n/school-text.pipe';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -42,6 +43,8 @@ interface StudentSubmission {
   styleUrl: './learning.page.scss',
 })
 export class LearningPage implements OnInit {
+  readonly canWrite = canPerform('school:learning:manage');
+
   readonly language = inject(LanguageService);
   private readonly api = inject(LearningService);
   private readonly router = inject(Router);

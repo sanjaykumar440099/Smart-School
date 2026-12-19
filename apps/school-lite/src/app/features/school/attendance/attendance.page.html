@@ -147,11 +147,11 @@
             <p class="card-sub">{{ scopeDescription }} <span class="dot">·</span> {{ rosterCount }} people</p>
           </div>
           <div class="bulk-actions">
-            <button type="button" class="button secondary small" (click)="markAll('PRESENT')" [disabled]="loading || !rosterCount">
+            <button [hidden]="!canWrite()" type="button" class="button secondary small" (click)="markAll('PRESENT')" [disabled]="loading || !rosterCount">
               <i class="bi bi-check2-all"></i>
               <span>All present</span>
             </button>
-            <button type="button" class="button secondary small" (click)="markAll('ABSENT')" [disabled]="loading || !rosterCount">
+            <button [hidden]="!canWrite()" type="button" class="button secondary small" (click)="markAll('ABSENT')" [disabled]="loading || !rosterCount">
               <i class="bi bi-x-lg"></i>
               <span>All absent</span>
             </button>
@@ -296,7 +296,7 @@
           <span class="footer-meta">
             <strong>{{ markedCount }} of {{ rosterCount }}</strong> marked · Changes are saved to this school’s attendance register.
           </span>
-          <button
+          <button [hidden]="!canWrite()"
             type="button"
             class="button primary save-button"
             (click)="saveAttendance()"

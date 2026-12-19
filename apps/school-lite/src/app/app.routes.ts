@@ -10,6 +10,7 @@ export const routes: Routes = [
   { path: 'school', canActivate: [schoolAdminGuard], canActivateChild: [schoolAdminGuard],
     loadComponent: () => import('./layout/school-shell/school-shell.component').then(m => m.SchoolShell),
     children: [
+    {path:'access',children:[]},
     { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     {path:'website',loadChildren:()=>import('./features/website-management/website-management.routes').then(m=>m.websiteRoutes)},
     {path:'timetable',loadChildren:()=>import('./features/school/timetable/timetable.routes').then(m=>m.routes)},

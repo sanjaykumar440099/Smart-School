@@ -1,9 +1,10 @@
+import {effectiveModules} from '../navigation/access.js';
 import { BadRequestException, Body, ConflictException, Controller, Get, NotFoundException, Patch, Post, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import * as argon2 from 'argon2';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
-import { RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
+import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
 import { UpdateBrandingDto } from './dto/update-branding.dto.js';
@@ -22,7 +23,7 @@ export class SchoolAdminController {
     private readonly tenantDatabases: TenantDatabaseClientManager,
   ) {}
 
-  @Get('dashboard')
+  @Get('dashboard') @RequireModule('dashboard')
   @RequirePermissions('school:dashboard:read')
   @ApiOperation({ summary: 'Get the current school foundation dashboard' })
   async dashboard(@Req() request: AuthenticatedSchoolRequest) {
@@ -45,7 +46,7 @@ export class SchoolAdminController {
       role: request.schoolUser.role,
       userId: request.schoolUser.id,
       permissions: request.schoolUser.permissions,
-      enabledModules: school.modules.map(({ moduleCode }) => moduleCode),
+      enabledModules: await effectiveModules(this.prisma,school.id),
       database: database ? { schemaVersion: database.schemaVersion, initializedAt: database.initializedAt } : null,
       foundation: { createdAt: school.createdAt },
     };

@@ -1,3 +1,4 @@
+import { canPerform } from '../../../core/navigation/sidebar.service';
 import { ContentEditorComponent } from '../../../shared/content-editor/content-editor.component';
 import { SchoolTextPipe, type ContentTranslation } from '../../../core/i18n/school-text.pipe';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -59,6 +60,8 @@ interface CommunicationsOverview {
   styleUrl: './communications.page.scss',
 })
 export class SchoolCommunicationsPage implements OnInit {
+  readonly canWrite = canPerform('school:communications:manage');
+
   readonly language = inject(LanguageService);
   private readonly api = inject(CommunicationsService);
   private readonly sessions = inject(SessionService);

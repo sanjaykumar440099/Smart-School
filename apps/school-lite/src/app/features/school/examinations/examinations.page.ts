@@ -1,3 +1,4 @@
+import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ExaminationsService } from '../services/examinations.service';
@@ -31,6 +32,8 @@ interface ReportData { summary: { students: number; complete: number; incomplete
   styleUrl: './examinations.page.scss',
 })
 export class ExaminationsPage implements OnInit {
+  readonly canWrite = canPerform('school:exams:manage');
+
   readonly language = inject(LanguageService);
   private readonly api = inject(ExaminationsService);
   private readonly router = inject(Router);

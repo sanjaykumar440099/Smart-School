@@ -1,3 +1,4 @@
+import {NavigationService,NavigationController,SidebarController} from './navigation/navigation.controller.js';
 import {BuilderController} from './website/builder.controller.js';
 import { WebsiteController,PublicWebsiteController } from './website/website.controller.js';
 import { Module } from '@nestjs/common';
@@ -27,7 +28,7 @@ import { SchoolAnalyticsModule } from './analytics/analytics.module.js';
 import { TeacherPortalModule } from './teacher-portal/teacher-portal.module.js';
 
 @Module({
-  controllers: [BuilderController,HealthController,WebsiteController,PublicWebsiteController],
+  controllers: [NavigationController,SidebarController,BuilderController,HealthController,WebsiteController,PublicWebsiteController],
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
@@ -66,6 +67,6 @@ import { TeacherPortalModule } from './teacher-portal/teacher-portal.module.js';
     SchoolAnalyticsModule,
     TeacherPortalModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [NavigationService,{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

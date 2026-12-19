@@ -1,3 +1,4 @@
+import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StaffService } from '../services/staff.service';
@@ -47,6 +48,8 @@ interface Dashboard { school: { name: string }; permissions: string[] }
   styleUrl: './staff.page.scss',
 })
 export class StaffPage implements OnInit {
+  readonly canWrite = canPerform('school:staff:manage');
+
   private readonly changes = inject(ChangeDetectorRef);
   readonly language = inject(LanguageService);
   private readonly api = inject(StaffService);

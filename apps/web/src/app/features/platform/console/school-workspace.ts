@@ -58,7 +58,7 @@ export class SchoolWorkspace {
   term: 'TRIAL' | 'ACTIVE' = 'TRIAL';
   confirmAccess = false;
   ledgerPage = 1;
-  private id = '';
+  id = '';
   private revision = 0;
   private ledgerRevision = 0;
   private get url() { return '/console/schools/' + this.id; }

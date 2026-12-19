@@ -1,0 +1,66 @@
+@if (!nav.data() && !nav.error()) {
+  @for (i of [1, 2, 3, 4, 5]; track i) {
+    <div class="loading" aria-hidden="true"></div>
+  }
+}
+@if (nav.error()) {
+  <button
+    type="button"
+    class="nav-group-toggle"
+    title="Retry"
+    (click)="nav.check()"
+  >
+    <i class="bi bi-arrow-clockwise"></i
+    ><span>{{ language() === "hi" ? "पुनः प्रयास" : "Retry navigation" }}</span>
+  </button>
+}
+<ng-template #branch let-items>
+  @for (m of items; track m.key) {
+    @switch (m.type) {
+      @case ("GROUP") {
+        <button
+          schoolGroup
+          [node]="m"
+          [text]="label(m)"
+          class="nav-group-toggle"
+          [class.selected]="active(m)"
+          [attr.aria-expanded]="expanded() && open(m)"
+          [attr.aria-label]="label(m)"
+          [title]="label(m)"
+          (click)="toggle(m)"
+        ></button>
+        @if (open(m) && expanded()) {
+          <div class="nav-submenu">
+            <ng-container
+              [ngTemplateOutlet]="branch"
+              [ngTemplateOutletContext]="{ $implicit: m.children }"
+            />
+          </div>
+        }
+      }
+      @case ("DIVIDER") {
+        <hr />
+      }
+      @case ("SECTION_HEADER") {
+        <small class="section-title">{{ label(m) }}</small>
+      }
+      @case ("ROUTE") {
+        <a
+          schoolItem
+          [node]="m"
+          [text]="label(m)"
+          [routerLink]="url(m)"
+          [class.selected]="active(m)"
+          [attr.aria-current]="active(m) ? 'page' : null"
+          [attr.aria-label]="label(m)"
+          [title]="label(m)"
+          (click)="selected.set(m.key); follow.emit()"
+        ></a>
+      }
+    }
+  }
+</ng-template>
+<ng-container
+  [ngTemplateOutlet]="branch"
+  [ngTemplateOutletContext]="{ $implicit: nav.data()?.tree || [] }"
+/>

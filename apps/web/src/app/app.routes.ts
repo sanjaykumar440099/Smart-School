@@ -86,6 +86,7 @@ export const routes: Routes = [
     path: 'platform',
     loadComponent: () => import('./features/platform/layout/platform-shell').then(m => m.PlatformShell),
     children: [
+      {path:'navigation',canActivate:[sessionGuard],data:{sessionKind:'platform'},loadChildren:()=>import('./features/platform/navigation-management/navigation-management.routes').then(m=>m.routes)},
       {path:'website-builder',canActivate:[sessionGuard],data:{sessionKind:'platform'},loadChildren:()=>import('./features/platform/website-builder/website-builder.routes').then(m=>m.routes)},
       ...['transport','parents','notifications','support','search'].map(mode=>({
         path:mode, canActivate:[sessionGuard],data:{sessionKind:'platform',mode},

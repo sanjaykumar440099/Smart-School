@@ -1,0 +1,7 @@
+<i [class]="'bi bi-' + node().icon"></i
+><span
+  >{{ text() }}
+  @if (node().badge) {
+    <small [attr.data-badge]="node().color">{{ node().badge }}</small>
+  }
+</span>

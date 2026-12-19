@@ -1,19 +1,19 @@
-import { tools } from '../../features/website-management/models/editor';
+import { SidebarService } from "../../core/navigation/sidebar.service";
+import { MenuTreeComponent } from "../menu-tree/menu-tree.component";
+import { ViewEncapsulation } from "@angular/core";
+import { paths } from "../../core/navigation/registry";
+import type { NavNode } from "../../core/navigation/models";
 import { LanguageService } from "../../core/i18n/language.service";
-import { TranslatePipe, TranslateService } from "@ngx-translate/core";
-import { Component, inject, signal } from "@angular/core";
+import { TranslatePipe } from "@ngx-translate/core";
+import { Component, inject, signal, HostListener } from "@angular/core";
 import { TenantBrandingService } from "../../core/tenant/tenant-branding.service";
-import {
-  RouterOutlet,
-  RouterLink,
-  RouterLinkActive,
-  Router,
-} from "@angular/router";
+import { RouterOutlet, RouterLink, Router } from "@angular/router";
 import { SessionService } from "../../core/auth/session.service";
 import { SchoolDashboardService } from "../../features/school/services/school-dashboard.service";
 @Component({
   selector: "app-school-shell-component",
-  imports: [TranslatePipe, RouterOutlet, RouterLink, RouterLinkActive],
+  encapsulation: ViewEncapsulation.None,
+  imports: [MenuTreeComponent, TranslatePipe, RouterOutlet, RouterLink],
   templateUrl: "./school-shell.component.html",
   styleUrl: "./school-shell.component.scss",
 })
@@ -25,18 +25,11 @@ export class SchoolShell {
   readonly collapsed = signal(true);
   readonly profileOpen = signal(false);
   readonly query = signal("");
-  private readonly translate = inject(TranslateService);
+  readonly nav = inject(SidebarService);
   readonly userName = signal("");
   readonly brandLogoFailed = signal(false);
   readonly userRole = signal("");
   readonly unreadCount = signal(0);
-  isSchoolAdmin(){return this.auth.session()?.role==='SCHOOL_ADMIN'}
-  readonly websiteTools=tools;
-  readonly websiteOpen=signal(this.router.url.startsWith('/school/website/'));
-  readonly timetableOpen=signal(false);
-  readonly timetableLinks=['daily-routine','manage-periods','class-timetable','teacher-timetable','assign-teachers','teacher-availability','substitute-teachers','teacher-workload','reports'];
-  canSchedule(){return this.auth.session()?.permissions?.includes('school:staff:manage')||this.permissions.has('school:staff:manage')}
-  readonly academicsOpen = signal(false);
   readonly academicYears = signal<
     { id: string; name: string; isCurrent: boolean }[]
   >([]);
@@ -66,8 +59,7 @@ export class SchoolShell {
     const query = this.query().trim().toLocaleLowerCase();
     return this.searchLinks().filter(
       ([path, label]) =>
-        path.includes(query) ||
-        this.translate.instant(label).toLocaleLowerCase().includes(query),
+        path.includes(query) || label.toLocaleLowerCase().includes(query),
     );
   }
 
@@ -86,18 +78,32 @@ export class SchoolShell {
     const first = this.matches[0];
     if (this.query().trim() && first) {
       this.clearMenus();
-      void this.router.navigate(["/school", first[0]]);
+      void this.router.navigateByUrl("/school/" + first[0]);
     }
   }
 
   readonly menuOpen = signal(false);
+  @HostListener("document:visibilitychange")
+  onVisibility() {
+    if (!document.hidden) void this.nav.check();
+  }
   ngOnInit() {
+    this.timer = setInterval(() => {
+      if (!document.hidden) void this.nav.check();
+    }, 15000);
     void this.language.initialize(this.auth.session()?.userId);
     const session = this.auth.session();
     this.api.setSessionScope(session?.schoolId, session?.userId);
     this.userRole.set(this.displayRole(session?.role ?? ""));
     if (session?.kind === "school") {
-      if(session.permissions?.includes('school:staff:manage')&&!session.permissions.includes('school:dashboard:read')){this.permissions=new Set(session.permissions);this.enabledModules=new Set(['staff']);return}
+      if (
+        this.nav.data()?.allowed &&
+        !this.nav.data()?.allowed.includes("dashboard")
+      ) {
+        this.permissions = new Set(this.nav.data()?.permissions);
+        this.enabledModules = new Set(this.nav.data()?.modules);
+        return;
+      }
       void this.api.dashboard().subscribe({
         next: (dashboard) => {
           this.enabledModules = new Set(dashboard.enabledModules);
@@ -143,12 +149,10 @@ export class SchoolShell {
             this.enabledModules.has("communications") &&
             this.permissions.has("school:communications:read")
           ) {
-            void this.api
-              .notifications()
-              .subscribe({
-                next: (result) => this.unreadCount.set(result.unreadCount),
-                error: () => this.unreadCount.set(0),
-              });
+            void this.api.notifications().subscribe({
+              next: (result) => this.unreadCount.set(result.unreadCount),
+              error: () => this.unreadCount.set(0),
+            });
           }
         },
         error: () => {
@@ -158,97 +162,25 @@ export class SchoolShell {
       });
     }
   }
-  toggleGroup(group: typeof this.academicsOpen) {
-    if (this.collapsed() && !this.menuOpen()) {
-      this.collapsed.set(false);
-      group.set(true);
-    } else {
-      group.update((open) => !open);
-    }
+  private timer?: ReturnType<typeof setInterval>;
+  ngOnDestroy() {
+    clearInterval(this.timer);
+    this.nav.clear();
   }
-
   toggleMenu() {
-    this.menuOpen.update((open) => !open);
+    this.menuOpen.update((v) => !v);
   }
-
-  readonly links = [
-    ["dashboard", "dashboard", "house-door"],
-    ["students", "students", "people"],
-    ["staff", "teachers", "person-badge"],
-    ["attendance", "attendance", "calendar-check"],
-    ["fees", "fees", "wallet2"],
-    ["billing", "billing", "credit-card-2-front"],
-    ["examinations", "exams", "journal-check"],
-    ["learning", "homework", "book"],
-    ["analytics", "reports", "bar-chart"],
-    ["communications", "notices", "megaphone"],
-    ["transport", "transport", "bus-front"],
-    ["library", "library", "bookshelf"],
-    ["inventory", "inventory", "box"],
-    ["settings", "settings", "gear"],
-  ];
-  readonly academicLink = ["academics/academic-years", "academic_years", "calendar3"];
-  readonly moduleForPath: Record<string, string> = {
-    dashboard: "dashboard",
-    students: "admissions",
-    staff: "staff",
-    attendance: "attendance",
-    fees: "fees",
-    billing: "",
-    examinations: "examinations",
-    learning: "learning",
-    analytics: "analytics",
-    communications: "communications",
-    transport: "transport",
-    library: "library",
-    inventory: "inventory",
-    settings: "dashboard",
-  };
-  readonly permissionForPath: Record<string, string> = {
-    dashboard: "school:dashboard:read",
-    students: "school:students:read",
-    staff: "school:staff:read",
-    attendance: "school:attendance:read",
-    fees: "school:fees:read",
-    billing: "school:billing:read",
-    examinations: "school:exams:read",
-    learning: "school:learning:read",
-    analytics: "school:analytics:read",
-    communications: "school:communications:read",
-    transport: "school:transport:manage",
-    library: "school:library:read",
-    inventory: "school:inventory:read",
-    settings: "school:branding:read",
-  };
-  visibleLinks() {
-    return this.links.filter(([path]) => {
-      if (path === "settings")
-        return (
-          this.permissions.has("school:branding:read") ||
-          this.permissions.has("school:members:read")
-        );
-      if (path === "billing") {
-        return this.permissions.has("school:billing:read");
-      }
-      return (
-        this.enabledModules.has(this.moduleForPath[path]) &&
-        this.permissions.has(this.permissionForPath[path])
-      );
-    });
+  label(m: NavNode) {
+    return this.language.currentLanguage() === "hi" && m.hindi
+      ? m.hindi
+      : m.label;
   }
-  canViewAcademics(): boolean {
-    return (
-      this.enabledModules.has("admissions") &&
-      this.permissions.has("school:students:read")
+  searchLinks(items = this.nav.data()?.tree ?? []): string[][] {
+    return items.flatMap((m) =>
+      m.route
+        ? [[paths.get(m.route) || "", this.label(m), m.icon]]
+        : this.searchLinks(m.children),
     );
-  }
-  isAcademicsActive(): boolean {
-    return this.router.url.includes("/school/academics");
-  }
-  searchLinks(): string[][] {
-    return this.canViewAcademics()
-      ? [...this.visibleLinks(), this.academicLink]
-      : this.visibleLinks();
   }
   displayRole(role: string): string {
     const labels: Record<string, string> = {
@@ -261,6 +193,7 @@ export class SchoolShell {
   }
   readonly api = inject(SchoolDashboardService);
   async logout() {
+    this.nav.clear();
     await this.auth.logout();
     this.api.setSessionScope();
     await this.router.navigateByUrl("/login");

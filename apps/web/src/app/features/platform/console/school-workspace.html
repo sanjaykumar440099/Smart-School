@@ -4,7 +4,7 @@
   @if (notice()) { <div class="alert alert-success" role="status">{{ notice() }}</div> }
   @if (busy() && !info()) { <p class="panel" role="status">Loading school…</p> }
   @if (info(); as s) {
-    <nav class="tabs" aria-label="School settings">@for (item of tabs; track item) { <button class="soft" [class.selected]="tab() === item" (click)="open(item)" [disabled]="saving()">{{ item }}</button> }</nav>
+    <nav class="tabs" aria-label="School settings">@for (item of tabs; track item) { <button class="soft" [class.selected]="tab() === item" (click)="open(item)" [disabled]="saving()">{{ item }}</button> }<a routerLink="/platform/navigation/schools" [queryParams]="{school:id}"><i class="bi bi-diagram-3"></i> Navigation access</a></nav>
     <fieldset [disabled]="saving() || busy()">
     @switch (tab()) {
       @case ('Overview') {

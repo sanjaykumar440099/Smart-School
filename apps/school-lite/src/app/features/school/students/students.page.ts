@@ -1,3 +1,4 @@
+import { canPerform } from '../../../core/navigation/sidebar.service';
 import { StudentDocumentsComponent } from './documents/student-documents.component';
 import { GuardianContactComponent, type GuardianContact } from './guardian-contact/guardian-contact.component';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -50,6 +51,8 @@ interface Summary { activeStudents: number; classes: number; currentAcademicYear
   styleUrl: './students.page.scss',
 })
 export class StudentsPage implements OnInit {
+  readonly canWrite = canPerform('school:students:manage');
+
   readonly language = inject(LanguageService);
   private readonly api = inject(StudentsService);
   private readonly changes = inject(ChangeDetectorRef);

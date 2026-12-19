@@ -33,6 +33,7 @@ export class PlatformShell {
   readonly profileOpen=signal(false);
   private readonly allLinks = [
     {label:'Dashboard',hi:'डैशबोर्ड',icon:'bi-house-door-fill',path:'/platform/dashboard'},
+    {label:'Navigation Management',hi:'नेविगेशन प्रबंधन',icon:'bi-diagram-3',path:'/platform/navigation'},
     {label:'Website Builder',hi:'वेबसाइट निर्माता',icon:'bi-window-stack',path:'/platform/website-builder'},
     {label:'Schools',hi:'विद्यालय',icon:'bi-bank',path:'/platform/schools'},
     {label:'Users & Roles',hi:'उपयोगकर्ता और भूमिकाएँ',icon:'bi-people',path:'/platform/users'},

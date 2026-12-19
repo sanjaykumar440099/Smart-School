@@ -96,6 +96,7 @@ export class ResultsController {
     return { ...row, base };
   }
   @Get('school/website/result-settings')
+  @RequireModule('website')
   @ApiBearerAuth()
   @restricted()
   @privateResponse()
@@ -120,6 +121,7 @@ export class ResultsController {
     }));
   }
   @Put('school/website/result-settings')
+  @RequireModule('website')
   @ApiBearerAuth()
   @restricted()
   @privateResponse()

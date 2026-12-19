@@ -64,6 +64,7 @@ enum ThemeMode {
 }
 
 model PlatformUser {
+ navigationRevisions NavigationRevision[]
   id                String             @id @default(uuid()) @db.Uuid
   email             String             @unique @db.VarChar(320)
   passwordHash      String             @db.VarChar(255)
@@ -533,4 +534,23 @@ model WebsiteDesignChange {
  actor String @db.Uuid
  createdAt DateTime @default(now())
  @@index([schoolId,createdAt])
+}
+
+model SchoolNavigation {
+ id Int @id
+ revision Int @default(1)
+ menus Json
+ policy Json @default("{\"plans\":{},\"schools\":{}}")
+ updatedAt DateTime @default(now()) @db.Timestamptz(6)
+}
+model NavigationRevision {
+ revision Int @id
+ actor String? @db.Uuid
+ user PlatformUser? @relation(fields:[actor],references:[id],onDelete:SetNull)
+ action String
+ reason String
+ snapshot Json
+ createdAt DateTime @default(now()) @db.Timestamptz(6)
+ @@index([actor,createdAt],map:"NavigationRevision_actor")
+ @@index([snapshot(ops:JsonbPathOps)],type:Gin,map:"NavigationRevision_snapshot")
 }

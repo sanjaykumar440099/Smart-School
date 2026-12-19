@@ -1,3 +1,4 @@
+import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LibraryService } from '../services/library.service';
@@ -22,6 +23,8 @@ interface LibraryOverview { books: LibraryBook[]; students: LibraryStudent[]; lo
   styleUrl: './library.page.scss',
 })
 export class SchoolLibraryPage implements OnInit {
+  readonly canWrite = canPerform('school:library:manage');
+
   readonly language = inject(LanguageService);
   private readonly api = inject(LibraryService);
   private readonly sessions = inject(SessionService);

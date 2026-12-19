@@ -36,11 +36,11 @@
           <p class="subtitle">Manage your team, subject catalog, and teaching allocations.</p>
         </div>
         <div class="actions">
-          <button class="button secondary" type="button" (click)="error = ''; subjectModalOpen = true">
+          <button [hidden]="!canWrite()" class="button secondary" type="button" (click)="error = ''; subjectModalOpen = true">
             <i class="bi bi-book"></i>
             <span>Subjects</span>
           </button>
-          <button class="button primary" type="button" (click)="openStaffForm()">
+          <button [hidden]="!canWrite()" class="button primary" type="button" (click)="openStaffForm()">
             <i class="bi bi-person-plus-fill"></i>
             <span>Add staff member</span>
           </button>
@@ -183,7 +183,7 @@
                           : 'Add a staff profile, then create subjects and assign teachers.'
                       }}</small>
                       @if (!search && !typeFilter && !statusFilter) {
-                        <button class="button primary" type="button" (click)="openStaffForm()">
+                        <button [hidden]="!canWrite()" class="button primary" type="button" (click)="openStaffForm()">
                           <i class="bi bi-person-plus-fill"></i>
                           <span>Add your first staff member</span>
                         </button>
@@ -298,7 +298,7 @@
         </button>
       </header>
 
-      <form #staffForm="ngForm" (ngSubmit)="staffForm.valid && createStaff()">
+      <form [hidden]="!canWrite()" #staffForm="ngForm" (ngSubmit)="staffForm.valid && createStaff()">
         <div class="modal-scroll-body">
           <div class="form-section-title">
             <span class="section-step">01</span>
@@ -429,7 +429,7 @@
       </header>
 
       <div class="modal-scroll-body">
-        <form class="inline-panel-form" #subjectForm="ngForm" (ngSubmit)="subjectForm.valid && createSubject()">
+        <form [hidden]="!canWrite()" class="inline-panel-form" #subjectForm="ngForm" (ngSubmit)="subjectForm.valid && createSubject()">
           <div class="form-grid">
             <label>
               <span>Subject code</span>
@@ -547,7 +547,7 @@
           </div>
 
           @if (selectedMember.type === 'TEACHING' && selectedMember.status === 'ACTIVE') {
-            <form class="assign-form" #assignForm="ngForm" (ngSubmit)="assignForm.valid && assignSubject()">
+            <form [hidden]="!canWrite()" class="assign-form" #assignForm="ngForm" (ngSubmit)="assignForm.valid && assignSubject()">
               <h3>Assign a subject</h3>
               <div class="form-grid">
                 <label>
@@ -607,5 +607,5 @@
           <app-teacher-login [teacher]="selectedMember" />
         }
         <div class="profile-grid"><div><span>Contact</span><b>{{ selectedMember.email || 'No email provided' }}</b><small>{{ selectedMember.phone }}</small></div><div><span>Employment</span><b>{{ selectedMember.department || 'School team' }}</b><small>Joined {{ selectedMember.dateOfJoining | date:'d MMM yyyy':undefined:language.locale() }} · {{ selectedMember.status | titlecase }}</small></div></div><div class="allocation-head"><div><h3>Subject allocations</h3><p>Assignments by class section and academic year.</p></div></div><div class="allocation-list">@for (assignment of selectedMember.assignments; track assignment.id) { <article><span class="subject-code">{{ assignment.subject.code }}</span><div><b>{{ assignment.subject.name }}</b><small>{{ assignment.section.schoolClass.name }} · {{ assignment.section.name }} · {{ assignment.academicYear.name }}</small></div></article> } @empty { <p>No subject allocations yet.</p> }</div>
-        @if (selectedMember.type === 'TEACHING' && selectedMember.status === 'ACTIVE') { <form class="assign-form" (ngSubmit)="assignSubject()"><h3>Assign a subject</h3><div class="form-grid"><label>{{ 'subject' | translate }}<select class="control" name="assignmentSubject" required [(ngModel)]="newAssignment.subjectId"><option value="">Select subject</option>@for (subject of subjects; track subject.id) { <option [value]="subject.id">{{ subject.code }} · {{ subject.name }}</option> }</select></label><label>{{ 'academic_year' | translate }}<select class="control" name="assignmentYear" required [(ngModel)]="newAssignment.academicYearId"><option value="">{{ 'select_year' | translate }}</option>@for (year of years; track year.id) { <option [value]="year.id">{{ year.name }}</option> }</select></label><label>{{ 'class_section' | translate }}<select class="control" name="assignmentSection" required [(ngModel)]="newAssignment.sectionId"><option value="">{{ 'select_section' | translate }}</option>@for (schoolClass of classes; track schoolClass.id) { @for (section of schoolClass.sections; track section.id) { <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option> } }</select></label></div>@if (error) { <p class="form-error" role="alert">{{ error }}</p> }<button type="submit" class="button primary" [disabled]="saving || !subjects.length || !years.length">{{ saving ? 'Saving…' : 'Add allocation' }}</button></form> }
+        @if (selectedMember.type === 'TEACHING' && selectedMember.status === 'ACTIVE') { <form [hidden]="!canWrite()" class="assign-form" (ngSubmit)="assignSubject()"><h3>Assign a subject</h3><div class="form-grid"><label>{{ 'subject' | translate }}<select class="control" name="assignmentSubject" required [(ngModel)]="newAssignment.subjectId"><option value="">Select subject</option>@for (subject of subjects; track subject.id) { <option [value]="subject.id">{{ subject.code }} · {{ subject.name }}</option> }</select></label><label>{{ 'academic_year' | translate }}<select class="control" name="assignmentYear" required [(ngModel)]="newAssignment.academicYearId"><option value="">{{ 'select_year' | translate }}</option>@for (year of years; track year.id) { <option [value]="year.id">{{ year.name }}</option> }</select></label><label>{{ 'class_section' | translate }}<select class="control" name="assignmentSection" required [(ngModel)]="newAssignment.sectionId"><option value="">{{ 'select_section' | translate }}</option>@for (schoolClass of classes; track schoolClass.id) { @for (section of schoolClass.sections; track section.id) { <option [value]="section.id">{{ schoolClass.name }} · {{ section.name }}</option> } }</select></label></div>@if (error) { <p class="form-error" role="alert">{{ error }}</p> }<button type="submit" class="button primary" [disabled]="saving || !subjects.length || !years.length">{{ saving ? 'Saving…' : 'Add allocation' }}</button></form> }
       </div>}<footer class="modal-actions"><button type="button" class="button secondary" (click)="selectedMember = null">Close profile</button></footer></section></div> }

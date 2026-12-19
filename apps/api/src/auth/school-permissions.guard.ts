@@ -1,3 +1,4 @@
+import {checkModule} from '../navigation/access.js';
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
@@ -24,17 +25,9 @@ export class SchoolPermissionsGuard implements CanActivate {
     if (requiredModule) {
       const request = context.switchToHttp().getRequest<AuthenticatedSchoolRequest>();
       const schoolId = request.schoolUser?.schoolId;
-      const module = schoolId
-        ? await this.prisma.schoolModule.findUnique({
-            where: { schoolId_moduleCode: { schoolId, moduleCode: requiredModule } },
-            select: { enabled: true, module: { select: { isAvailable: true } } },
-          })
-        : null;
-      if (!module?.enabled || !module.module.isAvailable) {
-        throw new ForbiddenException({ code: 'MODULE_NOT_ENABLED', message: 'This school module is not enabled.' });
-      }
+      if(!schoolId)throw new ForbiddenException();
+      await checkModule(this.prisma,schoolId,requiredModule);
     }
-
     const required = this.reflector.getAllAndOverride<string[]>(REQUIRED_PERMISSIONS, [
       context.getHandler(),
       context.getClass(),

@@ -1,3 +1,4 @@
+import {RequireModule,SchoolPermissionsGuard} from '../auth/school-permissions.guard.js';
 import { check, protect, registry } from './registry.js';
 import {
   BadRequestException,
@@ -131,7 +132,8 @@ async function file(db: DB, schoolId: string, id: string, res: Response) {
 }
 @ApiTags('Website • school administration')
 @ApiBearerAuth()
-@UseGuards(SchoolAccessTokenGuard)
+@UseGuards(SchoolAccessTokenGuard,SchoolPermissionsGuard)
+@RequireModule('website')
 @Controller('school/website')
 export class WebsiteController {
   constructor(private db: DB) {}

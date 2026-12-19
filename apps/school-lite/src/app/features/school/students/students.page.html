@@ -8,7 +8,7 @@
         <strong>{{ 'students' | translate }}</strong>
       </div>
       <div class="top-actions">
-        <button
+        <button [hidden]="!canWrite()"
           type="button"
           class="year-pill"
           [class.unset]="!summary.currentAcademicYear"
@@ -42,11 +42,11 @@
           <p class="subtitle">Manage student records, guardians, and class enrollments.</p>
         </div>
         <div class="heading-actions">
-          <button class="button secondary-button" type="button" (click)="setupOpen = true">
+          <button [hidden]="!canWrite()" class="button secondary-button" type="button" (click)="setupOpen = true">
             <i class="bi bi-sliders"></i>
             <span>{{ 'academic_setup' | translate }}</span>
           </button>
-          <button class="button primary-button" type="button" (click)="openStudentForm()">
+          <button [hidden]="!canWrite()" class="button primary-button" type="button" (click)="openStudentForm()">
             <i class="bi bi-person-plus-fill"></i>
             <span>{{ 'add_student' | translate }}</span>
           </button>
@@ -87,7 +87,7 @@
           @if (summary.currentAcademicYear) {
             <small class="stat-hint">Current enrollment period</small>
           } @else {
-            <button type="button" class="inline-setup-link" (click)="setupOpen = true">
+            <button [hidden]="!canWrite()" type="button" class="inline-setup-link" (click)="setupOpen = true">
               Add a year to begin <i class="bi bi-arrow-right"></i>
             </button>
           }
@@ -207,7 +207,7 @@
                           : 'Add an academic year, class, and first student to get started.'
                       }}</small>
                       @if (!search && !yearFilter && !sectionFilter) {
-                        <button class="button primary-button" type="button" (click)="openStudentForm()">
+                        <button [hidden]="!canWrite()" class="button primary-button" type="button" (click)="openStudentForm()">
                           <i class="bi bi-person-plus-fill"></i>
                           <span>Add your first student</span>
                         </button>
@@ -336,7 +336,7 @@
         </button>
       </header>
 
-      <form #admission="ngForm" (ngSubmit)="admission.valid && createStudent()">
+      <form [hidden]="!canWrite()" #admission="ngForm" (ngSubmit)="admission.valid && createStudent()">
         <div class="modal-scroll-body">
           <div class="form-section-title">
             <span class="section-step">01</span>
@@ -490,7 +490,7 @@
 
       <div class="modal-scroll-body">
         <div class="setup-columns">
-          <form class="setup-panel" (ngSubmit)="createYear()">
+          <form [hidden]="!canWrite()" class="setup-panel" (ngSubmit)="createYear()">
             <div class="setup-panel-head">
               <span class="setup-number">01</span>
               <h3>{{ 'academic_year' | translate }}</h3>
@@ -535,7 +535,7 @@
               <span class="setup-number">02</span>
               <h3>Classes &amp; sections</h3>
             </div>
-            <form class="stack-form" (ngSubmit)="createClass()">
+            <form [hidden]="!canWrite()" class="stack-form" (ngSubmit)="createClass()">
               <div class="form-grid">
                 <label>
                   <span>Class name</span>
@@ -551,7 +551,7 @@
               </button>
             </form>
 
-            <form class="section-form stack-form" (ngSubmit)="createSection()">
+            <form [hidden]="!canWrite()" class="section-form stack-form" (ngSubmit)="createSection()">
               <div class="form-grid">
                 <label>
                   <span>Choose class</span>
@@ -630,7 +630,7 @@
         }
 
         @if (profileDraft; as draft) {
-          <form #edit="ngForm" (ngSubmit)="edit.valid && saveProfile()">
+          <form [hidden]="!canWrite()" #edit="ngForm" (ngSubmit)="edit.valid && saveProfile()">
             <fieldset [disabled]="saving">
               <legend>{{ 'edit_profile' | translate }}</legend>
               <div class="form-grid">
@@ -744,7 +744,7 @@
               <i class="bi bi-person-badge"></i>
               <span>{{ 'student_id_card' | translate }}</span>
             </a>
-            <button type="button" class="button primary-button" (click)="editProfile(selectedStudent)">
+            <button [hidden]="!canWrite()" type="button" class="button primary-button" (click)="editProfile(selectedStudent)">
               <i class="bi bi-pencil-square"></i>
               <span>{{ 'edit_profile' | translate }}</span>
             </button>

@@ -79,7 +79,7 @@
                 <p>Save it as a draft, then publish it to create a submission tracker for the active section roster.</p>
               </div>
             </div>
-            <form class="task-form" #taskNgForm="ngForm" (ngSubmit)="taskNgForm.valid && createTask()">
+            <form [hidden]="!canWrite()" class="task-form" #taskNgForm="ngForm" (ngSubmit)="taskNgForm.valid && createTask()">
               <label>
                 <span>Title</span>
                 <input
@@ -223,7 +223,7 @@
               <span class="empty-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
               <b>No tasks yet</b>
               <small>Create a homework task, assignment, project, or reading activity for a class section.</small>
-              <button class="button primary" type="button" (click)="showTaskForm = true">
+              <button [hidden]="!canWrite()" class="button primary" type="button" (click)="showTaskForm = true">
                 <i class="bi bi-plus-lg"></i>
                 <span>Create first task</span>
               </button>
@@ -279,13 +279,13 @@
 
                   <div class="task-actions">
                     @if (task.status === 'DRAFT') {
-                      <button type="button" class="button secondary small" (click)="publishTask(task)" [disabled]="saving">
+                      <button [hidden]="!canWrite()" type="button" class="button secondary small" (click)="publishTask(task)" [disabled]="saving">
                         <i class="bi bi-send"></i>
                         <span>Publish</span>
                       </button>
                     }
                     @if (task.status === 'PUBLISHED') {
-                      <button type="button" class="button secondary small" (click)="closeTask(task)" [disabled]="saving">
+                      <button [hidden]="!canWrite()" type="button" class="button secondary small" (click)="closeTask(task)" [disabled]="saving">
                         <i class="bi bi-lock"></i>
                         <span>Close task</span>
                       </button>
@@ -313,7 +313,7 @@
                 <p>Add an HTTPS link to a reading, video, practice activity, or other class resource.</p>
               </div>
             </div>
-            <form class="material-form" #materialNgForm="ngForm" (ngSubmit)="materialNgForm.valid && createMaterial()">
+            <form [hidden]="!canWrite()" class="material-form" #materialNgForm="ngForm" (ngSubmit)="materialNgForm.valid && createMaterial()">
               <label>
                 <span>Resource title</span>
                 <input
@@ -440,7 +440,7 @@
               <span class="empty-icon" aria-hidden="true"><i class="bi bi-link-45deg"></i></span>
               <b>No learning links yet</b>
               <small>Share an HTTPS resource with a section to add useful study material.</small>
-              <button class="button primary" type="button" (click)="showMaterialForm = true">
+              <button [hidden]="!canWrite()" class="button primary" type="button" (click)="showMaterialForm = true">
                 <i class="bi bi-plus-lg"></i>
                 <span>Add first link</span>
               </button>
@@ -451,7 +451,7 @@
                 <article class="material-card">
                   <div class="material-top">
                     <span class="material-subject">{{ material.subject?.name || 'Class resource' }}</span>
-                    <button
+                    <button [hidden]="!canWrite()"
                       class="archive-button"
                       type="button"
                       (click)="archiveMaterial(material)"
@@ -593,7 +593,7 @@
 
               <footer class="table-footer">
                 <span>{{ submissionSummary }} · All changes are recorded in the school audit log.</span>
-                <button class="button primary" type="button" (click)="saveSubmissions()" [disabled]="saving || !students.length">
+                <button [hidden]="!canWrite()" class="button primary" type="button" (click)="saveSubmissions()" [disabled]="saving || !students.length">
                   {{ saving ? 'Saving…' : 'Save tracker & feedback' }}
                 </button>
               </footer>

@@ -106,7 +106,7 @@
                 <h2>{{ 'add_a_book' | translate }}</h2>
               </div>
             </header>
-            <form class="stack-form" #bookNgForm="ngForm" (ngSubmit)="bookNgForm.valid && createBook()">
+            <form [hidden]="!canWrite()" class="stack-form" #bookNgForm="ngForm" (ngSubmit)="bookNgForm.valid && createBook()">
               <label>
                 <span>Title</span>
                 <input class="form-control" name="bookTitle" required minlength="2" maxlength="200" [(ngModel)]="bookForm.title" />
@@ -145,7 +145,7 @@
                 <h2>{{ 'add_a_physical_copy' | translate }}</h2>
               </div>
             </header>
-            <form class="stack-form" #copyNgForm="ngForm" (ngSubmit)="copyNgForm.valid && createCopy()">
+            <form [hidden]="!canWrite()" class="stack-form" #copyNgForm="ngForm" (ngSubmit)="copyNgForm.valid && createCopy()">
               <label>
                 <span>Book</span>
                 <select class="form-select" name="copyBook" required [(ngModel)]="copyForm.bookId">
@@ -185,7 +185,7 @@
                 <p class="hint">Students can borrow up to five books for a maximum of 90 days.</p>
               </div>
             </header>
-            <form class="checkout-form" #loanNgForm="ngForm" (ngSubmit)="loanNgForm.valid && checkout()">
+            <form [hidden]="!canWrite()" class="checkout-form" #loanNgForm="ngForm" (ngSubmit)="loanNgForm.valid && checkout()">
               <label>
                 <span>Student</span>
                 <select class="form-select" name="loanStudent" required [(ngModel)]="loanForm.studentId">
@@ -251,12 +251,12 @@
                         </div>
                         @if (copy.status === 'AVAILABLE') {
                           <div class="copy-actions">
-                            <button type="button" (click)="setCopyStatus(copy, 'REPAIR')" [disabled]="!!actionId">Repair</button>
-                            <button type="button" (click)="setCopyStatus(copy, 'LOST')" [disabled]="!!actionId">Lost</button>
+                            <button [hidden]="!canWrite()" type="button" (click)="setCopyStatus(copy, 'REPAIR')" [disabled]="!!actionId">Repair</button>
+                            <button [hidden]="!canWrite()" type="button" (click)="setCopyStatus(copy, 'LOST')" [disabled]="!!actionId">Lost</button>
                           </div>
                         } @else if (copy.status === 'REPAIR' || copy.status === 'LOST') {
                           <div class="copy-actions">
-                            <button type="button" (click)="setCopyStatus(copy, 'AVAILABLE')" [disabled]="!!actionId">Mark available</button>
+                            <button [hidden]="!canWrite()" type="button" (click)="setCopyStatus(copy, 'AVAILABLE')" [disabled]="!!actionId">Mark available</button>
                           </div>
                         }
                       </div>
@@ -290,7 +290,7 @@
                     <span>{{ isOverdue(loan.dueDate) ? 'Overdue' : 'Due' }}</span>
                     <strong>{{ loan.dueDate | date:'d MMM y':'UTC':language.locale() }}</strong>
                   </div>
-                  <button class="button secondary small" type="button" (click)="returnCopy(loan)" [disabled]="!!actionId">
+                  <button [hidden]="!canWrite()" class="button secondary small" type="button" (click)="returnCopy(loan)" [disabled]="!!actionId">
                     <i class="bi bi-arrow-return-left"></i>
                     <span>Return</span>
                   </button>

@@ -1,3 +1,4 @@
+import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InventoryService } from '../services/inventory.service';
@@ -26,6 +27,8 @@ interface InventoryOverview { items: InventoryItem[]; locations: InventoryLocati
   styleUrl: './inventory.page.scss',
 })
 export class SchoolInventoryPage implements OnInit {
+  readonly canWrite = canPerform('school:inventory:manage');
+
   readonly language = inject(LanguageService);
   private readonly api = inject(InventoryService);
   private readonly sessions = inject(SessionService);

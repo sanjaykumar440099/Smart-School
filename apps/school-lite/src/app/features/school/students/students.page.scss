@@ -1151,3 +1151,11 @@ fieldset {
     }
   }
 }
+
+.content {grid-template-columns:minmax(0,1fr)}
+.content > * {min-width:0}
+@media(max-width:700px) {
+ .page-heading,.heading-actions,.topbar{flex-wrap:wrap;gap:10px}
+ .heading-actions > * {max-width:100%}
+ .table-wrap {position:relative;max-width:100%;overflow-x:auto}
+}

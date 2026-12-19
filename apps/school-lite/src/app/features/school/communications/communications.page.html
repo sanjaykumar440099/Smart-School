@@ -101,7 +101,7 @@
               </div>
               <span class="count-chip">{{ overview?.announcements?.length || 0 }}</span>
             </div>
-            <form class="editor-form" #announcementNgForm="ngForm" (ngSubmit)="announcementNgForm.valid && createAnnouncement()">
+            <form [hidden]="!canWrite()" class="editor-form" #announcementNgForm="ngForm" (ngSubmit)="announcementNgForm.valid && createAnnouncement()">
               <label>
                 <span>Title</span>
                 <input class="form-control" name="announcementTitle" maxlength="160" required [(ngModel)]="announcementForm.title" />
@@ -177,12 +177,12 @@
                   <p class="announcement-body">{{ announcement.body | schoolText:announcement.translations:language.currentLanguage():'body' }}</p>
                   <div class="item-actions">
                     @if (announcement.status === 'DRAFT') {
-                      <button class="button primary small" type="button" (click)="publishAnnouncement(announcement.id)">
+                      <button [hidden]="!canWrite()" class="button primary small" type="button" (click)="publishAnnouncement(announcement.id)">
                         Publish to parents
                       </button>
                     }
                     @if (announcement.status !== 'ARCHIVED') {
-                      <button class="button secondary small" type="button" (click)="archiveAnnouncement(announcement.id)">
+                      <button [hidden]="!canWrite()" class="button secondary small" type="button" (click)="archiveAnnouncement(announcement.id)">
                         Archive
                       </button>
                     }
@@ -200,7 +200,7 @@
               </div>
               <span class="count-chip">{{ overview?.events?.length || 0 }}</span>
             </div>
-            <form class="editor-form" #eventNgForm="ngForm" (ngSubmit)="eventNgForm.valid && createEvent()">
+            <form [hidden]="!canWrite()" class="editor-form" #eventNgForm="ngForm" (ngSubmit)="eventNgForm.valid && createEvent()">
               <label>
                 <span>Event title</span>
                 <input class="form-control" name="eventTitle" maxlength="160" required [(ngModel)]="eventForm.title" />
@@ -309,7 +309,7 @@
                     }
                   </div>
                   @if (event.status === 'SCHEDULED') {
-                    <button class="text-button danger" type="button" (click)="cancelEvent(event.id)">{{ 'cancel' | translate }}</button>
+                    <button [hidden]="!canWrite()" class="text-button danger" type="button" (click)="cancelEvent(event.id)">{{ 'cancel' | translate }}</button>
                   }
                 </article>
               }

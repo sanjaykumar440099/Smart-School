@@ -32,7 +32,7 @@ export class SchoolLoginPage {
     try {
       await this.sessions.loginSchool(this.email, this.password);
       const role = this.sessions.session()?.role;
-      if (role !== 'SCHOOL_ADMIN') {
+      if (!role||['PARENT','TEACHER'].includes(role)) {
         await this.sessions.logout();
         this.error = 'this_workspace_requires_a_school_administrator_account';
         return;

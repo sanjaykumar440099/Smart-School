@@ -1,3 +1,4 @@
+import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AttendanceService } from '../services/attendance.service';
@@ -50,6 +51,8 @@ interface Dashboard { school: { name: string } }
   styleUrl: './attendance.page.scss',
 })
 export class AttendancePage implements OnInit {
+  readonly canWrite = canPerform('school:attendance:manage');
+
   readonly language = inject(LanguageService);
   private readonly api = inject(AttendanceService);
   private readonly router = inject(Router);

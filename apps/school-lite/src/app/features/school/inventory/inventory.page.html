@@ -106,7 +106,7 @@
                 <h2>{{ 'add_a_stock_item' | translate }}</h2>
               </div>
             </header>
-            <form class="stack-form" #itemNgForm="ngForm" (ngSubmit)="itemNgForm.valid && createItem()">
+            <form [hidden]="!canWrite()" class="stack-form" #itemNgForm="ngForm" (ngSubmit)="itemNgForm.valid && createItem()">
               <div class="form-row">
                 <label>
                   <span>Item name</span>
@@ -147,7 +147,7 @@
                 <h2>{{ 'add_a_location' | translate }}</h2>
               </div>
             </header>
-            <form class="stack-form" #locationNgForm="ngForm" (ngSubmit)="locationNgForm.valid && createLocation()">
+            <form [hidden]="!canWrite()" class="stack-form" #locationNgForm="ngForm" (ngSubmit)="locationNgForm.valid && createLocation()">
               <label>
                 <span>Location code</span>
                 <input class="form-control" name="locationCode" required minlength="2" maxlength="32" [(ngModel)]="locationForm.code" placeholder="STORE-1" />
@@ -174,7 +174,7 @@
                 <p class="hint">Receipts add stock, issues remove stock, and adjustments apply a signed quantity change.</p>
               </div>
             </header>
-            <form class="movement-form" #movementNgForm="ngForm" (ngSubmit)="movementNgForm.valid && recordMovement()">
+            <form [hidden]="!canWrite()" class="movement-form" #movementNgForm="ngForm" (ngSubmit)="movementNgForm.valid && recordMovement()">
               <label>
                 <span>Item</span>
                 <select class="form-select" name="movementItem" required [(ngModel)]="movementForm.itemId">
@@ -234,7 +234,7 @@
                 <p class="hint">The transfer records paired stock changes and cannot make the source balance negative.</p>
               </div>
             </header>
-            <form class="movement-form transfer-form" #transferNgForm="ngForm" (ngSubmit)="transferNgForm.valid && createTransfer()">
+            <form [hidden]="!canWrite()" class="movement-form transfer-form" #transferNgForm="ngForm" (ngSubmit)="transferNgForm.valid && createTransfer()">
               <label>
                 <span>Item</span>
                 <select class="form-select" name="transferItem" required [(ngModel)]="transferForm.itemId">
@@ -299,7 +299,7 @@
                 <h2>{{ 'add_a_supplier' | translate }}</h2>
               </div>
             </header>
-            <form class="stack-form" #supplierNgForm="ngForm" (ngSubmit)="supplierNgForm.valid && createSupplier()">
+            <form [hidden]="!canWrite()" class="stack-form" #supplierNgForm="ngForm" (ngSubmit)="supplierNgForm.valid && createSupplier()">
               <div class="form-row">
                 <label>
                   <span>Supplier code</span>
@@ -345,7 +345,7 @@
                 <p class="hint">Stock changes only when a delivery is received.</p>
               </div>
             </header>
-            <form class="stack-form" #purchaseNgForm="ngForm" (ngSubmit)="purchaseNgForm.valid && createPurchaseOrder()">
+            <form [hidden]="!canWrite()" class="stack-form" #purchaseNgForm="ngForm" (ngSubmit)="purchaseNgForm.valid && createPurchaseOrder()">
               <div class="form-row">
                 <label>
                   <span>Supplier</span>
@@ -466,18 +466,18 @@
                   }
                   @if (order.status === 'ORDERED' || order.status === 'PARTIALLY_RECEIVED') {
                     <div class="purchase-actions">
-                      <button class="button secondary small" type="button" (click)="openReceipt(order)">
+                      <button [hidden]="!canWrite()" class="button secondary small" type="button" (click)="openReceipt(order)">
                         {{ receivingOrderId === order.id ? 'Close receipt' : 'Receive stock' }}
                       </button>
                       @if (order.status === 'ORDERED') {
-                        <button class="button danger-outline small" type="button" (click)="cancelPurchaseOrder(order)" [disabled]="saving">
+                        <button [hidden]="!canWrite()" class="button danger-outline small" type="button" (click)="cancelPurchaseOrder(order)" [disabled]="saving">
                           Cancel order
                         </button>
                       }
                     </div>
                   }
                   @if (receivingOrderId === order.id) {
-                    <form class="receipt-form" (ngSubmit)="receivePurchaseOrder(order)">
+                    <form [hidden]="!canWrite()" class="receipt-form" (ngSubmit)="receivePurchaseOrder(order)">
                       <h3>Record delivery</h3>
                       <div class="receipt-grid">
                         @for (line of order.lines; track line.id) {

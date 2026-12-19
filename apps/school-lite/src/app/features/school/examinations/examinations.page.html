@@ -43,7 +43,7 @@
           <h1>{{ 'examinations' | translate }}</h1>
           <p class="subtitle">Set exam periods, schedule subjects, record student marks, and prepare section report cards.</p>
         </div>
-        <button class="button primary" type="button" (click)="showCreate = !showCreate">
+        <button [hidden]="!canWrite()" class="button primary" type="button" (click)="showCreate = !showCreate">
           <i class="bi" [class.bi-x-lg]="showCreate" [class.bi-plus-lg]="!showCreate"></i>
           <span>{{ showCreate ? 'Close form' : 'New examination' }}</span>
         </button>
@@ -57,7 +57,7 @@
               <p>Default grade thresholds are added automatically and can be changed before finalizing results.</p>
             </div>
           </div>
-          <form class="form-grid" #examNgForm="ngForm" (ngSubmit)="examNgForm.valid && createExam()">
+          <form [hidden]="!canWrite()" class="form-grid" #examNgForm="ngForm" (ngSubmit)="examNgForm.valid && createExam()">
             <label>
               <span>Examination name</span>
               <input
@@ -144,7 +144,7 @@
               <span class="empty-symbol" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
               <b>No examinations yet</b>
               <small>Create the first examination to start building a schedule and recording results.</small>
-              <button class="button primary" type="button" (click)="showCreate = true">
+              <button [hidden]="!canWrite()" class="button primary" type="button" (click)="showCreate = true">
                 <i class="bi bi-plus-lg"></i>
                 <span>Create examination</span>
               </button>
@@ -202,7 +202,7 @@
               </div>
               <button class="text-button" type="button" (click)="gradeExam = null">{{ 'close' | translate }}</button>
             </div>
-            <form class="grade-form" (ngSubmit)="saveGradeBands()">
+            <form [hidden]="!canWrite()" class="grade-form" (ngSubmit)="saveGradeBands()">
               <textarea
                 class="form-control"
                 aria-label="Grade thresholds"
@@ -244,7 +244,7 @@
                 <b>{{ selectedExam.name }}</b>
                 <small>{{ selectedExam.academicYear.name }} · {{ selectedExam.status | titlecase }}</small>
               </div>
-              <button
+              <button [hidden]="!canWrite()"
                 type="button"
                 class="button secondary small"
                 (click)="completeExam()"
@@ -261,7 +261,7 @@
             </div>
 
             @if (selectedExam.status !== 'COMPLETED') {
-              <form class="form-grid schedule-form" #scheduleNgForm="ngForm" (ngSubmit)="scheduleNgForm.valid && createSchedule()">
+              <form [hidden]="!canWrite()" class="form-grid schedule-form" #scheduleNgForm="ngForm" (ngSubmit)="scheduleNgForm.valid && createSchedule()">
                 <label>
                   <span>{{ 'class_section' | translate }}</span>
                   <select class="form-select" name="scheduleSection" required [(ngModel)]="scheduleForm.sectionId">
@@ -461,7 +461,7 @@
 
               <footer class="table-footer">
                 <span>{{ markCount }} of {{ markStudents.length }} results entered. Unmarked students prevent finalization.</span>
-                <button class="button primary" type="button" (click)="saveMarks()" [disabled]="saving || !markCount">
+                <button [hidden]="!canWrite()" class="button primary" type="button" (click)="saveMarks()" [disabled]="saving || !markCount">
                   {{ saving ? 'Saving…' : 'Save marks' }}
                 </button>
               </footer>

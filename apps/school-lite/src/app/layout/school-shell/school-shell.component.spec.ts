@@ -1,3 +1,4 @@
+import {SidebarService} from '../../core/navigation/sidebar.service';
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { provideTranslateService, TranslateService } from "@ngx-translate/core";
@@ -34,6 +35,7 @@ describe("School Admin navigation", () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+ {provide:SidebarService,useValue:{clear:vi.fn(),error:signal(false),denied:signal(false),data:signal({tree:(['dashboard','students','attendance','communications'] as const).map(key=>({key,type:'ROUTE',route:key,label:english[key],hindi:hindi[key],children:[],icon:'grid'}))})}},
         provideTranslateService(),
         {
           provide: SessionService,
