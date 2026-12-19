@@ -242,7 +242,7 @@ export function check(input: unknown, complete = false): Design {
             : typeof v !== 'string' ||
               (rule[0] === 'color'
                 ? !/^#[a-f0-9]{6}$/i.test(v)
-                : !rule.includes(v))
+                : rule[0] === 'text' ? v.length > 300 : !rule.includes(v))
         )
           reject();
       }

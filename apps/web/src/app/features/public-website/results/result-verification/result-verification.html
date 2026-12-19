@@ -1,0 +1,13 @@
+<article>
+  @if (doc(); as d) {
+    <h1>{{ hi() ? 'प्रामाणिक अंकपत्र' : 'Verified report card' }}</h1>
+    <h2>{{ d.school }}</h2>
+    <p>{{ d.exam }} · {{ d.year }}</p>
+    <strong>{{ d.reference }}</strong>
+    <p>{{ hi() ? 'जारी तिथि' : 'Issued' }} · {{ d.issued.slice(0, 10) }}</p>
+  } @else if (busy()) {
+    <progress></progress>
+  } @else {
+    <h1>{{ hi() ? 'अमान्य या निरस्त अंकपत्र' : 'Invalid or revoked report' }}</h1>
+  }
+</article>

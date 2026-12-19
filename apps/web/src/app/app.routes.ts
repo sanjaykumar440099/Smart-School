@@ -181,6 +181,8 @@ export const routes: Routes = [
     if(location.hostname==='localhost'&&/^[a-z0-9-]{1,63}$/.test(slug))location.replace(location.protocol+'//'+slug+'.localhost:'+location.port+'/');
     return false;
   }],loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
+  {path:'results',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
+  {path:'verify-result/:token',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   {path:'p/:slug',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   {path:'',pathMatch:'full',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   { path: '**', redirectTo: '' },

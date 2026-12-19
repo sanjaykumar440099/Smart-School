@@ -19,6 +19,7 @@ export type AuthenticatedSchoolRequest = Request & {
     schoolId: string;
     role: string;
     permissions: string[];
+    issuedAt?: number;
   };
 };
 
@@ -86,6 +87,7 @@ export class SchoolAccessTokenGuard implements CanActivate {
       email: membership.platformUser.email,
       schoolId: payload.schoolId,
       role: membership.role.code,
+      issuedAt: payload.iat,
       permissions: membership.role.permissions.map(({ permission }) => permission.code),
     };
     return true;

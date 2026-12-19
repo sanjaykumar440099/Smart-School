@@ -1,0 +1,16 @@
+<div class="actions">
+  @if (downloadable()) {
+    <button (click)="download.emit()">{{ hi() ? 'अंकपत्र डाउनलोड करें' : 'Download PDF' }}</button>
+  }
+  @if (printable()) {
+    <button (click)="print(frame)">{{ hi() ? 'अंकपत्र प्रिंट करें' : 'Print Marksheet' }}</button>
+  }
+</div>
+<iframe
+  #frame
+  title="Report card"
+  sandbox="allow-same-origin allow-modals"
+  referrerpolicy="no-referrer"
+  [srcdoc]="document()"
+  (load)="resize(frame)"
+></iframe>

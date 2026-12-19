@@ -1,0 +1,87 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <header>
+    <div>
+      <small>{{t('Website management','वेबसाइट प्रबंधन')}}</small>
+      <h1>{{t('Result Settings','परीक्षा परिणाम सेटिंग')}}</h1>
+    </div>
+    <button [disabled]="busy()">{{t('Save settings','सेटिंग सहेजें')}}</button>
+  </header>
+  <p role="status">{{message()}}</p>
+  @if(busy()){<progress></progress>}
+  <section>
+    <h2>{{t('Publication window','प्रकाशन अवधि')}}</h2>
+    <div class="grid">
+      <label
+        >{{t('Available from','आरंभ')}}<input
+          type="datetime-local"
+          formControlName="from"
+          required /></label
+      ><label
+        >{{t('Available until (optional)','समाप्ति (वैकल्पिक)')}}<input
+          type="datetime-local"
+          formControlName="until"
+      /></label>
+      <label
+        >{{t('Parent verification','अभिभावक सत्यापन')}}<select
+          formControlName="verification"
+        >
+          <option value="parent">{{t('Parent account','अभिभावक खाता')}}</option>
+        </select></label
+      >
+    </div>
+    <p>
+      {{t('Only completed examinations can be selected. Saving changes takes
+      effect immediately.','केवल पूर्ण परीक्षाएँ चुनें। सहेजते ही बदलाव लागू होंगे।')}}
+    </p>
+    <div class="grid">
+      @for(e of exams();track e.id){<label class="option"
+        ><input
+          type="checkbox"
+          [checked]="form.controls.exams.value.includes(e.id)"
+          [disabled]="e.status!=='COMPLETED'"
+          (change)="toggle(e.id)"
+        />{{e.name}} · {{e.academicYear.name}}
+        {{e.status==='COMPLETED'?'':t('Unpublished','अप्रकाशित')}}</label
+      >}
+    </div>
+  </section>
+  <section>
+    <h2>{{t('Access and report details','पहुँच और अंकपत्र विवरण')}}</h2>
+    <div class="grid">
+      @for(pair of flags;track pair[0]){<label class="option"
+        ><input
+          type="checkbox"
+          [formControlName]="pair[0]"
+        />{{t(pair[1][0],pair[1][1])}}</label
+      >}
+    </div>
+    <p>
+      {{t('Use Menu Management to place Results in your navigation. Only
+      available, authorized records are displayed.','परिणाम का क्रम मेनू प्रबंधन में
+      चुनें। केवल अधिकृत उपलब्ध विवरण दिखेंगे।')}}
+    </p>
+  </section>
+  <section>
+    <h2>{{t('Identity and messages','पहचान और संदेश')}}</h2>
+    <div class="grid">
+      @for(pair of fields;track pair[0]){<label
+        >{{t(pair[1][0],pair[1][1])}}<input
+          [formControlName]="pair[0]"
+          maxlength="300" /></label
+      >} @for(k of ['signature','seal'];track k){<label
+        >{{k==='signature'?t('Authorized principal signature','अधिकृत
+        हस्ताक्षर'):t('School seal','विद्यालय मुहर')}} · 26 KB<input
+          type="file"
+          accept="image/png,image/webp,image/jpeg"
+          (change)="upload($event,k==='seal'?'seal':'signature')"
+        />
+        @if(form.get(k)?.value;as image){<img [src]="image" alt="" /><button
+          type="button"
+          (click)="form.get(k)?.reset()"
+        >
+          {{t('Remove','हटाएँ')}}</button
+        >}</label
+      >}
+    </div>
+  </section>
+</form>

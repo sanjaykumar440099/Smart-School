@@ -1,0 +1,14 @@
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+@media print {
+  .actions {
+    display: none;
+  }
+  iframe {
+    border: 0;
+    min-height: 0;
+    width: 100%;
+  }
+}

@@ -1,0 +1,143 @@
+:host {
+  display: block;
+}
+.results {
+  padding: clamp(18px, 4vw, 58px) clamp(12px, 3vw, 40px);
+  max-width: 1000px;
+  margin: auto;
+  color: var(--primary);
+  font-family: var(--body), system-ui, sans-serif;
+}
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 11%, white);
+  border-radius: 50%;
+  width: 76px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  font-size: 36px;
+  color: var(--accent);
+}
+h1 {
+  font:
+    700 clamp(28px, 4vw, 48px)/1.14 var(--head),
+    serif;
+  margin: 0;
+}
+p {
+  margin: 8px 0;
+  color: #485c70;
+}
+form {
+  background: white;
+  border: 1px solid #dbe3ea;
+  border-top: 4px solid var(--secondary);
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 36px);
+  box-shadow: 0 14px 54px #102a4310;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+select,
+input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid #bdccda;
+  margin-top: 7px;
+  color: #193550;
+  background: white;
+  font:
+    400 16px var(--body),
+    sans-serif;
+}
+fieldset {
+  border: 0;
+  padding: 18px;
+  background: #f5f8fa;
+  margin: 28px 0 24px;
+  min-width: 0;
+  border-radius: 7px;
+}
+legend {
+  float: none;
+  width: auto;
+  font-size: 17px;
+  font-weight: 600;
+}
+fieldset p {
+  font-size: 13px;
+  margin: 16px 0 0;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.cta {
+  display: inline-block;
+  margin: 1rem 0;
+}
+button,
+.cta {
+  background: var(--button-color, var(--primary));
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 14px 24px;
+  cursor: pointer;
+  font:
+    600 15px var(--body),
+    sans-serif;
+}
+button:disabled {
+  opacity: 0.55;
+}
+.reset {
+  background: #edf3f7;
+  color: var(--primary);
+}
+.warn {
+  background: #fff7de;
+  padding: 14px;
+  color: #754909;
+}
+progress {
+  width: 100%;
+}
+.ng-touched.ng-invalid:not(form) {
+  border-color: #b74535;
+}
+@container (max-width:650px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .icon {
+    display: none;
+  }
+  .actions button {
+    width: 100%;
+  }
+}

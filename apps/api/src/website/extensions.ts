@@ -12,6 +12,12 @@ export const extensions: {
   defaultConfig?: Record<string, string>;
 }[] = [
   {
+    key: 'student-result-checker', version: 1, name: 'Student Result Checker',
+    hi: 'विद्यार्थी परीक्षा परिणाम', source: 'results', category: 'Academic Services', fields: [],
+    options: { presentation: ['checker', 'button'], heading:['text'], headingHi:['text'], description:['text'], descriptionHi:['text'], buttonColor:['color'] },
+    defaultConfig: {presentation:'checker',buttonColor:'#136b61'},
+  },
+  {
     key: 'premium-cinematic-banner',
     version: 1,
     name: 'Premium Cinematic Banner',

@@ -2,12 +2,16 @@
 <div class="site" [class.premium]="premium()" [class]="'site '+template()" [ngStyle]="styles()" [attr.lang]="hi()?'hi':'en'">
 <ng-template #nav let-rows>
  @for(m of rows;track m['id']){
- <div class="link">
- <a [href]="href(m)" (click)="navigate($event,m)" [target]="m['blank']==='1'?'_blank':'_self'" rel="noopener noreferrer">{{text(m)}}</a>
- @if(menu(m['position'],m['id']);as children){@if(children.length){
- <button type="button" [attr.aria-label]="text(m)" (click)="sub.hidden=!sub.hidden" [attr.aria-expanded]="!sub.hidden">⌄</button>
- <div class="dropdown-list" #sub hidden><ng-container *ngTemplateOutlet="nav;context:{$implicit:children}"/></div>
- }}
+ @let id=m['id'];@let children=menu(m['position'],id);
+ <div class="link" [class.current]="activePath===href(m)" (mouseenter)="hoverMenu(id,true)" (mouseleave)="hoverMenu(id,false)" (focusout)="leaveMenu($event,id)">
+ @if(children.length){
+ <button type="button" #trigger (click)="openMenu(id,mobile()||$event.detail===0?!expanded().includes(id):true)" [attr.aria-expanded]="expanded().includes(id)" [attr.aria-controls]="'submenu-'+id" (keydown.arrowdown)="openMenu(id,true)">{{text(m)}}</button>
+ <div class="dropdown-list" [id]="'submenu-'+id" [hidden]="!expanded().includes(id)" (keydown.escape)="openMenu(id,false);trigger.focus()">
+ @if(m['page']||m['url']){<a class="overview" [href]="href(m)" (click)="navigate($event,m)">{{text(m)}} · {{tr('Overview','परिचय')}}</a>}
+ <ng-container *ngTemplateOutlet="nav;context:{$implicit:children}"/></div>
+ }@else{
+ <a [attr.aria-current]="activePath===href(m)?'page':null" [href]="href(m)" (click)="navigate($event,m)" [target]="m['blank']==='1'?'_blank':'_self'" rel="noopener noreferrer">{{text(m)}}</a>
+ }
  </div>}
 </ng-template>
 <ng-template #video let-src>@if(embed(src);as safe){<iframe loading="lazy" title="Media" [src]="safe" allowfullscreen></iframe>}</ng-template>
@@ -32,6 +36,7 @@
  @if(!premium()&&cfg['login']==='1'){<a href="/login" (click)="preview() ? $event.preventDefault() : true">{{tr('Login','लॉगिन')}}</a>}
  @if(cfg['apply']==='1'){<a class="cta" [href]="cfg['admissionUrl']||'/#enquire'" (click)="preview() ? $event.preventDefault() : true">{{premium()?tr('Apply Now','आवेदन करें'):tr('Apply','आवेदन')}} ↗</a>}</div>
 </header>
+@if(!slug()&&resultOptions();as opt){@if(opt.alert||opt.alertHi){<a class="result-alert" href="/results">{{hi()?opt.alertHi||opt.alert:opt.alert||opt.alertHi}}</a>}}
 </ng-template>
  <ng-template #hero let-cfg>@if(banner();as b){
  <div id="hero" [class]="'hero '+cfg['banner']+' '+cfg['effect']" (mouseenter)="paused.set(cfg['pause']==='1')" (mouseleave)="paused.set(false)">
@@ -78,7 +83,10 @@
  @if(design()){
  <layout-tree [view]="this" [parts]="{mast,hero,foot,contact}" />
  }@else{<ng-container *ngTemplateOutlet="mast;context:{$implicit:cfg}"/>}
- @if(!design() || (slug()&&!dynamic())){
+ @if(special()){
+ @if(slug()==='verify-result'){<result-verification [hi]="hi()"/>}
+ @else if(!dynamic()){<student-result-checker [view]="this"/>}
+ }@else if(!design() || (slug()&&!dynamic())){
  @if(slug()){
  @if(page();as p){
  <section class="page">@if(p['bannerImage']){<img class="wide-image" [src]="media()(p['bannerImage'])" alt="">}
@@ -151,7 +159,7 @@
 }
 </main>}
 }
-@if(design()&&slug()&&!dynamic()&&footer()){<ng-container *ngTemplateOutlet="foot;context:{$implicit:cfg}"/>}
+@if(design()&&slug()&&(!dynamic()||special()&&!editing())&&footer()){<ng-container *ngTemplateOutlet="foot;context:{$implicit:cfg}"/>}
 @if(!design()){<ng-container *ngTemplateOutlet="foot;context:{$implicit:cfg}"/>}
 @if(zoom();as r){<button class="light" (click)="close()"><img [src]="media()(r['image'])" [alt]="text(r,'alt')"><span>{{text(r)}} · {{text(r,'description')}} ×</span></button>}
 </div>

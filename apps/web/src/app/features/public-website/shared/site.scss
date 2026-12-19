@@ -75,3 +75,10 @@ footer.three .foot,footer.four .foot{display:grid;grid-template-columns:repeat(3
 }
 
 .premium footer img{filter:invert(1)}.premium footer a[target]{margin-right:12px}.premium .info-strip a:hover,.premium footer a:hover{text-decoration:underline}.premium .info-strip i,.premium footer i{margin-right:5px}
+
+.link.current>button,.link.current>a,.link button:hover,.link button[aria-expanded=true]{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+.link button:focus-visible,.link a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.dropdown-list[hidden]{display:none}.overview{display:block;padding:8px;border-bottom:1px solid #e2e7ee}
+.result-alert{display:block;text-align:center;background:var(--primary);color:white;font-weight:600;padding:10px 6%;font-size:14px}
+@container(max-width:1250px){nav.open .link{width:100%;flex-wrap:wrap}nav.open .dropdown-list{position:static;flex-basis:100%;box-shadow:none}}
+@media print{.strip,.info-strip,header,footer,.result-alert{display:none!important}}

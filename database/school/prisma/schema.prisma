@@ -301,6 +301,7 @@ model Section {
 }
 
 model Student {
+  decisions ReportDecision[]
   documents StudentDocument[]
   id              String              @id @default(uuid()) @db.Uuid
   admissionNumber String              @unique @db.VarChar(40)
@@ -367,6 +368,8 @@ model PortalGuardianAccount {
 }
 
 model StudentEnrollment {
+  rollNumber String? @db.VarChar(40)
+  @@unique([academicYearId, sectionId, rollNumber])
   id             String           @id @default(uuid()) @db.Uuid
   studentId      String           @db.Uuid
   academicYearId String           @db.Uuid
@@ -634,6 +637,7 @@ model FeeRefundRequest {
 }
 
 model Examination {
+  decisions ReportDecision[]
   id             String            @id @default(uuid()) @db.Uuid
   academicYearId String            @db.Uuid
   name           String            @db.VarChar(120)
@@ -1412,4 +1416,37 @@ model SchoolTimetableException {
  createdAt DateTime @default(now())
  updatedAt DateTime @updatedAt
  @@unique([entryId,date])
+}
+
+model ResultSettings {
+  id Int @id @default(1)
+  config Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+}
+
+model ReportDecision {
+  examinationId String @db.Uuid
+  studentId String @db.Uuid
+  examination Examination @relation(fields:[examinationId], references:[id], onDelete:Cascade)
+  student Student @relation(fields:[studentId], references:[id], onDelete:Cascade)
+  withheld Boolean @default(false)
+  authorizedPhoto String?
+  outcome String?
+  teacherRemark String?
+  principalRemark String?
+  classRank Int?
+  sectionRank Int?
+  nextClass String?
+  nextSession DateTime? @db.Date
+  @@id([examinationId, studentId])
+}
+
+model ReportVerification {
+  tokenHash String @id
+  reference String
+  examinationId String @db.Uuid
+  studentId String @db.Uuid
+  issuedAt DateTime @default(now()) @db.Timestamptz(6)
+  revoked Boolean @default(false)
+  @@index([examinationId,studentId])
 }

@@ -417,6 +417,14 @@ export const variants=[
     "version": 1
   },
   {
+    "key": "student-result-checker",
+    "name": "Student Result Checker",
+    "hi": "विद्यार्थी परीक्षा परिणाम",
+    "source": "results",
+    "category": "Academic Services",
+    "version": 1
+  },
+  {
     "key": "premium-cinematic-banner",
     "name": "Premium Cinematic Banner",
     "hi": "प्रीमियम सिनेमैटिक बैनर",

@@ -100,6 +100,10 @@ export class WebsiteEditor{
  if(group==='menus')lists[group]=lists[group].map(row=>row===item?{...row}:row);
  return {...d,lists};
  });this.dirty.set(true);this.notice.set('')}
+ addResults(){
+ this.add();
+ this.form.patchValue({title:'Results',titleHi:'परीक्षा परिणाम',position:'header',url:'/results',active:'1',public:'1'});
+ }
  add(){
  const k=this.tool(),id=crypto.randomUUID();
  const r:Row={id,title:'',active:'1',public:'0'};

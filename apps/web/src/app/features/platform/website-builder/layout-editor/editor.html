@@ -225,7 +225,9 @@
             @for (r of rules; track r.key) {
               <label
                 >{{ label(r.key) }}
-                @if (r.max || r.values[0] === 'color') {
+                @if(r.values[0]==='text'){
+                  <input type="text" maxlength="300" [ngModel]="n.style[r.key]" (change)="set(r.key,$any($event.target).value)" />
+                } @else if (r.max || r.values[0] === 'color') {
                   <input
                     [type]="r.max ? 'number' : 'color'"
                     min="0"

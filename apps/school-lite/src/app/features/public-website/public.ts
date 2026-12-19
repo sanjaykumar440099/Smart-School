@@ -18,7 +18,8 @@ export class PublicSite {
     location.hostname,
   );
   readonly brand = inject(TenantBrandingService);
-  readonly slug = inject(ActivatedRoute).snapshot.paramMap.get('slug') || '';
+  private route=inject(ActivatedRoute).snapshot;
+  readonly slug = this.route.paramMap.get('slug') ?? (this.route.paramMap.has('token') ? 'verify-result' : location.pathname.replace(/\/$/,'')==='/results' ? 'results':'');
   readonly site = signal<Published | null>(null);
   readonly fallback = signal(false);
   readonly asset = (id: string) =>

@@ -43,7 +43,7 @@ export class ParentPortalService {
             client.studentAttendance.findMany({ where: { studentId: student.id, attendanceDate: { gte: since } }, orderBy: { attendanceDate: 'desc' }, take: 12, select: { attendanceDate: true, status: true, note: true } }),
             client.feeInvoice.findMany({ where: { studentId: student.id }, include: { academicYear: { select: { name: true } }, payments: { select: { receiptNumber: true, amount: true, refundedAmount: true, status: true, method: true, receivedAt: true }, orderBy: { receivedAt: 'desc' }, take: 3 } }, orderBy: [{ dueDate: 'desc' }, { issuedAt: 'desc' }], take: 10 }),
             client.examinationMark.findMany({
-              where: { studentId: student.id, schedule: { examination: { status: 'COMPLETED' } } },
+              where: { studentId: student.id, schedule: { examination: { status: 'COMPLETED', decisions: { none: { studentId:student.id, withheld:true } } } } },
               include: {
                 schedule: {
                   include: {

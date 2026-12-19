@@ -1,3 +1,7 @@
+import {ResultsService} from '../results/services/results.service';
+import type {Options} from '../results/models/results';
+import {ResultVerification} from '../results/result-verification/result-verification';
+import {StudentResultChecker} from '../../../website-components/student-result-checker/student-result-checker.component';
 import {LayoutTree} from './layout-tree';
 import {Component,inject,input,output,signal,computed,effect,HostListener} from '@angular/core';
 import {NgTemplateOutlet,NgStyle} from '@angular/common';
@@ -8,8 +12,16 @@ import {Meta,Title} from '@angular/platform-browser';
 import {firstValueFrom} from 'rxjs';
 import {Row,Content,rich,Design,Block} from '../models/site';
 
-@Component({selector:'school-website',imports:[LayoutTree,NgTemplateOutlet,NgStyle,ReactiveFormsModule],templateUrl:'./site.html',styleUrl:'./site.scss'})
+@Component({selector:'school-website',providers:[ResultsService],imports:[StudentResultChecker,ResultVerification,LayoutTree,NgTemplateOutlet,NgStyle,ReactiveFormsModule],templateUrl:'./site.html',styleUrl:'./site.scss'})
 export class WebsiteView{
+ readonly resultOptions=signal<Options|null>(null);
+ readonly resultService=inject(ResultsService);
+ readonly special=computed(()=>['results','verify-result'].includes(this.slug()));
+ readonly activePath=location.pathname;
+ expanded=signal<string[]>([]);
+ openMenu(id:string,show:boolean){this.expanded.update(ids=>show?[...new Set([...ids,id])]:ids.filter(x=>x!==id))}
+ hoverMenu(id:string,show:boolean){if(!this.mobile()&&matchMedia('(hover:hover)').matches)this.openMenu(id,show)}
+ leaveMenu(event:FocusEvent,id:string){if(event.currentTarget instanceof HTMLElement&&(!(event.relatedTarget instanceof Node)||!event.currentTarget.contains(event.relatedTarget)))this.openMenu(id,false)}
  readonly premium=computed(()=>this.design()?.category==='Premium');
  destination(slug:string){return this.list('pages').some(p=>p['slug']===slug)?'/p/'+slug:''}
  changeLanguage(){
@@ -21,7 +33,13 @@ export class WebsiteView{
  readonly editing=input(false);readonly selected=input('');
  readonly pick=output<Block>();readonly move=output<{event:DragEvent;list:Block[];index:number}>();
  readonly blocks=computed(()=>{const pages=this.design()?.pages;if(!pages)return [];
- const page=pages.find(x=>x.slug===(this.slug()||'home'));return page?.blocks??pages[0].blocks.filter(x=>x.key.startsWith('header-'))});
+ const page=pages.find(x=>x.slug===(this.slug()||'home'));
+ if(this.special()&&!this.editing()){
+ const content=page?.blocks||[];
+ const header=content.some(n=>n.key.startsWith('header-'))?[]:pages[0].blocks.filter(n=>n.key.startsWith('header-'));
+ return [...header,...content.filter(n=>!n.key.startsWith('footer-'))];
+ }
+ return page?.blocks??pages[0].blocks.filter(x=>x.key.startsWith('header-'))});
  readonly footer=computed(()=>this.design()?.pages[0].blocks.find(n=>n.key.startsWith('footer-')));
  readonly dynamic=computed(()=>this.design()?.pages.some(p=>p.slug===this.slug()));
 
@@ -57,6 +75,11 @@ export class WebsiteView{
  readonly styles=computed(()=>{const s=this.s();return {'--cinematic-font':this.premium()?s['headingFont']:null,'--primary':s['primary'],'--secondary':s['secondary'],'--accent':s['accent'],'--bg':s['background'],'--head':s['headingFont'],'--body':s['bodyFont'],'--radius':s['radius']+'px','--button':s['button']==='pill'?'99px':s['button']==='square'?'0':'8px','--header':s['headerColor'],'--foot':s['footerColor'],'--footText':s['footerText']}});
  constructor(){
  effect(clean=>{
+ if(this.preview())return;
+ const sub=this.resultService.options.subscribe({next:options=>this.resultOptions.set(options),error:()=>this.resultOptions.set({exams:[],heading:'',headingHi:'',menu:false,alert:'',alertHi:''})});
+ clean(()=>sub.unsubscribe());
+ });
+ effect(clean=>{
  const s=this.s();if(s['auto']!=='1'||this.paused()||this.list('banners').length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const timer=setInterval(()=>this.next(1),Math.max(2,+s['duration']||6)*1000);
  clean(()=>clearInterval(timer));
@@ -64,7 +87,7 @@ export class WebsiteView{
  effect(clean=>{const timer=setInterval(()=>this.day.set(new Date()),60000);clean(()=>clearInterval(timer))});
  effect(clean=>{
  if(this.preview())return;
- if(!this.lang()&&this.premium())this.lang.set(sessionStorage.getItem('site-language')||'');
+ if(!this.lang())this.lang.set(sessionStorage.getItem('site-language')||'');
  const old=this.title.getTitle(),s=this.page()??this.s();
  this.title.setTitle(this.text(s,'seoTitle')||this.text(s));
  const tags=['description','keywords'].map((name,i)=>{const previous=this.meta.getTag('name="'+name+'"')?.content;this.meta.updateTag({name,content:this.text(s,i?'keywords':'seoDescription')});return {name,previous}});
@@ -78,7 +101,7 @@ export class WebsiteView{
  });
  }
  next(n:number){const len=this.list('banners').length;if(len)this.slide.set((this.slide()+n+len)%len)}
- menu(pos:string,parent='',column=''){return this.list('menus').filter(x=>x['position']===pos&&(x['parent']||'')===parent&&(!column||(x['column']||'1')===column))}
+ menu(pos:string,parent='',column=''){return this.list('menus').filter(x=>(this.preview()||x['url']!=='/results'||this.resultOptions()?.menu)&&x['position']===pos&&(x['parent']||'')===parent&&(!column||(x['column']||'1')===column))}
  href(r:Row){
  if(r['document'])return this.media()(r['document']);
  if(r['page'])return '/p/'+(this.list('pages').find(x=>x['id']===r['page'])?.['slug']??'');
@@ -99,7 +122,7 @@ export class WebsiteView{
  const now=this.today()+'T'+this.day().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'});
  return now<r['start']+'T'+(r['time']||'00:00')?this.tr('Upcoming','आगामी'):now>(r['end']||r['start'])+'T'+(r['endTime']||'23:59')?this.tr('Past','समाप्त'):this.tr('Ongoing','जारी')
  }
- @HostListener('document:keydown.escape') close(){this.zoom.set(null);this.mobile.set(false)}
+ @HostListener('document:keydown.escape') close(){this.expanded.set([]);this.zoom.set(null);this.mobile.set(false)}
  async submit(){
  if(this.preview()||this.form.invalid||this.busy())return;
  this.message.set('');this.busy.set(true);

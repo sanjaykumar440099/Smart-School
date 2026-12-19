@@ -1,0 +1,163 @@
+@let v = view(); @let cfg = style(); @let o = data();
+@if (cfg.presentation === 'button') {
+  <a class="cta" href="/results" [style.background]="cfg.buttonColor">{{
+    tr('Check Result', 'परिणाम देखें')
+  }}</a>
+} @else {
+  <section class="results" [style.--button-color]="cfg.buttonColor">
+    <div class="intro">
+      <span class="icon"><i class="bi bi-mortarboard"></i></span>
+      <div>
+        <h1>
+          {{
+            (hi() ? cfg.headingHi || o?.headingHi : cfg.heading || o?.heading) ||
+              tr('Examination Results', 'परीक्षा परिणाम')
+          }}
+        </h1>
+        <p>
+          {{
+            (hi() ? cfg.descriptionHi : cfg.description) ||
+              tr(
+                "View and download your child's examination result.",
+                'अपने बच्चे का परीक्षा परिणाम देखें और डाउनलोड करें।'
+              )
+          }}
+        </p>
+      </div>
+    </div>
+    @if (busy() || !o) {
+      <progress [attr.aria-label]="tr('Loading', 'लोड हो रहा है')"></progress>
+    }
+    @if (error()) {
+      <p class="warn" role="alert">{{ error() }}</p>
+    }
+    @if (report(); as result) {
+      @if (result.withheld) {
+        <p class="warn">
+          {{
+            tr(
+              'Result withheld. Contact the school office.',
+              'परिणाम रोका गया है। विद्यालय से संपर्क करें।'
+            )
+          }}
+        </p>
+      } @else {
+        <school-report-card
+          [html]="result.html"
+          [hi]="hi()"
+          [printable]="result.print"
+          [downloadable]="result.download"
+          (download)="download()"
+        />
+      }
+      <div class="actions">
+        <button (click)="another()">{{ tr('View Another Result', 'दूसरा परिणाम देखें') }}</button
+        ><a href="/">{{ tr('Back to Home', 'मुखपृष्ठ पर जाएँ') }}</a>
+      </div>
+    } @else if (o && !o.exams.length) {
+      <p class="warn">
+        {{
+          tr(
+            'No results are currently published. Please check again later.',
+            'अभी कोई परिणाम प्रकाशित नहीं है। बाद में देखें।'
+          )
+        }}
+      </p>
+    } @else if (o) {
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="grid">
+          <label
+            >{{ tr('Academic Year', 'शैक्षणिक सत्र')
+            }}<select formControlName="yearId" (change)="changed(0)">
+              <option value="">{{ tr('Select year', 'सत्र चुनें') }}</option>
+              @for (y of years(); track y.id) {
+                <option [value]="y.id">{{ y.name }}</option>
+              }
+            </select></label
+          >
+          <label
+            >{{ tr('Examination', 'परीक्षा')
+            }}<select formControlName="examId" (change)="changed(1)">
+              <option value="">{{ tr('Select examination', 'परीक्षा चुनें') }}</option>
+              @for (e of exams; track e.id) {
+                <option [value]="e.id">{{ hi() ? e.nameHi : e.name }}</option>
+              }
+            </select></label
+          >
+          <label
+            >{{ tr('Class', 'कक्षा')
+            }}<select formControlName="classId" (change)="changed(2)">
+              <option value="">{{ tr('Select class', 'कक्षा चुनें') }}</option>
+              @for (x of classes; track x.id) {
+                <option [value]="x.id">
+                  {{ hi() ? x.name.replace('Class ', 'कक्षा ') : x.name }}
+                </option>
+              }
+            </select></label
+          >
+          <label
+            >{{ tr('Section', 'अनुभाग')
+            }}<select formControlName="sectionId">
+              <option value="">{{ tr('Select section', 'अनुभाग चुनें') }}</option>
+              @for (x of sections; track x.id) {
+                <option [value]="x.id">{{ x.name }}</option>
+              }
+            </select></label
+          >
+          <label class="wide"
+            >{{ tr('Roll number or admission number', 'अनुक्रमांक या प्रवेश संख्या')
+            }}<input formControlName="identifier" autocomplete="off" maxlength="64"
+          /></label>
+        </div>
+        <fieldset>
+          <legend>
+            <i class="bi bi-shield-lock"></i> {{ tr('Parent verification', 'अभिभावक सत्यापन') }}
+          </legend>
+          @if (children().length) {
+            <label
+              >{{ tr('Select your child', 'विद्यार्थी चुनें')
+              }}<select formControlName="studentId">
+                <option value="">{{ tr('Choose a child', 'विद्यार्थी चुनें') }}</option>
+                @for (x of children(); track x.id) {
+                  <option [value]="x.id">{{ x.firstName }} {{ x.lastName }}</option>
+                }
+              </select></label
+            >
+          } @else {
+            <div class="grid">
+              <label
+                >{{ tr('Parent email', 'अभिभावक ईमेल')
+                }}<input formControlName="email" type="email" autocomplete="username"
+              /></label>
+              <label
+                >{{ tr('Password', 'पासवर्ड')
+                }}<input formControlName="password" type="password" autocomplete="current-password"
+              /></label>
+            </div>
+          }
+          <p>
+            {{
+              v.preview()
+                ? tr('Preview only. No student data is loaded.', 'केवल पूर्वावलोकन।')
+                : tr(
+                    'Use the account linked to your child. Verification lasts up to five minutes.',
+                    'बच्चे से जुड़ा खाता उपयोग करें। सत्यापन पाँच मिनट के लिए मान्य है।'
+                  )
+            }}
+          </p>
+        </fieldset>
+        <div class="actions">
+          <button [disabled]="busy() || v.preview()">
+            {{
+              children().length
+                ? tr('View Result', 'परिणाम देखें')
+                : tr('Verify & View Result', 'सत्यापन करें और परिणाम देखें')
+            }}</button
+          ><button class="reset" type="button" (click)="another()">
+            {{ tr('Reset', 'रीसेट करें') }}
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+}

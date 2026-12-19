@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { schoolAdminGuard } from './core/auth/school-admin.guard';
 
 export const routes: Routes = [
+  {path:'results',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
+  {path:'verify-result/:token',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   {path:'p/:slug',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   {path:'',pathMatch:'full',loadChildren:()=>import('./features/public-website/public-website.routes').then(m=>m.publicRoutes)},
   { path: 'login', loadComponent: () => import('./features/auth/pages/school-login.page').then(m => m.SchoolLoginPage) },

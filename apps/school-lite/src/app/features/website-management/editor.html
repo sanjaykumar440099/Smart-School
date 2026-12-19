@@ -42,7 +42,8 @@
  @if(restricted()){<p class="note">🔒 {{tr("Your website designer has restricted editing here.","वेबसाइट डिज़ाइनर ने यहाँ संपादन सीमित किया है।")}}</p>}<div class="columns" [class.one]="single()">
  @if(!single()){
  <div class="box list">
- <div class="actions"><button class="primary" [disabled]="busy()||restricted()" (click)="add()">＋ {{tr('Add new','नया जोड़ें')}}</button>
+ <div class="actions">@if(k==='menus'){<button [disabled]="busy()||restricted()" (click)="addResults()">＋ {{tr('Results','परीक्षा परिणाम')}}</button>}
+ <button class="primary" [disabled]="busy()||restricted()" (click)="add()">＋ {{tr('Add new','नया जोड़ें')}}</button>
  @if(k==='banners'){<button (click)="showSlider()">{{title('slider')}}</button>}
  @if(k==='albums'){<a routerLink="/school/website/media">{{title('media')}}</a>}</div>
  @for(r of rows();track r['id'];let i=$index){
