@@ -1,3 +1,4 @@
+import { ThemePicker } from '../../../core/theme/theme-picker';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { ViewportScroller } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -10,7 +11,7 @@ import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-platform-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ThemePicker, RouterLink, RouterLinkActive, RouterOutlet],
   providers: [PlatformNavigationStateService],
   templateUrl: './platform-shell.html',
   styleUrl: './platform-shell.scss',
@@ -29,8 +30,22 @@ export class PlatformShell {
   readonly activeOptions: IsActiveMatchOptions = {
     paths: 'exact', queryParams: 'ignored', fragment: 'exact', matrixParams: 'ignored',
   };
+  readonly nestedOptions: IsActiveMatchOptions = { ...this.activeOptions, paths: 'subset' };
   readonly lang=inject(LanguageService);
-  readonly profileOpen=signal(false);
+  readonly profileOpen = signal(false);
+  readonly accountName = computed(() => this.role() === 'SUPER_ADMIN' ? 'Super Admin' :
+    this.role() === 'PLATFORM_SUPPORT' ? 'Support' : 'Billing');
+  readonly initials = computed(() => this.role() === 'SUPER_ADMIN' ? 'SA' :
+    this.role() === 'PLATFORM_SUPPORT' ? 'SP' : 'BL');
+
+  closeProfile(trigger: HTMLButtonElement): void {
+    this.profileOpen.set(false);
+    trigger.focus();
+  }
+
+  closeOutside(container: HTMLElement, target: EventTarget | null): void {
+    if (!(target instanceof Node) || !container.contains(target)) this.profileOpen.set(false);
+  }
   private readonly allLinks = [
     {label:'Dashboard',hi:'डैशबोर्ड',icon:'bi-house-door-fill',path:'/platform/dashboard'},
     {label:'Navigation Management',hi:'नेविगेशन प्रबंधन',icon:'bi-diagram-3',path:'/platform/navigation'},
@@ -45,7 +60,6 @@ export class PlatformShell {
     {label:'Support',hi:'सहायता',icon:'bi-headset',path:'/platform/support'},
     {label:'System Monitoring',hi:'सिस्टम निगरानी',icon:'bi-activity',path:'/platform/health'},
     {label:'Audit Logs',hi:'ऑडिट लॉग',icon:'bi-journal-text',path:'/platform/audit'},
-    {label:'Settings',hi:'सेटिंग्स',icon:'bi-gear',path:'/platform/settings'},
   ];
 
   readonly role = this.sessions.platformRole;
@@ -84,6 +98,7 @@ export class PlatformShell {
   }
 
   async logout(): Promise<void> {
+    this.profileOpen.set(false);
     await this.sessions.logout();
     await this.router.navigateByUrl('/platform/login', { replaceUrl: true });
   }

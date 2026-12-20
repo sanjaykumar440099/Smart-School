@@ -1,9 +1,9 @@
 :host { display:block; min-width:0; }
 label { font-weight:600; margin-bottom:.35rem; }
-.editor { border:1px solid #bed2c8; border-radius:5px; background:white; overflow:hidden; }
-.tools { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap; padding:.4rem; background:#edf5f1; }
-button { color:#164a38; border:1px solid #cadbd1; border-radius:5px; background:white; padding:.3rem .55rem; }
+.editor { border:1px solid var(--erp-line,#bed2c8); border-radius:5px; background:var(--erp-panel,white); overflow:hidden; }
+.tools { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap; padding:.4rem; background:var(--erp-soft,#edf5f1); }
+button { color:var(--erp-ink,#164a38); border:1px solid var(--erp-line,#cadbd1); border-radius:5px; background:var(--erp-panel,white); padding:.3rem .55rem; }
 button:last-child { margin-inline-start:auto; }
 button:disabled { opacity:.55; }
 .preview { min-height:5rem; padding:.75rem; white-space:pre-wrap; overflow-wrap:anywhere; }
-small { display:block; text-align:end; padding:.25rem .6rem; color:#456152; }
+small { display:block; text-align:end; padding:.25rem .6rem; color:var(--erp-sub,#456152); }

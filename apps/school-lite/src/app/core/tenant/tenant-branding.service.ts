@@ -8,7 +8,6 @@ import {
 import { environment } from "../../../environments/environment";
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-const DARK_BACKGROUND = "#111827";
 const DEFAULT_FAVICON_URL = "/favicon.svg";
 
 @Injectable({ providedIn: "root" })
@@ -26,11 +25,12 @@ export class TenantBrandingService {
   apply(input: Partial<TenantBranding>): void {
     const branding = this.normalize(input);
     const root = this.document.documentElement;
-    const darkMode = branding.themeMode === "dark";
     const primaryForeground = this.bestForeground(branding.primaryColor);
 
     this.current.set(branding);
-    root.dataset["theme"] = branding.themeMode;
+    root.style.setProperty("--school-base",branding.backgroundColor);
+    root.style.setProperty("--header-base",branding.headerColor);
+    root.style.setProperty("--sidebar-base",branding.sidebarColor);
     root.style.setProperty("--ss-primary", branding.primaryColor);
     root.style.setProperty("--ss-primary-contrast", primaryForeground);
     root.style.setProperty("--school-primary", branding.primaryColor);
@@ -52,21 +52,15 @@ export class TenantBrandingService {
     );
     root.style.setProperty(
       "--ss-background",
-      darkMode
-        ? this.mix(branding.backgroundColor, DARK_BACKGROUND, 0.9)
-        : branding.backgroundColor,
+      branding.backgroundColor,
     );
     root.style.setProperty(
       "--ss-header",
-      darkMode
-        ? this.mix(branding.headerColor, DARK_BACKGROUND, 0.88)
-        : branding.headerColor,
+      branding.headerColor,
     );
     root.style.setProperty(
       "--ss-sidebar",
-      darkMode
-        ? this.mix(branding.sidebarColor, DARK_BACKGROUND, 0.86)
-        : branding.sidebarColor,
+      branding.sidebarColor,
     );
     root.style.setProperty(
       "--school-background",
@@ -100,8 +94,8 @@ export class TenantBrandingService {
       "--school-accent-soft",
       this.soft(branding.accentColor),
     );
-    root.style.setProperty("--ss-ink", darkMode ? "#f5f7fc" : "#1b2435");
-    root.style.setProperty("--ss-muted", darkMode ? "#b6c0d1" : "#66728a");
+    root.style.setProperty("--ss-ink", "#1b2435");
+    root.style.setProperty("--ss-muted", "#52617c");
     for (const [token, value] of Object.entries({
       secondary: branding.secondaryColor,
       accent: branding.accentColor,
@@ -112,7 +106,6 @@ export class TenantBrandingService {
         "--ss-" + token + "-contrast",
         this.bestForeground(value),
       );
-    root.style.colorScheme = branding.themeMode;
     this.document.title = branding.browserTitle;
     let icon = this.document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (!icon) {
@@ -211,7 +204,7 @@ export class TenantBrandingService {
     const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     const whiteContrast = 1.05 / (luminance + 0.05);
     const blackContrast = (luminance + 0.05) / 0.05;
-    return whiteContrast >= blackContrast ? "#ffffff" : "#111827";
+    return whiteContrast >= blackContrast ? "#ffffff" : "#000000";
   }
 
   private mix(color: string, target: string, targetWeight: number): string {

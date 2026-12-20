@@ -1,2 +1,80 @@
 @use '../../../../../../../packages/ui-styles/admin-shell';
 .book-logo {display:block;width:3.15rem;height:3.25rem;flex:none;background:url('/assets/images/platform-reference.png') -25px -8px/1505px 847px no-repeat}
+
+.toolbar .identity {
+  gap: .65rem;
+  padding: .3rem .55rem;
+  border-radius: .65rem;
+  transition: background-color .16s ease;
+}
+.identity:hover, .identity[aria-expanded='true'] { background: var(--erp-soft,#f0f4ff); }
+.identity small, .profile-summary small { color: var(--erp-sub,#586982); }
+.identity .bi-chevron-down { font-size: .78rem; transition: transform .18s ease; }
+.identity[aria-expanded='true'] .bi-chevron-down { transform: rotate(180deg); }
+.account .account-menu {
+  top: calc(100% + .55rem);
+  width: min(17.5rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - var(--toolbar-height) - 1rem);
+  overflow: auto;
+  padding: .45rem;
+  border: 1px solid var(--erp-line,#dce4f6);
+  border-radius: .9rem;
+  box-shadow: 0 16px 42px #14285425, 0 2px 6px #1428540d;
+  font-size: .87rem;
+}
+.account-menu .profile-summary {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  background: linear-gradient(112deg,var(--erp-soft,#edf4ff),var(--erp-soft,#f5f1ff));
+  padding: .9rem .75rem;
+  border-radius: .6rem;
+  margin-bottom: .35rem;
+}
+.profile-summary small { display:block; margin-top:.1rem; font-size:.76rem; }
+.account-menu :is(a,button) {
+  display: flex;
+  align-items: center;
+  padding: .55rem .65rem;
+  gap: .7rem;
+  width: 100%;
+  text-decoration: none;
+  border-radius: .55rem;
+  font-weight: 550;
+}
+.account-menu i:first-child {
+  display:grid;
+  place-items:center;
+  width:2rem;
+  height:2rem;
+  font-size:1.05rem;
+  color:var(--erp-link,#3453d8);
+  background:var(--erp-soft,#edf2ff);
+  border-radius:.5rem;
+}
+.account-menu .bi-chevron-right { margin-left:auto; color:var(--erp-sub,#7886a0); font-size:.78rem; }
+.account-menu a:hover { background:var(--erp-soft,#f4f7ff); }
+.account-menu button, .account-menu button i { color:var(--erp-bad,#b92e43); }
+.account-menu button:hover, .account-menu button i { background:var(--erp-soft,#fff1f3); }
+.account :focus-visible { outline:2px solid #405ae0; outline-offset:-2px; }
+@media(max-width: 560px) {
+  .toolbar .identity { padding:.2rem; gap:0; }
+  .toolbar .account-menu {right:.3rem;}
+}
+
+@media (max-width: 440px) {
+  .toolbar { padding-inline: .5rem; gap: .25rem; }
+  .toolbar form { position: relative; }
+  .toolbar form input::placeholder { color: transparent; }
+  .toolbar form:not(:focus-within):has(input:placeholder-shown)::after {
+    content: 'Search';
+    position: absolute;
+    left: 2.5rem;
+    pointer-events: none;
+    color: var(--erp-sub,#54627c);
+    font-size: .8rem;
+  }
+}
+@media (max-width: 355px) {
+  .toolbar form::after { display: none; }
+}

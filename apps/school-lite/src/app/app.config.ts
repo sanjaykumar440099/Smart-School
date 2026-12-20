@@ -1,3 +1,6 @@
+import { ThemeService } from '../../../web/src/app/core/theme/theme.service';
+import { SessionService } from './core/auth/session.service';
+import { adminFeedbackInterceptor } from '../../../web/src/app/core/feedback/admin-feedback.interceptor';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { LanguageService } from './core/i18n/language.service';
@@ -10,16 +13,22 @@ import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideAppInitializer(() => {
+      const theme = inject(ThemeService);
+      const session = inject(SessionService);
+      const lang = inject(LanguageService);
+      const tenant = inject(TenantConfigService);
+      return tenant.initialize().then(() => theme.start(session.session, lang.currentLanguage, true, tenant.mode, tenant.locked));
+    }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' })),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([adminFeedbackInterceptor, authInterceptor])),
     provideTranslateService({
       fallbackLang: 'en',
       loader: provideTranslateHttpLoader({ prefix: '/assets/i18n/', suffix: '.json' }),
     }),
     provideAppInitializer(() => {
-      const tenant = inject(TenantConfigService);
       const language = inject(LanguageService);
-      return tenant.initialize().then(() => language.initialize());
+      return language.initialize();
     }),
   ],
 };

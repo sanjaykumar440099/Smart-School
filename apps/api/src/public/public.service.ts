@@ -54,6 +54,7 @@ export class PublicService {
     }
 
     const branding = school.branding;
+    const policy = await this.prisma.platformConfig.findUnique({where:{key:'appearance-policy:'+school.id}});
 
     return {
       tenant: {
@@ -80,6 +81,8 @@ export class PublicService {
         headerColor: branding.headerColor,
         sidebarColor: branding.sidebarColor,
         themeMode: branding.themeMode,
+        allowUserThemeOverride: policy?.value !== 'locked' && policy?.value !== 'locked-system',
+        systemTheme: policy?.value === 'system' || policy?.value === 'locked-system',
         approvedFont: branding.approvedFont,
         loginPageVariant: branding.loginPageVariant,
         defaultLanguage: branding.defaultLanguage,

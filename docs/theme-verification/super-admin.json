@@ -1,0 +1,794 @@
+[
+  {
+    "name": "dashboard",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-builder",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "builder-Component-Library",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "builder-Layout-Library",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "builder-Media-Library",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "builder-Version-History",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "schools",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "users",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/users",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "billing",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/billing",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "finance",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/finance",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "transport",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/transport",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "notifications",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/notifications",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "support",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/support",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "health",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/health",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "audit",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/audit",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-dashboard",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-menus",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/menus",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-ordering",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/ordering",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-modules",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/modules",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-plans",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/plans",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-schools",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/schools",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-roles",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/roles",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-preview",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/preview",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-history",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/navigation/history",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "schools-register",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/register",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "schools-d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Overview",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Information",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Administrators",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Branding",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Website-Design",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Domains",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Modules",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Subscription",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Finance",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "finance-subscription-invoices",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/finance/subscription-invoices",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "finance-ledger",
+    "dir": "super-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/finance/ledger",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-768",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-drawer-768",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-profile-768",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-390",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-drawer-390",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-profile-390",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "dashboard",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-builder",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "builder-Component-Library",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "builder-Layout-Library",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "builder-Media-Library",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "builder-Version-History",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/website-builder",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "schools",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "users",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/users",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "billing",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/billing",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "finance",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/finance",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "transport",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/transport",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "notifications",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/notifications",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "support",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/support",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "health",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/health",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "audit",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/audit",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-dashboard",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-menus",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/menus",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-ordering",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/ordering",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-modules",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/modules",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-plans",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/plans",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-schools",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/schools",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-roles",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/roles",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-preview",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/preview",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-history",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/navigation/history",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "schools-register",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/register",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "schools-d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Overview",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Information",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Administrators",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Branding",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Website-Design",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Domains",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Modules",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Subscription",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "tab-Finance",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/schools/d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "finance-subscription-invoices",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/finance/subscription-invoices",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "finance-ledger",
+    "dir": "super-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/finance/ledger",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-768",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-drawer-768",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-profile-768",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-390",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-drawer-390",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "super-admin-profile-390",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/platform/dashboard",
+    "issues": [],
+    "errors": []
+  }
+]

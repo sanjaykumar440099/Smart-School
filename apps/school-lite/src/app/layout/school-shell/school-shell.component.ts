@@ -1,6 +1,9 @@
+import { ThemePicker } from '../../../../../web/src/app/core/theme/theme-picker';
+import { ProfileMenuComponent } from "../profile-menu/profile-menu.component";
+import { preference } from "../../core/navigation/preferences";
 import { SidebarService } from "../../core/navigation/sidebar.service";
 import { MenuTreeComponent } from "../menu-tree/menu-tree.component";
-import { ViewEncapsulation } from "@angular/core";
+import { computed, ViewEncapsulation } from "@angular/core";
 import { paths } from "../../core/navigation/registry";
 import type { NavNode } from "../../core/navigation/models";
 import { LanguageService } from "../../core/i18n/language.service";
@@ -13,7 +16,7 @@ import { SchoolDashboardService } from "../../features/school/services/school-da
 @Component({
   selector: "app-school-shell-component",
   encapsulation: ViewEncapsulation.None,
-  imports: [MenuTreeComponent, TranslatePipe, RouterOutlet, RouterLink],
+  imports: [ThemePicker, MenuTreeComponent, TranslatePipe, RouterOutlet, RouterLink, ProfileMenuComponent],
   templateUrl: "./school-shell.component.html",
   styleUrl: "./school-shell.component.scss",
 })
@@ -22,10 +25,47 @@ export class SchoolShell {
   readonly brand = inject(TenantBrandingService);
   private readonly auth = inject(SessionService);
   private readonly router = inject(Router);
-  readonly collapsed = signal(true);
+  readonly preferenceKey = ["school-nav", this.auth.session()?.schoolId, this.auth.session()?.userId].join(":");
+  readonly collapsed = preference(this.preferenceKey + ":compact", true, (v): v is boolean => typeof v === "boolean");
   readonly profileOpen = signal(false);
   readonly query = signal("");
   readonly nav = inject(SidebarService);
+  readonly navigation = computed(() => {
+    const profile = new Map<string, NavNode>();
+    const accountRoutes = new Set(["billing", "analytics", "settings"]);
+    const sidebarItems = (nodes: NavNode[]): NavNode[] => {
+      const items: NavNode[] = [];
+      let heading: NavNode | undefined;
+      for (const node of nodes) {
+        if (node.type === "SECTION_HEADER") {
+          heading = node;
+          continue;
+        }
+        if (accountRoutes.has(node.route)) {
+          if (!profile.has(node.route)) profile.set(node.route, node);
+          continue;
+        }
+        const children = sidebarItems(node.children);
+        if (node.type === "GROUP" && !children.length) continue;
+        if (node.type === "DIVIDER") {
+          if (!heading && items.length && items.at(-1)?.type !== "DIVIDER") items.push(node);
+          continue;
+        }
+        if (heading) items.push(heading);
+        heading = undefined;
+        items.push({ ...node, children });
+      }
+      if (items.at(-1)?.type === "DIVIDER") items.pop();
+      return items;
+    };
+    const sidebar = sidebarItems(this.nav.data()?.tree ?? []);
+    return {
+      sidebar,
+      profile: Array.from(profile.values(), node => ({
+        node, label: this.label(node), url: "/school/" + paths.get(node.route)
+      })),
+    };
+  });
   readonly userName = signal("");
   readonly brandLogoFailed = signal(false);
   readonly userRole = signal("");
@@ -58,8 +98,8 @@ export class SchoolShell {
   get matches() {
     const query = this.query().trim().toLocaleLowerCase();
     return this.searchLinks().filter(
-      ([path, label]) =>
-        path.includes(query) || label.toLocaleLowerCase().includes(query),
+      ([path, label, , terms]) =>
+        path.includes(query) || label.toLocaleLowerCase().includes(query) || terms.includes(query),
     );
   }
 
@@ -88,9 +128,6 @@ export class SchoolShell {
     if (!document.hidden) void this.nav.check();
   }
   ngOnInit() {
-    this.timer = setInterval(() => {
-      if (!document.hidden) void this.nav.check();
-    }, 15000);
     void this.language.initialize(this.auth.session()?.userId);
     const session = this.auth.session();
     this.api.setSessionScope(session?.schoolId, session?.userId);
@@ -162,9 +199,7 @@ export class SchoolShell {
       });
     }
   }
-  private timer?: ReturnType<typeof setInterval>;
   ngOnDestroy() {
-    clearInterval(this.timer);
     this.nav.clear();
   }
   toggleMenu() {
@@ -175,11 +210,11 @@ export class SchoolShell {
       ? m.hindi
       : m.label;
   }
-  searchLinks(items = this.nav.data()?.tree ?? []): string[][] {
+  searchLinks(items = this.nav.data()?.tree ?? [], parent = ""): string[][] {
     return items.flatMap((m) =>
       m.route
-        ? [[paths.get(m.route) || "", this.label(m), m.icon]]
-        : this.searchLinks(m.children),
+        ? [[paths.get(m.route) || "", this.label(m), m.icon, [parent,m.label,m.hindi].join(" ").toLowerCase()]]
+        : this.searchLinks(m.children, [parent,m.label,m.hindi].join(" ")),
     );
   }
   displayRole(role: string): string {

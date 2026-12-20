@@ -7,6 +7,7 @@ export interface Catalog extends Config {
   schools: {
     id: string;
     name: string;
+    slug: string;
     subscription: { planId: string; status: string } | null;
     modules: { moduleCode: string; enabled: boolean }[];
   }[];

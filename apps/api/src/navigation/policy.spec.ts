@@ -55,6 +55,27 @@ const catalog = {
 const check = (menus: Menu[]) => validate({ ...c, menus }, catalog);
 const group: Menu = { ...m, type: 'GROUP', route: '', key: 'academics' };
 describe('School ERP sidebar', () => {
+  it('groups authorized roots only in the selected school and validates icons', () => {
+    const header: Menu = { ...group, key: 'people', type: 'SECTION_HEADER' };
+    const layout = {
+      sections: { students: 'people' },
+      icons: { students: 'person' },
+    };
+    const config = {
+      ...c,
+      menus: [m, header],
+      policy: { ...c.policy, presentation: { a: layout } },
+    };
+    validate(config, catalog);
+    const tree = (id: string, grants = permissions) =>
+      resolve(config, { ...s, id }, role, grants).tree;
+    expect(tree('a').map((n) => n.key)).toEqual(['people', 'students']);
+    expect(tree('a')[1].icon).toBe('person');
+    expect(tree('b').map((n) => n.icon)).toEqual(['people']);
+    expect(tree('a', [])).toEqual([]);
+    layout.icons.students = 'unknown';
+    expect(() => validate(config, catalog)).toThrow();
+  });
   it('validates registered keys', () => expect(() => check([m])).not.toThrow());
   it.each([
     { route: 'https://other' },

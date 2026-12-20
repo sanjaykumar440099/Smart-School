@@ -1,3 +1,4 @@
+import { ThemePicker } from '../../../core/theme/theme-picker';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,7 @@ const REMEMBERED_PLATFORM_EMAIL_KEY = 'smart-school.platform-login.email';
 
 @Component({
   selector: 'app-platform-login-page',
-  imports: [FormsModule, RouterLink],
+  imports: [ThemePicker, FormsModule, RouterLink],
   templateUrl: './platform-login.page.html',
   styleUrl: './platform-login.page.scss',
 })

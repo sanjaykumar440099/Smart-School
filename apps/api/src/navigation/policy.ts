@@ -38,6 +38,27 @@ export function validate(c: Config, x: Catalog) {
     if (!ids(x.schools).includes(id) || !overrides(state, x.modules))
       reject('Unknown school or module');
   const keys = new Map(c.menus.map((m) => [m?.key, m]));
+  const layouts = c.policy.presentation ?? {};
+  if (!record(layouts)) reject('Invalid school layouts');
+  for (const [id, layout] of Object.entries(layouts)) {
+    if (
+      !ids(x.schools).includes(id) ||
+      !layout ||
+      !record(layout.sections) ||
+      !record(layout.icons)
+    )
+      reject('Invalid school layout');
+    for (const [key, header] of Object.entries(layout.sections)) {
+      if (
+        !['ROUTE', 'GROUP'].includes(keys.get(key)?.type ?? '') ||
+        keys.get(header)?.type !== 'SECTION_HEADER'
+      )
+        reject('Invalid school section');
+    }
+    for (const [key, icon] of Object.entries(layout.icons))
+      if (!keys.has(key) || !icons.includes(icon))
+        reject('Invalid school icon');
+  }
   if (keys.size !== c.menus.length) reject('Duplicate key');
   for (const m of c.menus) {
     if (
@@ -180,6 +201,7 @@ export function resolve(
     )
     .map((r) => r.key);
   const hidden: Record<string, string> = {};
+  const layout = c.policy.presentation?.[s.id];
   function walk(parent: string): NavNode[] {
     const out: NavNode[] = [];
     for (const m of c.menus.filter((m) => m.parent === parent)) {
@@ -217,7 +239,7 @@ export function resolve(
         key,
         label,
         hindi,
-        icon,
+        icon: layout?.icons[key] ?? icon,
         type,
         route,
         expanded,
@@ -225,6 +247,23 @@ export function resolve(
         color,
         children,
       });
+    }
+    // Rearrange only authorized roots. A hidden header must never hide its links.
+    if (!parent && layout) {
+      const headers = out.filter(
+        (n) =>
+          n.type === 'SECTION_HEADER' &&
+          Object.values(layout.sections).includes(n.key),
+      );
+      const grouped = new Set(headers.map((n) => n.key));
+      const sections = headers.flatMap((h) => {
+        const members = out.filter((n) => layout.sections[n.key] === h.key);
+        return members.length ? [h, ...members] : [];
+      });
+      const remaining = out.filter(
+        (n) => !grouped.has(n.key) && !grouped.has(layout.sections[n.key]),
+      );
+      out.splice(0, out.length, ...sections, ...remaining);
     }
     const item = (n?: NavNode) => n?.type === 'GROUP' || n?.type === 'ROUTE';
     return out.filter(

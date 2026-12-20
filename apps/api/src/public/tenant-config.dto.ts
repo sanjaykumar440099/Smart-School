@@ -14,6 +14,8 @@ export interface TenantConfigDto {
     backgroundColor: string;
     headerColor: string;
     sidebarColor: string;
+    allowUserThemeOverride?: boolean;
+    systemTheme?: boolean;
     themeMode: 'LIGHT' | 'DARK';
     approvedFont: string;
     loginPageVariant: string;

@@ -86,10 +86,11 @@ export class NavigationService {
         select: {
           id: true,
           name: true,
+          slug: true,
           subscription: { select: { planId: true, status: true } },
           modules: { select: { enabled: true, moduleCode: true } },
         },
-        orderBy: { name: 'asc' },
+        orderBy: [{ name: 'asc' }, { slug: 'asc' }],
       }),
       this.db.schoolRole.findMany({
         select: { id: true, schoolId: true, code: true, displayName: true },

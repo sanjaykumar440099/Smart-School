@@ -1,3 +1,4 @@
+import { confirmAction } from '../../../../../../../../web/src/app/core/feedback/admin-alerts';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -300,8 +301,8 @@ export class ClassTimetablePage {
       this.reset();
     }, 'saved');
   }
-  action(op: string) {
-    if (['publish', 'archive'].includes(op) && !confirm(this.api.text(op + 'Q'))) return;
+  async action(op: string) {
+    if (['publish', 'archive'].includes(op) && !(await confirmAction(this.api.text(op + 'Q')))) return;
     if (op === 'validate') {
       this.review = true;
       this.valid = false;

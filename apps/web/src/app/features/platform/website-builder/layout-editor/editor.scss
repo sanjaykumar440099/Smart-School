@@ -4,7 +4,7 @@
 }
 .studio {
   padding: 1.3rem;
-  color: #14254a;
+  color: var(--erp-ink,#14254a);
   font-size: 14px;
 }
 .studio > header,
@@ -22,20 +22,20 @@
   font-weight: 700;
 }
 .studio > header i {
-  color: #5744db;
+  color: var(--erp-link,#5744db);
 }
 .studio > nav {
   margin: 16px 0;
-  border-bottom: 1px solid #dce3f3;
+  border-bottom: 1px solid var(--erp-line,#dce3f3);
   padding-bottom: 12px;
 }
 .studio > header select,
 .studio button:not(school-website *),
 .studio input:not(school-website *),
 .studio select:not(school-website *) {
-  background: white;
-  color: #233464;
-  border: 1px solid #dce2f0;
+  background: var(--erp-panel,white);
+  color: var(--erp-link,#233464);
+  border: 1px solid var(--erp-line,#dce2f0);
   border-radius: 6px;
   padding: 8px 11px;
   max-width: 100%;
@@ -56,7 +56,7 @@
   opacity: 0.45;
 }
 .studio > p {
-  background: #e4f4ff;
+  background: var(--erp-soft,#e4f4ff);
   padding: 12px;
   border-left: 4px solid #2865db;
 }
@@ -100,8 +100,8 @@
 .cards article,
 .studio > article,
 .panels > article {
-  background: white;
-  border: 1px solid #dce3f3;
+  background: var(--erp-panel,white);
+  border: 1px solid var(--erp-line,#dce3f3);
   padding: 16px;
   border-radius: 9px;
   box-shadow: 0 5px 20px #19275608;
@@ -117,19 +117,19 @@
 .cards small,
 .tile small {
   display: block;
-  color: #647299;
+  color: var(--erp-sub,#647299);
   margin: 6px 0;
 }
 .mini {
   height: 180px;
   overflow: hidden;
-  background: #f4f7ff;
+  background: var(--erp-soft,#f4f7ff);
   padding: 8px;
   border-radius: 5px;
   margin-bottom: 14px;
 }
 .mini div {
-  background: #e0e7fd;
+  background: var(--erp-soft,#e0e7fd);
   font: 10px system-ui;
   margin-bottom: 3px;
   padding: 4px;
@@ -140,7 +140,7 @@
   padding: 16px;
 }
 .mini .header {
-  background: white;
+  background: var(--erp-panel,white);
 }
 .panels {
   display: grid;
@@ -186,7 +186,7 @@
 .thumb {
   display: flex;
   gap: 6px;
-  background: hsl(var(--tone) 85% 96%);
+  background: var(--erp-soft,hsl(var(--tone) 85% 96%));
   padding: 12px;
   margin: 0 0 8px;
   height: 62px;
@@ -209,13 +209,15 @@
   border-radius: 50%;
 }
 .desk {
-  background-color: #e8edf7;
+  background-color: var(--erp-soft,#e8edf7);
   background-image: radial-gradient(#b8c1d7 1px, transparent 1px);
   background-size: 14px 14px;
   padding: 14px;
 }
 .sheet {
+  color-scheme: light;
   background: white;
+  color: #172554;
   margin: 14px auto;
   max-width: 100%;
   box-shadow: 0 8px 24px #1329481c;

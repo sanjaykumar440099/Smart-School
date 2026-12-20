@@ -20,9 +20,40 @@
       <i class="bi bi-bell" aria-hidden="true"></i>
       @if (alertCount() > 0) { <span class="indicator"></span> }
     </a>}
+    <erp-theme />
     <select class="language" #locale aria-label="Display language" [value]="lang.currentLanguage()" (change)="lang.setLanguage(locale.value === 'hi'?'hi':'en')"><option value="en">English</option><option value="hi">हिन्दी</option></select>
-    <div class="account"><button type="button" class="identity" (click)="profileOpen.set(!profileOpen())" [attr.aria-expanded]="profileOpen()" aria-label="Super Admin account"><span class="avatar">SA</span><span class="identity-name">{{role() === 'SUPER_ADMIN' ? 'Super Admin' : role() === 'PLATFORM_SUPPORT' ? 'Support' : 'Billing'}}<small>Platform operator</small></span><i class="bi bi-chevron-down"></i></button>
-    @if(profileOpen()){<div class="account-menu">@if(role() === 'SUPER_ADMIN'){<a routerLink="/platform/settings">Platform settings</a>}<button type="button" (click)="logout()">Sign out</button></div>}</div>
+    <div class="account" #account
+         (focusout)="closeOutside(account, $event.relatedTarget)"
+         (document:pointerdown)="profileOpen() && closeOutside(account, $event.target)"
+         (document:keydown.escape)="profileOpen() && closeProfile(profileTrigger)">
+      <button #profileTrigger type="button" class="identity"
+              (click)="menuOpen.set(false); profileOpen.set(!profileOpen())"
+              [attr.aria-expanded]="profileOpen()" [attr.aria-controls]="profileOpen() ? 'profile-actions' : null"
+              [attr.aria-label]="accountName() + ' account'">
+        <span class="avatar">{{ initials() }}</span>
+        <span class="identity-name">{{ accountName() }}<small>Platform operator</small></span>
+        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+      </button>
+      @if (profileOpen()) {
+        <div class="account-menu" id="profile-actions">
+          <div class="profile-summary">
+            <span class="avatar">{{ initials() }}</span>
+            <div><strong>{{ accountName() }}</strong><small>Smart School · Platform</small></div>
+          </div>
+          @if (role() === 'SUPER_ADMIN') {
+            <a routerLink="/platform/settings" (click)="profileOpen.set(false)">
+              <i class="bi bi-gear" aria-hidden="true"></i>
+              {{ lang.currentLanguage() === 'hi' ? 'प्लेटफ़ॉर्म सेटिंग्स' : 'Platform settings' }}
+              <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+          }
+          <button type="button" (click)="logout()">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            {{ lang.currentLanguage() === 'hi' ? 'साइन आउट' : 'Sign out' }}
+          </button>
+        </div>
+      }
+    </div>
   </header>
 
   <aside id="platform-navigation" aria-label="Platform sidebar">
@@ -32,16 +63,13 @@
     <nav aria-label="Platform navigation">
       @for (link of links; track link.label) {
         <a [routerLink]="link.path" [fragment]="link.fragment" routerLinkActive="selected"
-           [routerLinkActiveOptions]="activeOptions" ariaCurrentWhenActive="location"
+           [routerLinkActiveOptions]="link.path === '/platform/navigation' ? nestedOptions : activeOptions" ariaCurrentWhenActive="location"
            (click)="menuOpen.set(false)" [attr.aria-label]="link.label" [title]="link.label">
           <i class="bi" [class]="link.icon" aria-hidden="true"></i><span>{{lang.currentLanguage()==='hi'?link.hi:link.label}}</span>
           @if (link.path === '/platform/schools' && schoolCount() !== null) { <small>{{ schoolCount() }}</small> }
         </a>
       }
     </nav>
-    <button class="sign-out" type="button" aria-label="Sign out" title="Sign out" (click)="logout()">
-      <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Sign out</span>
-    </button>
   </aside>
 
   <div class="content"><router-outlet /></div>

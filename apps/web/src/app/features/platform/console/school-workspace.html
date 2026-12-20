@@ -42,9 +42,23 @@
       @case ('Branding') {
         @if (branding; as b) {
         <form class="panel" #brandForm="ngForm" (ngSubmit)="saveBranding()"><h2>School identity</h2>
-        <div class="preview" [style.background]="b.backgroundColor"><i class="bi bi-buildings-fill" [style.color]="b.primaryColor"></i><strong [style.color]="b.primaryColor">{{ b.browserTitle }}</strong></div>
+        <div class="theme-preview">
+          @for (dark of [false,true]; track dark) {
+            <div [class.night]="dark" [style.--sample]="b.backgroundColor" [style.--bar]="b.headerColor" [style.--rail]="b.sidebarColor" [style.--accent]="b.primaryColor">
+              <strong><i class="bi bi-buildings-fill"></i> {{ b.browserTitle }}</strong>
+              <span>{{ lang.currentLanguage()==='hi' ? (dark?'डार्क मोड':'लाइट मोड') : (dark?'Dark Mode':'Light Mode') }}</span>
+            </div>
+          }
+        </div>
         <div class="fields"><label>Browser title<input name="title" required maxlength="160" [(ngModel)]="b.browserTitle"></label>
-        <label>Theme<select name="theme" [(ngModel)]="b.themeMode"><option>LIGHT</option><option>DARK</option></select></label>
+        <div class="appearance-field">
+          <span>{{ lang.currentLanguage()==='hi' ? 'विद्यालय की डिफ़ॉल्ट थीम' : 'School default appearance' }}</span>
+          <erp-theme [(branding)]="b.themeMode" />
+        </div>
+        <label><span>{{ lang.currentLanguage()==='hi' ? 'उपयोगकर्ता को थीम बदलने दें' : 'Allow user override' }}</span>
+          <input type="checkbox" name="allowOverride" [(ngModel)]="b.allowUserThemeOverride">
+          @if (!b.allowUserThemeOverride) { <small>{{lang.currentLanguage()==='hi'?'सभी उपयोगकर्ताओं पर लागू':'Enforced for all school users'}}</small> }
+        </label>
         <label>Default language<select name="lang" [(ngModel)]="b.defaultLanguage"><option value="EN">English</option><option value="HI">Hindi</option></select></label>
         <label>Approved font<select name="font" [(ngModel)]="b.approvedFont">@for (font of ['system','inter','roboto','noto-sans']; track font) { <option>{{ font }}</option> }</select></label>
         <label>Login layout<select name="layout" [(ngModel)]="b.loginPageVariant">@for (layout of ['standard','centered','split']; track layout) { <option>{{ layout }}</option> }</select></label>

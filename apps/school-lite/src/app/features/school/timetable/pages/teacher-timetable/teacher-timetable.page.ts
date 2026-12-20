@@ -1,3 +1,4 @@
+import { confirmAction } from '../../../../../../../../web/src/app/core/feedback/admin-alerts';
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -153,8 +154,8 @@ export class TeacherTimetablePage {
     this.reason = c.reason;
     this.choose();
   }
-  save(remove = '') {
-    if (remove && !confirm(this.api.text('removeQ'))) return;
+  async save(remove = '') {
+    if (remove && !(await confirmAction(this.api.text('removeQ')))) return;
     void this.api.run(async () => {
       const id = remove || this.editing;
       await this.api.save(

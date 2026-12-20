@@ -14,6 +14,9 @@
     ><span>{{ language() === "hi" ? "पुनः प्रयास" : "Retry navigation" }}</span>
   </button>
 }
+@if (query().trim() && !filtered().length) {
+  <p role="status">{{language() === 'hi' ? 'कोई मेनू नहीं मिला' : 'No matching menus'}}</p>
+}
 <ng-template #branch let-items>
   @for (m of items; track m.key) {
     @switch (m.type) {
@@ -62,5 +65,5 @@
 </ng-template>
 <ng-container
   [ngTemplateOutlet]="branch"
-  [ngTemplateOutletContext]="{ $implicit: nav.data()?.tree || [] }"
+  [ngTemplateOutletContext]="{ $implicit: filtered() }"
 />

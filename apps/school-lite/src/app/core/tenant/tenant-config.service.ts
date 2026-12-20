@@ -15,6 +15,8 @@ interface PublicTenantConfig {
     backgroundColor: string;
     headerColor: string;
     sidebarColor: string;
+    allowUserThemeOverride?: boolean;
+    systemTheme?: boolean;
     themeMode: "LIGHT" | "DARK";
     approvedFont: string;
     loginPageVariant: string;
@@ -28,6 +30,8 @@ export class TenantConfigService {
   private readonly http = inject(HttpClient);
   private readonly branding = inject(TenantBrandingService);
 
+  mode: "LIGHT" | "DARK" | "SYSTEM" = "SYSTEM";
+  locked = false;
   async initialize(): Promise<void> {
     try {
       const config = await firstValueFrom(
@@ -35,6 +39,8 @@ export class TenantConfigService {
           timeout: 5000,
         }),
       );
+      this.mode = config.branding.systemTheme ? "SYSTEM" : config.branding.themeMode;
+      this.locked = config.branding.allowUserThemeOverride === false;
       this.branding.apply({
         schoolName: config.tenant.name,
         browserTitle: config.branding.browserTitle,

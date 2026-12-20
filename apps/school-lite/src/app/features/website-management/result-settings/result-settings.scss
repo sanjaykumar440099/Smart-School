@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: #152448;
+  color: var(--erp-ink,#152448);
   padding: clamp(12px, 3vw, 38px);
 }
 header {
@@ -11,7 +11,7 @@ header {
   align-items: center;
 }
 small {
-  color: #4257cc;
+  color: var(--erp-link,#4257cc);
   font-weight: 600;
 }
 h1 {
@@ -24,8 +24,8 @@ h2 {
 }
 section {
   padding: 24px;
-  background: white;
-  border: 1px solid #dde5f2;
+  background: var(--erp-panel,white);
+  border: 1px solid var(--erp-line,#dde5f2);
   border-radius: 8px;
   margin: 16px 0;
 }
@@ -44,15 +44,15 @@ select {
   width: 100%;
   margin-top: 8px;
   padding: 11px;
-  border: 1px solid #ccd7e8;
+  border: 1px solid var(--erp-line,#ccd7e8);
   border-radius: 6px;
-  background: white;
+  background: var(--erp-panel,white);
 }
 .option {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #f5f8ff;
+  background: var(--erp-panel,#f5f8ff);
   padding: 13px;
   border-radius: 6px;
 }
@@ -69,7 +69,7 @@ button {
   border-radius: 6px;
 }
 p {
-  color: #486081;
+  color: var(--erp-sub,#486081);
   margin-top: 18px;
 }
 img {

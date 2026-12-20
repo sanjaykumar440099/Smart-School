@@ -5,7 +5,7 @@ import { PublicService } from './public.service.js';
 describe('PublicService', () => {
   const schoolDomain = { findFirst: vi.fn() };
   const assets = { get: vi.fn() };
-  const service = new PublicService({ schoolDomain } as never, assets as never);
+  const service = new PublicService({ schoolDomain, platformConfig: {findUnique: vi.fn()} } as never, assets as never);
 
   beforeEach(() => {
     vi.clearAllMocks();

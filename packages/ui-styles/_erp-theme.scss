@@ -1,0 +1,171 @@
+// Dashboard tokens never apply to public routes or the website canvas.
+:root[data-erp] {
+  --color-bg-page:#f4f6fb;
+  --bs-link-color-rgb:37,73,173;
+  --bs-link-hover-color-rgb:21,54,138;
+  --color-bg-surface:#fff;
+  --color-bg-secondary:#f8fafc;
+  --color-bg-hover:#eef2ff;
+  --color-bg-active:#e0e7ff;
+  --color-text-primary:#172554;
+  --color-text-secondary:#475569;
+  --color-text-muted:#596b84;
+  --color-border:#dce3ef;
+  --color-input:#fff;
+  --color-input-border:#788aa3;
+  --color-primary:#3156db;
+  --color-success:#117037;
+  --color-danger:#b91c36;
+  --color-warning:#934408;
+  --color-info:#0369a1;
+  --button-bg:#3156db;
+  --button-fg:#fff;
+  --shadow-card:0 2px 8px #0f172a14;
+  --backdrop:#101a3659;
+  --tooltip-bg:#172554;
+  --tooltip-fg:#fff;
+  --disabled-bg:var(--color-bg-secondary);
+  --disabled-fg:var(--color-text-muted);
+  --focus-ring:var(--color-primary);
+  --success-bg:color-mix(in srgb,var(--color-success) 12%,var(--color-bg-surface));
+  --warning-bg:color-mix(in srgb,var(--color-warning) 12%,var(--color-bg-surface));
+  --danger-bg:color-mix(in srgb,var(--color-danger) 12%,var(--color-bg-surface));
+  background:var(--color-bg-page);
+  .login-appearance { position:fixed; right:1rem; top:.8rem; z-index:50; }
+  .toolbar erp-theme { flex:none; }
+  :focus-visible { outline:2px solid var(--focus-ring); outline-offset:2px; }
+  @media (prefers-reduced-motion:no-preference) {
+    body,.toolbar,aside {transition:background-color .18s,color .18s;}
+  }
+}
+@media screen {
+  :root[data-erp][data-theme="dark"] {
+    color-scheme:dark;
+    --color-bg-page:#0b1120;
+    --bs-link-color-rgb:169,188,255;
+    --bs-link-hover-color-rgb:198,219,255;
+    .hero-brand {background:#111b36ed; padding:.55rem .9rem; border-radius:.65rem;}
+    .hero-tagline {margin-right:2.5rem}
+    --color-bg-surface:#151e30;
+    --color-bg-secondary:#1e293b;
+    --color-bg-hover:#25334a;
+    --color-bg-active:#293f70;
+    --color-text-primary:#f1f5f9;
+    --color-text-secondary:#cbd5e1;
+    --color-text-muted:#aabbd3;
+    --color-border:#364760;
+    --color-input:#101b2d;
+    --color-input-border:#657896;
+    --color-primary:#a9bcff;
+    --color-success:#63e6a1;
+    --color-warning:#ffca64;
+    --color-danger:#ff92a1;
+    --color-info:#73d4ff;
+    --shadow-card:0 5px 18px #03071242;
+    --backdrop:#020617ad;
+    --tooltip-bg:#dae5ff;
+    --tooltip-fg:#101827;
+    --erp-panel:var(--color-bg-surface);
+    --erp-soft:var(--color-bg-secondary);
+    --erp-line:var(--color-border);
+    --erp-ink:var(--color-text-primary);
+    --erp-sub:var(--color-text-secondary);
+    --erp-link:var(--color-primary);
+    --erp-good:var(--color-success);
+    --erp-bad:var(--color-danger);
+    --erp-warn:var(--color-warning);
+    --erp-blue:var(--color-bg-active);
+    --erp-shadow:var(--shadow-card);
+    --erp-brand:color-mix(in srgb,var(--ss-primary,#3156db) 40%,white);
+    body {
+      --ss-surface:var(--erp-panel);
+      --ss-background:color-mix(in srgb,var(--school-base,#0b1120) 3%,#0b1120);
+      --ss-header:color-mix(in srgb,var(--header-base,#111827) 4%,#111827);
+      --ss-sidebar:color-mix(in srgb,var(--sidebar-base,#080f1e) 4%,#080f1e);
+      --school-background:var(--ss-background);
+      --school-header:var(--ss-header);
+      --school-sidebar:var(--ss-sidebar);
+      --ss-ink:var(--erp-ink);
+      --ss-muted:var(--color-text-muted);
+      --ss-header-contrast:var(--erp-ink);
+      --ss-sidebar-contrast:var(--erp-sub);
+      --school-primary-soft:var(--erp-soft);
+      --school-secondary-soft:var(--erp-soft);
+      --school-accent-soft:var(--erp-soft);
+      --school-primary-pastel:var(--erp-blue);
+      --school-secondary-pastel:#143b40;
+      --school-accent-pastel:#48351f;
+      --bs-body-color:var(--erp-ink);
+      --bs-body-bg:var(--erp-panel);
+      --bs-secondary-color:var(--erp-sub);
+      --bs-tertiary-bg:var(--erp-soft);
+      --bs-border-color:var(--erp-line);
+      --bs-emphasis-color:var(--erp-ink);
+      --bs-link-color:var(--erp-link);
+      --bs-body-color-rgb:241,245,249;
+      --bs-body-bg-rgb:21,30,48;
+      --bs-light-rgb:30,41,59;
+      --bs-dark-rgb:241,245,249;
+      background:var(--ss-background);
+      color:var(--erp-ink);
+      scrollbar-color:#53627a #101929;
+    }
+    :is(.toolbar, header.toolbar) {background:var(--ss-header);color:var(--erp-ink)}
+    .workspace aside {background:var(--ss-sidebar);color:var(--erp-sub)}
+    .workspace aside :is(a,button):hover { background:var(--color-bg-hover);color:white }
+    .workspace aside .selected { color:white }
+    :is(.toolbar,.workspace,.login-page,main,.swal2-container) :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range],[type=color],[type=submit],[type=button],school-website *) {
+      color:var(--erp-ink); background-color:var(--color-input);border-color:var(--color-input-border);
+      &::placeholder {color:var(--color-text-muted);opacity:1}
+      &:disabled, &[readonly] {background-color:var(--disabled-bg);color:var(--disabled-fg)}
+      &:autofill {-webkit-text-fill-color:var(--erp-ink);box-shadow:inset 0 0 0 100px var(--color-input)}
+    }
+    .swal2-container:has(.swal2-toast) { background:transparent; }
+    .toolbar form input:not([type=checkbox]) { background-color:transparent; }
+    option {background:var(--color-input);color:var(--erp-ink)}
+    .form-select {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath stroke='%23dae5ff' fill='none' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E")}
+    :is(.panel,.card,.modal-content,.dropdown-menu,.offcanvas,.toast,.popover,.swal2-popup,.account-menu,.search-results,.ql-toolbar,.ql-container,.ql-editor,[contenteditable=true]):not(school-website *) {
+      color:var(--erp-ink);background:var(--erp-panel);border-color:var(--erp-line);box-shadow:var(--shadow-card);
+    }
+    .swal2-container.swal2-backdrop-show:not(:has(.swal2-toast)),.modal-backdrop {background:var(--backdrop)}
+    .swal2-title,.swal2-html-container,.dropdown-item,.modal-title {color:var(--erp-ink)}
+    .dropdown-item:hover,.dropdown-item:focus {background:var(--color-bg-hover)}
+    .tooltip {--bs-tooltip-bg:var(--tooltip-bg);--bs-tooltip-color:var(--tooltip-fg)}
+    .table,table:not(school-website *) {
+      --bs-table-bg:var(--erp-panel);--bs-table-color:var(--erp-ink);--bs-table-border-color:var(--erp-line);
+      --bs-table-hover-bg:var(--color-bg-hover);--bs-table-hover-color:var(--erp-ink);
+      --bs-table-striped-bg:var(--erp-soft);--bs-table-striped-color:var(--erp-ink);
+      th {background:var(--erp-soft);color:var(--erp-sub)}
+      tbody tr:hover {background-color:var(--color-bg-hover)}
+      tr[aria-selected=true] {background-color:var(--color-bg-active)}
+    }
+    :is(.alert-success,.badge-success) {color:var(--erp-good);background:var(--success-bg)}
+    :is(.alert-danger,.badge-danger) {color:var(--erp-bad);background:var(--danger-bg)}
+    :is(.alert-warning,.badge-warning) {color:var(--erp-warn);background:var(--warning-bg)}
+    .text-muted,.text-secondary {color:var(--erp-sub)!important}
+    .btn-outline-primary {--bs-btn-color:var(--erp-link);--bs-btn-border-color:#7391ed}
+    .btn-light {--bs-btn-bg:var(--erp-soft);--bs-btn-color:var(--erp-ink);--bs-btn-border-color:var(--erp-line)}
+    .pagination {--bs-pagination-bg:var(--erp-panel);--bs-pagination-color:var(--erp-link);--bs-pagination-border-color:var(--erp-line)}
+    .ql-snow .ql-stroke {stroke:var(--erp-sub)}
+    .ql-snow .ql-fill {fill:var(--erp-sub)}
+    school-website {
+      --erp-ink:initial; --erp-panel:initial; --erp-soft:initial; --erp-link:initial; --erp-sub:initial;
+      --erp-line:initial; --erp-good:initial; --erp-bad:initial; --erp-warn:initial; --erp-blue:initial;
+      color-scheme:light; color:#172554; --bs-body-bg:white;--bs-body-color:#172554; }
+  }
+}
+@media print {
+  :root[data-erp] {color-scheme:light!important;background:white}
+  .toolbar,erp-theme {display:none!important}
+}
+
+@media (max-width:560px) {
+  :root[data-erp] app-platform-shell .toolbar form input:placeholder-shown::placeholder {color:transparent}
+}
+@media screen {
+  :root[data-erp][data-theme=dark] {
+    a:not([class],school-website *) { color:var(--erp-link); }
+    .toolbar .language { color:var(--erp-ink); }
+    .theme-preview div:not(.night) {color-scheme:light}
+  }
+}

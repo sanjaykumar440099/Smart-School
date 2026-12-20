@@ -1,4 +1,4 @@
-import { IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
@@ -34,8 +34,12 @@ export class UpdateBrandingDto {
   sidebarColor?: string;
 
   @IsOptional()
-  @IsIn(['LIGHT', 'DARK'])
-  themeMode?: 'LIGHT' | 'DARK';
+  @IsIn(['LIGHT', 'DARK', 'SYSTEM'])
+  themeMode?: 'LIGHT' | 'DARK' | 'SYSTEM';
+
+  @IsOptional()
+  @IsBoolean()
+  allowUserThemeOverride?: boolean;
 
   @IsOptional()
   @IsIn(['EN', 'HI'])

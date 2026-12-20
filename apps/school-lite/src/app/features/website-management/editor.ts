@@ -1,3 +1,4 @@
+import { confirmAction } from '../../../../../web/src/app/core/feedback/admin-alerts';
 import {Component,inject,signal,computed} from '@angular/core';
 import {DatePipe,NgTemplateOutlet} from '@angular/common';
 import {FormControl,FormRecord,FormsModule,ReactiveFormsModule} from '@angular/forms';
@@ -117,7 +118,7 @@ export class WebsiteEditor{
  if(from<0||to<0||to>=this.rows().length||from>=this.rows().length)return;
  const rows=[...this.rows()];rows.splice(to,0,rows.splice(from,1)[0]);this.content().lists[this.tool()]=rows;this.touch();this.drag=-1;
  }
- remove(i:number){if(!confirm(this.tr('Remove this item from the draft?','ड्राफ़्ट से हटाएँ?')))return;
+ async remove(i:number){if(!(await confirmAction(this.tr('Remove this item from the draft?','ड्राफ़्ट से हटाएँ?'),this.tr('Remove','हटाएँ'))))return;
  const id=this.rows()[i]['id'];this.content().lists[this.tool()]=this.rows().filter(x=>x['id']!==id);this.touch();if(this.selected()===id)this.bind('')}
 
  options(k:string):{value:string;label:string}[]|null{
@@ -138,14 +139,14 @@ export class WebsiteEditor{
  finally{this.busy.set(false)}
  }
  async save(publish=false){
- if(publish&&!confirm(this.tr('Publish this draft for all visitors?','वेबसाइट प्रकाशित करें?')))return;
+ if(publish&&!(await confirmAction(this.tr('Publish this draft for all visitors?','वेबसाइट प्रकाशित करें?'),this.tr('Publish','प्रकाशित करें'))))return;
  await this.run(async()=>{
  if(this.dirty())this.apply(await this.service.save(this.content(),this.state()!.revision));
  if(publish)this.apply(await this.service.action('publish',this.state()!.revision));
  this.notice.set(publish?this.tr('Website published','वेबसाइट प्रकाशित हुई'):this.tr('Draft saved','ड्राफ़्ट सहेजा गया'));
  })
  }
- restore(id:string){if(confirm(this.tr('Replace your draft with this version?','इस संस्करण से ड्राफ़्ट बदलें?')))void this.run(async()=>{this.apply(await this.service.action('restore/'+id,this.state()!.revision));await this.service.images(this.content());this.notice.set(this.tr('Draft restored','ड्राफ़्ट पुनर्स्थापित'))})}
+ async restore(id:string){if(await confirmAction(this.tr('Replace your draft with this version?','इस संस्करण से ड्राफ़्ट बदलें?'),this.tr('Restore','पुनर्स्थापित करें')))void this.run(async()=>{this.apply(await this.service.action('restore/'+id,this.state()!.revision));await this.service.images(this.content());this.notice.set(this.tr('Draft restored','ड्राफ़्ट पुनर्स्थापित'))})}
  update(l:Lead){void this.run(async()=>{await this.service.update(l);await this.refreshInbox();this.notice.set(this.tr('Updated','अपडेट हुआ'))})}
  export(){
  const cell=(s:string)=>'<Cell><Data ss:Type="String">'+String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</Data></Cell>';

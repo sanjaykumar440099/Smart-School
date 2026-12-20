@@ -451,6 +451,9 @@ importers:
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
+      sweetalert2:
+        specifier: ^11.26.28
+        version: 11.26.28
       tslib:
         specifier: ^2.3.0
         version: 2.9.1
@@ -512,6 +515,9 @@ importers:
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
+      sweetalert2:
+        specifier: ^11.26.28
+        version: 11.26.28
       tslib:
         specifier: ^2.3.0
         version: 2.9.1
@@ -5848,6 +5854,9 @@ packages:
 
   swagger-ui-dist@5.35.0:
     resolution: {integrity: sha512-U06rpMtW9V3XPGOBeamTUSr0Z09jMX4IJuANpE/EZbAhw0G8CgwrzU4YmXkn/h0wCDNsXdGarTNNHC3sU8yVUQ==}
+
+  sweetalert2@11.26.28:
+    resolution: {integrity: sha512-UCLlliU5dgAT9BKnCFYVd320uZukb219WyZQD+Tg441FSlR0YekSK25iPr0BaZqQ5Wjbj2ypku72dyEcPaK8lw==}
 
   sync-child-process@1.1.1:
     resolution: {integrity: sha512-54zMOnH5qgjdKW8SGpCx3daSP+v+TtTfOxgPdhUE3P0hytMMpknZfP67S4JeRcx5IQRWJERz6890yO4dkTywww==}
@@ -11554,6 +11563,8 @@ snapshots:
   swagger-ui-dist@5.35.0:
     dependencies:
       '@scarf/scarf': 1.4.0
+
+  sweetalert2@11.26.28: {}
 
   sync-child-process@1.1.1:
     dependencies:

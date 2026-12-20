@@ -28,6 +28,24 @@
     >
       <i class="bi bi-list"></i>
     </button>
+    <a
+      class="brand"
+      [title]="brand.schoolName()"
+      routerLink="/school/dashboard"
+      [attr.aria-label]="brand.schoolName()"
+      (click)="clearMenus()"
+    >
+      @if (brand.branding().logoUrl && !brandLogoFailed()) {
+        <img
+          [src]="brand.branding().logoUrl"
+          alt=""
+          (error)="brandLogoFailed.set(true)"
+        />
+      } @else {
+        <i class="school-mark bi bi-mortarboard-fill"></i>
+      }
+      <span>{{ brand.schoolName() }}<small>{{ "learn_grow_excel" | translate }}</small></span>
+    </a>
     <form
       class="module-search"
       role="search"
@@ -93,6 +111,7 @@
         </select></label
       >
     }
+    <erp-theme />
     <select
       class="language"
       aria-label="English / हिन्दी"
@@ -106,6 +125,7 @@
     <div
       class="account"
       #account
+      (keydown.escape)="profileTrigger.focus(); profileOpen.set(false)"
       (focusout)="
         focusLeft(account, $event.relatedTarget) && profileOpen.set(false)
       "
@@ -113,6 +133,7 @@
       <button
         type="button"
         class="identity"
+        #profileTrigger
         [attr.aria-expanded]="profileOpen()"
         [attr.aria-label]="'school_admin' | translate"
         (click)="profileOpen.set(!profileOpen()); menuOpen.set(false)"
@@ -124,17 +145,17 @@
         ><i class="bi bi-chevron-down"></i>
       </button>
       @if (profileOpen()) {
-        <div class="account-menu">
-          <a routerLink="/school/settings" (click)="clearMenus()">{{
-            "settings" | translate
-          }}</a>
-          <a routerLink="/" (click)="clearMenus()">{{
-            "school_homepage" | translate
-          }}</a>
-          <button type="button" (click)="logout()">
-            {{ "sign_out" | translate }}
-          </button>
-        </div>
+        <div
+          schoolProfile
+          class="account-menu"
+          [userName]="userName()"
+          [userRole]="userRole()"
+          [userInitials]="userInitials()"
+          [schoolName]="brand.schoolName()"
+          [links]="navigation().profile"
+          (dismiss)="clearMenus()"
+          (signOut)="logout()"
+        ></div>
       }
     </div>
   </header>
@@ -146,51 +167,15 @@
     (click)="clearMenus(); mobileToggle.focus()"
   ></button>
   <aside id="school-navigation" [attr.aria-label]="'school_menu' | translate">
-    <a
-      class="brand"
-      routerLink="/school/dashboard"
-      [attr.aria-label]="brand.schoolName()"
-      (click)="clearMenus()"
-    >
-      @if (brand.branding().logoUrl && !brandLogoFailed()) {
-        <img
-          [src]="brand.branding().logoUrl"
-          alt=""
-          (error)="brandLogoFailed.set(true)"
-        />
-      } @else {
-        <i class="school-mark bi bi-mortarboard-fill"></i>
-      }
-      <span
-        >{{ brand.schoolName()
-        }}<small>{{ "learn_grow_excel" | translate }}</small
-        ><em>{{ "school_admin" | translate }}</em></span
-      >
-    </a>
     <nav
       schoolTree
+      [items]="navigation().sidebar"
       [language]="language.currentLanguage()"
       [expanded]="!collapsed() || menuOpen()"
       (follow)="clearMenus()"
       (expand)="!menuOpen() && collapsed.set(false)"
       [attr.aria-label]="'school_navigation' | translate"
     ></nav>
-    <div class="sidebar-profile">
-      <span class="avatar">{{ userInitials() }}</span><span
-        >{{ userName() || ("school_admin" | translate)
-        }}<small>{{ userRole() | translate }}</small></span
-      >
-    </div>
-    <button
-      class="sign-out"
-      type="button"
-      [attr.aria-label]="'sign_out' | translate"
-      [title]="'sign_out' | translate"
-      (click)="logout()"
-    >
-      <i class="bi bi-box-arrow-right"></i
-      ><span>{{ "sign_out" | translate }}</span>
-    </button>
   </aside>
   <div class="content">
     @if (nav.error() || nav.denied() || !nav.data()?.tree?.length) {

@@ -1,0 +1,1190 @@
+[
+  {
+    "name": "dashboard",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "students",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/students",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "student-form",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/students",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "staff",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/staff",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "students-new",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/students/new",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "academics-academic-years",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/academics/academic-years",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "attendance",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/attendance",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "examinations",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/examinations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "learning",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/learning",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-daily-routine",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/timetable/daily-routine",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-manage-periods",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/timetable/manage-periods",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-class-timetable",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/timetable/class-timetable",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-teacher-timetable",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/timetable/teacher-timetable",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-assign-teachers",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/timetable/assign-teachers",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-teacher-availability",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/timetable/teacher-availability",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-substitute-teachers",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/timetable/substitute-teachers",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-teacher-workload",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/timetable/teacher-workload",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-reports",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/timetable/reports",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "fees",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/fees",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "transport",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/transport",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "library",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/library",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "inventory",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/inventory",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "communications",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/communications",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-dashboard",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-appearance",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/appearance",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-header",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/header",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-result-settings",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/result-settings",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-menus",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/menus",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-banners",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/banners",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-sections",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/sections",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-pages",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/pages",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-principal",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/principal",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-history",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/history",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-vision",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/vision",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-academics",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/academics",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-admissions",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/admissions",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-facilities",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/facilities",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-faculty",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/faculty",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-albums",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/albums",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-media",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/media",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-news",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/news",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-events",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-notices",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/notices",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-achievements",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/achievements",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-testimonials",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/testimonials",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-statistics",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/statistics",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-downloads",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/downloads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-disclosures",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/disclosures",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-links",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/links",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-footer",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/footer",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-social",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/social",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-contact",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/contact",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-admission",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/admission",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-enquiries",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/enquiries",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-seo",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/seo",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-preview",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/preview",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-publish",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/website/publish",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "billing",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/billing",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "analytics",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/analytics",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "settings",
+    "dir": "school-admin",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/settings",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-768",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-drawer-768",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-profile-768",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-390",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-drawer-390",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-profile-390",
+    "dir": "mobile",
+    "mode": "dark",
+    "effective": "dark",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "dashboard",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "students",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/students",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "student-form",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/students",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "staff",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/staff",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "students-new",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/students/new",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "academics-academic-years",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/academics/academic-years",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "attendance",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/attendance",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "examinations",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/examinations",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "learning",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/learning",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-daily-routine",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/timetable/daily-routine",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-manage-periods",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/timetable/manage-periods",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-class-timetable",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/timetable/class-timetable",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-teacher-timetable",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/timetable/teacher-timetable",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-assign-teachers",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/timetable/assign-teachers",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-teacher-availability",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/timetable/teacher-availability",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-substitute-teachers",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/timetable/substitute-teachers",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-teacher-workload",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/timetable/teacher-workload",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "timetable-reports",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/timetable/reports",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "fees",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/fees",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "transport",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/transport",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "library",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/library",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "inventory",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/inventory",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "communications",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/communications",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-dashboard",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-appearance",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/appearance",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-header",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/header",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-result-settings",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/result-settings",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-menus",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/menus",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-banners",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/banners",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-sections",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/sections",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-pages",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/pages",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-principal",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/principal",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-history",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/history",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-vision",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/vision",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-academics",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/academics",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-admissions",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/admissions",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-facilities",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/facilities",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-faculty",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/faculty",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-albums",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/albums",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-media",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/media",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-news",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/news",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-events",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/events",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-notices",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/notices",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-achievements",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/achievements",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-testimonials",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/testimonials",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-statistics",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/statistics",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-downloads",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/downloads",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-disclosures",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/disclosures",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-links",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/links",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-footer",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/footer",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-social",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/social",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-contact",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/contact",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-admission",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/admission",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-enquiries",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/enquiries",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-seo",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/seo",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-preview",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/preview",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "website-publish",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/website/publish",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "billing",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/billing",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "analytics",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/analytics",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "settings",
+    "dir": "school-admin",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/settings",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-768",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-drawer-768",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-profile-768",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-390",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-drawer-390",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  },
+  {
+    "name": "school-admin-profile-390",
+    "dir": "mobile",
+    "mode": "light",
+    "effective": "light",
+    "path": "/school/dashboard",
+    "issues": [],
+    "errors": []
+  }
+]

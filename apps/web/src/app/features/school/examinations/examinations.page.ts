@@ -1,3 +1,4 @@
+import { confirmAction } from '../../../core/feedback/admin-alerts';
 import { ExaminationsService } from '../services/examinations.service';
 import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
@@ -159,7 +160,7 @@ export class ExaminationsPage implements OnInit {
   }
 
   async completeExam(): Promise<void> {
-    if (!this.selectedExamId || !confirm('Finalize this examination? Report cards will become read-only.')) return;
+    if (!this.selectedExamId || !(await confirmAction(document.documentElement.lang.startsWith('hi') ? 'परीक्षा को अंतिम रूप दें? इसके बाद रिपोर्ट कार्ड में बदलाव नहीं कर सकेंगे।' : 'Finalize this examination? Report cards will become read-only.'))) return;
     this.saving = true; this.error = ''; this.success = '';
     try {
       await firstValueFrom(this.api.post(`/examinations/${this.selectedExamId}/complete`, {}));

@@ -1,3 +1,5 @@
+@use '../../../packages/ui-styles/erp-theme';
+@use '../../../packages/ui-styles/admin-feedback';
 body {
   margin: 0;
   font-family: var(--school-font-family, Poppins, system-ui, sans-serif);
@@ -5,7 +7,7 @@ body {
   color: var(--ss-ink, #142828);
 }
 a {
-  color: var(--ss-primary, #087355);
+  color: var(--erp-brand,var(--ss-primary, #087355));
   text-decoration: none;
 }
 button,
@@ -18,10 +20,10 @@ textarea {
 .language-select {
   max-width: 7rem;
   padding: 0.35rem 0.5rem;
-  border: 1px solid #b8c9c1;
+  border: 1px solid var(--erp-line,#b8c9c1);
   border-radius: 5px;
-  background: white;
-  color: #17392f;
+  background: var(--erp-panel,white);
+  color: var(--erp-ink,#17392f);
 }
 
 @font-face{font-family:'Playfair Display';font-weight:500;font-display:swap;src:url('/assets/fonts/playfair-display-latin-500-normal.woff2') format('woff2')}

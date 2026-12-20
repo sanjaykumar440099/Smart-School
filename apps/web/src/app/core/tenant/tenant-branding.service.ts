@@ -8,7 +8,6 @@ import {
 } from './tenant-branding.model';
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
-const DARK_BACKGROUND = '#111827';
 
 @Injectable({ providedIn: 'root' })
 export class TenantBrandingService {
@@ -25,30 +24,27 @@ export class TenantBrandingService {
   apply(input: Partial<TenantBranding>): void {
     const branding = this.normalize(input);
     const root = this.document.documentElement;
-    const darkMode = branding.themeMode === 'dark';
     const primaryForeground = this.bestForeground(branding.primaryColor);
 
     this.current.set(branding);
-    root.dataset['theme'] = branding.themeMode;
     root.style.setProperty('--ss-primary', branding.primaryColor);
     root.style.setProperty('--ss-primary-contrast', primaryForeground);
     root.style.setProperty('--ss-secondary', branding.secondaryColor);
     root.style.setProperty('--ss-accent', branding.accentColor);
     root.style.setProperty(
       '--ss-background',
-      darkMode ? this.mix(branding.backgroundColor, DARK_BACKGROUND, 0.9) : branding.backgroundColor,
+      branding.backgroundColor,
     );
     root.style.setProperty(
       '--ss-header',
-      darkMode ? this.mix(branding.headerColor, DARK_BACKGROUND, 0.88) : branding.headerColor,
+      branding.headerColor,
     );
     root.style.setProperty(
       '--ss-sidebar',
-      darkMode ? this.mix(branding.sidebarColor, DARK_BACKGROUND, 0.86) : branding.sidebarColor,
+      branding.sidebarColor,
     );
-    root.style.setProperty('--ss-ink', darkMode ? '#f5f7fc' : '#1b2435');
-    root.style.setProperty('--ss-muted', darkMode ? '#b6c0d1' : '#66728a');
-    root.style.colorScheme = branding.themeMode;
+    root.style.setProperty('--ss-ink', '#1b2435');
+    root.style.setProperty('--ss-muted', '#66728a');
     this.document.title = branding.browserTitle;
     if (branding.faviconUrl) {
       let icon = this.document.querySelector<HTMLLinkElement>('link[rel="icon"]');
@@ -122,12 +118,4 @@ export class TenantBrandingService {
     return whiteContrast >= blackContrast ? '#ffffff' : '#111827';
   }
 
-  private mix(color: string, target: string, targetWeight: number): string {
-    const sourceRgb = this.parseRgb(color);
-    const targetRgb = this.parseRgb(target);
-    const mixed = sourceRgb.map((channel, index) =>
-      Math.round(channel * (1 - targetWeight) + targetRgb[index] * targetWeight),
-    );
-    return `#${mixed.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
-  }
 }

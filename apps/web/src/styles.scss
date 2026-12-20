@@ -1,3 +1,5 @@
+@use '../../../packages/ui-styles/erp-theme';
+@use '../../../packages/ui-styles/admin-feedback';
 @font-face {
   font-family: 'bootstrap-icons';
   src: url('/assets/fonts/bootstrap-icons.woff2') format('woff2');
@@ -11,11 +13,11 @@
   --ss-primary: #3a5bdc;
   --ss-secondary: #168b87;
   --ss-accent: #e7a34a;
-  --ss-background: #f5f7fc;
+  --ss-background: var(--erp-soft,#f5f7fc);
   --ss-header: #ffffff;
   --ss-sidebar: #eef1fb;
-  --ss-ink: #1b2435;
-  --ss-muted: #66728a;
+  --ss-ink: var(--erp-ink,#1b2435);
+  --ss-muted: var(--erp-sub,#66728a);
 }
 
 html {
@@ -40,6 +42,11 @@ body {
   background: var(--ss-background);
   color: var(--ss-ink);
   font-family: Poppins, system-ui, sans-serif;
+}
+
+// Let the platform toolbar fit narrow windows with a non-overlay scrollbar.
+html:has(app-platform-shell), body:has(app-platform-shell) {
+  min-width: 0;
 }
 
 app-root {
@@ -76,17 +83,17 @@ app-root {
   justify-content: center;
   gap: 0.55rem;
   margin-bottom: 0.75rem;
-  border: 1px dashed #c9d8ec;
+  border: 1px dashed var(--erp-line,#c9d8ec);
   border-radius: 5px;
   background: #ffffff8a;
-  color: #71839e;
+  color: var(--erp-sub,#71839e);
   font-size: 0.7rem;
 }
 
 .platform-layout .loading-spinner {
   width: 1rem;
   height: 1rem;
-  border: 2px solid #cddcf0;
+  border: 2px solid var(--erp-line,#cddcf0);
   border-top-color: #2879dc;
   border-radius: 50%;
   animation: platform-spin 0.8s linear infinite;
@@ -99,10 +106,10 @@ app-root {
   gap: 0.75rem;
   margin-bottom: 0.75rem;
   padding: 0.7rem 0.85rem;
-  border: 1px solid #f1d8d2;
+  border: 1px solid var(--erp-line,#f1d8d2);
   border-radius: 5px;
-  background: #fffaf8;
-  color: #a24a3d;
+  background: var(--erp-panel,#fffaf8);
+  color: var(--erp-bad,#a24a3d);
 }
 
 .platform-layout .load-error > .bi {
@@ -117,12 +124,12 @@ app-root {
 }
 
 .platform-layout .load-error strong {
-  color: #793c35;
+  color: var(--erp-bad,#793c35);
   font-size: 0.7rem;
 }
 
 .platform-layout .load-error span {
-  color: #886e69;
+  color: var(--erp-sub,#886e69);
   font-size: 0.77rem;
 }
 
@@ -371,10 +378,10 @@ app-root .platform-page-banner p {
 
 /* Calendar badge sits on a light surface inside the dark page banner. */
 app-root .platform-page-banner .calendar {
-  color: #162d50;
+  color: var(--erp-ink,#162d50);
 }
 app-root .platform-page-banner .calendar :is(b, small) {
-  color: #162d50;
+  color: var(--erp-ink,#162d50);
 }
 
 @font-face{font-family:'Playfair Display';font-weight:500;font-display:swap;src:url('/assets/fonts/playfair-display-latin-500-normal.woff2') format('woff2')}

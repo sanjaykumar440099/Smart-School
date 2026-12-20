@@ -9,10 +9,10 @@
   padding: 12px;
   border-left: 3px solid #3859e6;
   border-radius: 8px;
-  background: #edf2ff;
+  background: var(--erp-soft,#edf2ff);
 }
 .timeline .pause {
-  background: #e1f6ef;
+  background: var(--erp-soft,#e1f6ef);
   border-color: #10aa87;
 }
 fieldset {

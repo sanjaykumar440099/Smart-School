@@ -1,6 +1,6 @@
 :host { display:block; margin:.65rem 0 1rem; }
-form { padding:1rem; border:1px solid #cee0d5; border-radius:5px; }
+form { padding:1rem; border:1px solid var(--erp-line,#cee0d5); border-radius:5px; }
 legend { font-size:1.1rem; font-weight:650; }
 .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.75rem; }
 .actions { display:flex; gap:.5rem; flex-wrap:wrap; justify-content:flex-end; margin-top:1rem; }
-[role=alert] { margin-top:.5rem; color:#923030; }
+[role=alert] { margin-top:.5rem; color:var(--erp-bad,#923030); }

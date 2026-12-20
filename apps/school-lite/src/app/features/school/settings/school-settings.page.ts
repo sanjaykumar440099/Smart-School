@@ -1,3 +1,4 @@
+import { ThemePicker } from '../../../../../../web/src/app/core/theme/theme-picker';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SchoolDashboardService } from '../services/school-dashboard.service';
@@ -65,7 +66,8 @@ interface SchoolBrandingData {
   backgroundColor: string;
   headerColor: string;
   sidebarColor: string;
-  themeMode: 'LIGHT' | 'DARK';
+  allowUserThemeOverride?: boolean;
+  themeMode: 'LIGHT' | 'DARK' | 'SYSTEM';
   defaultLanguage: 'EN' | 'HI';
   approvedFont: string;
   loginPageVariant: string;
@@ -73,7 +75,7 @@ interface SchoolBrandingData {
 
 @Component({
   selector: 'app-school-settings-page',
-  imports: [TranslatePipe, DatePipe, FormsModule],
+  imports: [ThemePicker, TranslatePipe, DatePipe, FormsModule],
   templateUrl: './school-settings.page.html',
   styleUrl: './school-settings.page.scss',
 })
@@ -306,7 +308,19 @@ export class SchoolSettingsPage implements OnInit {
     this.error = '';
     try {
       this.settings = await firstValueFrom(
-        this.api.patch<SchoolBrandingData>('/branding', this.settings),
+        this.api.patch<SchoolBrandingData>('/branding', {
+          browserTitle: this.settings.browserTitle,
+          primaryColor: this.settings.primaryColor,
+          secondaryColor: this.settings.secondaryColor,
+          accentColor: this.settings.accentColor,
+          backgroundColor: this.settings.backgroundColor,
+          headerColor: this.settings.headerColor,
+          sidebarColor: this.settings.sidebarColor,
+          approvedFont: this.settings.approvedFont,
+          defaultLanguage: this.settings.defaultLanguage,
+          loginPageVariant: this.settings.loginPageVariant,
+          themeMode: this.settings.themeMode,
+        }),
       );
       this.preview();
       this.saved = true;

@@ -31,11 +31,12 @@ const dashboard = {
 };
 
 describe("School Admin navigation", () => {
-  function setup() {
+  function setup(tree?: import("../../core/navigation/models").NavNode[]) {
+    localStorage.removeItem("school-nav:school-1:user-1:compact");
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
- {provide:SidebarService,useValue:{clear:vi.fn(),error:signal(false),denied:signal(false),data:signal({tree:(['dashboard','students','attendance','communications'] as const).map(key=>({key,type:'ROUTE',route:key,label:english[key],hindi:hindi[key],children:[],icon:'grid'}))})}},
+ {provide:SidebarService,useValue:{clear:vi.fn(),error:signal(false),denied:signal(false),data:signal({tree:tree ?? (['dashboard','students','attendance','communications'] as const).map(key=>({key,type:'ROUTE',route:key,label:english[key],hindi:hindi[key],children:[],icon:'grid'}))})}},
         provideTranslateService(),
         {
           provide: SessionService,
@@ -103,14 +104,39 @@ describe("School Admin navigation", () => {
       "/school/attendance",
       "/school/communications",
     ]);
+    const school = root.querySelector("header .brand");
+    expect(school.textContent).toContain(view.componentInstance.brand.schoolName());
+    expect(root.querySelector("header input[type=search]")).toBeTruthy();
     root.querySelector(".desktop-toggle").click();
     view.detectChanges();
+    expect(root.querySelector("header .brand")).toBe(school);
+    expect(root.querySelector("aside .brand, aside input")).toBeNull();
     expect(
       root.querySelector(".desktop-toggle").getAttribute("aria-expanded"),
     ).toBe("true");
     expect(root.querySelector(".workspace").classList.contains("compact")).toBe(
       false,
     );
+  });
+
+  it("moves only permitted administrative routes into the profile", () => {
+    const node = (route: string) => ({
+      key: route, route, label: route, hindi: "रिपोर्ट", type: "ROUTE",
+      icon: "grid", children: [], expanded: false, color: "", badge: "",
+    });
+    const view = setup([
+
+      node("dashboard"),
+      { ...node("admin"), type: "SECTION_HEADER", route: "" },
+      node("analytics"),
+    ]);
+    const root = view.nativeElement;
+    root.querySelector(".identity").click();
+    view.detectChanges();
+    expect(root.querySelector("aside .section-title, aside .sign-out, aside [href='/school/analytics']")).toBeNull();
+    expect(root.querySelector(".account-menu [href='/school/analytics']").textContent).toContain("रिपोर्ट");
+    expect(root.querySelector(".account-menu [href='/school/settings']")).toBeNull();
+    expect(root.querySelector(".account-menu button")).toBeTruthy();
   });
 
   it("searches only permitted modules and closes the mobile drawer", () => {

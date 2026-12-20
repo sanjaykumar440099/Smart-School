@@ -1,1 +1,15 @@
 @use '../styles/console';
+
+.theme-preview {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:.75rem; margin-bottom:1rem;
+  div { background:var(--sample); color:#172554; border-left:1.6rem solid var(--rail); border-radius:.5rem; overflow:hidden; }
+  strong,span { display:block; padding:.8rem; overflow-wrap:anywhere; }
+  strong { background:var(--bar); }
+  i { color:var(--accent); }
+  span { border-top:3px solid var(--accent); }
+  .night { background:color-mix(in srgb,var(--sample) 5%,#0b1120); color:#edf2ff; border-color:color-mix(in srgb,var(--rail) 9%,#080f1e); }
+  .night strong { background:color-mix(in srgb,var(--bar) 6%,#111827); }
+  .night i { color:color-mix(in srgb,var(--accent) 50%,white); }
+}
+
+.appearance-field { display:grid; align-content:start; gap:.4rem; font-size:.9rem; font-weight:600; }

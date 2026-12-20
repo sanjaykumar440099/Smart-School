@@ -94,7 +94,7 @@ export class SchoolsController {
     @Body() input: UpdateBrandingDto,
     @Req() request: AuthenticatedPlatformRequest,
   ) {
-    return this.branding.update(schoolId, request.platformUser.id, input);
+    return this.branding.update(schoolId, request.platformUser.id, input, true);
   }
 
   @Post(':schoolId/branding/logo')

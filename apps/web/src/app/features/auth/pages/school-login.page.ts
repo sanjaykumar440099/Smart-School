@@ -1,3 +1,4 @@
+import { ThemePicker } from '../../../core/theme/theme-picker';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -5,7 +6,7 @@ import { SessionService } from '../../../core/auth/session.service';
 
 @Component({
   selector: 'app-school-login-page',
-  imports: [FormsModule, RouterLink],
+  imports: [ThemePicker, FormsModule, RouterLink],
   templateUrl: './school-login.page.html',
   styleUrl: './school-login.page.scss',
 })

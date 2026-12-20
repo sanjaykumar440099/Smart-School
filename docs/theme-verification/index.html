@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart School · Appearance review</title>
+<style>
+body{margin:0 auto;max-width:1600px;background:#0c1525;color:#eff5ff;font:16px system-ui,sans-serif;padding:clamp(12px,3vw,48px)}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid #33455f;padding-bottom:20px}h1{font-size:1.55rem;margin:0 auto 0 0}
+label{font-size:.87rem;color:#bfcee5;display:grid;gap:6px}select{font:inherit;border:1px solid #526a90;color:white;background:#1a2a42;border-radius:6px;padding:10px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:20px}figure{margin:24px 0 0;min-width:0}figcaption{margin-bottom:12px;font-weight:600}a{color:#b5cfff}img{width:100%;max-height:77vh;object-fit:contain;object-position:top;border-radius:6px}p{font-size:14px;color:#a8bad6}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+</style>
+<header><h1>Smart School · Appearance review</h1>
+<label>Workspace<select id="space"><option value="super-admin">Super Admin</option><option value="school-admin">School Admin</option><option value="mobile">Mobile and tablet</option></select></label>
+<label>Screen<select id="screenName"></select></label></header>
+<main>
+<figure><figcaption>Light</figcaption><a><img alt="Light mode screenshot"></a></figure>
+<figure><figcaption>Dark</figcaption><a><img alt="Dark mode screenshot"></a></figure>
+</main>
+<p>Select a screenshot to see its full size. <a href="../THEME_TEST_REPORT.md">Verification report</a></p>
+<script>
+const pages={"super-admin":["audit","billing","builder-Component-Library","builder-Layout-Library","builder-Media-Library","builder-Version-History","dashboard","editor","finance-ledger","finance-subscription-invoices","finance","health","hindi","login","navigation-dashboard","navigation-history","navigation-menus","navigation-modules","navigation-ordering","navigation-plans","navigation-preview","navigation-roles","navigation-schools","navigation","notifications","print","schools-d47ba3ae-ca94-427d-9aa3-87fbc4bbeff2","schools-register","schools","settings","support","tab-Administrators","tab-Branding","tab-Domains","tab-Finance","tab-Information","tab-Modules","tab-Overview","tab-Subscription","tab-Website-Design","transport","users","website-builder"],"school-admin":["academics-academic-years","analytics","attendance","billing","communications","dashboard","examinations","fees","hindi","inventory","learning","library","login","print","settings","staff","student-form","students-new","students","timetable-assign-teachers","timetable-class-timetable","timetable-daily-routine","timetable-manage-periods","timetable-reports","timetable-substitute-teachers","timetable-teacher-availability","timetable-teacher-timetable","timetable-teacher-workload","transport","website-academics","website-achievements","website-admission","website-admissions","website-albums","website-appearance","website-banners","website-contact","website-dashboard","website-disclosures","website-downloads","website-enquiries","website-events","website-facilities","website-faculty","website-footer","website-header","website-history","website-links","website-media","website-menus","website-news","website-notices","website-pages","website-preview","website-principal","website-publish","website-result-settings","website-sections","website-seo","website-social","website-statistics","website-testimonials","website-vision"],"mobile":["school-admin-390","school-admin-768","school-admin-drawer-390","school-admin-drawer-768","school-admin-profile-390","school-admin-profile-768","super-admin-390","super-admin-768","super-admin-drawer-390","super-admin-drawer-768","super-admin-profile-390","super-admin-profile-768"]};
+const portal=document.querySelector('#space'),target=document.querySelector('#screenName');
+function show(){
+  document.querySelectorAll('figure a').forEach((link,i)=>{
+    const src=portal.value+'/'+(i?'dark':'light')+'/'+target.value+'.png';
+    link.href=src;link.firstElementChild.src=src;
+  });
+}
+function populate(){
+  target.replaceChildren(...pages[portal.value].map(key=>new Option(key.replace(/-/g,' '),key)));
+  if(pages[portal.value].includes('dashboard'))target.value='dashboard';
+  show();
+}
+portal.onchange=populate;target.onchange=show;populate();
+</script>
+</html>

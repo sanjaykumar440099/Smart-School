@@ -1,3 +1,4 @@
+import { confirmAction } from '../../../../../../../web/src/app/core/feedback/admin-alerts';
 import { DatePipe } from "@angular/common";
 import { Component, OnInit, inject } from "@angular/core";
 import {
@@ -122,7 +123,7 @@ export class AcademicYearsPage implements OnInit {
       request.isCurrent &&
       this.years.some((year) => year.isCurrent) &&
       typeof window !== "undefined" &&
-      !window.confirm(this.translate.instant("confirm_replace_current_academic_year"))
+      !(await confirmAction(this.translate.instant("confirm_replace_current_academic_year")))
     ) {
       return;
     }

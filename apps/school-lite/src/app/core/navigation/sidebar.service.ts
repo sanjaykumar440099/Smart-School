@@ -22,11 +22,14 @@ export class SidebarService {
   private owner = "";
   private pending?: Promise<void>;
   private epoch = 0;
+  private freshUntil = 0;
+  private readonly freshnessMs = 60_000;
   data = signal<Sidebar | null>(null);
   error = signal(false);
   denied = signal(false);
   clear() {
     this.epoch++;
+    this.freshUntil = 0;
     this.owner = "";
     this.data.set(null);
     this.pending = undefined;
@@ -44,6 +47,7 @@ export class SidebarService {
     if (this.owner !== owner) this.clear();
     if (!owner) return;
     if (this.pending) return this.pending;
+    if (this.data() && Date.now() < this.freshUntil) return;
     this.owner = owner;
     const epoch = this.epoch;
     const version = this.data()?.version || "";
@@ -62,6 +66,7 @@ export class SidebarService {
         if (version && d.version !== version) this.dashboard.refresh();
         if (d.version !== version)
           this.data.set({ ...d, tree: this.clean(d.tree) });
+        this.freshUntil = Date.now() + this.freshnessMs;
         this.error.set(false);
       })
       .catch(() => {

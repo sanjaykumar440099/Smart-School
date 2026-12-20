@@ -4,7 +4,7 @@
 }
 .dashboard {
   --surface: var(--ss-header, #fff);
-  --line: color-mix(in srgb, var(--ss-primary) 12%, #dce4ed);
+  --line: color-mix(in srgb, var(--ss-primary) 12%, var(--erp-line,#dce4ed));
   padding: clamp(1rem, 1.8vw, 1.75rem);
   min-height: 100%;
   background: var(--ss-background);
@@ -111,7 +111,7 @@
   font: inherit;
 }
 .session-pill option {
-  color: #18233b;
+  color: var(--erp-ink,#18233b);
 }
 .kpi-grid {
   margin-bottom: 1rem;
@@ -146,7 +146,7 @@
 .kpi:focus-visible,
 .quick:focus-visible,
 .panel a:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--school-primary) 55%, white);
+  outline: 3px solid color-mix(in srgb, var(--school-primary) 55%, var(--erp-line,white));
   outline-offset: 2px;
 }
 .kpi-icon {
@@ -185,49 +185,49 @@
 }
 .students {
   --tile-bg: var(--school-primary-soft);
-  --tile-border: color-mix(in srgb, var(--school-primary) 19%, white);
+  --tile-border: color-mix(in srgb, var(--school-primary) 19%, var(--erp-line,white));
   --icon-bg: var(--school-primary);
-  --icon-color: #fff;
+  --icon-color: var(--ss-primary-contrast);
 }
 .staff {
   --tile-bg: var(--school-secondary-soft);
-  --tile-border: color-mix(in srgb, var(--school-secondary) 20%, white);
+  --tile-border: color-mix(in srgb, var(--school-secondary) 20%, var(--erp-line,white));
   --icon-bg: var(--school-secondary);
-  --icon-color: #fff;
+  --icon-color: var(--ss-secondary-contrast);
 }
 .attendance {
-  --tile-bg: #e8f7ef;
-  --tile-border: #c9edda;
+  --tile-bg: var(--erp-soft,#e8f7ef);
+  --tile-border: var(--erp-line,#c9edda);
   --icon-bg: #18a66a;
   --icon-color: #fff;
 }
 .fees {
   --tile-bg: var(--school-accent-soft);
-  --tile-border: color-mix(in srgb, var(--school-accent) 25%, white);
+  --tile-border: color-mix(in srgb, var(--school-accent) 25%, var(--erp-line,white));
   --icon-bg: var(--school-accent);
-  --icon-color: #fff;
+  --icon-color: var(--ss-accent-contrast);
 }
 .outstanding {
-  --tile-bg: #fff2e5;
-  --tile-border: #f6d7b8;
-  --icon-bg: #d9822b;
+  --tile-bg: var(--erp-soft,#fff2e5);
+  --tile-border: var(--erp-line,#f6d7b8);
+  --icon-bg: #a54e11;
   --icon-color: #fff;
 }
 .transport {
-  --tile-bg: #eaf1ff;
-  --tile-border: #cfddff;
+  --tile-bg: var(--erp-soft,#eaf1ff);
+  --tile-border: var(--erp-line,#cfddff);
   --icon-bg: #4d73dc;
   --icon-color: #fff;
 }
 .exams {
-  --tile-bg: #f0eaff;
-  --tile-border: #ded0ff;
+  --tile-bg: var(--erp-soft,#f0eaff);
+  --tile-border: var(--erp-line,#ded0ff);
   --icon-bg: #8054d8;
   --icon-color: #fff;
 }
 .admissions {
-  --tile-bg: #e4f5f3;
-  --tile-border: #c4e9e5;
+  --tile-bg: var(--erp-soft,#e4f5f3);
+  --tile-border: var(--erp-line,#c4e9e5);
   --icon-bg: #129c8d;
   --icon-color: #fff;
 }
@@ -260,7 +260,7 @@
 }
 .panel-heading .eyebrow {
   margin: 0 0 0.18rem;
-  color: var(--school-primary);
+  color: var(--erp-brand,var(--school-primary));
   font-size: 0.68rem;
   font-weight: 750;
   letter-spacing: 0.12em;
@@ -273,7 +273,7 @@
 }
 .panel-heading > a {
   flex: none;
-  color: var(--school-primary);
+  color: var(--erp-brand,var(--school-primary));
   font-size: 0.76rem;
   font-weight: 700;
   text-decoration: none;
@@ -332,7 +332,7 @@
   height: 13px;
   overflow: hidden;
   border-radius: 8px;
-  background: #edf1f6;
+  background: var(--erp-soft,#edf1f6);
 }
 .fee-progress .collected {
   background: linear-gradient(
@@ -447,24 +447,24 @@
   font-size: 1.05rem;
 }
 .quick.blue {
-  --action: #2862d4;
-  --action-bg: #eaf1ff;
+  --action: var(--erp-link,#2862d4);
+  --action-bg: var(--erp-soft,#eaf1ff);
 }
 .quick.teal {
-  --action: #078a80;
-  --action-bg: #e3f5f2;
+  --action: var(--erp-good,#036860);
+  --action-bg: var(--erp-soft,#e3f5f2);
 }
 .quick.orange {
-  --action: #a66a08;
-  --action-bg: #fff3dc;
+  --action: var(--erp-warn,#885405);
+  --action-bg: var(--erp-blue,#fff3dc);
 }
 .quick.violet {
-  --action: #7446c8;
-  --action-bg: #f1eaff;
+  --action: var(--erp-link,#7446c8);
+  --action-bg: var(--erp-soft,#f1eaff);
 }
 .quick.pink {
-  --action: #bb4c78;
-  --action-bg: #ffedf3;
+  --action: var(--erp-bad,#9f355e);
+  --action-bg: var(--erp-soft,#ffedf3);
 }
 .trend-chart {
   display: grid;
@@ -481,7 +481,7 @@
   min-width: 0;
 }
 .trend-day strong {
-  color: var(--school-primary);
+  color: var(--erp-brand,var(--school-primary));
   font-size: 0.72rem;
 }
 .trend-track {
@@ -491,7 +491,7 @@
   height: 90px;
   overflow: hidden;
   border-radius: 5px 5px 2px 2px;
-  background: #eef2f6;
+  background: var(--erp-soft,#eef2f6);
 }
 .trend-track span {
   width: 100%;
@@ -514,13 +514,13 @@
   text-decoration: none;
 }
 .strength-row:hover {
-  color: var(--school-primary);
+  color: var(--erp-brand,var(--school-primary));
 }
 .strength-track {
   height: 8px;
   overflow: hidden;
   border-radius: 8px;
-  background: #edf1f6;
+  background: var(--erp-soft,#edf1f6);
 }
 .strength-track i {
   display: block;
@@ -552,7 +552,7 @@
   padding: 0.3rem;
   border-radius: 7px;
   background: var(--school-primary-soft);
-  color: var(--school-primary);
+  color: var(--erp-brand,var(--school-primary));
   font-size: 0.75rem;
   font-weight: 750;
   text-align: center;
@@ -584,7 +584,7 @@
   height: 35px;
   border-radius: 9px;
   background: var(--school-secondary-soft);
-  color: var(--school-secondary);
+  color: var(--erp-brand,var(--school-secondary));
 }
 .empty-widget {
   display: grid;
@@ -595,7 +595,7 @@
 }
 .empty-widget i {
   font-size: 1.5rem;
-  color: var(--school-primary);
+  color: var(--erp-brand,var(--school-primary));
 }
 .empty-widget p {
   margin: 0.4rem 0 0;
@@ -603,13 +603,13 @@
 }
 .unavailable,
 .unavailable-panel {
-  color: #80530c;
-  background: #fff8e9;
+  color: var(--erp-warn,#80530c);
+  background: var(--erp-soft,#fff8e9);
 }
 .unavailable {
   padding: 0.8rem 1rem;
   margin-bottom: 1rem;
-  border: 1px solid #f0d596;
+  border: 1px solid var(--erp-line,#f0d596);
   border-radius: 8px;
 }
 .unavailable {
@@ -620,11 +620,11 @@
 }
 .retry-button {
   flex: none;
-  border: 1px solid color-mix(in srgb, var(--school-primary) 28%, white);
+  border: 1px solid color-mix(in srgb, var(--school-primary) 28%, var(--erp-line,white));
   border-radius: 7px;
   padding: 0.4rem 0.7rem;
   background: var(--surface);
-  color: var(--school-primary);
+  color: var(--erp-brand,var(--school-primary));
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
@@ -633,8 +633,8 @@
   background: var(--school-primary-soft);
 }
 .attention-panel {
-  border-color: #f0d596;
-  background: linear-gradient(135deg, #fffaf0, #fff);
+  border-color: var(--erp-line,#f0d596);
+  background: linear-gradient(135deg, var(--erp-soft,#fffaf0), var(--erp-panel,#fff));
 }
 .attention-count {
   display: inline-grid;
@@ -642,8 +642,8 @@
   min-width: 1.8rem;
   height: 1.8rem;
   border-radius: 50%;
-  background: #fff0cc;
-  color: #865808;
+  background: var(--erp-blue,#fff0cc);
+  color: var(--erp-warn,#865808);
   font-size: 0.78rem;
   font-weight: 800;
 }
@@ -669,7 +669,7 @@
   display: block;
   height: 5.5rem;
   border-radius: 11px;
-  background: linear-gradient(100deg, #e8edf4 20%, #f7f9fb 40%, #e8edf4 60%);
+  background: linear-gradient(100deg, var(--erp-soft,#e8edf4) 20%, var(--erp-soft,#f7f9fb) 40%, var(--erp-soft,#e8edf4) 60%);
   background-size: 200% 100%;
   animation: dashboard-skeleton-shimmer 1.4s ease-in-out infinite;
 }
@@ -746,7 +746,7 @@
 }
 
 [data-theme="dark"] .kpi {
-  --ss-ink: #192438;
+  --ss-ink: var(--erp-ink,#192438);
 }
 
 .annual-label {

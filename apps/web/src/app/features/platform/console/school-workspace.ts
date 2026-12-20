@@ -1,3 +1,5 @@
+import { ThemePicker } from '../../../core/theme/theme-picker';
+import { LanguageService } from '../../../core/i18n/language.service';
 import { PlatformConsoleApiService } from '../services/platform-console-api.service';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
@@ -8,7 +10,7 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { consoleError } from './console-error';
 
 const colors = { primaryColor: 'Primary', secondaryColor: 'Secondary', accentColor: 'Accent', backgroundColor: 'Background', headerColor: 'Header', sidebarColor: 'Sidebar' };
-type Branding = Record<keyof typeof colors, string> & { browserTitle: string; themeMode: string; defaultLanguage: string; approvedFont: string; loginPageVariant: string };
+type Branding = Record<keyof typeof colors, string> & { browserTitle: string; themeMode: 'LIGHT' | 'DARK' | 'SYSTEM'; allowUserThemeOverride: boolean; defaultLanguage: string; approvedFont: string; loginPageVariant: string };
 interface Merchant { provider: string; stage: string; merchantRef: string | null }
 interface Administrator { id: string; firstName: string; lastName: string; email: string; updatedAt: string }
 interface Details {
@@ -30,10 +32,11 @@ interface Ledger {
 const emptyStatement = () => ({ statementRef: '', statementDate: '', schoolAmount: '', platformFee: '' });
 const newMerchant = (): Merchant => ({ provider: 'CASHFREE', stage: 'DRAFT', merchantRef: '' });
 @Component({
-  selector: 'app-school-workspace', imports: [RouterLink, FormsModule, DatePipe, CurrencyPipe],
+  selector: 'app-school-workspace', imports: [ThemePicker, RouterLink, FormsModule, DatePipe, CurrencyPipe],
   templateUrl: './school-workspace.html', styleUrl: './school-workspace.scss',
 })
 export class SchoolWorkspace {
+  readonly lang = inject(LanguageService);
   private readonly api = inject(PlatformConsoleApiService);
   readonly info = signal<Details | null>(null);
   readonly busy = signal(false);
@@ -144,7 +147,7 @@ export class SchoolWorkspace {
 
   saveBranding() {
     const b = this.branding!;
-    const dto = { browserTitle: b.browserTitle.trim(), themeMode: b.themeMode, defaultLanguage: b.defaultLanguage, approvedFont: b.approvedFont, loginPageVariant: b.loginPageVariant,
+    const dto = { browserTitle: b.browserTitle.trim(), themeMode: b.themeMode, allowUserThemeOverride: b.allowUserThemeOverride, defaultLanguage: b.defaultLanguage, approvedFont: b.approvedFont, loginPageVariant: b.loginPageVariant,
       ...Object.fromEntries(this.colors.map(([key]) => [key,b[key]])) };
     void this.save(this.api.patch(this.schoolUrl + '/branding', dto), 'School branding saved.');
   }

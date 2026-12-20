@@ -1,9 +1,9 @@
 .tt-space {
   padding: clamp(12px, 2vw, 28px);
   --accent: var(--primary-color, #3657d9);
-  --line: #dce4f4;
-  --muted: #546786;
-  --ink: #14274d;
+  --line: var(--erp-line,#dce4f4);
+  --muted: var(--erp-sub,#546786);
+  --ink: var(--erp-ink,#14274d);
   color: var(--ink);
   font-size: 14px;
   max-width: 1660px;
@@ -71,13 +71,13 @@
     border-bottom: 3px solid transparent;
   }
   nav .active {
-    color: var(--accent);
+    color: var(--erp-link,var(--accent));
     border-color: currentColor;
   }
   section,
   dialog,
   .box {
-    background: white;
+    background: var(--erp-panel,white);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 18px;
@@ -98,16 +98,16 @@
   .metrics > div {
     padding: 15px;
     border-radius: 12px;
-    background: #edf2ff;
+    background: var(--erp-soft,#edf2ff);
   }
   .metrics > div:nth-child(2) {
-    background: #dcf7ef;
+    background: var(--erp-blue,#dcf7ef);
   }
   .metrics > div:nth-child(3) {
-    background: #fff2d9;
+    background: var(--erp-blue,#fff2d9);
   }
   .metrics > div:nth-child(4) {
-    background: #f0eaff;
+    background: var(--erp-soft,#f0eaff);
   }
   .metrics b {
     display: block;
@@ -126,10 +126,10 @@
   textarea {
     font: inherit;
     min-width: 0;
-    border: 1px solid #cfd9ee;
+    border: 1px solid var(--erp-line,#cfd9ee);
     border-radius: 8px;
     padding: 9px 12px;
-    background: white;
+    background: var(--erp-panel,white);
     color: var(--ink);
     min-height: 40px;
   }
@@ -145,9 +145,9 @@
   }
   button:hover:not(:disabled),
   .chosen {
-    background: #ecf2ff;
-    border-color: #859ff2;
-    color: #2345bf;
+    background: var(--erp-soft,#ecf2ff);
+    border-color: var(--erp-line,#859ff2);
+    color: var(--erp-link,#2345bf);
   }
   button:disabled {
     opacity: 0.5;
@@ -174,14 +174,14 @@
   th,
   td {
     text-align: left;
-    border-bottom: 1px solid #e5eaf5;
+    border-bottom: 1px solid var(--erp-line,#e5eaf5);
     padding: 10px;
     font-size: 13px;
     vertical-align: middle;
   }
   th {
-    background: #eff3fd;
-    color: #334771;
+    background: var(--erp-soft,#eff3fd);
+    color: var(--erp-sub,#334771);
   }
   th:first-child {
     border-radius: 8px 0 0 8px;
@@ -191,20 +191,20 @@
   }
   .notice,
   .progress-line {
-    background: #e2f8f2;
-    color: #086357;
+    background: var(--erp-soft,#e2f8f2);
+    color: var(--erp-good,#086357);
     border-radius: 9px;
     padding: 12px;
     margin: 12px 0;
   }
   .bad {
-    color: #aa3049;
-    background: #fff0f0;
+    color: var(--erp-bad,#aa3049);
+    background: var(--erp-soft,#fff0f0);
   }
   .tag {
     display: inline-block;
-    background: #dcf6ed;
-    color: #087465;
+    background: var(--erp-blue,#dcf6ed);
+    color: var(--erp-good,#087465);
     padding: 4px 8px;
     border-radius: 6px;
     font-size: 12px;

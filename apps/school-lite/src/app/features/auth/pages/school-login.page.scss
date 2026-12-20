@@ -1,13 +1,13 @@
 .auth-page { display:grid; place-items:center; min-height:100dvh; padding:clamp(1rem,4vw,3rem); background:radial-gradient(at 85% 0%,color-mix(in srgb,var(--ss-secondary) 17%,transparent),transparent 55%),var(--ss-background); }
-.login-panel { display:grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); width:min(58rem,100%); border-radius:5px; overflow:hidden; box-shadow:0 14px 48px #17234a26; background:white; color:#17253d; }
+.login-panel { display:grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); width:min(58rem,100%); border-radius:5px; overflow:hidden; box-shadow:0 14px 48px #17234a26; background:var(--erp-panel,white); color:var(--erp-ink,#17253d); }
 .school-identity { padding:clamp(2rem,4vw,4rem) 1.5rem; text-align:center; background:linear-gradient(180deg,var(--ss-primary) 0%,color-mix(in srgb,var(--ss-primary) 96%,transparent) 32%,transparent 80%),url('/assets/images/super-admin-campus-reference.png') center bottom/cover; color:var(--ss-primary-contrast); }
 .identity-link { display:grid; justify-items:center; gap:1rem; font-size:clamp(1.55rem,3vw,2.45rem); line-height:1.15; color:inherit; overflow-wrap:anywhere; }
-.identity-link img { width:5rem; height:5rem; object-fit:contain; background:white; padding:.35rem; border-radius:5px; }
+.identity-link img { width:5rem; height:5rem; object-fit:contain; background:var(--erp-panel,white); padding:.35rem; border-radius:5px; }
 .auth-card { padding:clamp(1.5rem,4vw,3.5rem); }
 .auth-eyebrow { margin:1rem 0 .3rem; font-size:.88rem; }
 h1 { font-size:clamp(1.5rem,3vw,2rem); font-weight:700; }
-.auth-intro,.auth-secondary-link { color:#52637a; }
+.auth-intro,.auth-secondary-link { color:var(--erp-sub,#52637a); }
 label { display:block; margin:1rem 0 .35rem; font-weight:600; }
 .btn { margin:1.25rem 0 .85rem; padding:.7rem; border:0; background:var(--ss-primary); color:var(--ss-primary-contrast); }
-.auth-error { color:#a32d36; }.auth-secondary-link { display:block; text-align:center; }
+.auth-error { color:var(--erp-bad,#a32d36); }.auth-secondary-link { display:block; text-align:center; }
 @media(max-width:660px){ .login-panel { grid-template-columns:1fr; } .school-identity { padding:1.5rem; background:var(--ss-primary); } .identity-link { display:flex; align-items:center; justify-content:center; } .school-identity p { margin:.4rem 0 0; } .identity-link img { width:3rem; height:3rem; } }

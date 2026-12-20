@@ -1,3 +1,4 @@
+import { ThemeController } from './theme.controller.js';
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthController } from './auth.controller.js';
@@ -8,7 +9,7 @@ import { SchoolAuthController } from './school-auth.controller.js';
 
 @Module({
   imports: [JwtModule.register({})],
-  controllers: [AuthController, SchoolAuthController],
+  controllers: [ThemeController, AuthController, SchoolAuthController],
   providers: [AuthService, PlatformAccessTokenGuard, SchoolAccessTokenGuard],
   exports: [PlatformAccessTokenGuard, SchoolAccessTokenGuard, JwtModule],
 })

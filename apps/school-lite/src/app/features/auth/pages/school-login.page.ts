@@ -1,3 +1,4 @@
+import { ThemePicker } from '../../../../../../web/src/app/core/theme/theme-picker';
 import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -9,7 +10,7 @@ import { SessionService } from '../../../core/auth/session.service';
 
 @Component({
   selector: 'app-school-login-page',
-  imports: [TranslatePipe, FormsModule, RouterLink],
+  imports: [ThemePicker, TranslatePipe, FormsModule, RouterLink],
   templateUrl: './school-login.page.html',
   styleUrl: './school-login.page.scss',
 })

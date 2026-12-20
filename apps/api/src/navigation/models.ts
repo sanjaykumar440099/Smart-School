@@ -22,6 +22,13 @@ export interface Menu {
   color: string;
 }
 export interface Policy {
+  presentation?: Record<
+    string,
+    {
+      sections: Record<string, string>;
+      icons: Record<string, string>;
+    }
+  >;
   plans: Record<string, string[]>;
   schools: Record<string, Record<string, 'ALLOW' | 'DENY'>>;
 }

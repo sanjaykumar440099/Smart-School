@@ -1,13 +1,13 @@
 :host {
   display: block;
-  color: #171d39;
+  color: var(--erp-ink,#171d39);
   font:
     0.88rem/1.45 Poppins,
     system-ui,
     sans-serif;
 }
 .overview {
-  background: linear-gradient(120deg, #f7f8fd, #ecf2fe);
+  background: linear-gradient(120deg, var(--erp-panel,#f7f8fd), var(--erp-soft,#ecf2fe));
   min-height: calc(100dvh - 4rem);
 }
 
@@ -27,8 +27,8 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  background: #ffffffda;
-  border: 1px solid white;
+  background: var(--erp-panel,#ffffffda);
+  border: 1px solid var(--erp-line,white);
   padding: 0.52rem 0.8rem;
   border-radius: 5px;
   font-size: 0.78rem;
@@ -36,7 +36,7 @@
 }
 .calendar i {
   font-size: 1.3rem;
-  color: #465fff;
+  color: var(--erp-link,#465fff);
 }
 .calendar small,
 .card header p,
@@ -73,7 +73,7 @@
   color: #fff;
   text-decoration: none;
   border-radius: 5px;
-  background: linear-gradient(140deg, var(--c1), var(--c2));
+  background: linear-gradient(140deg, color-mix(in srgb,var(--c1) 65%,#081332), color-mix(in srgb,var(--c2) 80%,#081332));
   box-shadow:
     inset 0 2px 3px #ffffff80,
     0 4px 10px #28358022;
@@ -137,8 +137,8 @@
 .card {
   min-width: 0;
   display: block;
-  background: white;
-  border: 1px solid #dce1f0;
+  background: var(--erp-panel,white);
+  border: 1px solid var(--erp-line,#dce1f0);
   border-radius: 5px;
   padding: clamp(0.8rem, 1.15vw, 1.25rem);
   box-shadow: 0 4px 16px #2835800d;
@@ -152,11 +152,11 @@
 }
 .card header > i {
   font-size: 1.25rem;
-  color: #6a60ee;
+  color: var(--erp-link,#6a60ee);
 }
 .card h2 {
   margin: 0;
-  color: #17182d;
+  color: var(--erp-ink,#17182d);
   font-size: clamp(0.95rem, 1.1vw, 1.13rem);
   letter-spacing: -0.03em;
   font-weight: 700;
@@ -164,7 +164,7 @@
 .card p,
 .card small,
 .activity time {
-  color: #54617b;
+  color: var(--erp-sub,#54617b);
 }
 .card header p {
   margin: 0;
@@ -177,11 +177,11 @@
 }
 .card select {
   max-width: 100%;
-  border: 1px solid #cfd7ec;
+  border: 1px solid var(--erp-line,#cfd7ec);
   border-radius: 5px;
   padding: 0.3rem;
-  background: #fcfdff;
-  color: #263354;
+  background: var(--erp-panel,#fcfdff);
+  color: var(--erp-ink,#263354);
 }
 .chart-total {
   font-size: 1.4rem;
@@ -201,14 +201,14 @@
   flex-direction: column;
   justify-content: space-between;
   font-size: 0.65rem;
-  color: #465372;
+  color: var(--erp-sub,#465372);
 }
 .graph {
   min-width: 0;
   flex: 1;
   position: relative;
-  border-bottom: 1px solid #ccd4eb;
-  background: repeating-linear-gradient(to top, #dfe6f1 0px, #dfe6f1 1px, transparent 1px, transparent 25%);
+  border-bottom: 1px solid var(--erp-line,#ccd4eb);
+  background: repeating-linear-gradient(to top, var(--erp-soft,#dfe6f1) 0px, var(--erp-soft,#dfe6f1) 1px, transparent 1px, transparent 25%);
 }
 .graph svg,
 .columns {
@@ -260,7 +260,7 @@
 .activity,
 .health {
   border: 0;
-  border-bottom: 1px solid #e9edf6;
+  border-bottom: 1px solid var(--erp-line,#e9edf6);
   background: transparent;
   width: 100%;
   text-align: left;
@@ -288,15 +288,15 @@
 .health em {
   margin-left: auto;
   border-radius: 5px;
-  background: #edf1ff;
+  background: var(--erp-soft,#edf1ff);
   padding: 0.14rem 0.4rem;
-  color: #384fa6;
+  color: var(--erp-link,#384fa6);
   font-size: 0.73rem;
   font-style: normal;
 }
 .activity > i {
-  background: #edf2ff;
-  color: #4768c3;
+  background: var(--erp-soft,#edf2ff);
+  color: var(--erp-link,#4768c3);
   padding: 0.35rem;
   border-radius: 5px;
 }
@@ -308,8 +308,8 @@
   text-transform: capitalize;
 }
 .health .good {
-  color: #176847;
-  background: #e1f6df;
+  color: var(--erp-good,#176847);
+  background: var(--erp-soft,#e1f6df);
 }
 .mix {
   display: flex;
@@ -332,7 +332,7 @@
   border-radius: 50%;
   width: 65%;
   height: 65%;
-  background: white;
+  background: var(--erp-panel,white);
 }
 .ring b {
   font-size: 1.3rem;
@@ -351,7 +351,7 @@
   margin: 1rem;
   padding: 0.9rem;
   border-radius: 5px;
-  background: #fff;
+  background: var(--erp-panel,#fff);
 }
 @media (max-width: 1250px) {
   .kpis {
@@ -399,8 +399,8 @@
 .kpis small b {
   padding: 0.15rem 0.35rem;
   border-radius: 5px;
-  color: #105138;
-  background: #dcfad9;
+  color: var(--erp-good,#105138);
+  background: var(--erp-blue,#dcfad9);
   font-weight: 650;
 }
 

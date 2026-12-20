@@ -303,13 +303,10 @@
             </div>
 
             <div class="settings-row">
-              <label>
-                <span>Theme</span>
-                <select class="form-select" name="themeMode" [(ngModel)]="settings.themeMode" (change)="preview()">
-                  <option value="LIGHT">Light</option>
-                  <option value="DARK">Dark</option>
-                </select>
-              </label>
+              <div class="appearance-field">
+          <span>{{ language.currentLanguage()==='hi' ? 'विद्यालय की डिफ़ॉल्ट थीम' : 'School default appearance' }}</span>
+          <erp-theme [branding]="settings.themeMode" [locked]="settings.allowUserThemeOverride === false" (brandingChange)="settings.themeMode = $event; preview()" />
+        </div>
               <label>
                 <span>Default language</span>
                 <select class="form-select" name="defaultLanguage" [(ngModel)]="settings.defaultLanguage">

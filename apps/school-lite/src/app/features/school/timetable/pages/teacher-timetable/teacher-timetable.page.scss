@@ -3,7 +3,7 @@
   grid-template-columns: 110px 1fr auto;
   gap: 14px;
   align-items: center;
-  border-bottom: 1px solid #e4eafa;
+  border-bottom: 1px solid var(--erp-line,#e4eafa);
   padding: 14px 0;
 }
 .weekday .actions {
@@ -12,14 +12,14 @@
 }
 .tile {
   padding: 8px;
-  background: #eef3ff;
+  background: var(--erp-soft,#eef3ff);
   border-radius: 9px;
   font-size: 12px;
 }
 .tile.bad,
 .tag.bad {
-  background: #fff0ed;
-  color: #b33143;
+  background: var(--erp-soft,#fff0ed);
+  color: var(--erp-bad,#b33143);
 }
 meter {
   width: 100%;

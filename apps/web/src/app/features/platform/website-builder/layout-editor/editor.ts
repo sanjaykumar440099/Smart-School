@@ -1,3 +1,4 @@
+import { confirmAction } from '../../../../core/feedback/admin-alerts';
 import { TranslateService } from '@ngx-translate/core';
 import { Component, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
@@ -393,7 +394,10 @@ export class Builder {
     return [...new Set([...now.keys(), ...then.keys()])].filter((k) => now.get(k) !== then.get(k))
       .length;
   }
-  manage(l: any, action: string) {
+  async manage(l: any, action: string) {
+    if (action === 'archive' && !(await confirmAction(
+      this.t('Archive this layout?', 'लेआउट संग्रहित करें?'), this.t('Archive', 'संग्रहित करें')
+    ))) return;
     void this.run(async () => {
       const path = 'layouts/' + l.id;
       if (action === 'history') {
@@ -403,7 +407,7 @@ export class Builder {
         return;
       }
       if (action === 'copy') await this.api.call(path + '/duplicate', 'POST');
-      else if (confirm(this.t('Archive this layout?', 'लेआउट संग्रहित करें?')))
+      else if (action === 'archive')
         await this.api.call(path, 'DELETE');
       await this.refresh();
     });

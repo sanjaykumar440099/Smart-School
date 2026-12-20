@@ -6,11 +6,12 @@
   </div>
   <span><i class="bi bi-layers"></i> Revision {{ data?.revision }}</span>
 </header>
-<nav>
+<nav aria-label="Navigation management">
   @for (t of tabs; track t[0]) {
     <a [routerLink]="['/platform/navigation', t[0]]" [class.current]="tab === t[0]"
-      ><i [class]="'bi bi-' + t[2]"></i> {{ t[1] }}</a
-    >
+       [attr.aria-current]="tab === t[0] ? 'page' : null" [title]="t[1]" [attr.aria-label]="t[1]">
+      <i [class]="'bi bi-' + t[2]" aria-hidden="true"></i>{{ t[3] }}
+    </a>
   }
 </nav>
 @if (error) {
@@ -83,7 +84,7 @@
         <label
           >School<select [(ngModel)]="school" (change)="selectSchool()">
             @for (x of d.schools; track x.id) {
-              <option [value]="x.id">{{ x.name }}</option>
+              <option [value]="x.id">{{ x.name }} · {{ x.slug }}</option>
             }
           </select></label
         >
@@ -495,14 +496,14 @@
             <label
               >Available schools<select multiple [(ngModel)]="m.schools">
                 @for (x of d.schools; track x.id) {
-                  <option [value]="x.id">{{ x.name }}</option>
+                  <option [value]="x.id">{{ x.name }} · {{ x.slug }}</option>
                 }
               </select></label
             >
             <label
               >Available roles<select multiple [(ngModel)]="m.roles">
                 @for (x of d.schools; track x.id) {
-                  <optgroup [label]="x.name">
+                  <optgroup [label]="x.name + ' · ' + x.slug">
                     @for (r of d.roles; track r.id) {
                       @if (r.schoolId === x.id) {
                         <option [value]="r.id">{{ r.displayName }}</option>
@@ -518,7 +519,7 @@
             <label
               >School<select [(ngModel)]="school" (change)="selectSchool()">
                 @for (x of d.schools; track x.id) {
-                  <option [value]="x.id">{{ x.name }}</option>
+                  <option [value]="x.id">{{ x.name }} · {{ x.slug }}</option>
                 }
               </select></label
             ><label

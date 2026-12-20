@@ -15,15 +15,15 @@ export class NavigationPage {
   private cd = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   tabs = [
-    ['dashboard', 'Menu dashboard', 'grid'],
-    ['menus', 'Manage menus', 'list-ul'],
-    ['ordering', 'Menu ordering', 'arrows-move'],
-    ['modules', 'Module mapping', 'boxes'],
-    ['plans', 'Subscription mapping', 'layers'],
-    ['schools', 'School-wise access', 'building'],
-    ['roles', 'Role-wise access', 'people'],
-    ['preview', 'Menu preview', 'eye'],
-    ['history', 'Audit history', 'clock-history'],
+    ['dashboard', 'Menu dashboard', 'grid', 'Overview'],
+    ['menus', 'Manage menus', 'list-ul', 'Menus'],
+    ['ordering', 'Menu ordering', 'arrows-move', 'Ordering'],
+    ['modules', 'Module mapping', 'boxes', 'Modules'],
+    ['plans', 'Subscription mapping', 'layers', 'Plans'],
+    ['schools', 'School-wise access', 'building', 'Schools'],
+    ['roles', 'Role-wise access', 'people', 'Roles'],
+    ['preview', 'Menu preview', 'eye', 'Preview'],
+    ['history', 'Audit history', 'clock-history', 'History'],
   ];
   tab = 'dashboard';
   data?: Catalog;

@@ -1,0 +1,26 @@
+:host { display: contents; }
+.http-loader {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 11000;
+  height: 4px;
+  pointer-events: none;
+  background: var(--erp-blue,#dce7ff);
+  overflow: hidden;
+  animation: reveal .12s .13s backwards;
+}
+.http-loader::after {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 45%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #635bff, var(--ss-primary, #3453dd), #12b8ae);
+  animation: travel 1.1s ease-in-out infinite;
+}
+@keyframes travel { from { transform: translateX(-100%); } to { transform: translateX(225%); } }
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .http-loader, .http-loader::after { animation: none; }
+  .http-loader::after { width: 100%; }
+}

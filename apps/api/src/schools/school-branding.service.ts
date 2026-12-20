@@ -15,16 +15,32 @@ export class SchoolBrandingService {
   async get(schoolId: string) {
     const branding = await this.prisma.schoolBranding.findUnique({ where: { schoolId } });
     if (!branding) throw new NotFoundException({ code: 'SCHOOL_BRANDING_NOT_FOUND', message: 'School branding was not found.' });
+    const policy = await this.prisma.platformConfig.findUnique({where:{key:'appearance-policy:'+schoolId}});
     return {
       ...branding,
+      themeMode: policy?.value === 'system' || policy?.value === 'locked-system' ? 'SYSTEM' : branding.themeMode,
+      allowUserThemeOverride: policy?.value !== 'locked' && policy?.value !== 'locked-system',
       logoUrl: this.assetUrl(schoolId, branding.logoObjectKey),
       faviconUrl: this.assetUrl(schoolId, branding.faviconObjectKey),
     };
   }
 
-  async update(schoolId: string, actorUserId: string, input: UpdateBrandingDto) {
+  async update(schoolId: string, actorUserId: string, input: UpdateBrandingDto, platform = false) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.schoolBranding.update({ where: { schoolId }, data: input });
+      const { themeMode, allowUserThemeOverride, ...colors } = input;
+      const key = 'appearance-policy:' + schoolId;
+      const existing = await tx.platformConfig.findUnique({where:{key}});
+      const locked = existing?.value === 'locked' || existing?.value === 'locked-system';
+      const mode = platform || !locked ? themeMode : undefined;
+      if (mode || (platform && typeof allowUserThemeOverride === 'boolean')) {
+        const restrict = platform && typeof allowUserThemeOverride === 'boolean' ? !allowUserThemeOverride : locked;
+        const system = mode ? mode === 'SYSTEM' : existing?.value === 'system' || existing?.value === 'locked-system';
+        const value = restrict ? (system ? 'locked-system' : 'locked') : (system ? 'system' : 'default');
+        await tx.platformConfig.upsert({where:{key}, create:{key,value}, update:{value}});
+      }
+      await tx.schoolBranding.update({ where: { schoolId }, data: {
+        ...colors, ...(mode && mode !== 'SYSTEM' ? { themeMode: mode } : {}),
+      } });
       await tx.platformAuditLog.create({
         data: {
           actorUserId,
