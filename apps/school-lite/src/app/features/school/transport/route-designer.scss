@@ -1,0 +1,85 @@
+.split {
+  display: grid;
+  grid-template-columns: minmax(330px, 35fr) 65fr;
+  gap: 20px;
+}
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 72vh;
+  overflow: auto;
+  padding-right: 8px;
+}
+b {
+  font-size: 0.89rem;
+  color: var(--link);
+}
+.stop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--tint);
+  padding: 7px;
+  border-radius: 8px;
+  cursor: grab;
+}
+.stop input {
+  flex: 1;
+  width: 80px;
+  padding: 6px;
+}
+.stop button {
+  padding: 5px 8px;
+}
+details {
+  width: 100%;
+  font-size: 0.8rem;
+}
+details label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mapbox {
+  min-width: 0;
+}
+.canvas {
+  height: 60vh;
+  min-height: 300px;
+  isolation: isolate;
+  background: var(--tint);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.suggest {
+  white-space: normal;
+  justify-content: flex-start;
+  text-align: left;
+}
+:host ::ng-deep .stop-pin {
+  background: #3556da;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: white;
+  text-align: center;
+  font: bold 14px/24px system-ui;
+  box-shadow: 0 2px 7px #16234d77;
+}
+:host ::ng-deep .campus-pin {
+  background: #087e70;
+}
+@media (max-width: 900px) {
+  .split {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .canvas {
+    height: 35vh;
+    min-height: 220px;
+  }
+  fieldset {
+    max-height: none;
+  }
+}

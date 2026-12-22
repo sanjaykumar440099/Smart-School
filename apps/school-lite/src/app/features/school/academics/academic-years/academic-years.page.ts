@@ -1,6 +1,6 @@
 import { confirmAction } from '../../../../../../../web/src/app/core/feedback/admin-alerts';
 import { DatePipe } from "@angular/common";
-import { Component, OnInit, inject } from "@angular/core";
+import { ChangeDetectorRef, Component, OnInit, inject } from "@angular/core";
 import {
   AbstractControl,
   FormBuilder,
@@ -38,6 +38,7 @@ function dateRangeValidator(
   styleUrl: "./academic-years.page.scss",
 })
 export class AcademicYearsPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   readonly brand = inject(TenantBrandingService);
   private readonly api = inject(AcademicYearService);
   private readonly dashboard = inject(SchoolDashboardService);
@@ -73,8 +74,9 @@ export class AcademicYearsPage implements OnInit {
         this.canCreate =
           access.enabledModules.includes("admissions") &&
           access.permissions.includes("school:students:manage");
+        this.changes.markForCheck();
       },
-      error: () => (this.canCreate = false),
+      error: () => { this.canCreate = false; this.changes.markForCheck(); },
     });
     this.load();
   }
@@ -87,10 +89,12 @@ export class AcademicYearsPage implements OnInit {
         this.years = years;
         this.page = 1;
         this.loading = false;
+        this.changes.markForCheck();
       },
       error: () => {
         this.errorKey = "academic_years_data_unavailable";
         this.loading = false;
+        this.changes.markForCheck();
       },
     });
   }
@@ -144,6 +148,7 @@ export class AcademicYearsPage implements OnInit {
       this.errorKey = this.apiMessage(error);
     } finally {
       this.saving = false;
+      this.changes.markForCheck();
     }
   }
 

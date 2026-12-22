@@ -1,5 +1,6 @@
 @use '../../../packages/ui-styles/erp-theme';
 @use '../../../packages/ui-styles/admin-feedback';
+@import 'leaflet/dist/leaflet.css';
 body {
   margin: 0;
   font-family: var(--school-font-family, Poppins, system-ui, sans-serif);

@@ -42,3 +42,11 @@ apps/api/src/generated/
 /docs/ui-gallery/
 /prompt-school.txt
 /skills-lock.json
+
+/deployment/temporary/
+/deployment/reports/
+/deployment/logs/
+/deployment/config/*.env
+!/deployment/config/deployment.example.env
+/deployment/**/*.dump*
+/deployment/**/*.enc

@@ -64,6 +64,7 @@ export class MobileLoginPage implements OnInit {
   private dashboardForSession(): string | null {
     const session = this.sessions.session();
     if (session?.kind !== 'school') return null;
+    if (session.role === 'DRIVER' || session.role === 'HELPER') return '/bus';
     if (session.role === 'PARENT') return '/parent';
     if (session.role === 'TEACHER') return '/teacher';
     return null;

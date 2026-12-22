@@ -1,0 +1,61 @@
+<ion-content
+  ><main>
+    <header>
+      <h1>{{text("Today's trips","आज की यात्राएँ")}}</h1>
+      <button (click)="logout()">{{text('Sign out','साइन आउट')}}</button>
+    </header>
+    <button (click)="refresh()">{{text('Refresh','रीफ्रेश')}}</button>
+    @if(error()){
+    <p role="alert">{{error()}}</p>
+    } @for(t of trips();track t.id){
+    <article>
+      <small>{{t.direction}} · {{t.start}} – {{t.end}}</small>
+      <h2>{{t.route.name}}</h2>
+      <p>{{t.vehicle.registrationNumber}} · {{t.status}}</p>
+      @if(t.startedAt&&!['COMPLETED','CANCELLED'].includes(t.status)){
+      <button class="sos" (click)="sos(t.id)">
+        {{confirm()===t.id?text('Confirm school SOS','विद्यालय को सूचना
+        भेजें'):'SOS'}}
+      </button>
+      @if(confirm()===t.id){<button (click)="confirm.set('')">
+        {{text('Cancel','रद्द करें')}}</button
+      >} } @if(driver){ @for(s of t.route.stops;track $index){
+      <div>
+        {{s.name}} <b>{{t.direction==='DROP'?s.dropTime:s.scheduledTime}}</b>
+      </div>
+      } @if(!['COMPLETED','CANCELLED'].includes(t.status)){
+      @if(tracking()===t.id){
+      <p>{{text('Sharing trip location','यात्रा का स्थान साझा हो रहा है')}}</p>
+      } @else if(!tracking()){<button
+        [disabled]="busy()"
+        (click)="act(t.id,t.startedAt?'RESUME':'STARTED')"
+      >
+        {{t.startedAt?text('Resume GPS','जीपीएस पुनः चालू करें'):text('Start
+        trip','यात्रा शुरू करें')}}</button
+      >} @if(t.startedAt){<button
+        [disabled]="busy()"
+        (click)="act(t.id,'COMPLETED')"
+      >
+        {{text('Complete trip','यात्रा पूरी करें')}}</button
+      >} } }@else{
+      <button (click)="show(t.id)">{{text('Passengers','यात्री')}}</button>
+      @if(selected()===t.id){ @for(r of riders();track r.id){
+      <div>
+        <span
+          >{{r.stop}} · {{r.student?.firstName||r.staff?.firstName}}
+          {{r.student?.lastName||r.staff?.lastName}} · {{r.status}}</span
+        >
+      </div>
+      @if(t.startedAt&&t.status!=='COMPLETED'){ @for(status of
+      (r.status==='BOARDED'?['DROPPED']:r.status==='SCHEDULED'?['BOARDED','ABSENT']:[]);track
+      status){
+      <button [disabled]="busy()" (click)="act(r.id,status)">
+        {{text(status,status==='BOARDED'?'सवार':status==='ABSENT'?'अनुपस्थित':'उतर
+        गए')}}</button
+      >}} }} }
+    </article>
+    }@empty{
+    <p>{{text('No assigned trips','कोई यात्रा आवंटित नहीं है')}}</p>
+    }
+  </main></ion-content
+>

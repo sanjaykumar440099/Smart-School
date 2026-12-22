@@ -35,6 +35,10 @@
         </div>
       }
 
+      @if (admissionsOpen && canWrite()) {
+        <button class="button secondary-button mb-3" type="button" routerLink="/school/students"><i class="bi bi-arrow-left"></i>{{'students'|translate}}</button>
+        <app-admissions (admit)="openStudentForm($event)" />
+      } @else {
       <div class="page-heading">
         <div class="heading-copy">
           <p class="eyebrow">PEOPLE &amp; RECORDS</p>
@@ -42,6 +46,7 @@
           <p class="subtitle">Manage student records, guardians, and class enrollments.</p>
         </div>
         <div class="heading-actions">
+          @if(canWrite()){<button type="button" class="button secondary-button" routerLink="/school/students" [queryParams]="{view:'admissions'}"><i class="bi bi-person-lines-fill"></i>{{'adm.title'|translate}}</button>}
           <button [hidden]="!canWrite()" class="button secondary-button" type="button" (click)="setupOpen = true">
             <i class="bi bi-sliders"></i>
             <span>{{ 'academic_setup' | translate }}</span>
@@ -307,6 +312,7 @@
         <i class="bi bi-shield-lock"></i>
         <span>Student records are stored in this school’s private database.</span>
       </p>
+    }
     </section>
   </main>
 </div>
@@ -327,7 +333,8 @@
     >
       <header class="modal-heading">
         <div>
-          <p class="eyebrow">NEW RECORD</p>
+          <p class="eyebrow">{{ 'adm.title' | translate }}</p>
+          @if (lead) {<p>{{lead.name}} · {{lead.phone}}</p>}
           <h2 id="student-form-title">{{ 'add_student' | translate }}</h2>
           <p class="modal-subtitle">{{ 'enter_student_class_and_guardian_details' | translate }}</p>
         </div>
@@ -343,6 +350,26 @@
             <span>{{ 'student_details' | translate }}</span>
           </div>
           <div class="form-grid">
+            <div>
+              @if (newStudent.aadhaarAvailable) {
+                <label>
+                  <span>{{ 'adm.number' | translate }} *</span>
+                  <input class="form-control" name="aadhaarNumber" type="text" autocomplete="off"
+                    inputmode="numeric" required maxlength="12" pattern="[2-9][0-9]{11}"
+                    [(ngModel)]="newStudent.aadhaarNumber" #numberField="ngModel"
+                    aria-describedby="aadhaar-hint" />
+                </label>
+                <small id="aadhaar-hint" [class.text-danger]="numberField.invalid && numberField.touched">
+                  {{ 'adm.hint' | translate }}
+                </small>
+              }
+              <label class="d-flex flex-row gap-2 align-items-center mt-2">
+                <input type="checkbox" name="notProvided" class="form-check-input mt-0"
+                  [ngModel]="!newStudent.aadhaarAvailable"
+                  (ngModelChange)="newStudent.aadhaarAvailable = !$event; newStudent.aadhaarNumber = ''" />
+                <span>{{ 'adm.unavailable' | translate }}</span>
+              </label>
+            </div>
             <label>
               <span>{{ 'admission_number' | translate }}</span>
               <input
@@ -448,6 +475,9 @@
                 <option value="Other">{{ 'other' | translate }}</option>
               </select>
             </label>
+            @if (canTransport()) {
+              <label><input type="checkbox" name="assignRide" [(ngModel)]="assignRide" /> {{ 'fleet.afterAdmission' | translate }}</label>
+            }
           </div>
 
           @if (error) {
@@ -691,6 +721,10 @@
                 {{ selectedStudent.gender | titlecase }} · Born
                 {{ selectedStudent.dateOfBirth | date:'d MMMM yyyy':undefined:language.locale() }}
               </strong>
+              <small>{{'adm.aadhaar'|translate}} {{ (selectedStudent.aadhaarAvailable == null ? 'adm.unknown' : selectedStudent.aadhaarAvailable ? 'adm.yes' : 'adm.no') | translate }}</small>
+              @if(selectedStudent.aadhaarLastFour) {
+                <small>{{ 'adm.number' | translate }} · XXXX XXXX {{ selectedStudent.aadhaarLastFour }}</small>
+              }
               <small>Admitted {{ selectedStudent.admittedAt | date:'d MMM yyyy':undefined:language.locale() }}</small>
             </div>
 
@@ -733,6 +767,20 @@
         }
 
         @if (!detailLoading && !profileDraft && selectedStudent.updatedAt) {
+          @if (canTransport()) {
+            <div class="detail-block my-3">
+              <span class="detail-label"><i class="bi bi-bus-front"></i> {{'simpleTransport.details'|translate}}</span>
+              @for(ride of rides;track ride.id){
+                <strong>{{ride.academicYear.name}} · {{ride.route.name}} · {{ride.route.vehicle.busNumber || ride.route.vehicle.registrationNumber}}</strong>
+                <span>{{'simpleTransport.driver'|translate}} · {{ride.route.driver.firstName}} {{ride.route.driver.lastName}} · {{ride.route.driver.phone}}</span>
+                <span>{{'simpleTransport.pickup'|translate}} · {{ride.pickupStop.name}} @if(ride.pickupStop.scheduledTime){ · {{ride.pickupStop.scheduledTime}}}</span>
+                @if(ride.dropoffStop.dropTime||ride.dropoffStop.name!==ride.pickupStop.name){<span>{{'simpleTransport.drop'|translate}} · {{ride.dropoffStop.name}} {{ride.dropoffStop.dropTime}}</span>}
+              }@empty{<p>{{'simpleTransport.noRide'|translate}}</p>}
+            </div>
+            <a class="button secondary-button" routerLink="/school/transport/students" [queryParams]="{studentId: selectedStudent.id}">
+              <i class="bi bi-bus-front"></i> {{'simpleTransport.assignTransport'|translate}}
+            </a>
+          }
           <app-student-documents [studentId]="selectedStudent.id" />
         }
       </div>

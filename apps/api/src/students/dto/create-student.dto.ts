@@ -1,6 +1,49 @@
-import { IsDateString, IsEmail, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  ValidateBy,
+  IsDateString,
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
+
+export function validAadhaarEntry(available: unknown, number: unknown): boolean {
+  return available === true
+    ? typeof number === 'string' && /^[2-9][0-9]{11}$/.test(number)
+    : available === false && number === undefined;
+}
 
 export class CreateStudentDto {
+  @ApiProperty({ description: 'Whether Aadhaar is available. Both answers permit admission.' })
+  @IsBoolean()
+  aadhaarAvailable!: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Required when available. Only the final four digits are retained.',
+    writeOnly: true,
+    pattern: '^[2-9][0-9]{11}$',
+  })
+  @ValidateBy({
+    name: 'admissionAadhaar',
+    validator: {
+      validate: (value: unknown, args) =>
+        args?.object instanceof CreateStudentDto && validAadhaarEntry(args.object.aadhaarAvailable, value),
+      defaultMessage: () => 'Enter a 12-digit Aadhaar number or mark it as not provided.',
+    },
+  })
+  aadhaarNumber?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID()
+  admissionCaseId?: string;
+
   @IsString()
   @MinLength(1)
   @MaxLength(40)

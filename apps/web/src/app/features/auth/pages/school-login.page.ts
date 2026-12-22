@@ -1,5 +1,5 @@
 import { ThemePicker } from '../../../core/theme/theme-picker';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { SessionService } from '../../../core/auth/session.service';
@@ -11,6 +11,7 @@ import { SessionService } from '../../../core/auth/session.service';
   styleUrl: './school-login.page.scss',
 })
 export class SchoolLoginPage {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
   email = '';
@@ -34,6 +35,7 @@ export class SchoolLoginPage {
       this.error = 'Sign in failed. Check your credentials and school domain.';
     } finally {
       this.busy = false;
+      this.changes.markForCheck();
     }
   }
 }

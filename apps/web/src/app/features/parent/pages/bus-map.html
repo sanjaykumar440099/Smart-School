@@ -1,0 +1,37 @@
+<section>
+  <header>
+    <strong>{{ hindi() ? 'बस ट्रैकिंग' : 'Bus tracking' }}</strong
+    ><button type="button" (click)="update()">{{ hindi() ? 'रीफ्रेश' : 'Refresh' }}</button>
+  </header>
+  <div #map [hidden]="!buses().length" class="map"></div>
+  @for (b of buses(); track $index) {
+    <p>
+      <strong>{{ b.studentId ? names()[b.studentId] : '' }} · {{ b.vehicle }}</strong>
+      {{ b.direction }} {{ b.attendance }}
+      @if (b.fix; as f) {
+        @if (f.simulated) {
+          <mark>{{ hindi() ? 'सिमुलेशन' : 'Simulation' }}</mark>
+        }
+        {{ f.speed }} km/h · {{ f.createdAt.slice(11, 19) }} UTC
+        @if (b.distance != null) {
+          · {{ b.distance }} m {{ hindi() ? 'सीधी दूरी' : 'straight line' }}
+        }
+      }
+      @if (stale(b)) {
+        <b>{{ hindi() ? 'लाइव स्थान उपलब्ध नहीं' : 'No recent position' }}</b>
+      }
+    </p>
+  } @empty {
+    <p>
+      {{
+        offline()
+          ? hindi()
+            ? 'कनेक्शन उपलब्ध नहीं'
+            : 'Connection unavailable'
+          : hindi()
+            ? 'कोई सक्रिय यात्रा नहीं'
+            : 'No active trips'
+      }}
+    </p>
+  }
+</section>

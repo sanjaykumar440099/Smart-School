@@ -1,6 +1,6 @@
 import { SchoolBillingService } from '../services/school-billing.service';
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../../../core/auth/session.service';
@@ -53,6 +53,7 @@ interface SchoolBillingData {
   styleUrl: './school-billing.page.scss',
 })
 export class SchoolBillingPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(SchoolBillingService);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
@@ -69,6 +70,7 @@ export class SchoolBillingPage implements OnInit {
       this.error = 'Subscription information could not be loaded for this school.';
     } finally {
       this.loading = false;
+      this.changes.markForCheck();
     }
   }
 

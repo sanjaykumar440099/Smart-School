@@ -1,0 +1,434 @@
+{
+  "platform": {
+    "PlatformUser": {
+      "category": "D",
+      "enabled": false
+    },
+    "Website": {
+      "category": "B",
+      "enabled": false
+    },
+    "WebsiteAssignment": {
+      "category": "B",
+      "enabled": false
+    },
+    "WebsiteVersion": {
+      "category": "B",
+      "enabled": false
+    },
+    "WebsiteAsset": {
+      "category": "B",
+      "enabled": false
+    },
+    "WebsiteEnquiry": {
+      "category": "C",
+      "enabled": false
+    },
+    "School": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolDomain": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolBranding": {
+      "category": "B",
+      "enabled": false
+    },
+    "PlatformModule": {
+      "category": "A",
+      "enabled": false
+    },
+    "SchoolModule": {
+      "category": "B",
+      "enabled": false
+    },
+    "Permission": {
+      "category": "D",
+      "enabled": false
+    },
+    "SchoolRole": {
+      "category": "D",
+      "enabled": false
+    },
+    "RolePermission": {
+      "category": "D",
+      "enabled": false
+    },
+    "SchoolMembership": {
+      "category": "D",
+      "enabled": false
+    },
+    "SubscriptionPlan": {
+      "category": "C",
+      "enabled": false
+    },
+    "SchoolSubscription": {
+      "category": "C",
+      "enabled": false
+    },
+    "SubscriptionInvoice": {
+      "category": "C",
+      "enabled": false
+    },
+    "SubscriptionReceipt": {
+      "category": "C",
+      "enabled": false
+    },
+    "ProvisioningJob": {
+      "category": "D",
+      "enabled": false
+    },
+    "RefreshToken": {
+      "category": "D",
+      "enabled": false
+    },
+    "PasswordResetToken": {
+      "category": "D",
+      "enabled": false
+    },
+    "PlatformAuditLog": {
+      "category": "D",
+      "enabled": false
+    },
+    "PlatformConfig": {
+      "category": "D",
+      "enabled": false
+    },
+    "SchoolMerchantOnboarding": {
+      "category": "D",
+      "enabled": false
+    },
+    "ProviderSettlement": {
+      "category": "C",
+      "enabled": false
+    },
+    "ParentSubscriptionTerm": {
+      "category": "C",
+      "enabled": false
+    },
+    "BusGpsDevice": {
+      "category": "D",
+      "enabled": false
+    },
+    "PlatformSupportTicket": {
+      "category": "C",
+      "enabled": false
+    },
+    "PlatformNotificationDelivery": {
+      "category": "C",
+      "enabled": false
+    },
+    "WebLayout": {
+      "category": "A",
+      "enabled": false
+    },
+    "WebLayoutVersion": {
+      "category": "A",
+      "enabled": false
+    },
+    "WebsiteDesignChange": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolNavigation": {
+      "category": "A",
+      "enabled": false
+    },
+    "NavigationRevision": {
+      "category": "D",
+      "enabled": false
+    }
+  },
+  "school": {
+    "SchoolDatabaseMetadata": {
+      "category": "D",
+      "enabled": false
+    },
+    "SchoolUserProfile": {
+      "category": "D",
+      "enabled": false
+    },
+    "SchoolAuditLog": {
+      "category": "D",
+      "enabled": false
+    },
+    "AcademicYear": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolClass": {
+      "category": "B",
+      "enabled": false
+    },
+    "Section": {
+      "category": "B",
+      "enabled": false
+    },
+    "Student": {
+      "category": "D",
+      "enabled": false
+    },
+    "Guardian": {
+      "category": "D",
+      "enabled": false
+    },
+    "StudentGuardian": {
+      "category": "D",
+      "enabled": false
+    },
+    "PortalGuardianAccount": {
+      "category": "D",
+      "enabled": false
+    },
+    "StudentEnrollment": {
+      "category": "B",
+      "enabled": false
+    },
+    "StaffMember": {
+      "category": "D",
+      "enabled": false
+    },
+    "Subject": {
+      "category": "A",
+      "enabled": false
+    },
+    "StaffSubjectAssignment": {
+      "category": "B",
+      "enabled": false
+    },
+    "StudentAttendance": {
+      "category": "C",
+      "enabled": false
+    },
+    "StaffAttendance": {
+      "category": "C",
+      "enabled": false
+    },
+    "FeeCategory": {
+      "category": "A",
+      "enabled": false
+    },
+    "FeeStructure": {
+      "category": "B",
+      "enabled": false
+    },
+    "FeeInstallment": {
+      "category": "B",
+      "enabled": false
+    },
+    "FeeInvoice": {
+      "category": "C",
+      "enabled": false
+    },
+    "FeeInvoiceItem": {
+      "category": "C",
+      "enabled": false
+    },
+    "FeePayment": {
+      "category": "C",
+      "enabled": false
+    },
+    "FeeRefund": {
+      "category": "C",
+      "enabled": false
+    },
+    "FeeInvoiceAdjustment": {
+      "category": "C",
+      "enabled": false
+    },
+    "FeeRefundRequest": {
+      "category": "C",
+      "enabled": false
+    },
+    "Examination": {
+      "category": "B",
+      "enabled": false
+    },
+    "ExamSchedule": {
+      "category": "B",
+      "enabled": false
+    },
+    "ExaminationMark": {
+      "category": "C",
+      "enabled": false
+    },
+    "ExaminationGradeBand": {
+      "category": "A",
+      "enabled": false
+    },
+    "LearningTask": {
+      "category": "B",
+      "enabled": false
+    },
+    "LearningSubmission": {
+      "category": "C",
+      "enabled": false
+    },
+    "LearningMaterial": {
+      "category": "B",
+      "enabled": false
+    },
+    "StudentLeaveRequest": {
+      "category": "C",
+      "enabled": false
+    },
+    "SchoolAnnouncement": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolCalendarEvent": {
+      "category": "B",
+      "enabled": false
+    },
+    "CommunicationThread": {
+      "category": "C",
+      "enabled": false
+    },
+    "CommunicationMessage": {
+      "category": "C",
+      "enabled": false
+    },
+    "SchoolNotification": {
+      "category": "B",
+      "enabled": false
+    },
+    "TransportVehicle": {
+      "category": "B",
+      "enabled": false
+    },
+    "TransportDriver": {
+      "category": "D",
+      "enabled": false
+    },
+    "TransportRoute": {
+      "category": "B",
+      "enabled": false
+    },
+    "TransportStop": {
+      "category": "B",
+      "enabled": false
+    },
+    "StudentTransportAllocation": {
+      "category": "B",
+      "enabled": false
+    },
+    "LibraryBook": {
+      "category": "B",
+      "enabled": false
+    },
+    "LibraryCopy": {
+      "category": "B",
+      "enabled": false
+    },
+    "LibraryLoan": {
+      "category": "C",
+      "enabled": false
+    },
+    "InventoryItem": {
+      "category": "C",
+      "enabled": false
+    },
+    "InventoryLocation": {
+      "category": "C",
+      "enabled": false
+    },
+    "InventoryStock": {
+      "category": "C",
+      "enabled": false
+    },
+    "InventoryMovement": {
+      "category": "C",
+      "enabled": false
+    },
+    "InventoryTransfer": {
+      "category": "C",
+      "enabled": false
+    },
+    "InventorySupplier": {
+      "category": "C",
+      "enabled": false
+    },
+    "InventoryPurchaseOrder": {
+      "category": "C",
+      "enabled": false
+    },
+    "InventoryPurchaseOrderLine": {
+      "category": "C",
+      "enabled": false
+    },
+    "ScheduledReport": {
+      "category": "C",
+      "enabled": false
+    },
+    "ScheduledReportRun": {
+      "category": "C",
+      "enabled": false
+    },
+    "SchoolAnnouncementTranslation": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolCalendarEventTranslation": {
+      "category": "B",
+      "enabled": false
+    },
+    "LearningTaskTranslation": {
+      "category": "B",
+      "enabled": false
+    },
+    "LearningMaterialTranslation": {
+      "category": "B",
+      "enabled": false
+    },
+    "StudentDocument": {
+      "category": "D",
+      "enabled": false
+    },
+    "SectionHomeroom": {
+      "category": "B",
+      "enabled": false
+    },
+    "StaffLeaveRequest": {
+      "category": "C",
+      "enabled": false
+    },
+    "SchoolRoutine": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolPeriod": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolTimetable": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolTimetableEntry": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolTimetableSubstitution": {
+      "category": "B",
+      "enabled": false
+    },
+    "SchoolTimetableException": {
+      "category": "B",
+      "enabled": false
+    },
+    "ResultSettings": {
+      "category": "B",
+      "enabled": false
+    },
+    "ReportDecision": {
+      "category": "C",
+      "enabled": false
+    },
+    "ReportVerification": {
+      "category": "C",
+      "enabled": false
+    }
+  }
+}

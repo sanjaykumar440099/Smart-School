@@ -7,7 +7,7 @@ import { TenantDatabaseClientManager } from '../database/tenant-database-client-
 import type { CreateAcademicYearDto } from './dto/create-academic-year.dto.js';
 import type { CreateClassDto } from './dto/create-class.dto.js';
 import type { CreateSectionDto } from './dto/create-section.dto.js';
-import type { CreateStudentDto } from './dto/create-student.dto.js';
+import { validAadhaarEntry, type CreateStudentDto } from './dto/create-student.dto.js';
 import type { StudentQueryDto } from './dto/student-query.dto.js';
 
 const STUDENT_LIST_SELECT = {
@@ -176,6 +176,7 @@ export class StudentsService {
   }
 
   async createStudent(schoolId: string, actorUserId: string, input: CreateStudentDto) {
+    if (!validAadhaarEntry(input.aadhaarAvailable, input.aadhaarNumber)) throw new BadRequestException('Invalid Aadhaar entry.');
     const dateOfBirth = this.parseDate(input.dateOfBirth, 'dateOfBirth');
     const phone = this.normalizePhone(input.guardianPhone);
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
@@ -207,6 +208,8 @@ export class StudentsService {
           }
           const student = await tx.student.create({
             data: {
+              aadhaarAvailable: input.aadhaarAvailable,
+              aadhaarLastFour: input.aadhaarNumber?.slice(-4) ?? null,
               admissionNumber: input.admissionNumber.trim(),
               firstName: input.firstName.trim(),
               middleName: input.middleName?.trim() || null,
@@ -215,6 +218,13 @@ export class StudentsService {
               gender: input.gender,
             },
           });
+          if (input.admissionCaseId) {
+            const linked = await tx.admissionCase.updateMany({
+              where: {id: input.admissionCaseId, status: 'APPROVED', studentId: null},
+              data: {studentId: student.id, status: 'ADMITTED', followUp: null},
+            });
+            if (!linked.count) throw new ConflictException('This enquiry is no longer approved for admission.');
+          }
           const guardian = await tx.guardian.upsert({
             where: { phone },
             create: {
@@ -309,7 +319,7 @@ export class StudentsService {
   async getStudent(schoolId: string, studentId: string) {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const student = await client.student.findUnique({ where: { id: studentId }, select: {
-        ...STUDENT_LIST_SELECT,
+        ...STUDENT_LIST_SELECT, aadhaarAvailable: true, aadhaarLastFour: true,
         updatedAt: true,
         guardians: { select: { relationship: true, isPrimary: true, guardian: { select: { id: true, updatedAt: true, firstName: true, lastName: true, phone: true, email: true } } } },
         enrollments: { select: { id: true, status: true, enrolledAt: true, academicYear: { select: { id: true, name: true, startDate: true, endDate: true } }, section: { select: { id: true, name: true, schoolClass: { select: { id: true, name: true } } } } }, orderBy: { createdAt: 'desc' } },

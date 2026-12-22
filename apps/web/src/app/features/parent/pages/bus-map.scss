@@ -1,0 +1,35 @@
+section {
+  background: var(--erp-surface, transparent);
+  border: 1px solid #8797c34a;
+  padding: 1rem;
+  margin-block: 1rem;
+  border-radius: 5px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+button {
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  padding: 0.45rem 0.8rem;
+}
+.map {
+  height: 320px;
+  isolation: isolate;
+}
+.map:empty {
+  display: none;
+}
+p {
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+mark,
+b {
+  margin-inline: 0.5rem;
+}

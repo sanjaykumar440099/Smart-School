@@ -1,3 +1,5 @@
+import type {Prisma} from '@smart-school/database-clients/school'
+import {road} from './road.js'
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
 import type { CreateTransportAllocationDto } from './dto/create-transport-allocation.dto.js';
@@ -12,15 +14,18 @@ export class TransportService {
 
   async adminOverview(schoolId: string) {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
-      const [academicYears, vehicles, drivers, routes, allocations, students] = await Promise.all([
+      const [academicYears, vehicles, drivers, routes, allocations, students,campus,employees,staffSeats] = await Promise.all([
         client.academicYear.findMany({ orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }], select: { id: true, name: true, startDate: true, endDate: true, isCurrent: true } }),
         client.transportVehicle.findMany({ orderBy: [{ status: 'asc' }, { registrationNumber: 'asc' }] }),
         client.transportDriver.findMany({ orderBy: [{ status: 'asc' }, { lastName: 'asc' }, { firstName: 'asc' }] }),
-        client.transportRoute.findMany({ include: { vehicle: true, driver: true, stops: { orderBy: { sequence: 'asc' } } }, orderBy: [{ status: 'asc' }, { name: 'asc' }] }),
-        client.studentTransportAllocation.findMany({ where: { status: 'ACTIVE' }, include: { student: { select: { id: true, admissionNumber: true, firstName: true, lastName: true } }, academicYear: { select: { id: true, name: true, isCurrent: true } }, route: { include: { vehicle: { select: { registrationNumber: true } }, driver: { select: { firstName: true, lastName: true, phone: true } }, stops: { orderBy: { sequence: 'asc' } } } }, pickupStop: true, dropoffStop: true }, orderBy: [{ academicYear: { startDate: 'desc' } }, { student: { lastName: 'asc' } }, { student: { firstName: 'asc' } }], take: 1000 }),
-        client.student.findMany({ where: { status: 'ACTIVE', enrollments: { some: { status: 'ACTIVE' } } }, select: { id: true, admissionNumber: true, firstName: true, lastName: true, enrollments: { where: { status: 'ACTIVE' }, select: { academicYearId: true, academicYear: { select: { name: true, isCurrent: true } } }, orderBy: { academicYear: { startDate: 'desc' } } } }, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }], take: 1000 }),
+        client.transportRoute.findMany({ include: { vehicle: true, driver: true, stops: { where:{archived:false}, orderBy: { sequence: 'asc' } } }, orderBy: [{ status: 'asc' }, { name: 'asc' }] }),
+        client.studentTransportAllocation.findMany({ where: { status: 'ACTIVE' }, include: { student: { select: { id: true, admissionNumber: true, firstName: true, lastName: true } }, academicYear: { select: { id: true, name: true, isCurrent: true } }, route: { include: { vehicle: { select: { registrationNumber: true } }, driver: { select: { firstName: true, lastName: true, phone: true } }, stops: { where:{archived:false}, orderBy: { sequence: 'asc' } } } }, pickupStop: true, dropoffStop: true }, orderBy: [{ academicYear: { startDate: 'desc' } }, { student: { lastName: 'asc' } }, { student: { firstName: 'asc' } }] }),
+        client.student.findMany({ where: { status: 'ACTIVE', enrollments: { some: { status: 'ACTIVE' } } }, select: { id: true, admissionNumber: true, firstName: true, lastName: true, guardians:{where:{isPrimary:true},select:{guardian:{select:{phone:true}}}}, enrollments: { where: { status: 'ACTIVE' }, select: { rollNumber:true,section:{select:{name:true,schoolClass:{select:{name:true}}}}, academicYearId: true, academicYear: { select: { name: true, isCurrent: true } } }, orderBy: { academicYear: { startDate: 'desc' } } } }, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] }),
+        client.schoolDatabaseMetadata.findUnique({where:{schoolId},select:{campusLat:true,campusLng:true}}),
+        client.staffMember.findMany({where:{status:'ACTIVE'},select:{id:true,firstName:true,lastName:true,phone:true}}),
+        client.staffRide.findMany({where:{endDate:null},select:{routeId:true,yearId:true}}),
       ]);
-      return { academicYears, vehicles, drivers, routes, allocations, students };
+      return { academicYears, vehicles, drivers, routes, allocations, students,campus,employees,staffSeats };
     });
   }
 
@@ -33,13 +38,13 @@ export class TransportService {
       const studentIds = [...new Set(studentLinks.map(({ studentId }) => studentId))];
       if (!studentIds.length) return { items: [] };
       const items = await client.studentTransportAllocation.findMany({
-        where: { studentId: { in: studentIds }, status: 'ACTIVE', startDate: { lte: this.todayDate() }, OR: [{ endDate: null }, { endDate: { gte: this.todayDate() } }], academicYear: { isCurrent: true } },
+        where: { studentId: { in: studentIds }, status: 'ACTIVE', startDate: { lte: this.todayDate() }, OR: [{ endDate: null }, { endDate: { gte: this.todayDate() } }], academicYear: { startDate: { lte: this.todayDate() }, endDate: { gte: this.todayDate() } } },
         include: {
           student: { select: { id: true, admissionNumber: true, firstName: true, lastName: true } },
           academicYear: { select: { name: true } },
-          route: { include: { vehicle: { select: { registrationNumber: true, vehicleType: true } }, driver: { select: { firstName: true, lastName: true, phone: true } }, stops: { orderBy: { sequence: 'asc' } } } },
-          pickupStop: true,
-          dropoffStop: true,
+          route: { select: {code:true,name:true, vehicle: { select: { registrationNumber: true, vehicleType: true } }, driver: { select: { firstName: true, lastName: true, phone: true } } } },
+          pickupStop: {select:{name:true,address:true,scheduledTime:true}},
+          dropoffStop: {select:{name:true,address:true,scheduledTime:true,dropTime:true}},
         },
         orderBy: { student: { lastName: 'asc' } },
       });
@@ -52,7 +57,7 @@ export class TransportService {
     if (registrationNumber.length < 4) throw new BadRequestException({ code: 'INVALID_REGISTRATION_NUMBER', message: 'Enter a valid vehicle registration number.' });
     try {
       return await this.tenantDatabases.withSchoolClient(schoolId, async (client) => client.$transaction(async (tx) => {
-        const vehicle = await tx.transportVehicle.create({ data: { registrationNumber, vehicleType: input.vehicleType, make: input.make?.trim() || null, model: input.model?.trim() || null, capacity: input.capacity } });
+        const vehicle = await tx.transportVehicle.create({ data: { busNumber:registrationNumber, registrationNumber, vehicleType: input.vehicleType, make: input.make?.trim() || null, model: input.model?.trim() || null, capacity: input.capacity } });
         await tx.schoolAuditLog.create({ data: { actorUserId: actorId, action: 'transport.vehicle.create', entityType: 'TransportVehicle', entityId: vehicle.id, metadata: { registrationNumber, vehicleType: vehicle.vehicleType, capacity: vehicle.capacity } } });
         return vehicle;
       }));
@@ -86,11 +91,15 @@ export class TransportService {
   async createRoute(schoolId: string, actorId: string, input: CreateTransportRouteDto) {
     const code = input.code.trim().toUpperCase();
     const name = input.name.trim();
+    const path=input.approveRoad?await road(input.stops):undefined
+    for(const [i,s] of input.stops.entries()){
+      if((s.lat==null)!==(s.lng==null)||s.dropTime&&(s.dropTime<=s.scheduledTime||i>0&&(input.stops[i-1].dropTime??'23:59')<=s.dropTime))throw new BadRequestException('Check stop location and drop time')
+    }
     const names = input.stops.map(({ name: stopName }) => stopName.trim().toLowerCase());
     if (code.length < 2 || name.length < 3 || names.some((stopName) => !stopName)) throw new BadRequestException({ code: 'INVALID_ROUTE_DETAILS', message: 'Enter a route code, route name, and non-empty stop names.' });
     if (new Set(names).size !== names.length) throw new BadRequestException({ code: 'DUPLICATE_ROUTE_STOP', message: 'Stop names must be unique on the route.' });
     for (let index = 1; index < input.stops.length; index += 1) {
-      if (input.stops[index].scheduledTime < input.stops[index - 1].scheduledTime) throw new BadRequestException({ code: 'STOP_TIME_ORDER', message: 'Stop times must follow the route order.' });
+      if (input.stops[index].scheduledTime <= input.stops[index - 1].scheduledTime) throw new BadRequestException({ code: 'STOP_TIME_ORDER', message: 'Stop times must follow the route order.' });
     }
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       try {
@@ -98,7 +107,7 @@ export class TransportService {
           await tx.$queryRaw`SELECT "id" FROM "TransportVehicle" WHERE "id" = ${input.vehicleId}::uuid FOR UPDATE`;
           await tx.$queryRaw`SELECT "id" FROM "TransportDriver" WHERE "id" = ${input.driverId}::uuid FOR UPDATE`;
           const [vehicle, driver, vehicleUse, driverUse] = await Promise.all([
-            tx.transportVehicle.findUnique({ where: { id: input.vehicleId }, select: { id: true, status: true } }),
+            tx.transportVehicle.findUnique({ where: { id: input.vehicleId }, select: { id: true, assignedDriverId:true, status: true } }),
             tx.transportDriver.findUnique({ where: { id: input.driverId }, select: { id: true, status: true, licenseExpiresOn: true } }),
             tx.transportRoute.findUnique({ where: { vehicleId: input.vehicleId }, select: { id: true } }),
             tx.transportRoute.findUnique({ where: { driverId: input.driverId }, select: { id: true } }),
@@ -107,6 +116,8 @@ export class TransportService {
           if (!driver || driver.status !== 'ACTIVE' || driver.licenseExpiresOn < this.todayDate()) throw new BadRequestException({ code: 'DRIVER_UNAVAILABLE', message: 'Choose an active driver with a valid license.' });
           if (vehicleUse) throw new ConflictException({ code: 'VEHICLE_ASSIGNED', message: 'This vehicle is already assigned to a route.' });
           if (driverUse) throw new ConflictException({ code: 'DRIVER_ASSIGNED', message: 'This driver is already assigned to a route.' });
+          if(vehicle.assignedDriverId&&vehicle.assignedDriverId!==driver.id)throw new ConflictException('Vehicle already has a driver')
+          await tx.transportVehicle.update({where:{id:vehicle.id},data:{assignedDriverId:driver.id}})
           const route = await tx.transportRoute.create({
             data: {
               code,
@@ -115,9 +126,10 @@ export class TransportService {
               vehicleId: vehicle.id,
               driverId: driver.id,
               createdBy: actorId,
-              stops: { create: input.stops.map((stop, index) => ({ name: stop.name.trim(), sequence: index + 1, scheduledTime: stop.scheduledTime, address: stop.address?.trim() || null })) },
+              approvedPath:path?.approvedPath,distanceKm:path?.distanceKm,minutes:path?.minutes,
+              stops: { create: input.stops.map((stop, index) => ({ lat:stop.lat,lng:stop.lng,dropTime:stop.dropTime,name: stop.name.trim(), sequence: index + 1, scheduledTime: stop.scheduledTime, address: stop.address?.trim() || null })) },
             },
-            include: { vehicle: true, driver: true, stops: { orderBy: { sequence: 'asc' } } },
+            include: { vehicle: true, driver: true, stops: { where:{archived:false}, orderBy: { sequence: 'asc' } } },
           });
           await tx.schoolAuditLog.create({ data: { actorUserId: actorId, action: 'transport.route.create', entityType: 'TransportRoute', entityId: route.id, metadata: { code, vehicleId: vehicle.id, driverId: driver.id, stopCount: route.stops.length } } });
           return route;
@@ -186,7 +198,7 @@ export class TransportService {
     });
   }
 
-  async allocateStudent(schoolId: string, actorId: string, input: CreateTransportAllocationDto) {
+  async allocateStudent(schoolId: string, actorId: string, input: CreateTransportAllocationDto, mayBill=false) {
     const startDate = input.startDate ? this.parseDate(input.startDate, 'startDate') : this.todayDate();
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const [student, year, existing] = await Promise.all([
@@ -200,20 +212,23 @@ export class TransportService {
       if (existing?.status === 'ACTIVE') throw new ConflictException({ code: 'STUDENT_ALREADY_ALLOCATED', message: 'This student already has an active transport allocation for the selected year.' });
       try {
         return await client.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext('transport-operations'))`;
         await tx.$queryRaw`SELECT "id" FROM "TransportRoute" WHERE "id" = ${input.routeId}::uuid FOR UPDATE`;
-        const route = await tx.transportRoute.findUnique({ where: { id: input.routeId }, include: { vehicle: true, driver: true, stops: { orderBy: { sequence: 'asc' } } } });
+        const route = await tx.transportRoute.findUnique({ where: { id: input.routeId }, include: { vehicle: true, driver: true, stops: { where:{archived:false}, orderBy: { sequence: 'asc' } } } });
         if (!route || route.status !== 'ACTIVE' || route.vehicle.status !== 'ACTIVE' || route.driver.status !== 'ACTIVE' || route.driver.licenseExpiresOn < startDate) throw new BadRequestException({ code: 'ROUTE_UNAVAILABLE', message: 'Choose an active route with an active vehicle and valid driver license.' });
         const pickup = route.stops.find(({ id }) => id === input.pickupStopId);
         const dropoff = route.stops.find(({ id }) => id === input.dropoffStopId);
         if (!pickup || !dropoff || pickup.sequence >= dropoff.sequence) throw new BadRequestException({ code: 'INVALID_ROUTE_STOPS', message: 'Choose pickup and drop-off stops on the route, with pickup before drop-off.' });
-        const allocatedCount = await tx.studentTransportAllocation.count({ where: { routeId: route.id, academicYearId: year.id, status: 'ACTIVE' } });
+        const staffCount=await tx.staffRide.count({where:{routeId:route.id,yearId:year.id,endDate:null}});
+        const allocatedCount = staffCount + await tx.studentTransportAllocation.count({ where: { routeId: route.id, academicYearId: year.id, status: 'ACTIVE' } });
         if (!existing || existing.status !== 'ACTIVE') {
           if (allocatedCount >= route.vehicle.capacity) throw new ConflictException({ code: 'VEHICLE_CAPACITY_REACHED', message: 'The route vehicle has reached its seating capacity.' });
         }
         const allocation = existing
-          ? await tx.studentTransportAllocation.update({ where: { id: existing.id }, data: { routeId: route.id, pickupStopId: pickup.id, dropoffStopId: dropoff.id, status: 'ACTIVE', startDate, endDate: null, createdBy: actorId }, include: { student: { select: { admissionNumber: true, firstName: true, lastName: true } }, academicYear: { select: { name: true } }, route: { include: { vehicle: true, driver: true, stops: { orderBy: { sequence: 'asc' } } } }, pickupStop: true, dropoffStop: true } })
-          : await tx.studentTransportAllocation.create({ data: { studentId: student.id, academicYearId: year.id, routeId: route.id, pickupStopId: pickup.id, dropoffStopId: dropoff.id, status: 'ACTIVE', startDate, createdBy: actorId }, include: { student: { select: { admissionNumber: true, firstName: true, lastName: true } }, academicYear: { select: { name: true } }, route: { include: { vehicle: true, driver: true, stops: { orderBy: { sequence: 'asc' } } } }, pickupStop: true, dropoffStop: true } });
+          ? await tx.studentTransportAllocation.update({ where: { id: existing.id }, data: { routeId: route.id, pickupStopId: pickup.id, dropoffStopId: dropoff.id, status: 'ACTIVE', startDate, endDate: null, createdBy: actorId }, include: { student: { select: { admissionNumber: true, firstName: true, lastName: true } }, academicYear: { select: { name: true } }, route: { include: { vehicle: true, driver: true, stops: { where:{archived:false}, orderBy: { sequence: 'asc' } } } }, pickupStop: true, dropoffStop: true } })
+          : await tx.studentTransportAllocation.create({ data: { studentId: student.id, academicYearId: year.id, routeId: route.id, pickupStopId: pickup.id, dropoffStopId: dropoff.id, status: 'ACTIVE', startDate, createdBy: actorId }, include: { student: { select: { admissionNumber: true, firstName: true, lastName: true } }, academicYear: { select: { name: true } }, route: { include: { vehicle: true, driver: true, stops: { where:{archived:false}, orderBy: { sequence: 'asc' } } } }, pickupStop: true, dropoffStop: true } });
         await tx.schoolAuditLog.create({ data: { actorUserId: actorId, action: existing ? 'transport.allocation.reactivate' : 'transport.allocation.create', entityType: 'StudentTransportAllocation', entityId: allocation.id, metadata: { studentId: student.id, academicYearId: year.id, routeId: route.id, pickupStopId: pickup.id, dropoffStopId: dropoff.id } } });
+          await chargeRide(tx,pickup,route,student,year,startDate,mayBill)
           return allocation;
         });
       } catch (error) {
@@ -247,11 +262,28 @@ export class TransportService {
   }
 
   private todayDate(): Date {
-    const now = new Date();
-    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    return new Date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date()));
   }
 
   private isUniqueConstraint(error: unknown): boolean {
     return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
   }
+}
+
+export async function chargeRide(tx:Prisma.TransactionClient,pickup:{monthlyFee:number|null;sequence:number},route:{monthlyFee:number;code:string},student:{id:string},year:{id:string},startDate:Date,mayBill:boolean){
+          const charge=pickup.monthlyFee ?? route.monthlyFee;
+          if(charge>0){
+            if(!mayBill)throw new BadRequestException('Transport charges require fee management permission');
+            const period=startDate.toISOString().slice(0,7);
+            const installmentNumber=Number(period.replace('-',''));
+            const key={studentId:student.id,academicYearId:year.id,installmentNumber};
+            if(!await tx.feeInvoice.findUnique({where:{studentId_academicYearId_installmentNumber:key}})){
+              const category=await tx.feeCategory.upsert({where:{code:'TRANSPORT'},update:{},create:{code:'TRANSPORT',name:'Transport'}});
+              const feeName='Transport '+route.code+' '+pickup.sequence;
+              const filter={categoryId:category.id,academicYearId:year.id,name:feeName,totalAmount:charge,isActive:false};
+              const structure=await tx.feeStructure.findFirst({where:filter})??await tx.feeStructure.create({data:filter});
+              await tx.feeInvoice.create({data:{...key,invoiceNumber:'TR-'+period+'-'+student.id,installmentLabel:'Transport '+period,dueDate:startDate,totalAmount:charge,items:{create:{feeStructureId:structure.id,categoryName:category.name,feeName,amount:charge}}}});
+            }
+          }
+
 }

@@ -1,501 +1,453 @@
-<div class="transport-workspace nested-page">
-  <main class="transport-shell container-fluid">
-    <header class="topbar">
-      <div class="crumb">
-        <a routerLink="/school/dashboard" class="crumb-link">
-          <i class="bi bi-bus-front"></i>
-          <span>School workspace</span>
-        </a>
-        <span class="sep">/</span>
-        <b>{{ 'student_transport' | translate }}</b>
-      </div>
-      <div class="header-actions">
-        <a class="button secondary small" routerLink="/school/dashboard">
-          <i class="bi bi-house"></i>
-          <span>{{ 'dashboard' | translate }}</span>
-        </a>
-        <button class="button secondary small" type="button" (click)="logout()">
-          <i class="bi bi-box-arrow-right"></i>
-          <span>{{ 'sign_out' | translate }}</span>
+<main>
+  @if (error) {
+    <div role="alert">
+      {{ 'simpleTransport.' + error | translate }}
+      @if (error === 'load') {
+        <button (click)="load()">
+          {{ 'simpleTransport.retry' | translate }}
         </button>
-      </div>
-    </header>
-
-    <div class="transport-body">
-      <header class="transport-header">
-        <div>
-          <p class="eyebrow">SCHOOL OPERATIONS</p>
-          <h1>{{ 'student_transport' | translate }}</h1>
-          <p class="subtitle">Set up the fleet and routes, then assign enrolled students to their stops.</p>
-        </div>
-      </header>
-
-      @if (error) {
-        <div class="notice error" role="alert">
-          <div class="notice-body">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-            <span>{{ error }}</span>
-          </div>
-          <button type="button" class="notice-close" aria-label="Dismiss" (click)="error = ''">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-      }
-      @if (success) {
-        <div class="notice success" role="status">
-          <div class="notice-body">
-            <i class="bi bi-check-circle-fill"></i>
-            <span>{{ success }}</span>
-          </div>
-          <button type="button" class="notice-close" aria-label="Dismiss" (click)="success = ''">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-      }
-
-      @if (loading) {
-        <div class="panel empty-card">
-          <span class="spinner"></span>
-          <b>Loading transport workspace…</b>
-          <small>Getting vehicles, drivers, routes, and student allocations.</small>
-        </div>
-      } @else {
-        <section class="stats-row" aria-label="Transport summary">
-          <article class="stat-card">
-            <div class="stat-top">
-              <span>Vehicles</span>
-              <span class="stat-icon blue" aria-hidden="true"><i class="bi bi-bus-front-fill"></i></span>
-            </div>
-            <strong>{{ vehicles.length }}</strong>
-            <small>In school fleet</small>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span>Drivers</span>
-              <span class="stat-icon violet" aria-hidden="true"><i class="bi bi-person-vcard-fill"></i></span>
-            </div>
-            <strong>{{ drivers.length }}</strong>
-            <small>Registered team</small>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span>Routes</span>
-              <span class="stat-icon amber" aria-hidden="true"><i class="bi bi-signpost-split-fill"></i></span>
-            </div>
-            <strong>{{ routes.length }}</strong>
-            <small>Configured paths</small>
-          </article>
-
-          <article class="stat-card">
-            <div class="stat-top">
-              <span>Active allocations</span>
-              <span class="stat-icon green" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
-            </div>
-            <strong>{{ activeAllocationCount }}</strong>
-            <small>Assigned students</small>
-          </article>
-        </section>
-
-        <div class="setup-grid">
-          <section class="panel">
-            <header class="panel-head">
-              <div>
-                <p class="eyebrow">FLEET</p>
-                <h2>{{ 'add_a_vehicle' | translate }}</h2>
-              </div>
-            </header>
-            <form class="stack-form" #vehicleNgForm="ngForm" (ngSubmit)="vehicleNgForm.valid && createVehicle()">
-              <label>
-                <span>Registration number</span>
-                <input
-                  class="form-control"
-                  name="registration"
-                  required
-                  minlength="4"
-                  maxlength="24"
-                  placeholder="e.g. DL-01-AB-1234"
-                  [(ngModel)]="vehicleForm.registrationNumber"
-                />
-              </label>
-              <div class="form-row">
-                <label>
-                  <span>Type</span>
-                  <select class="form-select" name="vehicleType" [(ngModel)]="vehicleForm.vehicleType">
-                    <option value="BUS">Bus</option>
-                    <option value="VAN">Van</option>
-                    <option value="OTHER">{{ 'other' | translate }}</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Seats</span>
-                  <input class="form-control" type="number" name="capacity" min="1" max="100" required [(ngModel)]="vehicleForm.capacity" />
-                </label>
-              </div>
-              <div class="form-row">
-                <label>
-                  <span>Make</span>
-                  <input class="form-control" name="make" maxlength="80" placeholder="e.g. Tata" [(ngModel)]="vehicleForm.make" />
-                </label>
-                <label>
-                  <span>Model</span>
-                  <input class="form-control" name="model" maxlength="80" placeholder="e.g. Starbus" [(ngModel)]="vehicleForm.model" />
-                </label>
-              </div>
-              <div class="form-submit-row">
-                <button class="button primary" type="submit" [disabled]="saving || vehicleNgForm.invalid">
-                  <i class="bi bi-plus-lg"></i>
-                  <span>Add vehicle</span>
-                </button>
-              </div>
-            </form>
-          </section>
-
-          <section class="panel">
-            <header class="panel-head">
-              <div>
-                <p class="eyebrow">PEOPLE</p>
-                <h2>{{ 'add_a_driver' | translate }}</h2>
-              </div>
-            </header>
-            <form class="stack-form" #driverNgForm="ngForm" (ngSubmit)="driverNgForm.valid && createDriver()">
-              <div class="form-row">
-                <label>
-                  <span>Employee no.</span>
-                  <input class="form-control" name="employeeNumber" required maxlength="40" placeholder="e.g. DRV-01" [(ngModel)]="driverForm.employeeNumber" />
-                </label>
-                <label>
-                  <span>Phone</span>
-                  <input class="form-control" type="tel" name="driverPhone" required maxlength="24" placeholder="+91 98765 43210" [(ngModel)]="driverForm.phone" />
-                </label>
-              </div>
-              <div class="form-row">
-                <label>
-                  <span>{{ 'first_name' | translate }}</span>
-                  <input class="form-control" name="driverFirst" required maxlength="80" [(ngModel)]="driverForm.firstName" />
-                </label>
-                <label>
-                  <span>{{ 'last_name' | translate }}</span>
-                  <input class="form-control" name="driverLast" required maxlength="80" [(ngModel)]="driverForm.lastName" />
-                </label>
-              </div>
-              <div class="form-row">
-                <label>
-                  <span>License number</span>
-                  <input class="form-control" name="licenseNumber" required maxlength="64" [(ngModel)]="driverForm.licenseNumber" />
-                </label>
-                <label>
-                  <span>License expires</span>
-                  <input class="form-control" type="date" name="licenseExpiry" required [(ngModel)]="driverForm.licenseExpiresOn" />
-                </label>
-              </div>
-              <div class="form-submit-row">
-                <button class="button primary" type="submit" [disabled]="saving || driverNgForm.invalid">
-                  <i class="bi bi-plus-lg"></i>
-                  <span>Add driver</span>
-                </button>
-              </div>
-            </form>
-          </section>
-
-          <section class="panel wide">
-            <header class="panel-head">
-              <div>
-                <p class="eyebrow">ROUTES</p>
-                <h2>{{ 'create_a_route' | translate }}</h2>
-                <p class="panel-sub">List stops in travel order, one per line: <code>Stop name | HH:mm | optional address</code>.</p>
-              </div>
-            </header>
-            <form class="stack-form" #routeNgForm="ngForm" (ngSubmit)="routeNgForm.valid && createRoute()">
-              <div class="form-row four-col">
-                <label>
-                  <span>Route code</span>
-                  <input class="form-control" name="routeCode" required maxlength="32" placeholder="R-01" [(ngModel)]="routeForm.code" />
-                </label>
-                <label>
-                  <span>Route name</span>
-                  <input class="form-control" name="routeName" required maxlength="120" placeholder="North Gate Express" [(ngModel)]="routeForm.name" />
-                </label>
-                <label>
-                  <span>Vehicle</span>
-                  <select class="form-select" name="routeVehicle" required [(ngModel)]="routeForm.vehicleId">
-                    <option value="">Choose vehicle</option>
-                    @for (vehicle of activeVehicles; track vehicle.id) {
-                      <option [value]="vehicle.id">{{ vehicle.registrationNumber }} · {{ vehicle.capacity }} seats</option>
-                    }
-                  </select>
-                </label>
-                <label>
-                  <span>Driver</span>
-                  <select class="form-select" name="routeDriver" required [(ngModel)]="routeForm.driverId">
-                    <option value="">Choose driver</option>
-                    @for (driver of availableDrivers(); track driver.id) {
-                      <option [value]="driver.id">{{ driver.firstName }} {{ driver.lastName }} · {{ driver.employeeNumber }}</option>
-                    }
-                  </select>
-                </label>
-              </div>
-              <label>
-                <span>Description</span>
-                <input class="form-control" name="routeDescription" maxlength="1000" [(ngModel)]="routeForm.description" />
-              </label>
-              <label>
-                <span>Stops</span>
-                <textarea
-                  class="form-control"
-                  name="routeStops"
-                  required
-                  rows="4"
-                  [(ngModel)]="routeForm.stopsText"
-                  placeholder="North Gate | 07:15 | Main road&#10;Central Market | 07:30 | Bus bay&#10;School | 08:00"
-                ></textarea>
-              </label>
-              <div class="form-submit-row">
-                <button class="button primary" type="submit" [disabled]="saving || routeNgForm.invalid || !activeVehicles.length || !availableDrivers().length">
-                  <i class="bi bi-signpost-split"></i>
-                  <span>Create route</span>
-                </button>
-              </div>
-            </form>
-          </section>
-
-          <section class="panel wide">
-            <header class="panel-head">
-              <div>
-                <p class="eyebrow">STUDENT ROSTER</p>
-                <h2>{{ 'allocate_a_student' | translate }}</h2>
-                <p class="panel-sub">Capacity is checked against each route vehicle before a place is assigned.</p>
-              </div>
-            </header>
-            <form class="allocation-form" #allocationNgForm="ngForm" (ngSubmit)="allocationNgForm.valid && allocateStudent()">
-              <label>
-                <span>{{ 'academic_year' | translate }}</span>
-                <select
-                  class="form-select"
-                  name="allocationYear"
-                  required
-                  [(ngModel)]="allocationForm.academicYearId"
-                  (ngModelChange)="allocationForm.studentId = eligibleStudents[0]?.id ?? ''"
-                >
-                  <option value="">Choose year</option>
-                  @for (year of years; track year.id) {
-                    <option [value]="year.id">{{ year.name }}{{ year.isCurrent ? ' · Current' : '' }}</option>
-                  }
-                </select>
-              </label>
-              <label>
-                <span>Student</span>
-                <select class="form-select" name="allocationStudent" required [(ngModel)]="allocationForm.studentId">
-                  <option value="">Choose student</option>
-                  @for (student of eligibleStudents; track student.id) {
-                    <option [value]="student.id">{{ student.firstName }} {{ student.lastName }} · {{ student.admissionNumber }}</option>
-                  }
-                </select>
-              </label>
-              <label>
-                <span>Route</span>
-                <select class="form-select" name="allocationRoute" required [(ngModel)]="allocationForm.routeId" (ngModelChange)="syncStops()">
-                  <option value="">Choose route</option>
-                  @for (route of activeRoutes; track route.id) {
-                    <option [value]="route.id">{{ route.code }} · {{ route.name }} · {{ route.vehicle.registrationNumber }}</option>
-                  }
-                </select>
-              </label>
-              <label>
-                <span>Pickup stop</span>
-                <select class="form-select" name="pickupStop" required [(ngModel)]="allocationForm.pickupStopId">
-                  <option value="">Choose stop</option>
-                  @for (stop of selectedRoute?.stops ?? []; track stop.id) {
-                    <option [value]="stop.id">{{ stop.sequence }}. {{ stop.name }} · {{ stop.scheduledTime }}</option>
-                  }
-                </select>
-              </label>
-              <label>
-                <span>Drop-off stop</span>
-                <select class="form-select" name="dropoffStop" required [(ngModel)]="allocationForm.dropoffStopId">
-                  <option value="">Choose stop</option>
-                  @for (stop of selectedRoute?.stops ?? []; track stop.id) {
-                    <option [value]="stop.id">{{ stop.sequence }}. {{ stop.name }} · {{ stop.scheduledTime }}</option>
-                  }
-                </select>
-              </label>
-              <label>
-                <span>Start date</span>
-                <input class="form-control" type="date" name="allocationStart" [(ngModel)]="allocationForm.startDate" />
-              </label>
-              <div class="form-submit-row wide-span">
-                <button class="button primary" type="submit" [disabled]="saving || allocationNgForm.invalid || !eligibleStudents.length || !selectedRoute">
-                  <i class="bi bi-person-check"></i>
-                  <span>Allocate student</span>
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-
-        <section class="panel list-panel">
-          <header class="panel-head">
-            <div>
-              <p class="eyebrow">FLEET DIRECTORY</p>
-              <h2>{{ 'vehicles_and_drivers' | translate }}</h2>
-            </div>
-          </header>
-          <div class="resource-columns">
-            <div class="resource-group">
-              <h3>Vehicles</h3>
-              @if (!vehicles.length) {
-                <p class="empty-copy">No vehicles added.</p>
-              }
-              <div class="resource-list">
-                @for (vehicle of vehicles; track vehicle.id) {
-                  <article class="resource-row">
-                    <div>
-                      <strong>{{ vehicle.registrationNumber }}</strong>
-                      <small>{{ vehicle.vehicleType }} · {{ vehicle.make || '' }} {{ vehicle.model || '' }} · {{ vehicle.capacity }} seats</small>
-                    </div>
-                    <button
-                      class="status-button"
-                      [class.inactive]="vehicle.status !== 'ACTIVE'"
-                      type="button"
-                      (click)="changeStatus('vehicles', vehicle)"
-                      [disabled]="!!actionId"
-                    >
-                      {{ vehicle.status === 'ACTIVE' ? 'Set maintenance' : 'Activate' }} · {{ vehicle.status }}
-                    </button>
-                  </article>
-                }
-              </div>
-            </div>
-
-            <div class="resource-group">
-              <h3>Drivers</h3>
-              @if (!drivers.length) {
-                <p class="empty-copy">No drivers added.</p>
-              }
-              <div class="resource-list">
-                @for (driver of drivers; track driver.id) {
-                  <article class="resource-row">
-                    <div>
-                      <strong>{{ driver.firstName }} {{ driver.lastName }}</strong>
-                      <small>{{ driver.employeeNumber }} · {{ driver.phone }} · license to {{ driver.licenseExpiresOn | date:'d MMM y':'UTC':language.locale() }}</small>
-                    </div>
-                    <button
-                      class="status-button"
-                      [class.inactive]="driver.status !== 'ACTIVE'"
-                      type="button"
-                      (click)="changeStatus('drivers', driver)"
-                      [disabled]="!!actionId"
-                    >
-                      {{ driver.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }} · {{ driver.status }}
-                    </button>
-                  </article>
-                }
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel list-panel">
-          <header class="panel-head">
-            <div>
-              <p class="eyebrow">ROUTE DIRECTORY</p>
-              <h2>{{ 'routes_and_stops' | translate }}</h2>
-            </div>
-          </header>
-          @if (!routes.length) {
-            <p class="empty-copy">No routes configured.</p>
-          }
-          <div class="route-grid">
-            @for (route of routes; track route.id) {
-              <article class="route-card">
-                <header>
-                  <div>
-                    <strong>{{ route.code }} · {{ route.name }}</strong>
-                    <small>{{ route.vehicle.registrationNumber }} · {{ route.driver.firstName }} {{ route.driver.lastName }}</small>
-                  </div>
-                  <button
-                    class="status-button"
-                    [class.inactive]="route.status !== 'ACTIVE'"
-                    type="button"
-                    (click)="changeStatus('routes', route)"
-                    [disabled]="!!actionId"
-                  >
-                    {{ route.status === 'ACTIVE' ? 'Deactivate' : 'Activate' }}
-                  </button>
-                </header>
-                <ol class="stop-list">
-                  @for (stop of route.stops; track stop.id) {
-                    <li>
-                      <span>{{ stop.name }}</span>
-                      <time>{{ stop.scheduledTime }}</time>
-                    </li>
-                  }
-                </ol>
-              </article>
-            }
-          </div>
-        </section>
-
-        <section class="panel list-panel">
-          <header class="panel-head split">
-            <div>
-              <p class="eyebrow">STUDENT ROSTER</p>
-              <h2>{{ 'current_allocations' | translate }}</h2>
-            </div>
-            <span class="count-pill">{{ activeAllocationCount }} active</span>
-          </header>
-          @if (!allocations.length) {
-            <p class="empty-copy">No transport allocations yet.</p>
-          } @else {
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Student</th>
-                    <th>Year</th>
-                    <th>Route and vehicle</th>
-                    <th>Pickup</th>
-                    <th>Drop-off</th>
-                    <th>Start date</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (allocation of allocations; track allocation.id) {
-                    <tr>
-                      <td>
-                        <strong>{{ allocation.student.firstName }} {{ allocation.student.lastName }}</strong>
-                        <small>{{ allocation.student.admissionNumber }}</small>
-                      </td>
-                      <td>{{ allocation.academicYear.name }}</td>
-                      <td>{{ allocation.route.code }} · {{ allocation.route.vehicle.registrationNumber }}</td>
-                      <td>{{ allocation.pickupStop.name }} · {{ allocation.pickupStop.scheduledTime }}</td>
-                      <td>{{ allocation.dropoffStop.name }} · {{ allocation.dropoffStop.scheduledTime }}</td>
-                      <td>{{ allocation.startDate | date:'d MMM y':'UTC':language.locale() }}</td>
-                      <td class="action-cell">
-                        <button
-                          class="button danger-outline small"
-                          type="button"
-                          (click)="endAllocation(allocation)"
-                          [disabled]="!!actionId"
-                        >
-                          End
-                        </button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          }
-        </section>
-
-        <p class="footnote">
-          <i class="bi bi-info-circle"></i>
-          <span>Parents see the linked child’s current route, driver contact and stops in the family portal. Live GPS and transport payments are not enabled in this phase.</span>
-        </p>
       }
     </div>
-  </main>
-</div>
+  }
+  @if (success) {
+    <div role="status">✓ {{ 'simpleTransport.saved' | translate }}</div>
+  }
+  @if (loading) {
+    <i class="spinner spinner-border"></i>
+  } @else if (data; as d) {
+    <div class="stats-row">
+      <h1>
+        <i class="bi bi-bus-front"></i>
+        {{ 'simpleTransport.' + tool | translate }}
+      </h1>
+      @if (!editor && tool !== 'students') {
+        <input
+          type="search"
+          [(ngModel)]="query"
+          placeholder="{{ 'simpleTransport.search' | translate }}"
+        />
+        <button class="primary" (click)="open()">
+          ＋ {{ 'simpleTransport.' + tool + 'Add' | translate }}
+        </button>
+      }
+    </div>
+    @if (tool === 'students') {
+      <student-allocation
+        [returnBus]="returnBus"
+        [data]="d"
+        [busy]="saving"
+        (save)="save('student-allocations/bulk', $event)"
+        (endRide)="save('admin/allocations/' + $event + '/end', {})"
+      />
+    } @else if (editor && tool === 'routes') {
+      <route-designer
+        [data]="d"
+        [existing]="route"
+        [view]="readOnly"
+        [busy]="saving"
+        (cancel)="editor = false"
+        (save)="save('routes/save', $event)"
+      />
+    } @else if (editor) {
+      <form class="panel" #form="ngForm" (ngSubmit)="saveProfile()">
+        <header>
+          <h2>
+            {{
+              readOnly
+                ? ('simpleTransport.view' | translate)
+                : bus.id || driver.id
+                  ? ('simpleTransport.edit' | translate)
+                  : ('simpleTransport.' + tool + 'Add' | translate)
+            }}
+          </h2>
+          <button type="button" (click)="editor = false">
+            {{ 'simpleTransport.close' | translate }}
+          </button>
+        </header>
+        <fieldset [disabled]="readOnly || saving">
+          @if (tool === 'vehicles') {
+            <label
+              >{{ 'simpleTransport.bus' | translate }} *<input
+                required
+                maxlength="32"
+                name="number"
+                [(ngModel)]="bus.busNumber"
+            /></label>
+            <label
+              >{{ 'simpleTransport.reg' | translate }} *<input
+                required
+                pattern="[A-Za-z0-9 _\-]{4,24}"
+                name="reg"
+                [(ngModel)]="bus.registrationNumber"
+            /></label>
+            <label
+              >{{ 'simpleTransport.type' | translate
+              }}<select name="type" [(ngModel)]="bus.vehicleType">
+                @for (t of ['BUS', 'MINI_BUS', 'VAN', 'OTHER']; track t) {
+                  <option [value]="t">
+                    {{ 'simpleTransport.' + t | translate }}
+                  </option>
+                }
+              </select></label
+            >
+            <label
+              >{{ 'simpleTransport.capacityLabel' | translate }} *<input
+                type="number"
+                required
+                min="1"
+                max="500"
+                name="capacity"
+                [(ngModel)]="bus.capacity"
+            /></label>
+            <label
+              >{{ 'simpleTransport.driver' | translate
+              }}<select name="driver" [(ngModel)]="bus.driverId">
+                <option value="">—</option>
+                @for (x of d.drivers; track x.id) {
+                  @if (
+                    x.id === bus.driverId ||
+                    (!busOf(x.id) &&
+                      x.status === 'ACTIVE' &&
+                      x.licenseExpiresOn.slice(0, 10) >= today)
+                  ) {
+                    <option [value]="x.id">{{ full(x) }}</option>
+                  }
+                }
+              </select></label
+            >
+            <label
+              >{{ 'simpleTransport.route' | translate
+              }}<select
+                name="route"
+                [(ngModel)]="bus.routeId"
+                (change)="selectRoute()"
+              >
+                <option value="">—</option>
+                @for (x of d.routes; track x.id) {
+                  <option [value]="x.id">{{ x.name }}</option>
+                }
+              </select></label
+            >
+            <label
+              >{{ 'simpleTransport.remarks' | translate
+              }}<input maxlength="500" name="remarks" [(ngModel)]="bus.remarks"
+            /></label>
+            <label class="line"
+              ><input
+                type="checkbox"
+                name="status"
+                [(ngModel)]="bus.active"
+              />{{ 'simpleTransport.active' | translate }}</label
+            >
+          } @else {
+            <label
+              >{{ 'simpleTransport.employeeLabel' | translate
+              }}<select
+                name="staff"
+                [(ngModel)]="driver.staffId"
+                (change)="employee()"
+                [disabled]="!!driver.id"
+              >
+                <option value="">
+                  {{ 'simpleTransport.new' | translate }}
+                </option>
+                @for (e of d.employees; track e.id) {
+                  <option [value]="e.id">{{ full(e) }}</option>
+                }
+              </select></label
+            >
+            <label
+              >{{ 'simpleTransport.name' | translate }} *<input
+                required
+                maxlength="80"
+                [readonly]="!!driver.staffId"
+                name="name"
+                [(ngModel)]="driver.name"
+            /></label>
+            <label
+              >{{ 'simpleTransport.phone' | translate }} *<input
+                required
+                type="tel"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                [readonly]="!!driver.staffId"
+                name="phone"
+                [(ngModel)]="driver.phone"
+            /></label>
+            <label
+              >{{ 'simpleTransport.licence' | translate }} *<input
+                required
+                maxlength="64"
+                name="licence"
+                [(ngModel)]="driver.licenseNumber"
+            /></label>
+            <label
+              >{{ 'simpleTransport.expiry' | translate }} *<input
+                required
+                type="date"
+                [min]="driver.active ? today : ''"
+                name="expiry"
+                [(ngModel)]="driver.licenseExpiresOn"
+            /></label>
+            <label
+              >{{ 'simpleTransport.bus' | translate
+              }}<select name="bus" [(ngModel)]="driver.busId">
+                <option value="">—</option>
+                @for (x of d.vehicles; track x.id) {
+                  @if (
+                    x.id === driver.busId ||
+                    (!x.assignedDriverId && x.status === 'ACTIVE')
+                  ) {
+                    <option [value]="x.id">{{ x.busNumber }}</option>
+                  }
+                }
+              </select></label
+            >
+            <label
+              >{{ 'simpleTransport.emergency' | translate
+              }}<input
+                type="tel"
+                maxlength="10"
+                pattern="[0-9]{10}"
+                name="emergency"
+                [(ngModel)]="driver.emergency"
+            /></label>
+            <label
+              >{{ 'simpleTransport.address' | translate
+              }}<input
+                maxlength="500"
+                name="address"
+                [(ngModel)]="driver.address"
+            /></label>
+            <label class="line"
+              ><input
+                type="checkbox"
+                name="status"
+                [(ngModel)]="driver.active"
+              />{{ 'simpleTransport.active' | translate }}</label
+            >
+          }
+          <label
+            >{{ 'simpleTransport.photo' | translate }}
+            @if (bus.photo || driver.photo) {
+              <img [src]="bus.photo || driver.photo" alt="" />
+            }
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              #file
+              (change)="photo(file.files?.[0])"
+          /></label>
+        </fieldset>
+        @if (!readOnly) {
+          <footer>
+            <button type="button" (click)="editor = false">
+              {{ 'simpleTransport.cancel' | translate }}</button><button
+              class="primary"
+              [disabled]="saving || !form.valid || error === 'photoError'"
+            >
+              {{ 'simpleTransport.save' | translate }}
+            </button>
+          </footer>
+        }
+      </form>
+    } @else {
+      <section class="panel scroll">
+        <table>
+          <thead>
+            <tr>
+              @if (tool === 'vehicles') {
+                <th>{{ 'simpleTransport.bus' | translate }}</th>
+                <th>{{ 'simpleTransport.reg' | translate }}</th>
+                <th>{{ 'simpleTransport.type' | translate }}</th>
+                <th>{{ 'simpleTransport.capacityLabel' | translate }}</th>
+                <th>{{ 'simpleTransport.driver' | translate }}</th>
+                <th>{{ 'simpleTransport.route' | translate }}</th>
+                <th>{{ 'simpleTransport.allocatedLabel' | translate }}</th>
+                <th>{{ 'simpleTransport.available' | translate }}</th>
+              } @else if (tool === 'drivers') {
+                <th>{{ 'simpleTransport.driver' | translate }}</th>
+                <th>{{ 'simpleTransport.phone' | translate }}</th>
+                <th>{{ 'simpleTransport.licence' | translate }}</th>
+                <th>{{ 'simpleTransport.expiry' | translate }}</th>
+                <th>{{ 'simpleTransport.bus' | translate }}</th>
+              } @else {
+                <th>{{ 'simpleTransport.code' | translate }}</th>
+                <th>{{ 'simpleTransport.route' | translate }}</th>
+                <th>{{ 'simpleTransport.bus' | translate }}</th>
+                <th>{{ 'simpleTransport.stops' | translate }}</th>
+                <th>{{ 'simpleTransport.km' | translate }}</th>
+                <th>{{ 'simpleTransport.minutes' | translate }}</th>
+                <th>{{ 'simpleTransport.allocatedLabel' | translate }}</th>
+              }
+              <th>{{ 'simpleTransport.status' | translate }}</th>
+              <th>{{ 'simpleTransport.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (tool === 'vehicles') {
+              @for (b of d.vehicles; track b.id) {
+                @let r = routeOf(b.id);
+                @let person = full(driverOf(b.assignedDriverId));
+                @if (
+                  match(
+                    b.busNumber,
+                    b.registrationNumber,
+                    person,
+                    r?.name || ''
+                  )
+                ) {
+                  <tr>
+                    <td>
+                      @if (b.photo) {
+                        <img [src]="b.photo" alt="" />
+                      }
+                      <strong>{{ b.busNumber }}</strong>
+                    </td>
+                    <td>{{ b.registrationNumber }}</td>
+                    <td>
+                      {{ 'simpleTransport.' + b.vehicleType | translate }}
+                    </td>
+                    <td>{{ b.capacity }}</td>
+                    <td>{{ person }}</td>
+                    <td>{{ r?.name || '—' }}</td>
+                    <td>{{ seats(r).total }}</td>
+                    <td>{{ b.capacity - seats(r).total }}</td>
+                    <td>
+                      <button
+                        [class.on]="b.status === 'ACTIVE'"
+                        (click)="toggle(b)"
+                      >
+                        {{
+                          'simpleTransport.' +
+                            (b.status === 'ACTIVE' ? 'active' : 'off')
+                            | translate
+                        }}
+                      </button>
+                    </td>
+                    <td>
+                      <div class="line">
+                        <button
+                          title="{{ 'simpleTransport.view' | translate }}"
+                          (click)="open(b, undefined, undefined, true)"
+                        >
+                          <i class="bi bi-eye"></i></button
+                        ><button
+                          title="{{ 'simpleTransport.edit' | translate }}"
+                          (click)="open(b)"
+                        >
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        <button
+                          title="{{
+                            'simpleTransport.assignDriver' | translate
+                          }}"
+                          (click)="open(b)"
+                        >
+                          <i class="bi bi-person-badge"></i>
+                        </button>
+                        <a
+                          title="{{
+                            'simpleTransport.assignRoute' | translate
+                          }}"
+                          routerLink="../routes"
+                          [queryParams]="{ busId: b.id }"
+                          ><i class="bi bi-signpost-split"></i
+                        ></a>
+                        <a
+                          title="{{ 'simpleTransport.assign' | translate }}"
+                          routerLink="../students"
+                          [queryParams]="{ busId: b.id }"
+                          ><i class="bi bi-people"></i
+                        ></a>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            } @else if (tool === 'drivers') {
+              @for (x of d.drivers; track x.id) {
+                @if (match(full(x), x.phone, x.licenseNumber)) {
+                  <tr>
+                    <td>
+                      @if (x.photo) {
+                        <img [src]="x.photo" alt="" />
+                      }
+                      <strong>{{ full(x) }}</strong>
+                    </td>
+                    <td>{{ x.phone }}</td>
+                    <td>{{ x.licenseNumber }}</td>
+                    <td [class.warn]="x.licenseExpiresOn.slice(0, 10) < today">
+                      {{ x.licenseExpiresOn.slice(0, 10) }}
+                    </td>
+                    <td>{{ busOf(x.id)?.busNumber || '—' }}</td>
+                    <td>
+                      <button
+                        [class.on]="x.status === 'ACTIVE'"
+                        (click)="toggle(undefined, x)"
+                      >
+                        {{
+                          'simpleTransport.' +
+                            (x.status === 'ACTIVE' ? 'active' : 'off')
+                            | translate
+                        }}
+                      </button>
+                    </td>
+                    <td>
+                      <div class="line">
+                        <button
+                          title="{{ 'simpleTransport.view' | translate }}"
+                          (click)="open(undefined, x, undefined, true)"
+                        >
+                          {{
+                            'simpleTransport.view' | translate
+                          }}</button><button (click)="open(undefined, x)">
+                          {{ 'simpleTransport.edit' | translate }}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            } @else {
+              @for (r of d.routes; track r.id) {
+                @if (match(r.name, r.code, r.vehicle.busNumber)) {
+                  <tr>
+                    <td>{{ r.code }}</td>
+                    <td>
+                      <strong>{{ r.name }}</strong>
+                    </td>
+                    <td>{{ r.vehicle.busNumber }}</td>
+                    <td>{{ r.stops.length }}</td>
+                    <td>{{ r.distanceKm ?? '—' }}</td>
+                    <td>{{ r.minutes ?? '—' }}</td>
+                    <td>{{ seats(r).students }}</td>
+                    <td>
+                      <span [class.on]="r.status === 'ACTIVE'">{{
+                        'simpleTransport.' +
+                          (r.status === 'ACTIVE' ? 'active' : 'off') | translate
+                      }}</span>
+                    </td>
+                    <td>
+                      <div class="line">
+                        <button (click)="open(undefined, undefined, r, true)">
+                          {{
+                            'simpleTransport.view' | translate
+                          }}</button><button
+                          (click)="open(undefined, undefined, r)"
+                        >
+                          {{ 'simpleTransport.edit' | translate }}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            }
+          </tbody>
+        </table>
+        <p class="empty">{{ 'simpleTransport.empty' | translate }}</p>
+      </section>
+    }
+  }
+</main>

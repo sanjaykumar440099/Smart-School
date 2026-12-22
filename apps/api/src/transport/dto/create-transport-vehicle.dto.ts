@@ -6,8 +6,8 @@ export class CreateTransportVehicleDto {
   @MaxLength(24)
   registrationNumber!: string;
 
-  @IsIn(['BUS', 'VAN', 'OTHER'])
-  vehicleType!: 'BUS' | 'VAN' | 'OTHER';
+  @IsIn(['BUS', 'CAR', 'MINI_BUS', 'VAN', 'OTHER'])
+  vehicleType!: 'BUS' | 'CAR' | 'MINI_BUS' | 'VAN' | 'OTHER';
 
   @IsOptional()
   @IsString()

@@ -1,6 +1,6 @@
 import { SchoolDashboardService } from '../services/school-dashboard.service';
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -76,6 +76,7 @@ interface SchoolBrandingData {
   styleUrl: './school-dashboard.page.scss',
 })
 export class SchoolDashboardPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(SchoolDashboardService);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
@@ -131,6 +132,7 @@ export class SchoolDashboardPage implements OnInit {
       this.error = 'The school workspace could not be loaded for this domain.';
     } finally {
       this.loading = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -154,6 +156,8 @@ export class SchoolDashboardPage implements OnInit {
       }));
     } catch {
       this.snapshot = null;
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -202,6 +206,7 @@ export class SchoolDashboardPage implements OnInit {
       this.error = this.memberApiMessage(error) ?? 'Parent access could not be granted.';
     } finally {
       this.portalLinkSaving = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -215,6 +220,7 @@ export class SchoolDashboardPage implements OnInit {
       this.error = this.memberApiMessage(error) ?? 'Parent access could not be removed.';
     } finally {
       this.portalLinkSaving = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -231,6 +237,7 @@ export class SchoolDashboardPage implements OnInit {
       this.error = this.memberApiMessage(error) ?? 'The leave request could not be reviewed.';
     } finally {
       this.reviewingLeaveId = null;
+      this.changes.markForCheck();
     }
   }
 
@@ -247,6 +254,7 @@ export class SchoolDashboardPage implements OnInit {
       this.error = this.memberApiMessage(error) ?? 'The school member could not be added.';
     } finally {
       this.memberSaving = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -293,6 +301,7 @@ export class SchoolDashboardPage implements OnInit {
     } finally {
       this.saving = false;
       input.value = '';
+      this.changes.markForCheck();
     }
   }
 
@@ -311,6 +320,7 @@ export class SchoolDashboardPage implements OnInit {
       this.error = 'Branding could not be saved. Check your school permissions and try again.';
     } finally {
       this.saving = false;
+      this.changes.markForCheck();
     }
   }
 

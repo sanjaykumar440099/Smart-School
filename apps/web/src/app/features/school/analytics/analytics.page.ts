@@ -1,6 +1,6 @@
 import { SchoolAnalyticsService } from '../services/school-analytics.service';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -83,6 +83,7 @@ interface AnalyticsInsightsResponse {
   styleUrl: './analytics.page.scss',
 })
 export class SchoolAnalyticsPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(SchoolAnalyticsService);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
@@ -146,6 +147,8 @@ export class SchoolAnalyticsPage implements OnInit {
       this.canManageSchedules = dashboard.permissions.includes('school:analytics:manage');
     } catch {
       this.canManageSchedules = false;
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -167,6 +170,7 @@ export class SchoolAnalyticsPage implements OnInit {
       this.error = 'Analytics could not be loaded. Check your access and try again.';
     } finally {
       this.loading = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -179,6 +183,7 @@ export class SchoolAnalyticsPage implements OnInit {
       this.aiInsightsEnabled = false;
     } finally {
       this.aiInsightsStatusLoaded = true;
+      this.changes.markForCheck();
     }
   }
 
@@ -195,6 +200,7 @@ export class SchoolAnalyticsPage implements OnInit {
       this.aiInsightsError = 'Insights could not be generated. Try again later.';
     } finally {
       this.aiInsightsLoading = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -224,6 +230,7 @@ export class SchoolAnalyticsPage implements OnInit {
       this.scheduleError = 'Scheduled reports could not be loaded. Check your access and try again.';
     } finally {
       this.schedulesLoading = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -233,6 +240,8 @@ export class SchoolAnalyticsPage implements OnInit {
       this.emailDeliveryAvailable = capabilities.emailDeliveryAvailable;
     } catch {
       this.emailDeliveryAvailable = false;
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -258,6 +267,7 @@ export class SchoolAnalyticsPage implements OnInit {
       this.scheduleError = 'The report schedule could not be created. Check the schedule details and try again.';
     } finally {
       this.scheduleSaving = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -273,6 +283,7 @@ export class SchoolAnalyticsPage implements OnInit {
       this.scheduleError = 'The report schedule could not be updated.';
     } finally {
       this.scheduleActionId = null;
+      this.changes.markForCheck();
     }
   }
 
@@ -290,6 +301,7 @@ export class SchoolAnalyticsPage implements OnInit {
       this.scheduleError = 'The report email setting could not be updated.';
     } finally {
       this.scheduleActionId = null;
+      this.changes.markForCheck();
     }
   }
 
@@ -305,6 +317,7 @@ export class SchoolAnalyticsPage implements OnInit {
       this.scheduleError = 'The report could not be queued. Check whether another run is already in progress.';
     } finally {
       this.scheduleActionId = null;
+      this.changes.markForCheck();
     }
   }
 
@@ -328,6 +341,7 @@ export class SchoolAnalyticsPage implements OnInit {
       this.scheduleError = 'The report file could not be downloaded.';
     } finally {
       this.downloadingRunId = null;
+      this.changes.markForCheck();
     }
   }
 

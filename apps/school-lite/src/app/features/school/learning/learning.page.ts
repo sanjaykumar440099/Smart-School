@@ -5,7 +5,7 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LearningService } from '../services/learning.service';
 import { DatePipe, TitleCasePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -43,6 +43,7 @@ interface StudentSubmission {
   styleUrl: './learning.page.scss',
 })
 export class LearningPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   readonly canWrite = canPerform('school:learning:manage');
 
   readonly language = inject(LanguageService);
@@ -95,7 +96,7 @@ export class LearningPage implements OnInit {
       const currentYear = this.years.find((year) => year.isCurrent)?.id ?? this.years[0]?.id ?? '';
       this.taskForm.academicYearId = currentYear; this.materialForm.academicYearId = currentYear;
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The homework and learning workspace could not be loaded. Check module access and academic setup.'); }
-    finally { this.loading = false; }
+    finally { this.loading = false; this.changes.markForCheck(); }
   }
 
   async setView(view: 'tasks' | 'materials' | 'submissions'): Promise<void> { this.view = view; this.error = ''; }
@@ -112,7 +113,7 @@ export class LearningPage implements OnInit {
       this.taskForm.titleHi = ''; this.taskForm.instructionsHi = ''; this.taskForm.title = ''; this.taskForm.instructions = ''; this.taskForm.sectionId = ''; this.taskForm.subjectId = ''; this.taskForm.maximumScore = null;
       await this.loadWorkspace(); this.success = 'Task draft created. Publish it when it is ready for the class.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The task could not be created. Check the year, section, subject assignment, and due date.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async publishTask(task: Task): Promise<void> { await this.changeTaskStatus(task, 'publish'); }
@@ -124,7 +125,7 @@ export class LearningPage implements OnInit {
       await firstValueFrom(this.api.post(`/learning/tasks/${task.id}/${action}`, {}));
       await this.loadWorkspace(); this.success = action === 'publish' ? 'Task published to its active section roster.' : 'Task closed. You can continue reviewing tracked submissions.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The task status could not be changed.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async openSubmissions(task: Task): Promise<void> {
@@ -133,7 +134,7 @@ export class LearningPage implements OnInit {
       const response = await firstValueFrom(this.api.get<{ students: StudentSubmission[] }>(`/learning/tasks/${task.id}/submissions`));
       this.students = response.students;
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The task roster could not be loaded.'); this.students = []; }
-    finally { this.rosterLoading = false; }
+    finally { this.rosterLoading = false; this.changes.markForCheck(); }
   }
 
   async saveSubmissions(): Promise<void> {
@@ -144,7 +145,7 @@ export class LearningPage implements OnInit {
       await firstValueFrom(this.api.put(`/learning/tasks/${this.selectedTask.id}/submissions`, { records }));
       await this.openSubmissions(this.selectedTask); await this.loadWorkspace(); this.success = 'Submission tracking and teacher feedback saved.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'Submission tracking could not be saved. Check scores and feedback.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async createMaterial(): Promise<void> {
@@ -155,7 +156,7 @@ export class LearningPage implements OnInit {
       this.showMaterialForm = false; this.materialForm.sectionId = ''; this.materialForm.subjectId = ''; this.materialForm.titleHi = ''; this.materialForm.descriptionHi = ''; this.materialForm.title = ''; this.materialForm.description = ''; this.materialForm.resourceUrl = '';
       await this.loadWorkspace(); this.view = 'materials'; this.success = 'Learning resource shared with the selected section.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The learning resource could not be saved. Use a valid HTTPS URL and section.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async archiveMaterial(material: Material): Promise<void> {
@@ -164,7 +165,7 @@ export class LearningPage implements OnInit {
       await firstValueFrom(this.api.post(`/learning/materials/${material.id}/archive`, {}));
       await this.loadWorkspace(); this.view = 'materials'; this.success = 'Learning resource archived.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The learning resource could not be archived.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async logout(): Promise<void> { await this.sessions.logout(); await this.router.navigateByUrl('/login'); }

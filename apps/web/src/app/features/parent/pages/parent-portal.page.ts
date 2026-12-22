@@ -1,6 +1,8 @@
+import {BusMap} from './bus-map'
+import {environment} from '../../../../environments/environment'
 import { ParentPortalService } from '../services/parent-portal.service';
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -99,7 +101,7 @@ interface ParentTransportAllocation {
   academicYear: { name: string };
   route: { code: string; name: string; vehicle: { registrationNumber: string; vehicleType: string }; driver: { firstName: string; lastName: string; phone: string }; };
   pickupStop: { name: string; scheduledTime: string; address: string | null };
-  dropoffStop: { name: string; scheduledTime: string; address: string | null };
+  dropoffStop: { dropTime?: string | null; name: string; scheduledTime: string; address: string | null };
 }
 
 interface ParentLibraryLoan {
@@ -111,19 +113,55 @@ interface ParentLibraryLoan {
 
 @Component({
   selector: 'app-parent-portal-page',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [BusMap,CurrencyPipe, DatePipe, FormsModule, RouterLink],
   templateUrl: './parent-portal.page.html',
 
   styleUrl: './parent-portal.page.scss',
 })
 export class ParentPortalPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(ParentPortalService);
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
   family: FamilyPortalData | null = null;
   communication: FamilyCommunicationData | null = null;
   transportByStudent: Record<string, ParentTransportAllocation> = {};
+  readonly busOrigin=environment.apiUrl
+  get passengerNames(){return Object.fromEntries((this.family?.children??[]).map(c=>[c.student.id,c.student.firstName]))}
   transportAvailable = false;
+  rideNotices:{id:string;title:string;body:string;titleHi:string;bodyHi:string}[]=[]
+  get hindi(){return document.documentElement.lang.startsWith('hi')}
+  rideHistory: { studentId: string; status: string; trip: { day: string; direction: string } }[] = [];
+  rideRequests: { id: string; studentId: string; kind: string; status: string; reply?: string; message: string }[] = [];
+  rideBusy = false;
+  rideError = '';
+
+  private async loadRides() {
+    const activity = await firstValueFrom(this.api.get<{
+      notices: ParentPortalPage['rideNotices'];
+      attendance: ParentPortalPage['rideHistory'];
+      requests: ParentPortalPage['rideRequests'];
+    }>('/transport/portal/activity'));
+    this.rideNotices = activity.notices??[];
+    this.rideHistory = activity.attendance;
+    this.rideRequests = activity.requests;
+  }
+
+  async requestRide(studentId: string, kind: string, message: HTMLTextAreaElement) {
+    if (!message.value.trim() || this.rideBusy) return;
+    this.rideBusy = true;
+    this.rideError = '';
+    try {
+      await firstValueFrom(this.api.post('/transport/portal/requests', {studentId, kind, message: message.value.trim()}));
+      message.value = '';
+      await this.loadRides();
+    } catch {
+      this.rideError = message.value ? 'Could not submit your request.' : 'Request sent. Refresh to see its status.';
+    } finally {
+      this.rideBusy = false;
+      this.changes.markForCheck();
+    }
+  }
   libraryByStudent: Record<string, ParentLibraryLoan[]> = {};
   libraryAvailable = false;
   selectedStudentId = '';
@@ -175,6 +213,7 @@ export class ParentPortalPage implements OnInit {
       this.error = this.apiMessage(error) ?? 'Family records could not be loaded. Refresh the page or contact the school office.';
     } finally {
       this.loading = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -194,10 +233,13 @@ export class ParentPortalPage implements OnInit {
     try {
       const response = await firstValueFrom(this.api.get<{ items: ParentTransportAllocation[] }>('/transport/portal'));
       this.transportAvailable = true;
+      await this.loadRides().catch(() => { this.rideError = 'Transport activity unavailable.'; });
       this.transportByStudent = Object.fromEntries(response.items.map((item) => [item.student.id, item]));
     } catch {
       this.transportAvailable = false;
       this.transportByStudent = {};
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -212,6 +254,8 @@ export class ParentPortalPage implements OnInit {
     } catch {
       this.libraryAvailable = false;
       this.libraryByStudent = {};
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -235,6 +279,8 @@ export class ParentPortalPage implements OnInit {
       await this.loadFamilyThreadMessages(threadId);
     } catch (error: unknown) {
       this.error = this.apiMessage(error) ?? 'The conversation could not be loaded.';
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -257,6 +303,7 @@ export class ParentPortalPage implements OnInit {
       this.error = this.apiMessage(error) ?? 'Your message could not be sent.';
     } finally {
       this.startingThread = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -273,6 +320,7 @@ export class ParentPortalPage implements OnInit {
       this.error = this.apiMessage(error) ?? 'Your reply could not be sent.';
     } finally {
       this.sendingFamilyReply = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -291,6 +339,8 @@ export class ParentPortalPage implements OnInit {
       this.communication.unreadCount = 0;
     } catch (error: unknown) {
       this.error = this.apiMessage(error) ?? 'Notifications could not be marked read.';
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -301,6 +351,8 @@ export class ParentPortalPage implements OnInit {
       if (threadId && this.communication?.threads.some(({ id }) => id === threadId)) await this.openFamilyThread(threadId);
     } catch (error: unknown) {
       this.error = this.apiMessage(error) ?? 'The notification could not be opened.';
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -320,6 +372,7 @@ export class ParentPortalPage implements OnInit {
       this.error = this.apiMessage(error) ?? 'The leave request could not be sent. Check the dates and try again.';
     } finally {
       this.submittingLeave = false;
+      this.changes.markForCheck();
     }
   }
 

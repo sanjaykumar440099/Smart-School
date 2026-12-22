@@ -16,6 +16,10 @@ export const routes: Routes = [
       ),
   },
   {
+    path:'bus',canActivate:[mobileRoleGuard],data:{roles:['DRIVER','HELPER']},
+    loadComponent:()=>import('./pages/crew.page').then(p=>p.CrewPage)
+  },
+  {
     path: 'teacher',
     canActivate: [mobileRoleGuard],
     data: { roles: ['TEACHER'] },

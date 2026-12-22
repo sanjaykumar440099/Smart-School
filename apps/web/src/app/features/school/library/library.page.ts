@@ -1,6 +1,6 @@
 import { LibraryService } from '../services/library.service';
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -20,6 +20,7 @@ interface LibraryOverview { books: LibraryBook[]; students: LibraryStudent[]; lo
   styleUrl: './library.page.scss',
 })
 export class SchoolLibraryPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(LibraryService);
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
@@ -52,7 +53,7 @@ export class SchoolLibraryPage implements OnInit {
       if (!this.loanForm.studentId) this.loanForm.studentId = this.students[0]?.id ?? '';
       if (!this.loanForm.copyId || !this.availableCopies.some(({ id }) => id === this.loanForm.copyId)) this.loanForm.copyId = this.availableCopies[0]?.id ?? '';
     } catch (error: unknown) { this.error = this.apiMessage(error) ?? 'The library workspace could not be loaded.'; }
-    finally { this.loading = false; }
+    finally { this.loading = false; this.changes.markForCheck(); }
   }
 
   async createBook(): Promise<void> {
@@ -83,14 +84,14 @@ export class SchoolLibraryPage implements OnInit {
     this.saving = true; this.error = ''; this.success = '';
     try { await action(); reset(); await this.refresh(); this.success = message; }
     catch (error: unknown) { this.error = this.apiMessage(error) ?? 'The library change could not be saved.'; }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   private async runAction(id: string, message: string, action: () => Promise<unknown>): Promise<void> {
     this.actionId = id; this.error = ''; this.success = '';
     try { await action(); await this.refresh(); this.success = message; }
     catch (error: unknown) { this.error = this.apiMessage(error) ?? 'The library change could not be saved.'; }
-    finally { this.actionId = ''; }
+    finally { this.actionId = ''; this.changes.markForCheck(); }
   }
 
   private apiMessage(error: unknown): string | undefined {

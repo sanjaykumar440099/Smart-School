@@ -166,12 +166,15 @@ enum ScheduledReportEmailStatus {
 }
 
 enum TransportVehicleType {
+  MINI_BUS
+  CAR
   BUS
   VAN
   OTHER
 }
 
 enum TransportVehicleStatus {
+  INACTIVE
   ACTIVE
   MAINTENANCE
   RETIRED
@@ -215,6 +218,8 @@ enum InventoryPurchaseOrderStatus {
 }
 
 model SchoolDatabaseMetadata {
+  campusLat Float?
+  campusLng Float?
   id                String   @id @default(uuid()) @db.Uuid
   schoolId          String   @unique @db.Uuid
   provisioningJobId String   @unique @db.Uuid
@@ -247,6 +252,7 @@ model SchoolAuditLog {
 }
 
 model AcademicYear {
+  rides StaffRide[]
   homerooms SectionHomeroom[]
   routines SchoolRoutine[]
   id               String                   @id @default(uuid()) @db.Uuid
@@ -301,6 +307,11 @@ model Section {
 }
 
 model Student {
+  manifests TripRider[]
+  rideRequests RideRequest[]
+  aadhaarAvailable Boolean?
+  aadhaarLastFour String? @db.VarChar(4)
+  admissionCase AdmissionCase?
   decisions ReportDecision[]
   documents StudentDocument[]
   id              String              @id @default(uuid()) @db.Uuid
@@ -386,6 +397,12 @@ model StudentEnrollment {
 }
 
 model StaffMember {
+  transportUserId String? @unique @db.Uuid
+  driver TransportDriver?
+  conductorRoute TransportRoute?
+  trips TransportTrip[]
+  rides StaffRide[]
+  manifests TripRider[]
   homerooms SectionHomeroom[]
   leaveRequests StaffLeaveRequest[]
   substitutions SchoolTimetableSubstitution[]
@@ -879,6 +896,19 @@ model SchoolNotification {
 }
 
 model TransportVehicle {
+  busNumber String? @unique @db.VarChar(32)
+  remarks String? @db.VarChar(500)
+  photo String? @db.Text
+  assignedDriverId String? @unique @db.Uuid
+  assignedDriver TransportDriver? @relation(fields:[assignedDriverId],references:[id])
+  name String?
+  fuelType String?
+  odometer Int @default(0)
+  insuranceExpiry DateTime? @db.Date
+  permitExpiry DateTime? @db.Date
+  fitnessExpiry DateTime? @db.Date
+  trips TransportTrip[]
+  logs FleetRecord[]
   id                 String                 @id @default(uuid()) @db.Uuid
   registrationNumber String                 @unique @db.VarChar(24)
   vehicleType        TransportVehicleType
@@ -894,6 +924,13 @@ model TransportVehicle {
 }
 
 model TransportDriver {
+  bus TransportVehicle?
+  address String? @db.VarChar(500)
+  emergency String? @db.VarChar(24)
+  photo String? @db.Text
+  staffId String? @unique @db.Uuid
+  staff StaffMember? @relation(fields:[staffId], references:[id])
+  trips TransportTrip[]
   id               String                @id @default(uuid()) @db.Uuid
   employeeNumber   String                @unique @db.VarChar(40)
   firstName        String                @db.VarChar(80)
@@ -911,6 +948,14 @@ model TransportDriver {
 }
 
 model TransportRoute {
+  approvedPath String? @db.Text
+  conductorId String? @unique @db.Uuid
+  conductor StaffMember? @relation(fields:[conductorId],references:[id])
+  distanceKm Float?
+  minutes Int?
+  monthlyFee Int @default(0)
+  trips TransportTrip[]
+  riders StaffRide[]
   id          String              @id @default(uuid()) @db.Uuid
   code        String              @unique @db.VarChar(32)
   name        String              @db.VarChar(120)
@@ -930,6 +975,12 @@ model TransportRoute {
 }
 
 model TransportStop {
+  archived Boolean @default(false)
+  dropTime String?
+  lat Float?
+  lng Float?
+  monthlyFee Int?
+  riders StaffRide[]
   id                String                     @id @default(uuid()) @db.Uuid
   routeId           String                     @db.Uuid
   name              String                     @db.VarChar(120)
@@ -1449,4 +1500,129 @@ model ReportVerification {
   issuedAt DateTime @default(now()) @db.Timestamptz(6)
   revoked Boolean @default(false)
   @@index([examinationId,studentId])
+}
+
+model AdmissionCase {
+  id String @id @default(uuid()) @db.Uuid
+  source String @db.VarChar(10)
+  name String @db.VarChar(160)
+  phone String @db.VarChar(24)
+  email String @db.VarChar(320)
+  message String
+  status String @default("NEW") @db.VarChar(20)
+  remarks String @default("")
+  followUp DateTime? @db.Date
+  studentId String? @unique @db.Uuid
+  student Student? @relation(fields:[studentId],references:[id])
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  @@index([status, followUp])
+}
+
+model StaffRide {
+  id String @id @default(uuid()) @db.Uuid
+  staffId String @db.Uuid
+  staff StaffMember @relation(fields:[staffId],references:[id],onDelete:Restrict)
+  routeId String @db.Uuid
+  route TransportRoute @relation(fields:[routeId],references:[id],onDelete:Restrict)
+  stopId String @db.Uuid
+  stop TransportStop @relation(fields:[stopId],references:[id],onDelete:Restrict)
+  yearId String @db.Uuid
+  year AcademicYear @relation(fields:[yearId],references:[id],onDelete:Restrict)
+  startDate DateTime @db.Date
+  endDate DateTime? @db.Date
+  createdBy String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  @@index([routeId,yearId])
+}
+model TransportTrip {
+  id String @id @default(uuid()) @db.Uuid
+  routeId String @db.Uuid
+  route TransportRoute @relation(fields:[routeId],references:[id],onDelete:Restrict)
+  vehicleId String @db.Uuid
+  vehicle TransportVehicle @relation(fields:[vehicleId],references:[id],onDelete:Restrict)
+  driverId String @db.Uuid
+  driver TransportDriver @relation(fields:[driverId],references:[id],onDelete:Restrict)
+  conductorId String? @db.Uuid
+  conductor StaffMember? @relation(fields:[conductorId],references:[id],onDelete:Restrict)
+  day DateTime @db.Date
+  direction String
+  start String
+  end String
+  status String @default("SCHEDULED")
+  startedAt DateTime? @db.Timestamptz(6)
+  endedAt DateTime? @db.Timestamptz(6)
+  note String?
+  riders TripRider[]
+  fixes TripFix[]
+  createdBy String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  @@unique([routeId,day,direction,start])
+  @@index([day,status])
+}
+model TripRider {
+  id String @id @default(uuid()) @db.Uuid
+  tripId String @db.Uuid
+  trip TransportTrip @relation(fields:[tripId],references:[id],onDelete:Restrict)
+  studentId String? @db.Uuid
+  student Student? @relation(fields:[studentId],references:[id],onDelete:Restrict)
+  staffId String? @db.Uuid
+  staff StaffMember? @relation(fields:[staffId],references:[id],onDelete:Restrict)
+  stop String
+  sequence Int
+  status String @default("SCHEDULED")
+  boardedAt DateTime? @db.Timestamptz(6)
+  droppedAt DateTime? @db.Timestamptz(6)
+  recordedBy String? @db.Uuid
+  @@unique([tripId,studentId])
+  @@unique([tripId,staffId])
+}
+model TripFix {
+  measuredAt DateTime? @db.Timestamptz(3)
+  accuracy Float?
+  heading Float?
+  @@unique([tripId, measuredAt])
+  id String @id @default(uuid()) @db.Uuid
+  tripId String @db.Uuid
+  trip TransportTrip @relation(fields:[tripId],references:[id],onDelete:Restrict)
+  lat Float
+  lng Float
+  speed Int
+  simulated Boolean @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  @@index([tripId, createdAt])
+}
+model RideRequest {
+  id String @id @default(uuid()) @db.Uuid
+  studentId String @db.Uuid
+  student Student @relation(fields:[studentId],references:[id],onDelete:Restrict)
+  kind String
+  message String
+  status String @default("PENDING")
+  reply String?
+  createdBy String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  @@index([studentId,status])
+}
+model FleetRecord {
+  attachment Bytes?
+  mime String?
+  id String @id @default(uuid()) @db.Uuid
+  vehicleId String @db.Uuid
+  vehicle TransportVehicle @relation(fields:[vehicleId],references:[id],onDelete:Restrict)
+  kind String
+  day DateTime @db.Date
+  label String
+  amount Decimal @default(0) @db.Decimal(12,2)
+  quantity Decimal? @db.Decimal(10,2)
+  odometer Int?
+  expiry DateTime? @db.Date
+  status String @default("RECORDED")
+  createdBy String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+  @@index([vehicleId,kind,day])
 }

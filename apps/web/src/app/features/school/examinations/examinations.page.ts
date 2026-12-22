@@ -2,7 +2,7 @@ import { confirmAction } from '../../../core/feedback/admin-alerts';
 import { ExaminationsService } from '../services/examinations.service';
 import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -30,6 +30,7 @@ interface ReportData { summary: { students: number; complete: number; incomplete
   styleUrl: './examinations.page.scss',
 })
 export class ExaminationsPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(ExaminationsService);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
@@ -79,7 +80,7 @@ export class ExaminationsPage implements OnInit {
       if (this.selectedExamId) await this.loadSchedules();
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'The examination workspace could not be loaded. Check module access and academic setup.');
-    } finally { this.loading = false; }
+    } finally { this.loading = false; this.changes.markForCheck(); }
   }
 
   async createExam(): Promise<void> {
@@ -94,7 +95,7 @@ export class ExaminationsPage implements OnInit {
       this.view = 'schedule';
       this.success = 'Examination created with default grade thresholds.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The examination could not be created. Check the dates and academic year.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async createSchedule(): Promise<void> {
@@ -105,13 +106,15 @@ export class ExaminationsPage implements OnInit {
       await this.loadSchedules(); await this.loadWorkspace();
       this.success = 'Subject schedule added.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The schedule could not be added. Check the exam dates, section assignment, and available time.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async loadSchedules(): Promise<void> {
     if (!this.selectedExamId) { this.schedules = []; return; }
     try { this.schedules = await firstValueFrom(this.api.get<Schedule[]>(`/examinations/${this.selectedExamId}/schedules`)); }
-    catch (error: unknown) { this.error = this.apiMessage(error, 'Schedules could not be loaded.'); }
+    catch (error: unknown) { this.error = this.apiMessage(error, 'Schedules could not be loaded.'); } finally {
+      this.changes.markForCheck();
+    }
   }
 
   async onExamChanged(): Promise<void> {
@@ -135,7 +138,7 @@ export class ExaminationsPage implements OnInit {
       const response = await firstValueFrom(this.api.get<{ students: ExamStudent[] }>(`/examinations/schedules/${schedule.id}/marks`));
       this.markStudents = response.students;
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The marks roster could not be loaded.'); this.markStudents = []; }
-    finally { this.marksLoading = false; }
+    finally { this.marksLoading = false; this.changes.markForCheck(); }
   }
 
   async saveMarks(): Promise<void> {
@@ -147,7 +150,7 @@ export class ExaminationsPage implements OnInit {
       await this.openMarks(this.activeSchedule); await this.loadSchedules(); await this.loadWorkspace();
       this.success = 'Student results saved.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'Marks could not be saved. Enter a valid score for each scored student.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async loadReports(): Promise<void> {
@@ -156,7 +159,7 @@ export class ExaminationsPage implements OnInit {
     const params = new HttpParams().set('sectionId', this.reportSectionId);
     try { this.report = await firstValueFrom(this.api.get<ReportData>(`/examinations/${this.selectedExamId}/report-cards`, { params })); }
     catch (error: unknown) { this.report = null; this.error = this.apiMessage(error, 'Report cards could not be loaded.'); }
-    finally { this.reportLoading = false; }
+    finally { this.reportLoading = false; this.changes.markForCheck(); }
   }
 
   async completeExam(): Promise<void> {
@@ -167,7 +170,7 @@ export class ExaminationsPage implements OnInit {
       await this.loadWorkspace();
       this.success = 'Examination finalized. Report cards are now read-only.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The examination cannot be finalized until every active student has a result for each scheduled subject.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   openGrades(exam: Examination): void {
@@ -188,7 +191,7 @@ export class ExaminationsPage implements OnInit {
       await this.loadWorkspace();
       this.success = 'Grade thresholds updated.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'Grade thresholds could not be saved. Use unique grades and percentages from 0 to 100.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async logout(): Promise<void> { await this.sessions.logout(); await this.router.navigateByUrl('/login'); }

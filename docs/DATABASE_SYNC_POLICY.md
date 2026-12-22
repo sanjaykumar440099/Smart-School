@@ -1,0 +1,11 @@
+# Explicit record transfer
+
+All 108 Prisma models have entries in deployment/config/table-sync-policy.json. All transfers start disabled. A covers candidate master data, B school-owned data, C production transactions and D sensitive or environment-specific records. Category alone never grants permission. History is managed by Prisma. An unknown public table blocks execution.
+
+Two adapters are available. PlatformModule compares code, displayName and isAvailable. Subject compares code, id and name inside a verified school database. Set enabled to true for a reviewed adapter. For Subject add a tenants array of exact authorized school UUIDs. Review target counts, identities and every proposed field before approving. The demonstration-name filter is only a precaution. Keep local demonstration rows out of approved sources.
+
+For a new adapter classify its table, define a stable unique business key, allowlist transferable fields, validate identity and ownership, order foreign keys, check referenced media and add collision, rollback, sequence and idempotency tests. Unsupported adapters fail closed. These two adapters do not use serial keys or media. No automatic copying of school accounts, personal records, passwords, balances, contracts, navigation policy, student records or production transactions is implemented.
+
+The first approved transfer into empty application tables uses initial. For a populated target use data or production and inspect the merge. A first differing row conflicts. Equal rows are skipped. With a baseline, local-only edits can update a still-matching target. Remote edits and remote-only rows survive. Concurrent edits, deleted targets with matching historical keys and UUID collisions require review. No delete is generated.
+
+Page reads and transactions use SYNC_BATCH_SIZE. Only changed rows cross into write statements. Updates match all previous approved values and abort on concurrent change. Baseline files contain key and row hashes. A completed table advances its baseline. After an interruption preview again, review the surviving committed batches and approve a new digest. Identical rows are skipped. To resolve conflicts reconcile the approved source with the authoritative target, review again and never erase a baseline to force a write.

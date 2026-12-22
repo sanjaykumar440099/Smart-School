@@ -1,7 +1,7 @@
 import { FeesService } from '../services/fees.service';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -90,6 +90,7 @@ interface FeeReceipt { receiptNumber: string; amount: number; refundedAmount: nu
   styleUrl: './fees.page.scss',
 })
 export class FeesPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(FeesService);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
@@ -163,7 +164,7 @@ export class FeesPage implements OnInit {
       if (this.canApproveRefunds) await this.loadRefundRequests();
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Fee management information could not be loaded.');
-    } finally { this.loading = false; }
+    } finally { this.loading = false; this.changes.markForCheck(); }
   }
 
   async loadOverview(): Promise<void> {
@@ -178,7 +179,9 @@ export class FeesPage implements OnInit {
       await this.loadOverview();
       await this.loadInvoices();
       if (this.tab === 'pending') await this.loadPending();
-    } catch (error: unknown) { this.error = this.apiMessage(error, 'Fee information could not be refreshed.'); }
+    } catch (error: unknown) { this.error = this.apiMessage(error, 'Fee information could not be refreshed.'); } finally {
+      this.changes.markForCheck();
+    }
   }
 
   async onYearChanged(): Promise<void> {
@@ -186,7 +189,9 @@ export class FeesPage implements OnInit {
     this.structureForm.academicYearId = this.selectedYearId;
     this.selectedSectionId = '';
     try { await this.loadOverview(); await this.loadInvoices(); if (this.tab === 'pending') await this.loadPending(); }
-    catch (error: unknown) { this.error = this.apiMessage(error, 'The selected academic year could not be loaded.'); }
+    catch (error: unknown) { this.error = this.apiMessage(error, 'The selected academic year could not be loaded.'); } finally {
+      this.changes.markForCheck();
+    }
   }
 
   async onSectionChanged(): Promise<void> { this.page = 1; await this.loadInvoices(); if (this.tab === 'pending') await this.loadPending(); }
@@ -202,7 +207,9 @@ export class FeesPage implements OnInit {
     if (!this.canApproveRefunds) return;
     try {
       this.refundRequests = await firstValueFrom(this.api.get<FeeRefundRequest[]>('/fees/refund-requests'));
-    } catch (error: unknown) { this.error = this.apiMessage(error, 'Refund requests could not be loaded.'); }
+    } catch (error: unknown) { this.error = this.apiMessage(error, 'Refund requests could not be loaded.'); } finally {
+      this.changes.markForCheck();
+    }
   }
 
   async reviewRefund(refundRequest: FeeRefundRequest, decision: 'approve' | 'reject'): Promise<void> {
@@ -217,7 +224,7 @@ export class FeesPage implements OnInit {
       await this.refreshSummary();
       this.success = decision === 'approve' ? 'Refund approved and recorded in the fee ledger.' : 'Refund request rejected.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The refund request could not be reviewed.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   onSearchChanged(): void {
@@ -234,7 +241,7 @@ export class FeesPage implements OnInit {
     if (this.statusFilter) params = params.set('status', this.statusFilter);
     try { this.invoiceResult = await firstValueFrom(this.api.get<FeePageResult>('/fees/invoices', { params })); }
     catch (error: unknown) { this.error = this.apiMessage(error, 'Fee invoices could not be loaded.'); }
-    finally { this.invoiceLoading = false; }
+    finally { this.invoiceLoading = false; this.changes.markForCheck(); }
   }
 
   async loadPending(): Promise<void> {
@@ -244,7 +251,7 @@ export class FeesPage implements OnInit {
     if (this.selectedSectionId) params = params.set('sectionId', this.selectedSectionId);
     try { this.pendingResult = await firstValueFrom(this.api.get<FeePageResult>('/fees/reports/pending', { params })); }
     catch (error: unknown) { this.error = this.apiMessage(error, 'The pending-fee report could not be loaded.'); }
-    finally { this.pendingLoading = false; }
+    finally { this.pendingLoading = false; this.changes.markForCheck(); }
   }
 
   async changePage(delta: number): Promise<void> { this.page = Math.max(1, this.page + delta); await this.loadInvoices(); }
@@ -258,7 +265,7 @@ export class FeesPage implements OnInit {
       await this.loadOverview();
       this.success = 'Fee category added.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'Fee category could not be added.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   addInstallment(): void {
@@ -289,7 +296,7 @@ export class FeesPage implements OnInit {
       await this.loadOverview();
       this.success = 'Fee structure saved with its installment schedule.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'Fee structure could not be saved. Check that installment amounts equal the total.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async deactivateStructure(structure: FeeStructure): Promise<void> {
@@ -300,7 +307,7 @@ export class FeesPage implements OnInit {
       await this.loadOverview();
       this.success = `${structure.name} was deactivated. Already-issued invoices remain unchanged.`;
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The fee structure could not be deactivated.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   openGenerateModal(): void {
@@ -324,7 +331,7 @@ export class FeesPage implements OnInit {
       await this.loadOverview();
       await this.loadInvoices();
     } catch (error: unknown) { this.error = this.apiMessage(error, 'Invoices could not be generated.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async openInvoice(invoice: FeeInvoice): Promise<void> {
@@ -332,7 +339,7 @@ export class FeesPage implements OnInit {
     this.invoiceDetailLoading = true;
     try { this.selectedInvoice = await firstValueFrom(this.api.get<FeeInvoiceDetail>(`/fees/invoices/${invoice.id}`)); }
     catch (error: unknown) { this.error = this.apiMessage(error, 'Invoice details could not be loaded.'); this.selectedInvoice = null; }
-    finally { this.invoiceDetailLoading = false; }
+    finally { this.invoiceDetailLoading = false; this.changes.markForCheck(); }
   }
 
   closeInvoice(): void { this.selectedInvoice = null; this.paymentOpen = false; }
@@ -354,7 +361,7 @@ export class FeesPage implements OnInit {
       await this.refreshSummary();
       this.success = 'Payment recorded and receipt number created.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The payment could not be recorded.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   openAdjustment(): void {
@@ -375,7 +382,7 @@ export class FeesPage implements OnInit {
       await this.refreshSummary();
       this.success = 'Invoice adjustment saved to the audit ledger.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The invoice adjustment could not be saved.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   openRefund(payment: FeePayment): void {
@@ -393,13 +400,15 @@ export class FeesPage implements OnInit {
       if (this.canApproveRefunds) await this.loadRefundRequests();
       this.success = 'Refund request submitted. Another school member must approve it before the fee ledger changes.';
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The refund request could not be submitted.'); }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async printReceipt(paymentId: string): Promise<void> {
     try {
       this.receipt = await firstValueFrom(this.api.get<FeeReceipt>(`/fees/payments/${paymentId}/receipt`));
-    } catch (error: unknown) { this.error = this.apiMessage(error, 'Receipt details could not be loaded.'); }
+    } catch (error: unknown) { this.error = this.apiMessage(error, 'Receipt details could not be loaded.'); } finally {
+      this.changes.markForCheck();
+    }
   }
 
   windowPrint(): void { window.print(); }

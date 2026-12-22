@@ -28,6 +28,7 @@
               "node_modules/@ionic/angular/css/typography.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "../web/src/app/features/parent/pages/parent-portal.page.scss",
+              "node_modules/leaflet/dist/leaflet.css",
               "src/styles.scss"
             ]
           },

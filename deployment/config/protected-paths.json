@@ -1,0 +1,1 @@
+[".env","postgres-data","redis-data","asset-data","mail-data","/run/secrets","/app/.local-assets","/app/.local-mail","/etc","infrastructure","uploads","storage","logs","backups","documents","reports","certificates"]

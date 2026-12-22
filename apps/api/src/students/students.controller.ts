@@ -9,6 +9,8 @@ import { CreateClassDto } from './dto/create-class.dto.js';
 import { CreateSectionDto } from './dto/create-section.dto.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { StudentQueryDto } from './dto/student-query.dto.js';
+import { AdmissionsService } from './admissions.service.js';
+import { WalkInDto, AdmissionUpdateDto } from './dto/admission.dto.js';
 import { StudentsService } from './students.service.js';
 
 @ApiTags('Student management')
@@ -17,7 +19,35 @@ import { StudentsService } from './students.service.js';
 @RequireModule('admissions')
 @Controller('school')
 export class StudentsController {
-  constructor(private readonly students: StudentsService) {}
+  constructor(
+    private readonly students: StudentsService,
+    private readonly admissions: AdmissionsService,
+  ) {}
+
+  @Get('admissions')
+  @RequirePermissions('school:students:manage')
+  @ApiOperation({ summary: 'Admission register including online enquiries' })
+  register(@Req() r: AuthenticatedSchoolRequest) {
+    return this.admissions.list(r.schoolUser.schoolId);
+  }
+
+  @Post('admissions')
+  @RequirePermissions('school:students:manage')
+  @ApiOperation({ summary: 'Record a walk-in enquiry' })
+  walkIn(@Req() r: AuthenticatedSchoolRequest, @Body() body: WalkInDto) {
+    return this.admissions.create(r.schoolUser.schoolId, r.schoolUser.id, body);
+  }
+
+  @Put('admissions/:id')
+  @RequirePermissions('school:students:manage')
+  @ApiOperation({ summary: 'Update an admission decision or schedule follow-up' })
+  decision(
+    @Req() r: AuthenticatedSchoolRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: AdmissionUpdateDto,
+  ) {
+    return this.admissions.update(r.schoolUser.schoolId, r.schoolUser.id, id, body);
+  }
 
   @Get('academic-years')
   @RequirePermissions('school:students:read')
@@ -88,14 +118,23 @@ export class StudentsController {
     @Body() input: UpdateGuardianContactDto,
     @Req() request: AuthenticatedSchoolRequest,
   ) {
-    return this.students.updateGuardianContact(request.schoolUser.schoolId, request.schoolUser.id, studentId, guardianId, input);
+    return this.students.updateGuardianContact(
+      request.schoolUser.schoolId,
+      request.schoolUser.id,
+      studentId,
+      guardianId,
+      input,
+    );
   }
 
   @Put('students/:studentId/profile')
   @RequirePermissions('school:students:manage')
   @ApiOperation({ summary: 'Update a student profile using its last observed version' })
-  updateProfile(@Param('studentId', new ParseUUIDPipe()) id: string, @Body() input: UpdateStudentProfileDto,
-    @Req() request: AuthenticatedSchoolRequest) {
+  updateProfile(
+    @Param('studentId', new ParseUUIDPipe()) id: string,
+    @Body() input: UpdateStudentProfileDto,
+    @Req() request: AuthenticatedSchoolRequest,
+  ) {
     return this.students.updateProfile(request.schoolUser.schoolId, request.schoolUser.id, id, input);
   }
 

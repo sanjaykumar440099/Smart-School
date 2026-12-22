@@ -1,7 +1,7 @@
 import { StudentsService } from '../services/students.service';
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -44,6 +44,7 @@ interface Summary { activeStudents: number; classes: number; currentAcademicYear
   styleUrl: './students.page.scss',
 })
 export class StudentsPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(StudentsService);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
@@ -95,6 +96,8 @@ export class StudentsPage implements OnInit {
     } catch {
       this.error = 'The student workspace could not be loaded. Check your school access and try again.';
       this.loading = false;
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -111,6 +114,7 @@ export class StudentsPage implements OnInit {
       this.error = 'Student records could not be loaded. Please try again.';
     } finally {
       this.loading = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -147,6 +151,7 @@ export class StudentsPage implements OnInit {
       this.error = 'The student profile could not be loaded.';
     } finally {
       this.detailLoading = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -173,6 +178,7 @@ export class StudentsPage implements OnInit {
       this.error = this.apiMessage(error, 'Student registration failed. Check the admission number, guardian phone, and class placement.');
     } finally {
       this.saving = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -187,6 +193,7 @@ export class StudentsPage implements OnInit {
       this.error = this.apiMessage(error, 'Academic year could not be added. Check the year dates and name.');
     } finally {
       this.saving = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -201,6 +208,7 @@ export class StudentsPage implements OnInit {
       this.error = this.apiMessage(error, 'Class could not be added. Check that the name is unique.');
     } finally {
       this.saving = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -216,6 +224,7 @@ export class StudentsPage implements OnInit {
       this.error = this.apiMessage(error, 'Section could not be added. Check its name and selected class.');
     } finally {
       this.saving = false;
+      this.changes.markForCheck();
     }
   }
 

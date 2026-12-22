@@ -1,0 +1,48 @@
+main {
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem 3rem;
+  max-width: 680px;
+  margin: auto;
+}
+header,
+article div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+article {
+  margin-top: 1rem;
+  border: 1px solid #8097af55;
+  border-radius: 14px;
+  padding: 1rem;
+  background: var(--ion-card-background, var(--ion-background-color));
+}
+small {
+  color: var(--ion-color-primary);
+}
+h1,
+h2 {
+  font-weight: 700;
+  font-size: 1.35rem;
+}
+article div {
+  padding-block: 0.7rem;
+  border-top: 1px solid #8097af40;
+}
+button {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: #334bc7;
+  color: white;
+  margin: 0.4rem 0.3rem 0.2rem 0;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.55;
+}
+[role='alert'] {
+  color: var(--ion-color-danger);
+}
+button.sos {
+  background: #ab213b;
+}

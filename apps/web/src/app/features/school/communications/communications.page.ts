@@ -1,6 +1,6 @@
 import { CommunicationsService } from '../services/communications.service';
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -53,6 +53,7 @@ interface CommunicationsOverview {
   styleUrl: './communications.page.scss',
 })
 export class SchoolCommunicationsPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(CommunicationsService);
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
@@ -102,6 +103,7 @@ export class SchoolCommunicationsPage implements OnInit {
       this.error = this.apiMessage(error) ?? 'The communications workspace could not be loaded.';
     } finally {
       this.loading = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -125,6 +127,7 @@ export class SchoolCommunicationsPage implements OnInit {
       this.error = this.apiMessage(error) ?? 'The announcement could not be saved.';
     } finally {
       this.savingAnnouncement = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -155,6 +158,7 @@ export class SchoolCommunicationsPage implements OnInit {
       this.error = this.apiMessage(error) ?? 'The calendar event could not be saved.';
     } finally {
       this.savingEvent = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -169,6 +173,8 @@ export class SchoolCommunicationsPage implements OnInit {
       await this.loadThreadMessages(id);
     } catch (error: unknown) {
       this.error = this.apiMessage(error) ?? 'Messages could not be loaded.';
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -190,6 +196,7 @@ export class SchoolCommunicationsPage implements OnInit {
       this.error = this.apiMessage(error) ?? 'The reply could not be sent.';
     } finally {
       this.sendingReply = false;
+      this.changes.markForCheck();
     }
   }
 
@@ -206,6 +213,8 @@ export class SchoolCommunicationsPage implements OnInit {
       this.unreadCount = Math.max(0, this.unreadCount - 1);
     } catch (error: unknown) {
       this.error = this.apiMessage(error) ?? 'The notification could not be marked read.';
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -224,6 +233,8 @@ export class SchoolCommunicationsPage implements OnInit {
       if (this.selectedThreadId) await this.loadThreadMessages(this.selectedThreadId);
     } catch (error: unknown) {
       this.error = this.apiMessage(error) ?? 'The action could not be completed.';
+    } finally {
+      this.changes.markForCheck();
     }
   }
 

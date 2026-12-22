@@ -4,7 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { AttendanceService } from '../services/attendance.service';
 import { DatePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -51,6 +51,7 @@ interface Dashboard { school: { name: string } }
   styleUrl: './attendance.page.scss',
 })
 export class AttendancePage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   readonly canWrite = canPerform('school:attendance:manage');
 
   readonly language = inject(LanguageService);
@@ -115,6 +116,8 @@ export class AttendancePage implements OnInit {
     } catch {
       this.error = 'The attendance workspace could not be loaded. Check your school access and try again.';
       this.loading = false;
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -137,7 +140,7 @@ export class AttendancePage implements OnInit {
       }
     } catch {
       this.error = 'The attendance roster could not be loaded.';
-    } finally { this.loading = false; }
+    } finally { this.loading = false; this.changes.markForCheck(); }
   }
 
   async loadReport(): Promise<void> {
@@ -151,7 +154,7 @@ export class AttendancePage implements OnInit {
       this.reportRows = response.rows;
     } catch {
       this.error = 'The attendance report could not be loaded. Choose a date range of at most one year.';
-    } finally { this.reportLoading = false; }
+    } finally { this.reportLoading = false; this.changes.markForCheck(); }
   }
 
   async selectKind(kind: AttendanceKind): Promise<void> {
@@ -185,7 +188,7 @@ export class AttendancePage implements OnInit {
       await Promise.all([this.loadRoster(), this.loadReport()]);
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Attendance could not be saved. Review the roster and try again.');
-    } finally { this.saving = false; }
+    } finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async logout(): Promise<void> {

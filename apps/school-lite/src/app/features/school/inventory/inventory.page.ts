@@ -3,7 +3,7 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InventoryService } from '../services/inventory.service';
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -27,6 +27,7 @@ interface InventoryOverview { items: InventoryItem[]; locations: InventoryLocati
   styleUrl: './inventory.page.scss',
 })
 export class SchoolInventoryPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   readonly canWrite = canPerform('school:inventory:manage');
 
   readonly language = inject(LanguageService);
@@ -77,7 +78,7 @@ export class SchoolInventoryPage implements OnInit {
       if (!this.transferForm.fromLocationId) this.transferForm.fromLocationId = this.locations[0]?.id ?? '';
       if (!this.transferForm.toLocationId || this.transferForm.toLocationId === this.transferForm.fromLocationId) this.transferForm.toLocationId = this.locations.find(({ id }) => id !== this.transferForm.fromLocationId)?.id ?? '';
     } catch (error: unknown) { this.error = this.apiMessage(error) ?? 'The inventory workspace could not be loaded.'; }
-    finally { this.loading = false; }
+    finally { this.loading = false; this.changes.markForCheck(); }
   }
 
   totalStock(item: InventoryItem): number { return item.stocks.reduce((sum, stock) => sum + stock.quantity, 0); }
@@ -162,7 +163,7 @@ export class SchoolInventoryPage implements OnInit {
     this.saving = true; this.error = ''; this.success = '';
     try { await action(); reset(); await this.refresh(); this.success = message; }
     catch (error: unknown) { this.error = this.apiMessage(error) ?? 'The inventory change could not be saved.'; }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   private apiMessage(error: unknown): string | undefined {

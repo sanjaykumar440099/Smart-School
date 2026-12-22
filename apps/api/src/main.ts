@@ -14,7 +14,7 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   app.use(helmet());
   app.useBodyParser('json', { limit: '2mb', type: (req) =>
-    req.url?.split('?')[0] === '/api/v1/school/website/draft' && !!req.headers['content-type']?.startsWith('application/json') });
+    ['/api/v1/school/website/draft','/api/v1/school/transport/buses','/api/v1/school/transport/driver-profile'].includes(req.url?.split('?')[0]??'') && !!req.headers['content-type']?.startsWith('application/json') });
   app.useBodyParser('json', { limit: '100kb' });
   app.getHttpAdapter().getInstance().set('trust proxy', parseTrustProxy(process.env.TRUST_PROXY, process.env.NODE_ENV));
   app.setGlobalPrefix('api/v1');

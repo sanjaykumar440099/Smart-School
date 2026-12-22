@@ -1,0 +1,176 @@
+<section class="panel">
+  <header>
+    <h2>{{ existing()?.code || ('simpleTransport.routesAdd' | translate) }}</h2>
+    <button (click)="cancel.emit()">
+      {{ 'simpleTransport.cancel' | translate }}
+    </button>
+    @if (!view()) {
+      <button class="primary" [disabled]="!valid || busy()" (click)="submit()">
+        {{ 'simpleTransport.saveRoute' | translate }}
+      </button>
+    }
+  </header>
+  <div class="split">
+    <fieldset [disabled]="view() || busy()">
+      <label
+        >{{ 'simpleTransport.routeName' | translate
+        }}<input maxlength="120" [(ngModel)]="name" name="routeName"
+      /></label>
+      <label
+        >{{ 'simpleTransport.selectBus' | translate
+        }}<select [(ngModel)]="busId" name="bus">
+          <option value="">
+            {{ 'simpleTransport.selectBus' | translate }}
+          </option>
+          @for (b of buses; track b.id) {
+            <option [value]="b.id">{{ b.busNumber }}</option>
+          }
+        </select></label
+      >
+      @if (busId) {
+        <div [class.warn]="!driver">
+          {{ 'simpleTransport.driver' | translate }} ·
+          {{
+            driver ? full(driver) : ('simpleTransport.needDriver' | translate)
+          }}
+        </div>
+      }
+      @if (!view()) {
+        <label
+          >{{ 'simpleTransport.location' | translate
+          }}<input
+            #search
+            type="search"
+            placeholder="{{ 'simpleTransport.location' | translate }}"
+            [(ngModel)]="query"
+            (ngModelChange)="searchLocation()"
+        /></label>
+        @if (looking()) {
+          <i class="spinner-border spinner-border-sm"></i>
+        }
+        @for (item of suggestions(); track $index) {
+          <button class="suggest" (click)="choose(item.get)">
+            {{ item.name }}
+          </button>
+        } @empty {
+          @if (query.length > 1 && !looking()) {
+            <small>{{ 'simpleTransport.empty' | translate }}</small>
+          }
+        }
+      }
+      @if (!campus()) {
+        <strong>{{ 'simpleTransport.chooseSchool' | translate }}</strong>
+        @if (pending()) {
+          <button class="primary" [disabled]="confirming()" (click)="confirm()">
+            {{ 'simpleTransport.confirmLocation' | translate }}
+          </button>
+        }
+      } @else {
+        <b
+          ><i class="bi bi-building"></i> {{ school() }} ·
+          {{ 'simpleTransport.start' | translate }}</b
+        >
+        @for (p of points(); track p; let i = $index) {
+          <div
+            class="stop"
+            [draggable]="!view()"
+            (dragstart)="dragged = i"
+            (dragover)="$event.preventDefault()"
+            (drop)="$event.preventDefault(); move(dragged, i); dragged = -1"
+          >
+            <span>⠿ {{ i + 1 }}</span
+            ><input
+              maxlength="120"
+              [(ngModel)]="p.name"
+              aria-label="{{ 'simpleTransport.stop' | translate }}"
+            />
+            @if (!view()) {
+              <button
+                [disabled]="i === 0"
+                (click)="move(i, i - 1)"
+                title="{{ 'simpleTransport.up' | translate }}"
+              >
+                ↑</button
+              ><button
+                [disabled]="$last"
+                (click)="move(i, i + 1)"
+                title="{{ 'simpleTransport.down' | translate }}"
+              >
+                ↓</button
+              ><button
+                (click)="remove(i)"
+                title="{{ 'simpleTransport.remove' | translate }}"
+              >
+                ×
+              </button>
+            }
+            <details>
+              <summary>
+                {{ 'simpleTransport.times' | translate }} {{ p.scheduledTime }}
+                {{ p.dropTime }}
+              </summary>
+              <label
+                >{{ 'simpleTransport.pickTime' | translate
+                }}<input type="time" [(ngModel)]="p.scheduledTime" /></label
+              ><label
+                >{{ 'simpleTransport.dropTime' | translate
+                }}<input type="time" [(ngModel)]="p.dropTime"
+              /></label>
+            </details>
+          </div>
+        }
+        <b
+          ><i class="bi bi-building"></i> {{ school() }} ·
+          {{ 'simpleTransport.end' | translate }}</b
+        >
+        @if (duplicate) {
+          <span role="alert">{{
+            'simpleTransport.duplicateStop' | translate
+          }}</span>
+        }
+        @if (!view()) {
+          <button (click)="searchBox?.nativeElement?.focus()">
+            ＋ {{ 'simpleTransport.addStop' | translate }}</button
+          ><label class="line"
+            ><input type="checkbox" [(ngModel)]="active" />{{
+              'simpleTransport.active' | translate
+            }}</label
+          >
+        }
+      }
+    </fieldset>
+    <div class="mapbox">
+      <div #canvas class="canvas"></div>
+      <div class="line">
+        <strong
+          >{{ 'simpleTransport.stops' | translate }} ·
+          {{ points().length }}</strong
+        >
+        @if (preview(); as road) {
+          <span
+            >{{ 'simpleTransport.km' | translate }} ·
+            {{ road.distanceKm }}</span
+          ><span
+            >{{ 'simpleTransport.minutes' | translate }} ·
+            {{ road.minutes }}</span
+          >
+        } @else if (!googleKey || problem() || unavailable()) {
+          <span>{{ 'simpleTransport.maps' | translate }}</span>
+        }
+        @if (problem() || unavailable()) {
+          <button (click)="unavailable() ? launch(canvas) : changed()">
+            {{ 'simpleTransport.retry' | translate }}
+          </button>
+        }
+      </div>
+      @if (!view()) {
+        <small
+          >{{ 'simpleTransport.mapHelp' | translate }}
+          @if (!googleKey && dev) {
+            {{ 'simpleTransport.local' | translate }}
+          }
+        </small>
+      }
+    </div>
+  </div>
+</section>

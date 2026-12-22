@@ -1,7 +1,7 @@
 import { StaffService } from '../services/staff.service';
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -44,6 +44,7 @@ interface Dashboard { school: { name: string } }
   styleUrl: './staff.page.scss',
 })
 export class StaffPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(StaffService);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
@@ -95,6 +96,8 @@ export class StaffPage implements OnInit {
     } catch {
       this.error = 'The staff workspace could not be loaded. Check your school access and try again.';
       this.loading = false;
+    } finally {
+      this.changes.markForCheck();
     }
   }
 
@@ -109,7 +112,7 @@ export class StaffPage implements OnInit {
       this.pageData = await firstValueFrom(this.api.get<StaffPageData>('/staff', { params }));
     } catch {
       this.error = 'Staff records could not be loaded. Please try again.';
-    } finally { this.loading = false; }
+    } finally { this.loading = false; this.changes.markForCheck(); }
   }
 
   onSearchChanged(): void {
@@ -144,7 +147,7 @@ export class StaffPage implements OnInit {
       await this.loadWorkspace();
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Staff profile could not be saved. Check the employee number and contact details.');
-    } finally { this.saving = false; }
+    } finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async createSubject(): Promise<void> {
@@ -156,7 +159,7 @@ export class StaffPage implements OnInit {
       await this.loadWorkspace();
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Subject could not be added. The code and name must be unique.');
-    } finally { this.saving = false; }
+    } finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async openProfile(member: StaffMember): Promise<void> {
@@ -168,7 +171,7 @@ export class StaffPage implements OnInit {
       this.selectedMember = await firstValueFrom(this.api.get<StaffMember>(`/staff/${member.id}`));
     } catch {
       this.error = 'The staff profile could not be loaded.';
-    } finally { this.profileLoading = false; }
+    } finally { this.profileLoading = false; this.changes.markForCheck(); }
   }
 
   async assignSubject(): Promise<void> {
@@ -184,7 +187,7 @@ export class StaffPage implements OnInit {
       else this.selectedMember = await firstValueFrom(this.api.get<StaffMember>(`/staff/${memberId}`));
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Subject allocation could not be saved. Check the selected subject, year, and section.');
-    } finally { this.saving = false; }
+    } finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async logout(): Promise<void> {

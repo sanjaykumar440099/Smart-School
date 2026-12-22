@@ -30,7 +30,7 @@ export const routes: Routes = [
     { path: 'students/:studentId/id-card', loadComponent: () => import('./features/school/students/id-card/student-id-card.page').then(m => m.StudentIdCardPage) },
     { path: 'students/new', data: { admission: true }, loadComponent: () => import('./features/school/students/students.page').then(m => m.StudentsPage) },
     { path: 'students', loadComponent: () => import('./features/school/students/students.page').then(m => m.StudentsPage) },
-    { path: 'transport', loadComponent: () => import('./features/school/transport/transport.page').then(m => m.SchoolTransportPage) },
+    { path: 'transport', loadChildren: () => import('./features/school/transport/transport.routes').then(m => m.transportRoutes) },
     ],
   },
   { path: '**', redirectTo: '' },

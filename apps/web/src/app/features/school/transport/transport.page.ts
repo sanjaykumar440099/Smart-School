@@ -1,6 +1,6 @@
 import { TransportService } from '../services/transport.service';
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -23,6 +23,7 @@ interface TransportOverview { academicYears: AcademicYearOption[]; vehicles: Tra
   styleUrl: './transport.page.scss',
 })
 export class SchoolTransportPage implements OnInit {
+  private readonly changes = inject(ChangeDetectorRef);
   private readonly api = inject(TransportService);
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
@@ -68,7 +69,7 @@ export class SchoolTransportPage implements OnInit {
       this.syncStops();
     } catch (error: unknown) {
       this.error = this.apiMessage(error) ?? 'Transport data could not be loaded.';
-    } finally { this.loading = false; }
+    } finally { this.loading = false; this.changes.markForCheck(); }
   }
 
   availableDrivers(): TransportDriver[] {
@@ -118,14 +119,14 @@ export class SchoolTransportPage implements OnInit {
     this.saving = true; this.error = ''; this.success = '';
     try { await action(); reset(); await this.refresh(); this.success = message; }
     catch (error: unknown) { this.error = this.apiMessage(error) ?? 'The transport change could not be saved.'; }
-    finally { this.saving = false; }
+    finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   private async runAction(message: string, action: () => Promise<unknown>): Promise<void> {
     this.actionId = message; this.error = ''; this.success = '';
     try { await action(); await this.refresh(); this.success = message; }
     catch (error: unknown) { this.error = this.apiMessage(error) ?? 'The transport change could not be saved.'; }
-    finally { this.actionId = ''; }
+    finally { this.actionId = ''; this.changes.markForCheck(); }
   }
 
   private apiMessage(error: unknown): string | undefined {

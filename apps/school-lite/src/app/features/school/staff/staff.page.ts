@@ -155,7 +155,7 @@ export class StaffPage implements OnInit {
       await this.loadWorkspace();
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Staff profile could not be saved. Check the employee number and contact details.');
-    } finally { this.saving = false; }
+    } finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async createSubject(): Promise<void> {
@@ -167,7 +167,7 @@ export class StaffPage implements OnInit {
       await this.loadWorkspace();
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Subject could not be added. The code and name must be unique.');
-    } finally { this.saving = false; }
+    } finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async openProfile(member: StaffMember): Promise<void> {
@@ -201,7 +201,7 @@ export class StaffPage implements OnInit {
       else this.selectedMember = await firstValueFrom(this.api.get<StaffMember>(`/staff/${memberId}`));
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Subject allocation could not be saved. Check the selected subject, year, and section.');
-    } finally { this.saving = false; }
+    } finally { this.saving = false; this.changes.markForCheck(); }
   }
 
   async logout(): Promise<void> {

@@ -1,0 +1,584 @@
+@if (error()) {
+  <p role="alert">
+    {{ 'fleet.' + error() | translate }} <button (click)="load()">↻</button>
+  </p>
+}
+@if (state(); as x) {
+  @if (tool() === 'tracking') {
+    <school-bus-map
+      [apiUrl]="busOrigin"
+      [hindi]="lang.getCurrentLang() === 'hi'"
+    />
+  }
+  @if (tool() === 'dashboard' || tool() === 'reports') {
+    <nav>
+      @for (k of actions; track k) {
+        <a [routerLink]="['/school/transport', k]"
+          >＋ {{ 'fleet.' + k | translate }}</a
+        >
+      }
+    </nav>
+    <div class="numbers">
+      @for (m of totals; track m[0]) {
+        <article>
+          <small>{{ 'fleet.' + m[0] | translate }}</small><strong>{{
+            m[1]
+          }}</strong>
+        </article>
+      }
+    </div>
+  }
+  @if (
+    ['dashboard', 'reports', 'assignments', 'planner', 'settings'].includes(
+      tool()
+    )
+  ) {
+    <section>
+      <header>
+        <h2>{{ 'fleet.utilization' | translate }} · {{ day }}</h2>
+        <button (click)="excel()">Excel</button
+        ><button (click)="csv()">CSV</button
+        ><button (click)="print()">{{ 'fleet.print' | translate }}</button>
+      </header>
+      @for (l of loads; track l.route.id) {
+        <div class="rowline">
+          <b>{{ l.route.code }} · {{ l.route.name }}</b
+          ><span
+            >{{ l.route.vehicle.registrationNumber }} ·
+            {{ person(l.route.driver) }}</span
+          ><progress
+            [value]="l.count"
+            [max]="l.route.vehicle.capacity"
+          ></progress
+          ><span
+            >{{ l.count }} / {{ l.route.vehicle.capacity }} · {{ l.free }}
+            {{ 'fleet.free' | translate }}</span
+          >
+        </div>
+      }
+    </section>
+  }
+  @if (
+    [
+      'vehicles',
+      'drivers',
+      'conductors',
+      'planner',
+      'fares',
+      'stops',
+      'staff',
+      'assignments',
+      'trips',
+      'maintenance',
+      'expenses',
+      'fuel',
+      'documents',
+    ].includes(tool())
+  ) {
+    <section>
+      <h2>{{ 'fleet.' + tool() | translate }}</h2>
+      <form [formGroup]="form" (ngSubmit)="save()">
+        @if (
+          [
+            'planner',
+            'fares',
+            'conductors',
+            'staff',
+            'stops',
+            'assignments',
+            'trips',
+          ].includes(tool())
+        ) {
+          <label
+            >{{ 'fleet.routes' | translate
+            }}<select
+              required
+              formControlName="routeId"
+              (change)="chooseRoute()"
+            >
+              <option value="">—</option>
+              @for (r of data().routes; track r.id) {
+                <option [value]="r.id">{{ r.code }} · {{ r.name }}</option>
+              }
+            </select></label
+          >
+        }
+        @if (
+          ['vehicles', 'trips', 'assignments'].includes(tool()) || kind[tool()]
+        ) {
+          <label
+            >{{ 'fleet.vehicles' | translate
+            }}<select
+              formControlName="vehicleId"
+              [required]="!['trips', 'assignments'].includes(tool())"
+              (change)="tool() === 'vehicles' && chooseVehicle()"
+            >
+              <option value="">
+                {{ route?.vehicle?.registrationNumber || '—' }}
+              </option>
+              @for (v of data().vehicles; track v.id) {
+                <option [value]="v.id">
+                  {{ v.registrationNumber }} · {{ v.name }}
+                </option>
+              }
+            </select></label
+          >
+        }
+        @if (
+          ['drivers', 'conductors', 'staff', 'trips', 'assignments'].includes(
+            tool()
+          )
+        ) {
+          <label
+            >{{
+              'fleet.' +
+                (['trips', 'assignments'].includes(tool())
+                  ? 'conductors'
+                  : 'employee') | translate
+            }}<select
+              formControlName="staffId"
+              [required]="!['trips', 'assignments'].includes(tool())"
+            >
+              <option value="">—</option>
+              @for (s of x.staff; track s.id) {
+                <option [value]="s.id">
+                  {{ person(s) }} · {{ s.designation }}
+                </option>
+              }
+            </select></label
+          >
+        }
+        @if (tool() === 'vehicles') {
+          <label
+            >{{ 'fleet.capacity' | translate
+            }}<input
+              type="number"
+              min="1"
+              max="100"
+              required
+              formControlName="capacity"
+          /></label>
+        }
+        @if (tool() === 'drivers') {
+          <label
+            >{{ 'fleet.licence' | translate
+            }}<input required formControlName="licenseNumber"
+          /></label>
+        }
+        @if (tool() === 'staff') {
+          <label
+            >{{ 'fleet.year' | translate
+            }}<select required formControlName="yearId">
+              @for (y of data().academicYears; track y.id) {
+                <option [value]="y.id">{{ y.name }}</option>
+              }
+            </select></label
+          >
+        }
+        @if (['staff', 'stops'].includes(tool())) {
+          <label
+            >{{ 'fleet.stops' | translate
+            }}<select required formControlName="stopId" (change)="chooseStop()">
+              <option value="">—</option>
+              @for (s of route?.stops; track s.id) {
+                <option [value]="s.id">{{ s.sequence }} · {{ s.name }}</option>
+              }
+            </select></label
+          >
+        }
+        @if (tool() === 'stops') {
+          <label
+            >{{ 'fleet.lat' | translate
+            }}<input type="number" step="any" formControlName="lat" /></label
+          ><label
+            >{{ 'fleet.lng' | translate
+            }}<input type="number" step="any" formControlName="lng"
+          /></label>
+        }
+        @if (['fares', 'planner'].includes(tool())) {
+          <label
+            >{{ 'fleet.distance' | translate
+            }}<input
+              type="number"
+              min="0"
+              step="any"
+              required
+              formControlName="distance"
+          /></label>
+          <label
+            >{{ 'fleet.minutes' | translate
+            }}<input type="number" min="1" required formControlName="minutes"
+          /></label>
+        }
+        @if (['stops', 'fares', 'planner'].includes(tool())) {
+          <label
+            >{{ 'fleet.monthly' | translate
+            }}<input type="number" required min="0" formControlName="fee"
+          /></label>
+        }
+        @if (['trips', 'assignments'].includes(tool())) {
+          <label
+            >{{ 'fleet.drivers' | translate
+            }}<select formControlName="driverId">
+              <option value="">{{ person(route?.driver) }}</option>
+              @for (d of data().drivers; track d.id) {
+                <option [value]="d.id">{{ person(d) }}</option>
+              }
+            </select></label
+          >
+          <label
+            >{{ 'fleet.direction' | translate
+            }}<select formControlName="direction">
+              @for (
+                t of ['PICKUP', 'DROP', 'EXAM', 'SPECIAL', 'EDUCATIONAL'];
+                track t
+              ) {
+                <option [value]="t">{{ 'fleet.' + t | translate }}</option>
+              }
+            </select></label
+          >
+        }
+        @if (['trips', 'assignments', 'stops'].includes(tool())) {
+          <label
+            >{{
+              (tool() === 'stops' ? 'fleet.PICKUP' : 'fleet.start') | translate
+            }}<input type="time" required formControlName="start"
+          /></label>
+          <label
+            >{{ (tool() === 'stops' ? 'fleet.DROP' : 'fleet.end') | translate
+            }}<input type="time" required formControlName="end"
+          /></label>
+        }
+        @if (kind[tool()] || ['trips', 'assignments'].includes(tool())) {
+          <label
+            >{{ 'fleet.day' | translate
+            }}<input type="date" required formControlName="day"
+          /></label>
+        }
+        @if (kind[tool()] || tool() === 'vehicles') {
+          <label
+            >{{ 'fleet.label' | translate
+            }}<input required formControlName="label"
+          /></label>
+        }
+        @if (['documents', 'drivers', 'vehicles'].includes(tool())) {
+          <label
+            >{{ 'fleet.valid' | translate
+            }}<input
+              [required]="tool() !== 'vehicles'"
+              type="date"
+              formControlName="expiry"
+          /></label>
+        }
+        @if (kind[tool()] && tool() !== 'documents') {
+          <label
+            >{{ 'fleet.amount' | translate
+            }}<input
+              required
+              type="number"
+              min="0"
+              step=".01"
+              formControlName="amount"
+          /></label>
+        }
+        @if (tool() === 'fuel') {
+          <label
+            >{{ 'fleet.quantity' | translate
+            }}<input
+              type="number"
+              step=".01"
+              required
+              min=".01"
+              formControlName="quantity" /></label
+          ><label
+            >{{ 'fleet.odometer' | translate
+            }}<input type="number" min="0" required formControlName="odometer"
+          /></label>
+        }
+        <button class="primary" [disabled]="busy() || form.invalid">
+          {{ 'fleet.save' | translate }}
+        </button>
+      </form>
+      @if (route; as r) {
+        @if (['planner', 'stops'].includes(tool())) {
+          <button type="button" (click)="openMap(canvas)">
+            {{ 'fleet.map' | translate }}
+          </button>
+          <div #canvas class="route-map"></div>
+        }
+        <p>
+          {{ r.name }} · {{ r.distanceKm }} km · {{ r.minutes }} min ·
+          {{ money(r.monthlyFee) }}
+        </p>
+        @for (s of r.stops; track s.id) {
+          <div class="rowline">
+            <b>{{ s.sequence }} · {{ s.name }}</b
+            ><span>{{ s.scheduledTime }} / {{ s.dropTime || '—' }}</span
+            ><span>{{ money(s.monthlyFee ?? r.monthlyFee) }}</span
+            ><span>{{ s.lat }} {{ s.lng }}</span>
+          </div>
+        }
+      }
+    </section>
+  }
+  @if (tool() === 'staff') {
+    <section>
+      @for (a of x.rides; track a.id) {
+        <div class="rowline">
+          <b>{{ person(a.staff) }}</b>{{ routeName(a.routeId) }} ·
+          {{ a.stop.name }}
+          @if (!a.endDate) {
+            <button (click)="post('staff-allocations/' + a.id + '/end', {})">
+              {{ 'fleet.end' | translate }}
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+  @if (tool() === 'conductors') {
+    <section>
+      @for (s of x.staff; track s.id) {
+        @for (r of data().routes; track r.id) {
+          @if (r.conductorId === s.id) {
+            <div class="rowline">
+              <b>{{ person(s) }}</b>{{ r.name }} ·
+              {{ r.vehicle.registrationNumber }}
+            </div>
+          }
+        }
+      }
+    </section>
+  }
+  @if (
+    ['trips', 'tracking', 'attendance', 'requests', 'reports'].includes(
+      tool()
+    ) || kind[tool()]
+  ) {
+    <section>
+      <header>
+        <input
+          type="search"
+          [placeholder]="'fleet.search' | translate"
+          #filter
+          (input)="search.set(filter.value)"
+        />
+        @if (['trips', 'requests'].includes(tool())) {
+          <input
+            [formControl]="note"
+            [placeholder]="'fleet.note' | translate"
+          />
+        }
+      </header>
+      @if (kind[tool()]) {
+        @for (l of logs; track l.id) {
+          <div class="rowline">
+            <b>{{ l.day.slice(0, 10) }} · {{ plate(l.vehicleId) }}</b
+            ><span
+              >{{ l.label }} {{ l.quantity }} {{ l.expiry?.slice(0, 10) }}</span
+            ><span>{{ money(+l.amount) }}</span>
+            @if (l.status === 'OPEN') {
+              <button (click)="post('records/' + l.id + '/complete', {})">
+                {{ 'fleet.COMPLETED' | translate }}
+              </button>
+            }
+            @if (l.mime) {
+              <button (click)="download(l.id)">
+                {{ 'fleet.download' | translate }}
+              </button>
+            } @else {
+              <input
+                type="file"
+                #uploadFile
+                accept=".pdf,.jpg,.jpeg,.png"
+                (change)="upload(l.id, uploadFile.files)"
+              />
+            }
+          </div>
+        } @empty {
+          <p>{{ 'fleet.empty' | translate }}</p>
+        }
+      } @else if (tool() === 'requests') {
+        @for (a of x.requests; track a.id) {
+          @if (match(person(a.student) + a.status + a.message)) {
+            <div class="rowline">
+              <b>{{ person(a.student) }} · {{ a.kind }}</b
+              ><span>{{ a.message }} {{ a.reply }}</span
+              ><span>{{ 'fleet.' + a.status | translate }}</span>
+              <div>
+                @for (
+                  s of ['REVIEW', 'APPROVED', 'REJECTED', 'COMPLETED'];
+                  track s
+                ) {
+                  <button
+                    (click)="
+                      post('requests/' + a.id, { status: s, note: note.value })
+                    "
+                  >
+                    {{ 'fleet.' + s | translate }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        }
+      } @else {
+        @if (current; as t) {
+          <h2>
+            {{ routeName(t.routeId) }} · {{ t.day.slice(0, 10) }} ·
+            {{ 'fleet.' + t.status | translate }}
+          </h2>
+          @if (tool() === 'tracking') {
+            @if (x.replayEnabled && t.fixes?.length) {
+              <button (click)="replay(t.id, trail)">
+                {{
+                  lang.getCurrentLang() === 'hi'
+                    ? 'यात्रा इतिहास'
+                    : 'Trip history'
+                }}
+              </button>
+              <div class="route-map" #trail></div>
+              @if (history()[frame()]; as sample) {
+                <input
+                  type="range"
+                  min="0"
+                  [max]="history().length - 1"
+                  [value]="frame()"
+                  #position
+                  (input)="seek(+position.value)"
+                  [attr.aria-label]="'fleet.trips' | translate"
+                />
+                <p>
+                  {{ frame() + 1 }} / {{ history().length }} ·
+                  {{ sample.createdAt }} · {{ sample.speed }} km/h
+                </p>
+              }
+            }
+            @if (
+              x.simulationEnabled && t.startedAt && t.status !== 'COMPLETED'
+            ) {
+              <p>{{ 'fleet.sim' | translate }}</p>
+              <button (click)="post('trips/' + t.id + '/simulate', {})">
+                {{ 'fleet.simulate' | translate }}
+              </button>
+            }
+            @for (fix of t.fixes; track fix.createdAt) {
+              <p>
+                {{ fix.lat }}, {{ fix.lng }} · {{ fix.speed }} km/h ·
+                {{ fix.createdAt }}
+              </p>
+            } @empty {
+              <p>{{ 'fleet.offline' | translate }}</p>
+            }
+          } @else {
+            @for (p of riders(); track p.id) {
+              <div class="rowline">
+                <b>{{ person(p.student || p.staff) }}</b><span>{{
+                  p.stop
+                }}</span
+                ><span>{{ 'fleet.' + p.status | translate }}</span>
+                @if (t.startedAt && t.status !== 'COMPLETED') {
+                  <div>
+                    @for (
+                      s of p.status === 'BOARDED'
+                        ? ['DROPPED']
+                        : p.status === 'SCHEDULED'
+                          ? [
+                              'BOARDED',
+                              'ABSENT',
+                              'PARENT_PICKUP',
+                              'NOT_TRAVELLING',
+                            ]
+                          : [];
+                      track s
+                    ) {
+                      <button
+                        (click)="post('attendance/' + p.id, { status: s })"
+                      >
+                        {{ 'fleet.' + s | translate }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          }
+        }
+        @for (t of trips; track t.id) {
+          <div class="rowline">
+            <button (click)="manifest(t.id)">
+              {{ t.day.slice(0, 10) }} · {{ t.start }}–{{ t.end }} ·
+              {{ routeName(t.routeId) }}</button
+            ><span
+              >{{ plate(t.vehicleId) }} ·
+              {{ 'fleet.' + t.direction | translate }} ·
+              {{ t._count.riders }}</span
+            ><b>{{ 'fleet.' + t.status | translate }}</b>
+            @if (
+              tool() === 'trips' &&
+              !['CANCELLED', 'COMPLETED'].includes(t.status)
+            ) {
+              <div>
+                @for (
+                  s of t.startedAt
+                    ? ['COMPLETED', 'DELAYED', 'INTERRUPTED']
+                    : ['STARTED', 'DELAYED', 'CANCELLED'];
+                  track s
+                ) {
+                  <button
+                    [disabled]="busy()"
+                    (click)="
+                      post('trips/' + t.id, { status: s, note: note.value })
+                    "
+                  >
+                    {{ 'fleet.' + s | translate }}
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        } @empty {
+          <p>{{ 'fleet.empty' | translate }}</p>
+        }
+      }
+    </section>
+  }
+  @if (tool() === 'notifications' || tool() === 'documents') {
+    <section>
+      <h2>{{ 'fleet.expiry' | translate }}</h2>
+      @for (a of alerts; track $index) {
+        <p>{{ a.title }} · {{ a.date.slice(0, 10) }}</p>
+      }
+    </section>
+  }
+  @if (tool() === 'collection') {
+    <section>
+      <a routerLink="/school/fees">{{ 'fleet.collection' | translate }} ↗</a>
+      @for (i of x.invoices; track i.invoiceNumber) {
+        <div class="rowline">
+          <b>{{ i.invoiceNumber }}</b>{{ money(+i.paidAmount) }} /
+          {{ money(+i.totalAmount) }}
+        </div>
+      } @empty {
+        <p>{{ 'fleet.empty' | translate }}</p>
+      }
+    </section>
+  }
+  @if (tool() === 'settings') {
+    <section>
+      <label
+        >{{ 'fleet.days' | translate
+        }}<input
+          type="number"
+          min="1"
+          max="365"
+          [value]="reminder()"
+          #days
+          (change)="setDays(days.valueAsNumber)"
+      /></label>
+      <p>{{ 'fleet.expiry' | translate }} · {{ reminder() }}</p>
+    </section>
+  }
+} @else if (!error()) {
+  <section aria-busy="true">{{ 'fleet.loading' | translate }}</section>
+}

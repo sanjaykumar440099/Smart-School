@@ -1,0 +1,245 @@
+<div class="panel">
+  <div class="filters">
+    <label
+      >{{ 'simpleTransport.session' | translate
+      }}<select
+        [(ngModel)]="year"
+        [disabled]="!!changing"
+        (change)="reset(); grade = ''; section = ''"
+      >
+        @for (y of data().academicYears; track y.id) {
+          <option [value]="y.id">{{ y.name }}</option>
+        }
+      </select></label
+    >
+    <label
+      >{{ 'simpleTransport.searchBus' | translate
+      }}<input
+        type="search"
+        [(ngModel)]="filter"
+        placeholder="{{ 'simpleTransport.search' | translate }}"
+    /></label>
+    <label
+      >{{ 'simpleTransport.selectBus' | translate
+      }}<select
+        name="bus"
+        [(ngModel)]="bus"
+        (change)="changing ? bulk('') : reset()"
+      >
+        <option value="">{{ 'simpleTransport.selectBus' | translate }}</option>
+        @for (b of buses; track b.id) {
+          <option [value]="b.id">{{ b.label }}</option>
+        }
+      </select></label
+    >
+  </div>
+  @if (vehicle) {
+    <p>
+      {{ vehicle?.registrationNumber }} ·
+      {{ 'simpleTransport.driver' | translate }} · {{ full(driver) }}
+      {{ driver?.phone }} &nbsp; {{ 'simpleTransport.route' | translate }} ·
+      {{ route?.name || '—' }}
+    </p>
+    <div class="cards">
+      <div>
+        {{ 'simpleTransport.capacityLabel' | translate
+        }}<strong>{{ vehicle?.capacity }}</strong>
+      </div>
+      <div>
+        {{ 'simpleTransport.allocatedLabel' | translate
+        }}<strong>{{ used }}</strong>
+      </div>
+      <div>
+        {{ 'simpleTransport.available' | translate
+        }}<strong>{{ available }}</strong>
+      </div>
+    </div>
+    @if (!valid) {
+      <p class="warn">{{ 'simpleTransport.needRoute' | translate }}</p>
+    }
+    @if (!changing) {
+      <header>
+        <button [class.primary]="!assigned" (click)="reset()">
+          {{ 'simpleTransport.assign' | translate }}</button><button
+          [class.primary]="assigned"
+          (click)="reset(true)"
+        >
+          {{ 'simpleTransport.assigned' | translate }}
+        </button>
+      </header>
+      <div class="filters">
+        <select
+          aria-label="{{ 'simpleTransport.grade' | translate }}"
+          [(ngModel)]="grade"
+          (change)="section = ''"
+        >
+          <option value="">{{ 'simpleTransport.grade' | translate }}</option>
+          @for (g of grades; track g) {
+            <option>{{ g }}</option>
+          }
+        </select>
+        <select
+          aria-label="{{ 'simpleTransport.section' | translate }}"
+          [(ngModel)]="section"
+        >
+          <option value="">{{ 'simpleTransport.section' | translate }}</option>
+          @for (s of sections; track s) {
+            <option>{{ s }}</option>
+          }
+        </select>
+        @if (assigned) {
+          <select
+            [(ngModel)]="pickup"
+            aria-label="{{ 'simpleTransport.pickup' | translate }}"
+          >
+            <option value="">{{ 'simpleTransport.pickup' | translate }}</option>
+            @for (p of route?.stops; track p.id) {
+              <option [value]="p.id">{{ p.name }}</option>
+            }
+          </select>
+        }
+        <input
+          type="search"
+          placeholder="{{ 'simpleTransport.find' | translate }}"
+          [(ngModel)]="query"
+        />
+      </div>
+    } @else {
+      <h2>{{ 'simpleTransport.change' | translate }}</h2>
+    }
+    @if (!assigned && picks.size > 1) {
+      <label class="line"
+        >{{ 'simpleTransport.bulk' | translate
+        }}<select #group (change)="bulk(group.value); group.value = ''">
+          <option value="">{{ 'simpleTransport.pickup' | translate }}</option>
+          @for (p of route?.stops; track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select></label
+      >
+    }
+    @let list = rows;
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            @if (!assigned && !changing) {
+              <th>
+                <input
+                  [disabled]="!list.length"
+                  aria-label="{{ 'simpleTransport.all' | translate }}"
+                  type="checkbox"
+                  #check
+                  [checked]="list.length > 0 && checked(list)"
+                  (change)="all(check.checked)"
+                />
+              </th>
+            }
+            <th>{{ 'simpleTransport.roll' | translate }}</th>
+            <th>{{ 'simpleTransport.student' | translate }}</th>
+            <th>{{ 'simpleTransport.class' | translate }}</th>
+            <th>{{ 'simpleTransport.pickup' | translate }}</th>
+            @if (assigned) {
+              <th>{{ 'simpleTransport.bus' | translate }}</th>
+              <th>{{ 'simpleTransport.parent' | translate }}</th>
+              <th>{{ 'simpleTransport.actions' | translate }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of list; track s.id) {
+            @let e = enrollment(s);
+            <tr>
+              @if (!assigned && !changing) {
+                <td>
+                  <input
+                    [attr.aria-label]="full(s)"
+                    type="checkbox"
+                    #one
+                    [checked]="picks.has(s.id)"
+                    (change)="toggle(s.id, one.checked)"
+                  />
+                </td>
+              }
+              <td>{{ e?.rollNumber || '—' }}</td>
+              <td>
+                <strong>{{ full(s) }}</strong
+                ><br />{{ s.admissionNumber }}
+              </td>
+              <td>
+                {{ e?.section?.schoolClass?.name }} · {{ e?.section?.name }}
+              </td>
+              @if (!assigned) {
+                <td>
+                  <select
+                    aria-label="{{ 'simpleTransport.pickup' | translate }}"
+                    [ngModel]="picks.get(s.id) || ''"
+                    (ngModelChange)="picks.set(s.id, $event)"
+                  >
+                    <option value="">
+                      {{ 'simpleTransport.pickup' | translate }}
+                    </option>
+                    @for (p of route?.stops; track p.id) {
+                      <option [value]="p.id">{{ p.name }}</option>
+                    }
+                  </select>
+                </td>
+              } @else if (ride(s); as a) {
+                <td>{{ a.pickupStop.name }}</td>
+                <td>{{ vehicle?.busNumber }}</td>
+                <td>{{ s.guardians[0]?.guardian?.phone || '—' }}</td>
+                <td>
+                  @if (removing === a) {
+                    {{ 'simpleTransport.confirm' | translate }}
+                    <button (click)="removing = undefined">
+                      {{ 'simpleTransport.cancel' | translate }}
+                    </button>
+                    <button
+                      class="warn"
+                      [disabled]="busy()"
+                      (click)="endRide.emit(a.id)"
+                    >
+                      {{ 'simpleTransport.remove' | translate }}
+                    </button>
+                  } @else {
+                    <button (click)="change(a)">
+                      {{ 'simpleTransport.change' | translate }}
+                    </button>
+                    <button (click)="removing = a">
+                      {{ 'simpleTransport.remove' | translate }}
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">{{ 'simpleTransport.empty' | translate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (!assigned) {
+      <footer>
+        <strong
+          >{{ 'simpleTransport.selected' | translate }} ·
+          {{ picks.size }}</strong
+        ><span [class.warn]="left < 0"
+          >{{ 'simpleTransport.remaining' | translate }} · {{ left }}</span
+        >
+        @if (left < 0) {
+          <span role="alert">{{ 'simpleTransport.capacity' | translate }}</span>
+        }
+        <button (click)="reset(!!changing)">
+          {{ 'simpleTransport.cancel' | translate }}</button><button
+          class="primary"
+          [disabled]="busy() || !ready"
+          (click)="submit()"
+        >
+          {{ 'simpleTransport.saveAllocation' | translate }}
+        </button>
+      </footer>
+    }
+  }
+</div>

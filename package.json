@@ -25,7 +25,22 @@
     "test": "pnpm --recursive --if-present run test",
     "dev:school-lite": "pnpm --filter @smart-school/school-lite start",
     "dev:school-lite:local": "pnpm --filter @smart-school/school-lite start:local",
-    "dev:school-lite:remote": "pnpm --filter @smart-school/school-lite start:remote"
+    "dev:school-lite:remote": "pnpm --filter @smart-school/school-lite start:remote",
+    "deploy:init": "node deployment/deploy.mjs init",
+    "deploy:check": "node deployment/deploy.mjs check",
+    "deploy:preview": "node deployment/deploy.mjs preview",
+    "deploy:backup": "node deployment/deploy.mjs backup",
+    "deploy:backend": "node deployment/deploy.mjs backend",
+    "deploy:schema": "node deployment/deploy.mjs schema",
+    "deploy:data": "node deployment/deploy.mjs data",
+    "deploy:initial": "node deployment/deploy.mjs initial",
+    "deploy:production": "node deployment/deploy.mjs production",
+    "deploy:status": "node deployment/deploy.mjs status",
+    "deploy:history": "node deployment/deploy.mjs history",
+    "deploy:rollback": "node deployment/deploy.mjs rollback",
+    "deploy:cleanup": "node deployment/deploy.mjs cleanup",
+    "deploy:verify": "node deployment/deploy.mjs verify",
+    "deploy:staging": "node deployment/tests/staging.mjs"
   },
   "devDependencies": {
     "dotenv": "18.0.10",

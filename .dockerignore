@@ -68,3 +68,7 @@ infrastructure/openbao/
 **/openbao/logs/
 .env*
 !.env.example
+
+/deployment/
+/.codex/
+/deployment.prod

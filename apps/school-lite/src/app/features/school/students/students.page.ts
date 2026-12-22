@@ -1,6 +1,8 @@
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { StudentDocumentsComponent } from './documents/student-documents.component';
 import { GuardianContactComponent, type GuardianContact } from './guardian-contact/guardian-contact.component';
+import { AdmissionsComponent } from '../admissions/admissions.component';
+import type { AdmissionLead } from '../services/admissions.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ChangeDetectorRef } from '@angular/core';
@@ -8,6 +10,7 @@ import { StudentsService } from '../services/students.service';
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -24,6 +27,8 @@ interface Enrollment {
 }
 interface GuardianLink { relationship: string; isPrimary?: boolean; guardian: GuardianContact }
 interface Student {
+  aadhaarAvailable?: boolean | null;
+  aadhaarLastFour?: string | null;
   id: string;
   admissionNumber: string;
   firstName: string;
@@ -44,13 +49,16 @@ interface Summary { activeStudents: number; classes: number; currentAcademicYear
 
 @Component({
   selector: 'app-students-page',
-  imports: [StudentDocumentsComponent, GuardianContactComponent, RouterLink, TranslatePipe, DatePipe, FormsModule, TitleCasePipe],
+  imports: [AdmissionsComponent, StudentDocumentsComponent, GuardianContactComponent, RouterLink, TranslatePipe, DatePipe, FormsModule, TitleCasePipe],
   templateUrl: './students.page.html',
 
 
   styleUrl: './students.page.scss',
 })
 export class StudentsPage implements OnInit {
+  assignRide = false;
+  rides: {id:string;academicYear:{name:string};route:{name:string;vehicle:{registrationNumber:string;busNumber:string};driver:{firstName:string;lastName:string;phone:string}};pickupStop:{name:string;scheduledTime:string};dropoffStop:{name:string;dropTime:string|null}}[] = [];
+  readonly canTransport = canPerform('school:transport:manage');
   readonly canWrite = canPerform('school:students:manage');
 
   readonly language = inject(LanguageService);
@@ -73,6 +81,11 @@ export class StudentsPage implements OnInit {
   yearFilter = '';
   sectionFilter = '';
   page = 1;
+  private readonly params = toSignal(this.route.queryParamMap, {requireSync: true});
+  get admissionsOpen(): boolean {
+    return this.params().get('view') === 'admissions';
+  }
+  lead?: AdmissionLead;
   studentFormOpen = false;
   setupOpen = false;
   detailLoading = false;
@@ -211,6 +224,15 @@ export class StudentsPage implements OnInit {
     this.profileDraft = null;
     this.profileMessage = '';
     this.profileConflict = false;
+    this.rides = [];
+    if (this.canTransport()) {
+      void firstValueFrom(this.api.get<typeof this.rides>('/transport/students/' + student.id)).then(rides => {
+        if (request === this.detailRequest) {
+          this.rides = rides;
+          this.changes.markForCheck();
+        }
+      }).catch(() => { /* Student details remain available if transport is disabled. */ });
+    }
     this.selectedStudent = student;
     this.detailLoading = true;
     try {
@@ -224,14 +246,21 @@ export class StudentsPage implements OnInit {
     }
   }
 
-  openStudentForm(): void {
+  openStudentForm(lead?: AdmissionLead): void {
+    this.assignRide = false;
+    this.lead = lead;
     this.error = '';
     this.newStudent = this.emptyStudent();
     this.newStudent.academicYearId = this.summary.currentAcademicYear?.id ?? '';
+    if (lead) {
+      this.newStudent.guardianPhone = lead.phone;
+      this.newStudent.guardianEmail = lead.email;
+    }
     this.studentFormOpen = true;
   }
 
   closeAdmission(): void {
+    this.newStudent.aadhaarNumber = '';
     this.studentFormOpen = false;
     if (this.route.snapshot.data['admission']) {
       void this.router.navigateByUrl('/school/students', { replaceUrl: true });
@@ -243,11 +272,20 @@ export class StudentsPage implements OnInit {
     this.saving = true;
     this.error = '';
     try {
-      await firstValueFrom(this.api.post('/students', {
+      const created = await firstValueFrom(this.api.post<{id:string}>('/students', {
         ...this.newStudent,
+        aadhaarNumber: this.newStudent.aadhaarAvailable ? this.newStudent.aadhaarNumber : undefined,
+        admissionCaseId: this.lead?.id,
         middleName: this.newStudent.middleName || undefined,
         guardianEmail: this.newStudent.guardianEmail || undefined,
       }));
+      if (this.assignRide && this.canTransport()) {
+        this.newStudent.aadhaarNumber = '';
+        this.studentFormOpen = false;
+        await this.router.navigate(['/school/transport/students'], {queryParams:{studentId:created.id}});
+        return;
+      }
+      if (this.admissionsOpen) await this.router.navigateByUrl('/school/students', {replaceUrl:true});
       this.closeAdmission();
       if (this.route.snapshot.data['admission']) return;
       this.page = 1;
@@ -313,7 +351,7 @@ export class StudentsPage implements OnInit {
 
   private emptyStudent() {
     return {
-      admissionNumber: '', firstName: '', middleName: '', lastName: '', dateOfBirth: '', gender: '',
+      aadhaarAvailable: true, aadhaarNumber: '', admissionNumber: '', firstName: '', middleName: '', lastName: '', dateOfBirth: '', gender: '',
       academicYearId: '', sectionId: '', guardianFirstName: '', guardianLastName: '', guardianPhone: '',
       guardianEmail: '', guardianRelationship: '',
     };

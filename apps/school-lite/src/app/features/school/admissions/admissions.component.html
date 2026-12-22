@@ -1,0 +1,175 @@
+<header>
+  <div>
+    <h1>{{ "adm.title" | translate }}</h1>
+    <p>{{ "adm.subtitle" | translate }}</p>
+  </div>
+  <button
+    class="primary"
+    [disabled]="busy()"
+    (click)="adding = true; editing = null; error.set(false)"
+  >
+    <i class="bi bi-plus-lg"></i> {{ "adm.new" | translate }}
+  </button>
+</header>
+<section class="metrics">
+  @for (m of metrics(); track m.key) {
+    <button
+      [class.active]="filter() === m.key"
+      (click)="filter.set(m.key); query.set('')"
+    >
+      <i
+        class="bi"
+        [class]="
+          [
+            'bi-inboxes',
+            'bi-calendar-event',
+            'bi-check2-circle',
+            'bi-mortarboard',
+          ][$index]
+        "
+      ></i>
+      <span
+        >{{ "adm." + (m.key || "all") | translate
+        }}<strong>{{ m.count }}</strong></span
+      >
+    </button>
+  }
+</section>
+@if (error()) {
+  <p role="alert">
+    {{ "adm.error" | translate }}
+    <button (click)="editing = null; adding = false; load()">
+      {{ "adm.retry" | translate }}
+    </button>
+  </p>
+}
+@if (adding || editing) {
+  <form #entry="ngForm" (ngSubmit)="entry.valid && save()">
+    @if (editing; as lead) {
+      <h2>{{ lead.name }} · {{ lead.phone }}</h2>
+      <p>{{ lead.message }}</p>
+      <label
+        >{{ "adm.status" | translate
+        }}<select name="status" [(ngModel)]="decision.status">
+          @for (s of decisions; track s) {
+            <option [value]="s">{{ "adm." + s | translate }}</option>
+          }
+        </select></label
+      >
+      @if (decision.status === "FOLLOW_UP") {
+        <label
+          >{{ "adm.date" | translate
+          }}<input
+            type="date"
+            required
+            name="date"
+            [(ngModel)]="decision.followUp"
+        /></label>
+      }
+      <label class="wide"
+        >{{ "adm.notes" | translate
+        }}<textarea
+          maxlength="2000"
+          name="remarks"
+          [(ngModel)]="decision.remarks"
+        ></textarea>
+      </label>
+    } @else {
+      <h2>{{ "adm.new" | translate }}</h2>
+      <label
+        >{{ "adm.name" | translate }} *<input
+          name="name"
+          required
+          maxlength="160"
+          pattern=".*\S.*"
+          [(ngModel)]="form.name"
+      /></label>
+      <label
+        >{{ "phone_number" | translate }} *<input
+          type="tel"
+          name="phone"
+          required
+          maxlength="18"
+          pattern="[+]?[0-9 ]{7,18}"
+          [(ngModel)]="form.phone"
+      /></label>
+      <label
+        >{{ "email" | translate
+        }}<input
+          type="email"
+          email
+          maxlength="200"
+          name="email"
+          [(ngModel)]="form.email"
+      /></label>
+      <label class="wide"
+        >{{ "adm.message" | translate
+        }}<textarea
+          name="message"
+          maxlength="2000"
+          [(ngModel)]="form.message"
+        ></textarea>
+      </label>
+    }
+    <footer>
+      <button
+        type="button"
+        [disabled]="busy()"
+        (click)="adding = false; editing = null"
+      >
+        {{ "adm.cancel" | translate }}
+      </button>
+      <button class="primary" [disabled]="busy() || entry.invalid">
+        {{ "adm.save" | translate }}
+      </button>
+    </footer>
+  </form>
+} @else {
+  <article>
+    <header>
+      <h2>{{ "adm.register" | translate }} · {{ filtered().length }}</h2>
+      <input
+        type="search"
+        [placeholder]="'adm.search' | translate"
+        [attr.aria-label]="'adm.search' | translate"
+        [(ngModel)]="query"
+      />
+      <select [attr.aria-label]="'adm.status' | translate" [(ngModel)]="filter">
+        @for (s of options; track s) {
+          <option [value]="s">{{ "adm." + (s || "all") | translate }}</option>
+        }
+      </select>
+    </header>
+    @if (busy()) {
+      <p role="status">{{ "adm.loading" | translate }}</p>
+    } @else {
+      @for (l of filtered(); track l.id) {
+        <div class="record">
+          <div>
+            <strong>{{ l.name }}</strong
+            ><small>{{ l.phone }} · {{ "adm." + l.source | translate }}</small>
+          </div>
+          <div>
+            {{ l.remarks || l.message
+            }}<small>{{ l.followUp?.slice(0, 10) }}</small>
+          </div>
+          <span class="badge-status">{{ "adm." + l.status | translate }}</span>
+          <footer>
+            @if (l.student) {
+              <strong>{{ l.student.admissionNumber }}</strong>
+            } @else {
+              <button (click)="edit(l)">{{ "adm.review" | translate }}</button>
+              @if (l.status === "APPROVED") {
+                <button class="primary" (click)="admit.emit(l)">
+                  {{ "adm.admit" | translate }}
+                </button>
+              }
+            }
+          </footer>
+        </div>
+      } @empty {
+        <p>{{ "adm.empty" | translate }}</p>
+      }
+    }
+  </article>
+}
