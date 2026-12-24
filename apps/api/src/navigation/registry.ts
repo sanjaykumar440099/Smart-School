@@ -1,4 +1,9 @@
 export const routes = [
+{ key:'fees.setup',path:'fees/setup',module:'fees',permission:'school:fees:manage',admin:false },
+{ key:'fees.discount',path:'fees/discount',module:'fees',permission:'school:fees:manage',admin:false },
+{ key:'fees.collection',path:'fees/collection',module:'fees',permission:'school:fees:read',admin:false },
+{ key:'fees.records',path:'fees/records',module:'fees',permission:'school:fees:read',admin:false },
+{ key:'fees.reports',path:'fees/reports',module:'fees',permission:'school:fees:read',admin:false },
   { key: 'transport.vehicles', path: 'transport/vehicles', module: 'transport', permission: 'school:transport:manage', admin: false },
   { key: 'transport.drivers', path: 'transport/drivers', module: 'transport', permission: 'school:transport:manage', admin: false },
   { key: 'transport.conductors', path: 'transport/conductors', module: 'transport', permission: 'school:transport:manage', admin: false },

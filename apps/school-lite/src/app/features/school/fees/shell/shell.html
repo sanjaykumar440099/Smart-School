@@ -1,0 +1,121 @@
+<main>
+  <header>
+    <div>
+      <small>{{ s.t('FEES MANAGEMENT', 'शुल्क प्रबंधन') }}</small>
+      <h1>{{ title }}</h1>
+    </div>
+    <label
+      >{{ s.t('Academic year', 'शैक्षिक वर्ष')
+      }}<select name="year" [(ngModel)]="s.year" (change)="s.restart()">
+        @for (y of s.data()?.years; track y.id) {
+          <option [value]="y.id">{{ y.name }}</option>
+        }
+      </select></label
+    >
+  </header>
+  @if (s.busy()) {
+    <progress></progress>
+  }
+  @if (s.alert()) {
+    <p role="alert">{{ s.alert() }}</p>
+  }
+  @if (s.saved()) {
+    <p role="status">{{ s.saved() }}</p>
+  }
+  @if (s.data(); as d) {
+    <section class="flex ledger-filters">
+      <label
+        >{{ s.t('Class', 'कक्षा')
+        }}<select
+          name="class"
+          [(ngModel)]="s.grade"
+          (change)="s.section = ''; s.selected = ''; s.reset()"
+        >
+          <option value="">{{ s.t('All classes', 'सभी कक्षाएँ') }}</option>
+          @for (c of d.classes; track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select></label
+      >
+      <label
+        >{{ s.t('Section', 'अनुभाग')
+        }}<select
+          name="section"
+          [(ngModel)]="s.section"
+          (change)="s.selected = ''; s.reset()"
+        >
+          <option value="">{{ s.t('All sections', 'सभी अनुभाग') }}</option>
+          @for (c of s.sections; track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select></label
+      >
+      @if (s.tool !== 'setup') {
+        <label class="fill"
+          >{{ s.t('Find student', 'विद्यार्थी खोजें')
+          }}<input
+            name="search"
+            type="search"
+            [placeholder]="
+              s.t(
+                'Name, admission number, roll or parent phone',
+                'नाम, प्रवेश संख्या, अनुक्रमांक या फ़ोन'
+              )
+            "
+            [(ngModel)]="s.search"
+            (ngModelChange)="s.selected = ''; s.reset()"
+        /></label>
+        @if (['discount', 'collection'].includes(s.tool)) {
+          <label class="fill"
+            >{{ s.t('Student', 'विद्यार्थी')
+            }}<select
+              name="student"
+              [(ngModel)]="s.selected"
+              (change)="s.reset()"
+            >
+              <option value="">
+                {{ s.t('Choose student', 'विद्यार्थी चुनें') }} ·
+                {{ s.filtered.length }}
+              </option>
+              @for (p of s.filtered; track p.id) {
+                <option [value]="p.id">{{ p.name }} · {{ p.admission }}</option>
+              }
+            </select></label
+          >
+        }
+      }
+    </section>
+    @if (s.person; as p) {
+      <section class="flex person">
+        <b>{{ p.name }}</b
+        ><span
+          >{{ p.grade }}-{{ p.section }} · {{ p.admission }} ·
+          {{ s.t('Roll', 'अनुक्रमांक') }} {{ p.roll || '—' }}</span
+        >
+        @if (p.parent) {
+          <span
+            >{{ p.parent.firstName }} {{ p.parent.lastName }} ·
+            {{ p.parent.phone }}</span
+          >
+        }
+      </section>
+    }
+    @switch (s.tool) {
+      @case ('setup') {
+        <fee-setup />
+      }
+      @case ('discount') {
+        <fee-discount />
+      }
+      @case ('collection') {
+        <fee-collection />
+      }
+      @case ('records') {
+        <fee-records />
+      }
+      @case ('reports') {
+        <fee-reports />
+      }
+    }
+  }
+</main>

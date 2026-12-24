@@ -1,0 +1,108 @@
+<section>
+  <div class="flex">
+    <select [(ngModel)]="s.period">
+      <option value="">{{ s.t('All months', 'सभी महीने') }}</option>
+      @for (m of s.data()?.months; track m) {
+        <option [value]="m">{{ s.month(m) }}</option>
+      }
+    </select>
+    <select [(ngModel)]="s.status">
+      <option value="">{{ s.t('All statuses', 'सभी स्थितियाँ') }}</option>
+      @for (k of states; track k) {
+        <option [value]="k">{{ translate(k) }}</option>
+      }
+    </select>
+    <select [(ngModel)]="s.kind">
+      <option value="">{{ s.t('All fees', 'सभी शुल्क') }}</option>
+      <option value="yes">{{ s.t('With bus', 'बस सहित') }}</option>
+      <option value="no">{{ s.t('Without bus', 'बिना बस') }}</option>
+      <option value="TRANSPORT">
+        {{ s.t('Transport due', 'परिवहन बकाया') }}
+      </option>
+      <option value="ACADEMIC">{{ s.t('Academic due', 'शैक्षिक बकाया') }}</option>
+    </select>
+    <button (click)="remind()" [disabled]="s.busy() || !s.register.length">
+      {{ s.t('Remind overdue families', 'बकाया अनुस्मारक') }} ·
+      {{ s.checked.size || s.register.length }}
+    </button>
+  </div>
+  <div class="scroll tall">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ s.t('Student', 'विद्यार्थी') }}</th>
+          @for (m of s.data()?.months; track m) {
+            @if (!s.period || s.period === m) {
+              <th>{{ s.month(m) }}</th>
+            }
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of s.register; track p.id) {
+          <tr>
+            <th>
+              <label class="check"
+                ><input
+                  type="checkbox"
+                  [checked]="s.checked.has(p.id)"
+                  (change)="
+                    s.checked.has(p.id)
+                      ? s.checked.delete(p.id)
+                      : s.checked.add(p.id)
+                  "
+                />{{ p.name }} · {{ p.admission }}</label
+              ><a
+                [routerLink]="['../collection']"
+                [queryParams]="{ student: p.id, year: s.year }"
+                >{{ s.t('Collect', 'संग्रह') }}</a
+              >
+              /
+              <a
+                [routerLink]="['../discount']"
+                [queryParams]="{ student: p.id, year: s.year }"
+                >{{ s.t('Discount', 'छूट') }}</a
+              >
+            </th>
+            @for (m of s.data()?.months; track m) {
+              @if (!s.period || s.period === m) {
+                @let rows = s.byMonth(p, m);
+                <td>
+                  @if (rows.length) {
+                    <button
+                      [class]="s.label(rows)"
+                      (click)="s.selected = p.id; s.detail = m"
+                    >
+                      {{ translate(s.label(rows)) }}<br />{{
+                        s.cash(s.total(rows))
+                      }}
+                    </button>
+                  } @else {
+                    —
+                  }
+                </td>
+              }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (s.person; as p) {
+    <h2>{{ p.name }} · {{ s.month(s.detail) }}</h2>
+    @for (x of s.byMonth(p, s.detail); track $index) {
+      <p>
+        {{ x.name }} · {{ s.cash(x.original) }} − {{ s.cash(x.discount) }} ·
+        {{ s.t('Paid', 'भुगतान') }} {{ s.cash(x.paid) }} · {{ s.t('Due', 'शेष') }}
+        {{ s.cash(s.total([x])) }}
+        @for (r of x.payments; track $index) {
+          @if (r.collectionId) {
+            <button (click)="s.pdf(r.collectionId)">
+              {{ r.receiptNumber }} · {{ r.method }} PDF
+            </button>
+          }
+        }
+      </p>
+    }
+  }
+</section>

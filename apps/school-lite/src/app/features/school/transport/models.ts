@@ -24,7 +24,7 @@ export interface Driver extends Person {
   address?: string;
   emergency?: string;
 }
-export interface Place {
+export interface Place {monthlyFee?:number|null;
   lat: number;
   lng: number;
   name: string;
@@ -33,7 +33,7 @@ export interface Place {
   scheduledTime: string;
   dropTime?: string;
 }
-export interface Route {
+export interface Route {monthlyFee?:number;
   vehicle: Bus;
   id: string;
   name: string;
@@ -55,7 +55,7 @@ export interface Student extends Omit<Person, 'phone'> {
     section: { name: string; schoolClass: { name: string } };
   }[];
 }
-export interface Ride {
+export interface Ride {feePolicy?:{mode?:string;amount?:number;start?:string;end?:string};
   id: string;
   student: { id: string };
   route: { id: string };

@@ -11,7 +11,7 @@ import { parseTrustProxy } from './security/trust-proxy.js';
 type CorsOriginCallback = (error: Error | null, allowOrigin?: boolean | string) => void;
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true,rawBody:true });
   app.use(helmet());
   app.useBodyParser('json', { limit: '2mb', type: (req) =>
     ['/api/v1/school/website/draft','/api/v1/school/transport/buses','/api/v1/school/transport/driver-profile'].includes(req.url?.split('?')[0]??'') && !!req.headers['content-type']?.startsWith('application/json') });

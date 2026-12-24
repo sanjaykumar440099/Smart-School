@@ -252,6 +252,10 @@ model SchoolAuditLog {
 }
 
 model AcademicYear {
+  ledgerFeeOrder FeeOrder[]
+  ledgerFeeConcession FeeConcession[]
+  ledgerFeeCollection FeeCollection[]
+  ledgerFeePlan FeePlan[]
   rides StaffRide[]
   homerooms SectionHomeroom[]
   routines SchoolRoutine[]
@@ -275,6 +279,7 @@ model AcademicYear {
 }
 
 model SchoolClass {
+  ledgerFeePlan FeePlan[]
   id        String    @id @default(uuid()) @db.Uuid
   name      String    @unique @db.VarChar(80)
   sortOrder Int       @default(0)
@@ -285,6 +290,7 @@ model SchoolClass {
 }
 
 model Section {
+  ledgerFeePlan FeePlan[]
   homerooms SectionHomeroom[]
   timetables SchoolTimetable[]
   id               String                   @id @default(uuid()) @db.Uuid
@@ -307,6 +313,9 @@ model Section {
 }
 
 model Student {
+  ledgerFeeOrder FeeOrder[]
+  ledgerFeeConcession FeeConcession[]
+  ledgerFeeCollection FeeCollection[]
   manifests TripRider[]
   rideRequests RideRequest[]
   aadhaarAvailable Boolean?
@@ -537,6 +546,12 @@ model FeeInstallment {
 }
 
 model FeeInvoice {
+  ride StudentTransportAllocation? @relation(fields:[rideId],references:[id],onDelete:Restrict)
+  billingMonth String?
+  feeScope String?
+  rideId String? @db.Uuid
+  journey Json?
+  @@unique([studentId,academicYearId,billingMonth,feeScope])
   id                String           @id @default(uuid()) @db.Uuid
   invoiceNumber     String           @unique @db.VarChar(64)
   studentId         String           @db.Uuid
@@ -562,6 +577,8 @@ model FeeInvoice {
 }
 
 model FeeInvoiceItem {
+  originalPaise Int?
+  concessionPaise Int @default(0)
   id                 String       @id @default(uuid()) @db.Uuid
   invoiceId          String       @db.Uuid
   feeStructureId     String       @db.Uuid
@@ -577,6 +594,9 @@ model FeeInvoiceItem {
 }
 
 model FeePayment {
+  collection FeeCollection? @relation(fields:[collectionId],references:[id],onDelete:Restrict)
+  collectionId String? @db.Uuid
+  split Json?
   id                String            @id @default(uuid()) @db.Uuid
   invoiceId         String            @db.Uuid
   receiptNumber     String            @unique @db.VarChar(64)
@@ -948,6 +968,7 @@ model TransportDriver {
 }
 
 model TransportRoute {
+  ledgerRidePrice RidePrice[]
   approvedPath String? @db.Text
   conductorId String? @unique @db.Uuid
   conductor StaffMember? @relation(fields:[conductorId],references:[id])
@@ -995,6 +1016,8 @@ model TransportStop {
 }
 
 model StudentTransportAllocation {
+  ledgerFeeInvoice FeeInvoice[]
+  feePolicy Json?
   id            String                           @id @default(uuid()) @db.Uuid
   studentId     String                           @db.Uuid
   academicYearId String                           @db.Uuid
@@ -1625,4 +1648,89 @@ model FleetRecord {
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
   @@index([vehicleId,kind,day])
+}
+
+// Effective dated class schedules and student specific concessions.
+model FeePlan {
+  year AcademicYear @relation(fields:[yearId],references:[id],onDelete:Restrict)
+  section Section? @relation(fields:[sectionId],references:[id],onDelete:Restrict)
+  class SchoolClass @relation(fields:[classId],references:[id],onDelete:Restrict)
+ id String @id @default(uuid()) @db.Uuid
+ yearId String @db.Uuid
+ classId String @db.Uuid
+ sectionId String? @db.Uuid
+ effective String
+ components Json
+ actor String @db.Uuid
+ createdAt DateTime @default(now()) @db.Timestamptz(6)
+ @@index([yearId,classId,effective])
+}
+model FeeConcession {
+  year AcademicYear @relation(fields:[yearId],references:[id],onDelete:Restrict)
+  student Student @relation(fields:[studentId],references:[id],onDelete:Restrict)
+ id String @id @default(uuid()) @db.Uuid
+ yearId String @db.Uuid
+ studentId String @db.Uuid
+ months String[]
+ scope String
+ components String[]
+ kind String
+ value Int
+ reason String
+ actor String @db.Uuid
+ createdAt DateTime @default(now()) @db.Timestamptz(6)
+ @@index([studentId,yearId])
+}
+model FeeCollection {
+  year AcademicYear @relation(fields:[yearId],references:[id],onDelete:Restrict)
+  student Student @relation(fields:[studentId],references:[id],onDelete:Restrict)
+  ledgerFeePayment FeePayment[]
+ id String @id @default(uuid()) @db.Uuid
+ number Int @unique @default(autoincrement())
+ requestKey String @unique
+ fingerprint String
+ studentId String @db.Uuid
+ yearId String @db.Uuid
+ scope String
+ amount Int
+ available Int
+ method String
+ reference String? @unique
+ snapshot Json
+ actor String @db.Uuid
+ receivedAt DateTime @db.Timestamptz(6)
+ createdAt DateTime @default(now()) @db.Timestamptz(6)
+ @@index([studentId,yearId])
+}
+model FeeOrder {
+  year AcademicYear @relation(fields:[yearId],references:[id],onDelete:Restrict)
+  student Student @relation(fields:[studentId],references:[id],onDelete:Restrict)
+ id String @id @default(uuid()) @db.Uuid
+ key String @unique
+ actor String @db.Uuid
+ studentId String @db.Uuid
+ yearId String @db.Uuid
+ amount Int
+ scope String
+ months String[]
+ providerId String? @unique
+ url String?
+ status String @default("PENDING")
+ createdAt DateTime @default(now()) @db.Timestamptz(6)
+}
+model FeeSettings {
+ id Int @id @default(1)
+ dueDay Int @default(10)
+ enabled Boolean @default(false)
+ before Int @default(3)
+ after Int @default(5)
+}
+model RidePrice {
+  route TransportRoute @relation(fields:[routeId],references:[id],onDelete:Restrict)
+ id String @id @default(uuid()) @db.Uuid
+ routeId String @db.Uuid
+ effective String
+ rates Json
+ createdAt DateTime @default(now()) @db.Timestamptz(6)
+ @@index([routeId,effective])
 }

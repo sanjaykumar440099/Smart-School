@@ -22,7 +22,7 @@ export const routes: Routes = [
     { path: 'communications', loadComponent: () => import('./features/school/communications/communications.page').then(m => m.SchoolCommunicationsPage) },
     { path: 'settings', loadComponent: () => import('./features/school/settings/school-settings.page').then(m => m.SchoolSettingsPage) },
     { path: 'examinations', loadComponent: () => import('./features/school/examinations/examinations.page').then(m => m.ExaminationsPage) },
-    { path: 'fees', loadComponent: () => import('./features/school/fees/fees.page').then(m => m.FeesPage) },
+    { path:'fees',loadChildren:()=>import('./features/school/fees/fees.routes').then(m=>m.feesRoutes) },
     { path: 'inventory', loadComponent: () => import('./features/school/inventory/inventory.page').then(m => m.SchoolInventoryPage) },
     { path: 'learning', loadComponent: () => import('./features/school/learning/learning.page').then(m => m.LearningPage) },
     { path: 'library', loadComponent: () => import('./features/school/library/library.page').then(m => m.SchoolLibraryPage) },

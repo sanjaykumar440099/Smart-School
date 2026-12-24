@@ -356,6 +356,7 @@ export class FeesService {
 
       await tx.$queryRaw`SELECT "id" FROM "FeeInvoice" WHERE "id" = ${invoiceId} FOR UPDATE`;
       const invoice = await tx.feeInvoice.findUnique({ where: { id: invoiceId } });
+      if(invoice?.billingMonth) throw new ConflictException('Use monthly collection for this invoice');
       if (!invoice) throw new NotFoundException({ code: 'FEE_INVOICE_NOT_FOUND', message: 'The fee invoice was not found.' });
       if (invoice.status === 'CANCELLED') throw new ConflictException({ code: 'FEE_INVOICE_CANCELLED', message: 'A cancelled invoice cannot be adjusted.' });
 
@@ -479,6 +480,7 @@ export class FeesService {
         return { ...this.paymentDto(racedRequest), outstanding: this.moneyNumber(racedRequest.invoice.totalAmount) - this.moneyNumber(racedRequest.invoice.paidAmount), duplicate: true };
       }
       const invoice = await tx.feeInvoice.findUnique({ where: { id: invoiceId } });
+      if(invoice?.billingMonth) throw new ConflictException('Use monthly collection for this invoice');
       if (!invoice) throw new NotFoundException({ code: 'FEE_INVOICE_NOT_FOUND', message: 'The fee invoice was not found.' });
       if (invoice.status === 'CANCELLED') throw new ConflictException({ code: 'FEE_INVOICE_CANCELLED', message: 'A cancelled invoice cannot receive a payment.' });
       const outstanding = this.moneyNumber(invoice.totalAmount) - this.moneyNumber(invoice.paidAmount);
@@ -522,7 +524,8 @@ export class FeesService {
         }
         return { ...this.refundRequestDto(previous), duplicate: true };
       }
-      const paymentScope = await tx.feePayment.findUnique({ where: { id: paymentId }, select: { invoiceId: true } });
+      const paymentScope = await tx.feePayment.findUnique({ where: { id: paymentId }, select: { invoiceId: true,collectionId:true } });
+      if(paymentScope?.collectionId)throw new ConflictException('Consolidated payments cannot be refunded in part here');
       if (!paymentScope) throw new NotFoundException({ code: 'FEE_PAYMENT_NOT_FOUND', message: 'The fee payment was not found.' });
       await tx.$queryRaw`SELECT "id" FROM "FeeInvoice" WHERE "id" = ${paymentScope.invoiceId} FOR UPDATE`;
       await tx.$queryRaw`SELECT "id" FROM "FeePayment" WHERE "id" = ${paymentId} FOR UPDATE`;
@@ -536,7 +539,7 @@ export class FeesService {
       }
       const payment = await tx.feePayment.findUnique({ where: { id: paymentId } });
       if (!payment) throw new NotFoundException({ code: 'FEE_PAYMENT_NOT_FOUND', message: 'The fee payment was not found.' });
-      const refundable = this.moneyNumber(payment.amount) - this.moneyNumber(payment.refundedAmount);
+      if(payment.collectionId)throw new ConflictException('A consolidated collection cannot be refunded as a single allocation');const refundable = this.moneyNumber(payment.amount) - this.moneyNumber(payment.refundedAmount);
       if (input.amount > refundable + 0.001) throw new BadRequestException({ code: 'REFUND_EXCEEDS_PAYMENT', message: 'A refund cannot exceed the remaining unrefunded payment amount.' });
       const request = await tx.feeRefundRequest.create({
         data: {

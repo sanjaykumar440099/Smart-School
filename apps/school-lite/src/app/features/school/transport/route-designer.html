@@ -11,7 +11,7 @@
     }
   </header>
   <div class="split">
-    <fieldset [disabled]="view() || busy()">
+    <fieldset [disabled]="view() || busy()"><label>{{text('Monthly bus fee ₹','मासिक बस शुल्क ₹')}}<input name="fare" type="number" min="0" [(ngModel)]="monthlyFee"></label><label>{{text('Effective month','लागू माह')}}<input name="effective" type="month" [(ngModel)]="effective"></label>
       <label
         >{{ 'simpleTransport.routeName' | translate
         }}<input maxlength="120" [(ngModel)]="name" name="routeName"
@@ -116,7 +116,7 @@
                 >{{ 'simpleTransport.dropTime' | translate
                 }}<input type="time" [(ngModel)]="p.dropTime"
               /></label>
-            </details>
+            <label>{{text('Stop override ₹','पड़ाव शुल्क ₹')}}<input type="number" min="0" [placeholder]="monthlyFee.toString()" [(ngModel)]="p.monthlyFee"></label></details>
           </div>
         }
         <b

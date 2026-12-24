@@ -1,3 +1,4 @@
+import {admitFees} from '../fees/ledger.js'
 import type { UpdateGuardianContactDto } from './dto/update-guardian-contact.dto.js';
 import type { UpdateStudentProfileDto } from './dto/update-student-profile.dto.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
@@ -241,6 +242,7 @@ export class StudentsService {
           await tx.studentEnrollment.create({
             data: { studentId: student.id, academicYearId: input.academicYearId, sectionId: input.sectionId },
           });
+          await admitFees(tx,student.id,input.academicYearId,input.sectionId,actorUserId)
           await tx.schoolAuditLog.create({
             data: {
               actorUserId,
@@ -251,7 +253,7 @@ export class StudentsService {
             },
           });
           return tx.student.findUniqueOrThrow({ where: { id: student.id }, select: STUDENT_LIST_SELECT });
-        });
+        },{timeout:60000});
       } catch (error) {
         if (this.isUniqueConstraintError(error)) throw new ConflictException({ code: 'STUDENT_CONFLICT', message: 'This admission number is already registered or the student is already enrolled for that year.' });
         throw error;

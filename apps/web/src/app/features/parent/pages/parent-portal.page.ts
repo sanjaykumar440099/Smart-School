@@ -1,3 +1,4 @@
+import {FamilyFees} from './family-fees/family-fees'
 import {BusMap} from './bus-map'
 import {environment} from '../../../../environments/environment'
 import { ParentPortalService } from '../services/parent-portal.service';
@@ -113,7 +114,7 @@ interface ParentLibraryLoan {
 
 @Component({
   selector: 'app-parent-portal-page',
-  imports: [BusMap,CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [FamilyFees,BusMap,CurrencyPipe, DatePipe, FormsModule, RouterLink],
   templateUrl: './parent-portal.page.html',
 
   styleUrl: './parent-portal.page.scss',

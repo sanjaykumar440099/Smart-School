@@ -94,7 +94,7 @@
           >
             <option value="">{{ 'simpleTransport.pickup' | translate }}</option>
             @for (p of route?.stops; track p.id) {
-              <option [value]="p.id">{{ p.name }}</option>
+              <option [value]="p.id">{{ p.name }} · ₹{{fare(p.id)}}</option>
             }
           </select>
         }
@@ -107,7 +107,11 @@
     } @else {
       <h2>{{ 'simpleTransport.change' | translate }}</h2>
     }
-    @if (!assigned && picks.size > 1) {
+    <div class="fare"><label>{{t('Effective month','लागू माह')}}<input name="startFee" type="month" [(ngModel)]="start"></label>
+@if(!assigned){<label>{{t('Through (optional)','अंतिम माह (वैकल्पिक)')}}<input type="month" [(ngModel)]="end"></label><label>{{t('Monthly fee for selection','चयन का मासिक शुल्क')}}<select [(ngModel)]="mode"><option value="DEFAULT">{{t('Route / stop','मार्ग / पड़ाव')}} ₹{{route?.monthlyFee??0}}</option><option value="FREE">{{t('Free','निःशुल्क')}}</option><option value="CUSTOM">{{t('Custom','विशेष')}}</option><option value="DISCOUNT">{{t('Discount','छूट')}}</option></select></label>
+@if(mode==='CUSTOM'||mode==='DISCOUNT'){<label>₹<input type="number" min="0" [(ngModel)]="amount"></label>}}
+@else{<select [(ngModel)]="action"><option value="STOP">{{t('Stop service','सेवा समाप्त')}}</option><option value="SUSPEND">{{t('Suspend','निलंबन')}}</option></select>}</div>
+@if (!assigned && picks.size > 1) {
       <label class="line"
         >{{ 'simpleTransport.bulk' | translate
         }}<select #group (change)="bulk(group.value); group.value = ''">
@@ -185,7 +189,7 @@
                   </select>
                 </td>
               } @else if (ride(s); as a) {
-                <td>{{ a.pickupStop.name }}</td>
+                <td>{{ a.pickupStop.name }} · ₹{{fare(a.pickupStop.id,a.feePolicy?.mode||'DEFAULT',(a.feePolicy?.amount||0)/100)}} {{a.feePolicy?.start}} {{a.feePolicy?.end}}</td>
                 <td>{{ vehicle?.busNumber }}</td>
                 <td>{{ s.guardians[0]?.guardian?.phone || '—' }}</td>
                 <td>
@@ -197,7 +201,7 @@
                     <button
                       class="warn"
                       [disabled]="busy()"
-                      (click)="endRide.emit(a.id)"
+                      (click)="endRide.emit({id:a.id,effective:start,action:action})"
                     >
                       {{ 'simpleTransport.remove' | translate }}
                     </button>

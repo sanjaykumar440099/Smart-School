@@ -1,0 +1,248 @@
+@if (s.person; as p) {
+  <div class="cards">
+    @for (k of ['original', 'discount', 'paid', 'due']; track k) {
+      <article>
+        {{
+          s.t(
+            ['Original', 'Discount', 'Paid', 'Outstanding'][$index],
+            ['मूल शुल्क', 'छूट', 'भुगतान', 'बकाया'][$index]
+          )
+        }}<strong>{{ s.cash(s.total(p.rows, k)) }}</strong>
+      </article>
+    }
+    <article>
+      {{ s.t('Due through this month', 'इस महीने तक देय')
+      }}<strong>{{ s.cash(s.dueNow(p.rows)) }}</strong>
+    </article>
+    <article>
+      {{ s.t('Available credit', 'अग्रिम शेष')
+      }}<strong>{{ s.cash(s.credit) }}</strong>
+    </article>
+  </div>
+  <section (input)="s.invalidate()" (change)="s.invalidate()">
+    <h2>
+      {{
+        s.t(
+          'Payment priority • oldest first unless selected',
+          'भुगतान क्रम • चयन न होने पर पुराना पहले'
+        )
+      }}
+    </h2>
+    <div class="flex">
+      @for (m of s.data()?.months; track m) {
+        @let rows = s.byMonth(p, m);
+        ><label class="check" [class]="s.label(rows)"
+          ><input
+            type="checkbox"
+            [checked]="s.selectedMonths.includes(m)"
+            [disabled]="!s.total(rows)"
+            (change)="s.toggle(s.selectedMonths, m)"
+          />{{ s.month(m) }} · {{ s.cash(s.total(rows)) }}</label
+        >
+      }
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ s.t('Month', 'माह') }}</th>
+            <th>{{ s.t('Particulars', 'मद') }}</th>
+            <th>{{ s.t('Original', 'मूल') }}</th>
+            <th>{{ s.t('Discount', 'छूट') }}</th>
+            <th>{{ s.t('Payable', 'देय') }}</th>
+            <th>{{ s.t('Paid', 'भुगतान') }}</th>
+            <th>{{ s.t('Balance', 'शेष') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (x of p.rows; track $index) {
+            @if (
+              !s.selectedMonths.length || s.selectedMonths.includes(x.period)
+            ) {
+              <tr>
+                <td>{{ s.month(x.period) }}</td>
+                <td>
+                  {{ x.name }}
+                  @if (x.journey; as j) {
+                    · {{ j.bus }} / {{ j.route }} / {{ j.stop }}
+                  }
+                </td>
+                <td>{{ s.cash(x.original) }}</td>
+                <td>{{ s.cash(x.discount) }}</td>
+                <td>{{ s.cash(x.original - x.discount) }}</td>
+                <td>{{ s.cash(x.paid) }}</td>
+                <td>{{ s.cash(s.total([x])) }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="2">{{ s.t('Total', 'कुल') }}</th>
+            @for (
+              k of ['original', 'discount', 'net', 'paid', 'due'];
+              track k
+            ) {
+              <th>{{ s.cash(s.total(s.displayed, k)) }}</th>
+            }
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    @if (s.hasBus) {
+      <div class="flex">
+        @for (k of ['ALL', 'ACADEMIC', 'TRANSPORT']; track k) {
+          <label class="check"
+            ><input
+              type="radio"
+              name="scope"
+              [value]="k"
+              [(ngModel)]="s.scope"
+            />{{
+              s.t(
+                ['All fees', 'Academic only', 'Transport only'][$index],
+                ['सभी शुल्क', 'केवल शैक्षिक', 'केवल परिवहन'][$index]
+              )
+            }}</label
+          >
+        }
+      </div>
+    }
+    <div class="flex">
+      <label
+        >{{ s.t('Amount received ₹', 'प्राप्त राशि ₹')
+        }}<input
+          name="amount"
+          type="number"
+          min=".01"
+          step=".01"
+          [(ngModel)]="s.amount"
+      /></label>
+      <label
+        >{{ s.t('Mode', 'माध्यम')
+        }}<select name="method" [(ngModel)]="s.method">
+          @for (
+            k of ['CASH', 'CHEQUE', 'BANK_TRANSFER', 'UPI', 'ONLINE'];
+            track k
+          ) {
+            <option [value]="k">
+              {{ s.t(k, ['नकद', 'चेक', 'बैंक', 'यूपीआई', 'ऑनलाइन'][$index]) }}
+            </option>
+          }
+        </select></label
+      >
+      <label
+        >{{ s.t('Date', 'दिनांक')
+        }}<input type="date" [max]="s.data()?.today" [(ngModel)]="s.date"
+      /></label>
+      @if (!s.online && s.method !== 'CASH') {
+        <label
+          >{{ s.t('Reference', 'संदर्भ') }}<input [(ngModel)]="s.reference"
+        /></label>
+      }
+      <label class="fill"
+        >{{ s.t('Remarks', 'टिप्पणी') }}<input [(ngModel)]="s.note"
+      /></label>
+      <button
+        class="primary"
+        [disabled]="!s.amount || s.busy()"
+        (click)="s.pay('preview')"
+      >
+        {{ s.t('Preview allocation', 'वितरण देखें') }}
+      </button>
+    </div>
+  </section>
+  @if (s.preview(); as v) {
+    <section>
+      <h2>{{ s.t('Confirm allocation', 'वितरण की पुष्टि') }}</h2>
+      @for (x of v.lines; track $index) {
+        <p>
+          {{ s.month(x.period) }} · {{ x.name }}
+          <b>{{ s.cash(x.applied) }}</b> · {{ s.t('Due', 'शेष') }}
+          {{ s.cash(x.balance) }}
+        </p>
+      }
+      <p>
+        {{ s.t('Future months', 'आगामी माह') }} {{ s.cash(v.advance) }} ·
+        {{ s.t('Unallocated credit', 'अवितरित अग्रिम') }}
+        {{ s.cash(v.remaining) }}
+      </p>
+      @for (k of ['ACADEMIC', 'TRANSPORT']; track k) {
+        @if (applied(k) || balance(k)) {
+          <p>
+            {{
+              k === 'ACADEMIC'
+                ? s.t('Academic', 'शैक्षिक')
+                : s.t('Transport', 'परिवहन')
+            }}
+            · {{ s.t('Paid now', 'अभी जमा') }} {{ s.cash(applied(k)) }} ·
+            {{ s.t('Outstanding', 'बकाया') }} {{ s.cash(balance(k)) }}
+          </p>
+        }
+      }
+      <footer>
+        @if (s.online) {
+          @if (!s.data()?.gateway) {
+            <b>{{
+              s.t(
+                'Sandbox unavailable. Ask the school to configure test credentials.',
+                'परीक्षण भुगतान उपलब्ध नहीं है।'
+              )
+            }}</b>
+          } @else {
+            <button (click)="s.pay('save')" [disabled]="s.busy()">
+              {{ s.t('Generate payment QR', 'भुगतान क्यूआर बनाएँ') }}
+            </button>
+          }
+        } @else {
+          <button (click)="s.pay('save')" [disabled]="s.busy()">
+            {{ s.t('Save payment', 'भुगतान सहेजें') }}</button><button
+            class="primary"
+            (click)="s.pay('print')"
+            [disabled]="s.busy()"
+          >
+            {{ s.t('Save & print', 'सहेजें और प्रिंट करें') }}
+          </button>
+        }
+      </footer>
+      @if (s.qr(); as order) {
+        <a [href]="order.url" target="_blank" rel="noopener"
+          ><img [src]="order.qr" alt="QR" /></a
+        ><button (click)="s.check(order.id)">
+          {{ s.t('Verify payment', 'भुगतान जाँचें') }}
+        </button>
+      }
+    </section>
+  }
+  <section>
+    <header>
+      <h2>{{ s.t('Payment history', 'भुगतान इतिहास') }}</h2>
+      <select [(ngModel)]="s.size">
+        <option>A4</option>
+        <option>A5</option>
+      </select>
+    </header>
+    @for (o of s.data()?.orders; track o.id) {
+      @if (o.studentId === p.id) {
+        <p>
+          {{ o.status }} · {{ s.cash(o.amount) }}
+          @if (o.status === 'PENDING') {
+            <button (click)="s.check(o.id)">{{ s.t('Refresh', 'जाँचें') }}</button>
+          }
+        </p>
+      }
+    }
+    @for (r of s.receipts; track r.id) {
+      <div class="flex head">
+        #{{ r.number }} · {{ r.receivedAt.slice(0, 10) }} · {{ r.method }}
+        {{ r.reference }} <b>{{ s.cash(r.amount) }}</b>
+        @if (r.amount) {
+          <button (click)="s.pdf(r.id)">PDF</button
+          ><button (click)="s.pdf(r.id, true)">
+            {{ s.t('Print', 'प्रिंट') }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+}

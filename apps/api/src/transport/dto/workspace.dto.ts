@@ -55,6 +55,7 @@ export class Campus {
   @P() @IsNumber() @Min(-180) @Max(180) lng!: number;
 }
 class Point extends Campus {
+@O() @IsOptional() @IsInt() @Min(0) @Max(1000000) monthlyFee?: number
   @O() @IsOptional() @IsUUID() id?: string;
   @P() @Matches(/\S/) @MaxLength(120) name!: string;
   @O() @IsOptional() @IsString() @MaxLength(500) address?: string;
@@ -65,6 +66,8 @@ class Point extends Campus {
   dropTime?: string;
 }
 export class LoopInput extends Identity {
+@O() @IsOptional() @IsInt() @Min(0) @Max(1000000) monthlyFee?: number
+@O() @IsOptional() @Matches(/^\d{4}-(0[1-9]|1[0-2])$/) effective?:string
   @P() @Matches(/\S/) @MaxLength(120) name!: string;
   @P() @IsUUID() busId!: string;
   @P({ type: [Point] })
@@ -75,7 +78,15 @@ export class LoopInput extends Identity {
   @Type(() => Point)
   stops!: Point[];
 }
+export class EndRide{
+ @P() @Matches(/^\d{4}-(0[1-9]|1[0-2])$/) effective!:string
+ @P() @IsIn(['STOP','SUSPEND']) action!:string
+}
 class Selection {
+ @O() @IsOptional() @Matches(/^\d{4}-(0[1-9]|1[0-2])$/) start?:string
+ @O() @IsOptional() @Matches(/^\d{4}-(0[1-9]|1[0-2])$/) end?:string
+ @O() @IsOptional() @IsIn(['DEFAULT','CUSTOM','DISCOUNT','FREE']) mode?:string
+ @O() @IsOptional() @IsInt() @Min(0) @Max(100000000) amount?:number
   @P() @IsUUID() studentId!: string;
   @P() @IsUUID() pickupStopId!: string;
   @O() @IsOptional() @IsUUID() allocationId?: string;

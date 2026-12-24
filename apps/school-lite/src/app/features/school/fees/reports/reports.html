@@ -1,0 +1,105 @@
+<section>
+  <div class="flex">
+    <label
+      >{{ s.t('Group by', 'समूह')
+      }}<select [(ngModel)]="group">
+        @for (k of groups; track k) {
+          <option [value]="k">
+            {{
+              s.t(
+                k,
+                [
+                  'विद्यार्थी',
+                  'कक्षा',
+                  'माह',
+                  'बस',
+                  'मार्ग',
+                  'दिन',
+                  'माध्यम',
+                  'अग्रिम',
+                  'छूट',
+                  'बकाया',
+                ][$index]
+              )
+            }}
+          </option>
+        }
+      </select></label
+    >
+    @if (cashBasis) {
+      <label
+        >{{ s.t('From', 'से') }}<input type="date" [(ngModel)]="s.from" /></label
+      ><label
+        >{{ s.t('To', 'तक') }}<input type="date" [(ngModel)]="s.to" /></label
+      ><select [(ngModel)]="s.mode">
+        <option value="">{{ s.t('All modes', 'सभी माध्यम') }}</option>
+        @for (
+          k of ['CASH', 'CHEQUE', 'BANK_TRANSFER', 'UPI', 'ONLINE'];
+          track k
+        ) {
+          <option>{{ k }}</option>
+        }
+      </select>
+    } @else {
+      <select [(ngModel)]="s.period">
+        <option value="">{{ s.t('All months', 'सभी महीने') }}</option>
+        @for (m of s.data()?.months; track m) {
+          <option [value]="m">{{ s.month(m) }}</option>
+        }</select
+      ><select [(ngModel)]="s.scope">
+        <option value="ALL">{{ s.t('All fees', 'सभी शुल्क') }}</option>
+        <option value="ACADEMIC">{{ s.t('Academic', 'शैक्षिक') }}</option>
+        <option value="TRANSPORT">
+          {{ s.t('Transport', 'परिवहन') }}
+        </option></select
+      ><input
+        [(ngModel)]="s.routeName"
+        [placeholder]="s.t('Bus or route', 'बस या मार्ग')"
+      />
+    }
+    <button (click)="s.excel(table)">Excel</button
+    ><button class="primary" (click)="s.print()">
+      {{ s.t('Print / PDF', 'प्रिंट / पीडीएफ') }}
+    </button>
+  </div>
+  <div class="scroll tall">
+    <table #table>
+      <thead>
+        <tr>
+          <th>
+            {{
+              s.t(
+                group,
+                [
+                  'विद्यार्थी',
+                  'कक्षा',
+                  'माह',
+                  'बस',
+                  'मार्ग',
+                  'दिन',
+                  'माध्यम',
+                  'अग्रिम',
+                  'छूट',
+                  'बकाया',
+                ][groups.indexOf(group)]
+              )
+            }}
+          </th>
+          @for (label of titles; track label) {
+            <th>{{ label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of results; track r[0]) {
+          <tr>
+            <th>{{ r[0] }}</th>
+            @for (n of r[1]; track $index) {
+              <td>{{ s.cash(n) }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

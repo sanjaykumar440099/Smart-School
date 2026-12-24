@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  margin: 12px 0;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+details {
+  padding: 9px;
+  border-bottom: 1px solid #8294bb44;
+}
+button,
+input,
+select {
+  border: 1px solid #5874ca55;
+  color: inherit;
+  border-radius: 5px;
+  padding: 8px;
+  background: #4067cf12;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+}

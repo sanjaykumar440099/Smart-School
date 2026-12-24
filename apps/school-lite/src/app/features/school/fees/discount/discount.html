@@ -1,0 +1,117 @@
+@if (s.person; as p) {
+  <section
+    (change)="s.discountPreview.set([])"
+    (input)="s.discountPreview.set([])"
+  >
+    <header>
+      <h2>{{ s.t('Student concession', 'विद्यार्थी छूट') }}</h2>
+      {{ s.cash(s.total(p.rows, 'original')) }} −
+      {{ s.cash(s.total(p.rows, 'discount')) }} =
+      {{ s.cash(s.total(p.rows, 'net')) }}
+    </header>
+    <div class="flex">
+      <label
+        >{{ s.t('Apply to', 'लागू करें')
+        }}<select name="scope" [(ngModel)]="s.discount.scope">
+          <option value="ACADEMIC">
+            {{ s.t('Academic only', 'केवल शैक्षिक') }}
+          </option>
+          <option value="TRANSPORT">
+            {{ s.t('Transport only', 'केवल परिवहन') }}
+          </option>
+          <option value="ALL">{{ s.t('Both', 'दोनों') }}</option>
+        </select></label
+      >
+      <label
+        >{{ s.t('Type', 'प्रकार')
+        }}<select [(ngModel)]="s.discount.kind">
+          <option value="FIXED">
+            {{ s.t('Fixed per month', 'निश्चित मासिक') }}
+          </option>
+          <option value="PERCENT">{{ s.t('Percentage', 'प्रतिशत') }}</option>
+          <option value="WAIVE">{{ s.t('Full waiver', 'पूर्ण छूट') }}</option>
+          <option value="REMOVE">
+            {{ s.t('Remove discount', 'छूट हटाएँ') }}
+          </option>
+        </select></label
+      >
+      @if (['FIXED', 'PERCENT'].includes(s.discount.kind)) {
+        <label
+          >{{ s.discount.kind === 'FIXED' ? '₹' : '%'
+          }}<input name="discount" type="number" [(ngModel)]="s.discount.value"
+        /></label>
+      }
+      <label class="fill"
+        >{{ s.t('Reason and remarks', 'कारण और टिप्पणी')
+        }}<input name="reason" [(ngModel)]="s.discount.reason"
+      /></label>
+    </div>
+    <h3>{{ s.t('Optional component filter', 'वैकल्पिक शुल्क मद') }}</h3>
+    <div class="flex">
+      @for (h of s.headsForStudent; track h) {
+        <label class="check"
+          ><input
+            type="checkbox"
+            [checked]="s.discount.components.includes(h)"
+            (change)="s.toggle(s.discount.components, h)"
+          />{{ h }}</label
+        >
+      }
+    </div>
+    <h3>
+      {{
+        s.t(
+          'Replace concession for selected unpaid months',
+          'चयनित अवैतनिक महीनों की छूट बदलें'
+        )
+      }}
+    </h3>
+    <div class="flex">
+      @for (m of s.data()?.months; track m) {
+        <label class="check"
+          ><input
+            type="checkbox"
+            [disabled]="!!s.total(s.byMonth(p, m), 'paid')"
+            [checked]="s.selectedMonths.includes(m)"
+            (change)="s.toggle(s.selectedMonths, m)"
+          />{{ s.month(m) }}</label
+        >
+      }
+    </div>
+    <footer>
+      <button
+        [disabled]="!s.selectedMonths.length || s.busy()"
+        (click)="s.concession()"
+      >
+        {{ s.t('Preview', 'पूर्वावलोकन') }}
+      </button>
+    </footer>
+    @for (r of s.discountPreview(); track r.period) {
+      <p>
+        {{ s.month(r.period) }} · {{ s.cash(s.total(r.parts, 'original')) }} −
+        {{ s.cash(s.total(r.parts, 'discount')) }} =
+        <b>{{ s.cash(s.total(r.parts, 'net')) }}</b>
+      </p>
+    }
+    @if (s.discountPreview().length) {
+      <button
+        class="primary"
+        (click)="s.concession(true)"
+        [disabled]="s.busy()"
+      >
+        {{ s.t('Save discount', 'छूट सहेजें') }}
+      </button>
+    }
+  </section>
+  <section>
+    <h2>{{ s.t('Discount history', 'छूट का इतिहास') }}</h2>
+    @for (r of s.data()?.discounts; track $index) {
+      @if (r.studentId === p.id) {
+        <p>
+          {{ r.createdAt.slice(0, 10) }} · {{ r.months.join(', ') }} ·
+          {{ r.kind }} {{ r.value / 100 }} · {{ r.reason }}
+        </p>
+      }
+    }
+  </section>
+}

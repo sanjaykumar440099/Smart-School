@@ -1,0 +1,61 @@
+<header>
+  <b
+    >{{ t('Monthly statement', 'मासिक विवरण') }} · {{ cash(due) }}
+    {{ t('outstanding', 'बकाया') }}</b
+  ><button (click)="hi = !hi">{{ t('हिन्दी', 'English') }}</button>
+</header>
+@if (busy()) {
+  <progress></progress>
+}
+@if (error()) {
+  <button (click)="run()">{{ t('Check amount or reload', 'राशि जाँचें या पुनः लोड करें') }}</button>
+}
+@for (m of data()?.months; track m) {
+  <details>
+    <summary>{{ m }}</summary>
+    @for (x of rows; track $index) {
+      @if (x.period === m) {
+        <p>
+          {{ x.name }}
+          @if (x.journey; as j) {
+            · {{ j.bus }} · {{ j.route }} · {{ j.stop }}
+          }
+          <br />{{ cash(x.original) }} − {{ cash(x.discount) }} · {{ t('Paid', 'जमा') }}
+          {{ cash(x.paid) }} · {{ t('Due', 'शेष') }} {{ cash(x.original - x.discount - x.paid) }}
+        </p>
+      }
+    }
+  </details>
+}
+@if (data()?.gateway && due) {
+  <label
+    >{{ t('Prioritize months (optional)', 'महीने चुनें (वैकल्पिक)')
+    }}<select multiple [(ngModel)]="chosen" (change)="renew()">
+      @for (m of data()?.months; track m) {
+        <option>{{ m }}</option>
+      }
+    </select></label
+  ><label>₹<input type="number" [(ngModel)]="amount" (input)="renew()" /></label
+  ><button [disabled]="busy()" (click)="order()">
+    {{ t('Create payment link', 'भुगतान लिंक बनाएँ') }}
+  </button>
+}
+@for (o of orders; track o.id) {
+  @if (o.status === 'PENDING') {
+    <p>
+      <a [href]="o.url" rel="noopener" target="_blank"
+        >{{ t('Pay online', 'ऑनलाइन भुगतान') }} {{ cash(o.amount) }}</a
+      >
+      <button (click)="verify(o.id)">{{ t('Check payment', 'भुगतान जाँचें') }}</button>
+    </p>
+  }
+}
+@for (r of receipts; track r.id) {
+  <p>
+    {{ r.receivedAt.slice(0, 10) }} · {{ cash(r.amount) }} · {{ t('Credit', 'अग्रिम') }}
+    {{ cash(r.available) }}
+    @if (r.amount) {
+      <button (click)="download(r.id)">#{{ r.number }} PDF</button>
+    }
+  </p>
+}

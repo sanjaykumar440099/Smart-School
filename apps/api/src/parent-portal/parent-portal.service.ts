@@ -41,7 +41,7 @@ export class ParentPortalService {
           const since = this.dateDaysAgo(30);
           const [attendance, invoices, resultMarks, tasks, materials, leaveRequests] = await Promise.all([
             client.studentAttendance.findMany({ where: { studentId: student.id, attendanceDate: { gte: since } }, orderBy: { attendanceDate: 'desc' }, take: 12, select: { attendanceDate: true, status: true, note: true } }),
-            client.feeInvoice.findMany({ where: { studentId: student.id }, include: { academicYear: { select: { name: true } }, payments: { select: { receiptNumber: true, amount: true, refundedAmount: true, status: true, method: true, receivedAt: true }, orderBy: { receivedAt: 'desc' }, take: 3 } }, orderBy: [{ dueDate: 'desc' }, { issuedAt: 'desc' }], take: 10 }),
+            client.feeInvoice.findMany({ where: { studentId: student.id, status:{not:'CANCELLED'} }, include: { academicYear: { select: { name: true } }, payments: { select: { receiptNumber: true, amount: true, refundedAmount: true, status: true, method: true, receivedAt: true }, orderBy: { receivedAt: 'desc' }, take: 3 } }, orderBy: [{ dueDate: 'desc' }, { issuedAt: 'desc' }] }),
             client.examinationMark.findMany({
               where: { studentId: student.id, schedule: { examination: { status: 'COMPLETED', decisions: { none: { studentId:student.id, withheld:true } } } } },
               include: {
@@ -65,7 +65,7 @@ export class ParentPortalService {
           const attendanceSummary = attendance.reduce<Record<string, number>>((counts, row) => { counts[row.status] = (counts[row.status] ?? 0) + 1; return counts; }, {});
           const feeRows = invoices.map((invoice) => ({
             id: invoice.id,
-            invoiceNumber: invoice.invoiceNumber,
+            invoiceNumber: invoice.billingMonth ? invoice.billingMonth+' · '+invoice.feeScope : invoice.invoiceNumber,
             academicYear: invoice.academicYear.name,
             dueDate: invoice.dueDate,
             totalAmount: invoice.totalAmount.toNumber(),
@@ -79,7 +79,7 @@ export class ParentPortalService {
             student: { id: student.id, admissionNumber: student.admissionNumber, firstName: student.firstName, middleName: student.middleName, lastName: student.lastName, status: student.status },
             enrollment: currentEnrollment,
             attendance: { summary: attendanceSummary, recent: attendance },
-            fees: { outstanding: feeRows.reduce((sum, invoice) => sum + invoice.balance, 0), invoices: feeRows },
+            fees: { outstanding: feeRows.reduce((sum, invoice) => sum + invoice.balance, 0), invoices: feeRows.slice(0,10) },
             results,
             learning: {
               tasks: tasks.map((task) => ({ id: task.id, title: task.title, type: task.type, dueDate: task.dueDate, maximumScore: task.maximumScore?.toNumber() ?? null, subject: task.subject, submission: task.submissions[0] ? { status: task.submissions[0].status, score: task.submissions[0].score?.toNumber() ?? null, feedback: task.submissions[0].feedback } : { status: 'PENDING', score: null, feedback: null } })),

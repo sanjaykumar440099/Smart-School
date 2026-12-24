@@ -1,6 +1,8 @@
 import { effectiveModules, checkModule } from '../navigation/access.js';
 import { randomUUID } from 'node:crypto';
-import { chargeRide } from './transport.service.js';
+import {rideFees,lock,json} from '../fees/ledger.js'
+import {currentDate} from '../fees/fee-math.js'
+import {EndRide} from './dto/workspace.dto.js'
 import { road } from './road.js';
 import {
   BusInput,
@@ -89,7 +91,7 @@ async function occupied(tx: Tx, routeId: string, academicYearId: string) {
       where: { routeId, yearId: academicYearId, endDate: null },
     })) +
     (await tx.studentTransportAllocation.count({
-      where: { routeId, academicYearId, status: 'ACTIVE' },
+      where: { routeId, academicYearId, status: 'ACTIVE',OR:[{endDate:null},{endDate:{gte:today()}}] },
     }))
   );
 }
@@ -319,7 +321,7 @@ export class OperationsController {
             });
           return value;
         },
-        { timeout: 20000 },
+        { timeout: 120000 },
       ),
     );
   }
@@ -793,9 +795,12 @@ export class OperationsController {
           b.stops.length,
         'duplicateStop',
       );
-      const data = {
-        name: b.name.trim(),
-        driverId: bus.assignedDriverId,
+      const pricesChanged=b.monthlyFee!==undefined && (b.monthlyFee!==(old?.monthlyFee??0)||b.stops.some(s=>(s.monthlyFee??null)!==(old?.stops.find(p=>p.id===s.id)?.monthlyFee??null)))
+ if(pricesChanged)check(!!b.effective&&r.schoolUser.permissions.includes('school:fees:manage'),'fees')
+ const data = {
+ monthlyFee:b.monthlyFee,
+ name:b.name.trim(),
+ driverId:bus.assignedDriverId,
         vehicleId: bus.id,
         status: b.active ? ('ACTIVE' as const) : ('INACTIVE' as const),
         distanceKm: path?.distanceKm ?? null,
@@ -849,7 +854,7 @@ export class OperationsController {
       }
       for (const [i, s] of b.stops.entries()) {
         const row = {
-          name: s.name.trim(),
+          name: s.name.trim(), monthlyFee:b.monthlyFee!==undefined?s.monthlyFee??null:undefined,
           scheduledTime: s.scheduledTime,
           dropTime: s.dropTime || null,
           lat: s.lat,
@@ -877,10 +882,30 @@ export class OperationsController {
           where: { id: terminal.id },
           data: { sequence: b.stops.length + 1 },
         });
-      return { id: route.id };
-    });
-  }
-  @Post('student-allocations/bulk')
+if(pricesChanged&&b.effective){
+ await lock(tx)
+ const points=await tx.transportStop.findMany({where:{routeId:route.id,archived:false}})
+ const rates={default:route.monthlyFee,...Object.fromEntries(points.filter(p=>p.monthlyFee!=null).map(p=>[p.id,p.monthlyFee]))}
+ if(old&&!(await tx.ridePrice.count({where:{routeId:route.id}})))await tx.ridePrice.create({data:{routeId:route.id,effective:'0001-01',rates:{default:old.monthlyFee,...Object.fromEntries(old.stops.filter(s=>s.monthlyFee!=null).map(s=>[s.id,s.monthlyFee]))}}})
+ await tx.ridePrice.create({data:{routeId:route.id,effective:b.effective,rates}})
+ const riders=await tx.studentTransportAllocation.findMany({include:{academicYear:true},where:{routeId:route.id,status:'ACTIVE',academicYear:{endDate:{gte:new Date(b.effective+'-01')}}}})
+ for(const rider of riders)await rideFees(tx,rider.id,r.schoolUser.id,[b.effective,rider.academicYear.startDate.toISOString().slice(0,7)].sort()[1])
+ }
+ return {id:route.id}
+ })
+ }
+ @Post('student-allocations/:id/stop')
+ endFeeRide(@Req() r:Request,@Param('id',ParseUUIDPipe) id:string,@Body() b:EndRide){
+ return this.run(r,'ride.'+b.action,async(tx,actor)=>{
+ check(r.schoolUser.permissions.includes('school:fees:manage'),'fees')
+ const a=await tx.studentTransportAllocation.findUniqueOrThrow({where:{id}})
+ check(a.status==='ACTIVE'&&b.effective>=a.startDate.toISOString().slice(0,7),'inactive')
+ const endDate=new Date(b.effective+'-01')
+ await rideFees(tx,id,actor,b.effective,true)
+ return tx.studentTransportAllocation.update({where:{id},data:{status:b.effective<=currentDate().slice(0,7)?'ENDED':'ACTIVE',endDate:new Date(endDate.getTime()-86400000),feePolicy:{...(a.feePolicy&&typeof a.feePolicy==='object'&&!Array.isArray(a.feePolicy)?a.feePolicy:{}),end:new Date(endDate.getTime()-86400000).toISOString().slice(0,7),action:b.action}}})
+ })
+ }
+ @Post('student-allocations/bulk')
   batch(@Req() r: Request, @Body() b: AllocationBatch) {
     return this.run(r, 'allocation.batch', async (tx, actor) => {
       const { academicYearId, items, routeId } = b;
@@ -904,6 +929,7 @@ export class OperationsController {
       await validateDriver(tx, route.driverId, b.busId, routeId);
       const ids = items.map((x) => x.studentId);
       check(new Set(ids).size === ids.length, 'duplicate');
+      await tx.studentTransportAllocation.updateMany({where:{academicYearId,studentId:{in:ids},status:'ACTIVE',endDate:{lt:today()}},data:{status:'ENDED'}})
       const existing = await tx.studentTransportAllocation.findMany({
         where: { academicYearId, studentId: { in: ids } },
       });
@@ -931,15 +957,20 @@ export class OperationsController {
         else check(!item.allocationId, 'duplicate');
         if (prev?.status !== 'ACTIVE' || prev.routeId !== routeId) seats++;
         check(seats <= route.vehicle.capacity, 'capacity');
-        const row = {
-          studentId: item.studentId,
+        const start=item.start??startDate.toISOString().slice(0,7)
+ check(!item.end||item.end>=start,'year');check(!['DISCOUNT','CUSTOM'].includes(item.mode??'')||item.amount!=null,'fees')
+ check(pickup.name!=='School','invalidStop')
+ check(r.schoolUser.permissions.includes('school:fees:manage')||(!item.mode&&!item.amount&&!item.start&&!item.end&&!(pickup.monthlyFee??route.monthlyFee)&&!prev),'fees')
+ const row = {
+ feePolicy:json({start,end:item.end,mode:item.mode,amount:item.amount}),
+ studentId: item.studentId,
           academicYearId,
           routeId,
           pickupStopId: pickup.id,
           dropoffStopId: pickup.id,
           status: 'ACTIVE' as const,
-          startDate,
-          endDate: null,
+          startDate:new Date(start+'-01'),
+          endDate:item.end?new Date(Date.UTC(Number(item.end.slice(0,4)),Number(item.end.slice(5)),0)):null,
           createdBy: actor,
         };
         const a = prev
@@ -961,16 +992,7 @@ export class OperationsController {
             },
           },
         });
-        if (prev?.status !== 'ACTIVE')
-          await chargeRide(
-            tx,
-            pickup,
-            route,
-            { id: item.studentId },
-            year,
-            startDate,
-            r.schoolUser.permissions.includes('school:fees:manage'),
-          );
+        await rideFees(tx,a.id,actor,start);
       }
       return { count: items.length };
     });

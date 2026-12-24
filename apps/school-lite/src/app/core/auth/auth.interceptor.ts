@@ -48,5 +48,5 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         }));
       }));
     }));
-  }), timeout({ first: 15_000 }));
+  }), timeout({ first: url.pathname.startsWith('/api/v1/school/fees/ledger/')?100_000:15_000 }));
 };

@@ -117,7 +117,7 @@
 
             <section class="stats-grid" aria-label="Student summary">
               <article><span>Attendance records · 30 days</span><strong>{{ attendanceCount(child) }}</strong><small>{{ child.attendance.summary['PRESENT'] || 0 }} present · {{ child.attendance.summary['ABSENT'] || 0 }} absent</small></article>
-              <article><span>Outstanding fees</span><strong>{{ child.fees.outstanding | currency:'INR':'symbol':'1.0-2' }}</strong><small>{{ child.fees.invoices.length }} recent invoice{{ child.fees.invoices.length === 1 ? '' : 's' }}</small></article>
+              <article><span>Outstanding fees · all years</span><strong>{{ child.fees.outstanding | currency:'INR':'symbol':'1.0-2' }}</strong><small>{{ child.fees.invoices.length }} recent invoice{{ child.fees.invoices.length === 1 ? '' : 's' }}</small></article>
               <article><span>Published classwork</span><strong>{{ child.learning.tasks.length }}</strong><small>{{ pendingTasks(child) }} still awaiting review</small></article>
               <article><span>Completed examinations</span><strong>{{ child.results.length }}</strong><small>{{ child.results[0]?.name || 'No published results yet' }}</small></article>
             </section>
@@ -131,8 +131,8 @@
                 }</div>
               </section>
 
-              <section class="portal-card fees-card">
-                <div class="card-heading"><div><p class="eyebrow">ACCOUNT</p><h3>Fees and receipts</h3></div><strong>{{ child.fees.outstanding | currency:'INR':'symbol':'1.0-2' }} due</strong></div>
+              <section class="portal-card fees-card"><family-fees [studentId]="child.student.id"/>
+                <div class="card-heading"><div><p class="eyebrow">ACCOUNT</p><h3>Recent invoices · all years</h3></div><strong>{{ child.fees.outstanding | currency:'INR':'symbol':'1.0-2' }} due</strong></div>
                 @if (!child.fees.invoices.length) { <p class="empty-copy">No invoices have been issued for this student.</p> }
                 <div class="invoice-list">@for (invoice of child.fees.invoices; track invoice.id) {
                   <article><div><strong>{{ invoice.invoiceNumber }}</strong><small>{{ invoice.academicYear }} · Due {{ invoice.dueDate | date:'d MMM y':'UTC' }}</small></div><div class="invoice-amount"><strong>{{ invoice.balance | currency:'INR':'symbol':'1.0-2' }}</strong><small>{{ invoice.status }}</small></div>

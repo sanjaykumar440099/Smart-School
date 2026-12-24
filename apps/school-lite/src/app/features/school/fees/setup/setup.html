@@ -1,0 +1,133 @@
+@if (s.data(); as d) {
+  <section (input)="s.planReviewed.set(false);s.planPreview.set([])" (change)="s.planReviewed.set(false);s.planPreview.set([])">
+    <header>
+      <h2>{{ s.t('Academic charges', 'शैक्षिक शुल्क') }}</h2>
+      <label
+        >{{ s.t('Effective from', 'लागू माह')
+        }}<select name="effective" [(ngModel)]="s.effective">
+          @for (m of d.months; track m) {
+            <option [value]="m">{{ s.month(m) }}</option>
+          }
+        </select></label
+      >
+      <select [(ngModel)]="s.source">
+        <option value="">{{ s.t('Copy from class', 'कक्षा से कॉपी करें') }}</option>
+        @for (c of d.classes; track c.id) {
+          <option [value]="c.id">{{ c.name }}</option>
+        }</select
+      ><button (click)="s.copy()" [disabled]="!s.source">
+        {{ s.t('Copy', 'कॉपी') }}
+      </button>
+    </header>
+    @for (h of s.heads; track h) {
+      <div class="flex head">
+        <label class="fill"
+          >{{ s.t('Fee particulars', 'शुल्क मद')
+          }}<input name="head" [(ngModel)]="h.name"
+        /></label>
+        <label
+          >{{ s.t('Frequency', 'आवृत्ति')
+          }}<select name="frequency" [(ngModel)]="h.frequency">
+            <option value="MONTHLY">{{ s.t('Monthly', 'मासिक') }}</option>
+            <option value="ONCE">{{ s.t('One-time', 'एक बार') }}</option>
+            <option value="YEARLY">{{ s.t('Yearly', 'वार्षिक') }}</option>
+            <option value="SELECTED">
+              {{ s.t('Selected months', 'चयनित महीने') }}
+            </option>
+          </select></label
+        >
+        <label
+          >{{ s.t('Applies to', 'लागू')
+          }}<select [(ngModel)]="h.audience">
+            <option value="ALL">
+              {{ s.t('All students', 'सभी विद्यार्थी') }}
+            </option>
+            <option value="NEW">{{ s.t('New admissions', 'नए प्रवेश') }}</option>
+            <option value="EXISTING">
+              {{ s.t('Existing students', 'पुराने विद्यार्थी') }}
+            </option>
+          </select></label
+        >
+        <label
+          >₹<input
+            name="amount"
+            type="number"
+            min="0"
+            step=".01"
+            [(ngModel)]="h.amount"
+        /></label>
+        <button
+          (click)="s.heads.splice($index, 1); s.planReviewed.set(false);s.planPreview.set([])"
+          [disabled]="s.heads.length === 1"
+        >
+          ×
+        </button>
+      </div>
+      <details [open]="h.frequency === 'SELECTED'">
+        <summary>
+          {{ s.t('Applicable months', 'लागू महीने') }} · {{ h.months.length }}
+        </summary>
+        <div class="flex">
+          @for (m of d.months; track m) {
+            <label class="check"
+              ><input
+                type="checkbox"
+                [checked]="h.months.includes(m)"
+                (change)="s.toggle(h.months, m)"
+              />{{ s.month(m) }}</label
+            >
+          }
+        </div>
+      </details>
+    }
+    <footer>
+      <button (click)="s.add()">
+        ＋ {{ s.t('Add fee component', 'शुल्क मद जोड़ें') }}
+      </button>
+      <button
+        class="primary"
+        (click)="s.setup()"
+        [disabled]="!s.grade || s.busy()"
+      >
+        {{ s.t('Preview fee breakup', 'शुल्क विवरण देखें') }}
+      </button>
+    </footer>
+    @if (s.planReviewed()) {
+      <section>
+        <h2>
+          {{ s.planPreview().length }} {{ s.t('students', 'विद्यार्थी') }} ·
+          {{ s.cash(s.allocationTotal) }}
+        </h2>
+        <div class="scroll">
+          @for (p of s.planPreview(); track p.name + $index) {
+            <p>{{ p.name }} · {{ s.cash(p.total) }}</p>
+          }
+        </div>
+        <button class="primary" [disabled]="s.busy()" (click)="s.setup(true)">
+          {{ s.t('Save and allocate', 'सहेजें और आवंटित करें') }}
+        </button>
+      </section>
+    }
+  </section>
+  <section>
+    <h2>{{ s.t('Parent reminders', 'अभिभावक अनुस्मारक') }}</h2>
+    <div class="flex">
+      <label class="check"
+        ><input type="checkbox" [(ngModel)]="s.settings.enabled" />{{
+          s.t('In-app reminders', 'ऐप अनुस्मारक')
+        }}</label
+      ><label
+        >{{ s.t('Due day', 'देय दिन')
+        }}<input type="number" [(ngModel)]="s.settings.dueDay" /></label
+      ><label
+        >{{ s.t('Days before', 'दिन पहले')
+        }}<input type="number" [(ngModel)]="s.settings.before" /></label
+      ><label
+        >{{ s.t('Days after', 'दिन बाद')
+        }}<input type="number" [(ngModel)]="s.settings.after" /></label
+      ><button (click)="s.savePrefs()">
+        {{ s.t('Save settings', 'सेटिंग सहेजें') }}
+      </button>
+    </div>
+  </section>
+}

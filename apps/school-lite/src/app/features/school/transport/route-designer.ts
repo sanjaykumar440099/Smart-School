@@ -20,7 +20,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TransportService } from '../services/transport.service';
 import { environment } from '../../../../environments/environment';
 
-export interface Waypoint {
+export interface Waypoint {monthlyFee?:number|null;
   id?: string;
   address?: string;
   lat: number;
@@ -165,7 +165,7 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
   cancel = output<void>();
   school = inject(TenantBrandingService).schoolName;
   busId = inject(ActivatedRoute).snapshot.queryParamMap.get('busId') ?? '';
-  name = '';
+  name='';monthlyFee=0;effective=new Date().toISOString().slice(0,7);
   active = true;
   private timer?: ReturnType<typeof setTimeout>;
   private delay?: ReturnType<typeof setTimeout>;
@@ -228,17 +228,17 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     const r = this.existing();
     if (r) {
       this.busId = r.vehicleId;
-      this.name = r.name;
+      this.name=r.name;this.monthlyFee=r.monthlyFee??0;
       this.active = r.status === 'ACTIVE';
       this.points.set(
         r.stops.map(
-          ({ lat, lng, name, id, scheduledTime, address, dropTime }) => ({
+          ({ lat, lng, name, id, scheduledTime, address, dropTime,monthlyFee }) => ({
             lat,
             lng,
             name,
             id,
             scheduledTime,
-            address: address || undefined,
+            monthlyFee,address:address||undefined,
             dropTime: dropTime || '',
           }),
         ),
@@ -412,7 +412,7 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     if (this.valid)
       this.save.emit({
         id: this.existing()?.id,
-        name: this.name,
+        name:this.name,monthlyFee:this.monthlyFee,effective:this.effective,
         active: this.active,
         busId: this.busId,
         stops: this.points(),

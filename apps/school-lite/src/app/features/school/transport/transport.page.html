@@ -37,7 +37,7 @@
         [data]="d"
         [busy]="saving"
         (save)="save('student-allocations/bulk', $event)"
-        (endRide)="save('admin/allocations/' + $event + '/end', {})"
+        (endRide)="save('student-allocations/'+$event.id+'/stop',{action:$event.action,effective:$event.effective})"
       />
     } @else if (editor && tool === 'routes') {
       <route-designer

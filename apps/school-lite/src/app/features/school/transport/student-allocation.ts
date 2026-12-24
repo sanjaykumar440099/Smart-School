@@ -1,6 +1,6 @@
 import { Component, input, output, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe,TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import {
   Workspace,
@@ -23,7 +23,11 @@ export class StudentAllocation implements OnInit {
   returnBus = input('');
   busy = input(false);
   save = output<unknown>();
-  endRide = output<string>();
+  endRide = output<{id:string;effective:string;action:string}>();
+ locale=inject(TranslateService)
+ t(a:string,b:string){return this.locale.getCurrentLang()==='hi'?b:a}
+ start=today().slice(0,7);end='';mode='DEFAULT';amount=0;action='STOP'
+ fare(stop?:string,mode=this.mode,amount=this.amount){const base=this.route?.stops.find(x=>x.id===stop)?.monthlyFee??this.route?.monthlyFee??0;return mode==='FREE'?0:mode==='CUSTOM'?amount:mode==='DISCOUNT'?base-amount:base}
   private params = inject(ActivatedRoute).snapshot.queryParamMap;
   year = '';
   bus = '';
@@ -200,7 +204,7 @@ export class StudentAllocation implements OnInit {
         academicYearId: this.year,
         items: [...this.picks].map(([studentId, pickupStopId]) => ({
           studentId,
-          pickupStopId,
+          pickupStopId,start:this.start,end:this.end||undefined,mode:this.mode,amount:Math.round(this.amount*100),
           allocationId: this.changing?.id,
         })),
       });
