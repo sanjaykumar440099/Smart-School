@@ -1,4 +1,5 @@
 /// <reference types="google.maps" />
+import { createRouteMap, MapSettings, Position, RouteMap } from './route-map';
 import { ActivatedRoute } from '@angular/router';
 import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { Workspace, Route, full } from './models';
@@ -20,7 +21,9 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TransportService } from '../services/transport.service';
 import { environment } from '../../../../environments/environment';
 
-export interface Waypoint {monthlyFee?:number|null;
+export interface Waypoint {
+  placeId?: string;
+  monthlyFee?: number | null;
   id?: string;
   address?: string;
   lat: number;
@@ -53,109 +56,134 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
   readonly points = signal<Waypoint[]>([]);
   readonly preview = signal<Preview | null>(null);
   readonly problem = signal(false);
-  readonly googleKey = environment.mapsBrowserKey;
+  settings: MapSettings = {
+    key: environment.mapsBrowserKey,
+    mapId: '',
+    roads: false,
+    geocoding: false,
+  };
+  get googleKey() {
+    return this.settings.key;
+  }
   readonly dev = !environment.production;
-
-  private clean?: () => void;
-  private draw?: (points: Waypoint[], path?: string) => void;
+  map?: RouteMap;
+  ready = signal(false);
+  current = signal<Position | null>(null);
+  private locationStatus = signal<readonly [string, string] | null>(null);
+  locationMessage() {
+    const status = this.locationStatus();
+    return status ? this.text(...status) : '';
+  }
+  private locationText(en: string, hi: string): readonly [string, string] {
+    return [en, hi];
+  }
+  locating = signal(false);
+  resolving = signal(false);
+  lookupError = signal(false);
+  searchFailed = signal(false);
+  private token?: google.maps.places.AutocompleteSessionToken;
+  private locationId = 0;
+  private lookupId = 0;
   dragged = -1;
   text(en: string, hi: string) {
     return this.locale.getCurrentLang() === 'hi' ? hi : en;
   }
   async launch(host: HTMLElement) {
     this.unavailable.set(false);
-    if (!this.googleKey && !this.dev) {
-      this.unavailable.set(true);
-      return;
-    }
     try {
-      if (this.googleKey) {
-        const loader = await import('@googlemaps/js-api-loader');
-        loader.setOptions({ key: this.googleKey });
-        const { Map, Polyline } = await loader.importLibrary('maps');
-        const { Marker } = await loader.importLibrary('marker');
-        const { encoding } = await loader.importLibrary('geometry');
-        if (this.disposed) return;
-        const map = new Map(host, { center: { lat: 23, lng: 79 }, zoom: 5 });
-        const line = new Polyline({ map, strokeColor: '#345bcc' });
-        let markers: google.maps.Marker[] = [];
-        this.draw = (pts, path) => {
-          markers.forEach((m) => m.setMap(null));
-          const bounds = new google.maps.LatLngBounds();
-          pts.forEach((p) => bounds.extend(p));
-          if (path) encoding.decodePath(path).forEach((p) => bounds.extend(p));
-          if (pts.length > 2) map.fitBounds(bounds, 48);
-          else if (pts.length) {
-            map.setCenter(pts[0]);
-            map.setZoom(14);
-          }
-          markers = pts
-            .slice(0, Math.max(1, pts.length - 1))
-            .map((position, i) => {
-              const m = new Marker({
-                map,
-                position,
-                label: i ? String(i) : '🏫',
-                draggable: i > 0 && !this.view(),
-              });
-              m.addListener('dragend', (e: google.maps.MapMouseEvent) => {
-                if (e.latLng) {
-                  Object.assign(position, e.latLng.toJSON());
-                  this.changed();
-                }
-              });
-              return m;
-            });
-          line.setPath(path ? encoding.decodePath(path) : pts);
-        };
-        const listener = map.addListener(
-          'click',
-          (e: google.maps.MapMouseEvent) => {
-            if (e.latLng) this.add(e.latLng.lat(), e.latLng.lng());
-          },
-        );
-        this.clean = () => listener.remove();
-      } else if (this.dev) {
-        const L = await import('leaflet');
-        if (this.disposed) return;
-        const map = L.map(host).setView([26.85, 80.95], 12);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution:
-            '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-        }).addTo(map);
-        const group = L.layerGroup().addTo(map);
-        this.draw = (pts) => {
-          group.clearLayers();
-          L.polyline(pts).addTo(group);
-          if (pts.length > 2)
-            map.fitBounds(L.latLngBounds(pts), {
-              padding: [36, 36],
-              maxZoom: 16,
-            });
-          else if (pts.length) map.setView(pts[0], 14);
-          pts.slice(0, Math.max(1, pts.length - 1)).forEach((p, i) => {
-            const m = L.marker(p, {
-              draggable: i > 0 && !this.view(),
-              icon: L.divIcon({
-                className: i ? 'stop-pin' : 'stop-pin campus-pin',
-                html: i ? String(i) : '🏫',
-                iconSize: [28, 28],
-              }),
-            }).addTo(group);
-            m.on('dragend', () => {
-              p.lat = m.getLatLng().lat;
-              p.lng = m.getLatLng().lng;
-              this.changed();
-            });
-          });
-        };
-        map.on('click', (e) => this.add(e.latlng.lat, e.latlng.lng));
-        this.clean = () => map.remove();
-      }
+      const config = await firstValueFrom(
+        this.api.get<MapSettings>('/transport/map-config'),
+      );
+      if (this.disposed) return;
+      this.settings = {
+        ...config,
+        key: config.key || environment.mapsBrowserKey,
+      };
+      if ((!this.googleKey && !this.dev) || (this.googleKey && !config.mapId))
+        throw Error();
+      const map = await createRouteMap(
+        host,
+        this.settings,
+        this.view(),
+        (p) => this.add(p.lat, p.lng),
+        (p, next) => this.drag(p, next),
+        this.text('Current Location', 'वर्तमान स्थान'),
+        this.school(),
+      );
+      if (this.disposed) return map.destroy();
+      this.map = map;
+      this.ready.set(true);
       this.changed();
+      if (!this.campus() && this.current()) map.focus(this.current()!);
     } catch {
       this.unavailable.set(true);
     }
+  }
+  locate(focus = true) {
+    if (!navigator.geolocation) {
+      this.locationStatus.set(
+        this.locationText(
+          'Location is unavailable. Search or select on the map.',
+          'स्थान उपलब्ध नहीं है। खोजें या मानचित्र पर चुनें।',
+        ),
+      );
+      return;
+    }
+    const request = ++this.locationId;
+    this.locating.set(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (this.disposed || request !== this.locationId) return;
+        this.locating.set(false);
+        const position = { lat: coords.latitude, lng: coords.longitude };
+        this.current.set(position);
+        this.locationStatus.set(
+          coords.accuracy > 100
+            ? this.locationText(
+                'Approximate location. Check the pin before confirming.',
+                'अनुमानित स्थान। पुष्टि से पहले जाँचें।',
+              )
+            : this.locationText('Current Location', 'वर्तमान स्थान'),
+        );
+        this.draw();
+        if (focus || (!this.campus() && !this.pending()))
+          this.map?.focus(position);
+      },
+      (err) => {
+        if (this.disposed || request !== this.locationId) return;
+        this.locating.set(false);
+        this.locationStatus.set(
+          err.code === 1
+            ? this.locationText(
+                'Location Permission Denied',
+                'स्थान की अनुमति नहीं मिली',
+              )
+            : err.code === 3
+              ? this.locationText(
+                  'Location request timed out',
+                  'स्थान अनुरोध का समय समाप्त हुआ',
+                )
+              : this.locationText('Location unavailable', 'स्थान उपलब्ध नहीं है'),
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+    );
+  }
+  useCurrent() {
+    const p = this.current();
+    if (p && !this.campus()) {
+      this.map?.focus(p);
+      this.add(p.lat, p.lng);
+    }
+  }
+  draw(fit = false) {
+    this.map?.render(
+      this.loop(),
+      this.pending(),
+      this.current(),
+      this.preview()?.approvedPath,
+      fit,
+    );
   }
   data = input.required<Workspace>();
   existing = input<Route>();
@@ -165,7 +193,9 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
   cancel = output<void>();
   school = inject(TenantBrandingService).schoolName;
   busId = inject(ActivatedRoute).snapshot.queryParamMap.get('busId') ?? '';
-  name='';monthlyFee=0;effective=new Date().toISOString().slice(0,7);
+  name = '';
+  monthlyFee = 0;
+  effective = new Date().toISOString().slice(0, 7);
   active = true;
   private timer?: ReturnType<typeof setTimeout>;
   private delay?: ReturnType<typeof setTimeout>;
@@ -199,8 +229,17 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
   get duplicate() {
     const p = this.points();
     return (
+      p.some(
+        (s) => s.lat === this.campus()?.lat && s.lng === this.campus()?.lng,
+      ) ||
       new Set(p.map((s) => s.name.trim().toLowerCase())).size !== p.length ||
       new Set(p.map((s) => s.lat + ',' + s.lng)).size !== p.length
+    );
+  }
+  feeValid(value?: number | null) {
+    return (
+      value == null ||
+      (Number.isInteger(value) && value >= 0 && value <= 1000000)
     );
   }
   get valid() {
@@ -208,15 +247,23 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
       this.campus() &&
       this.name.trim() &&
       this.driver &&
+      this.monthlyFee != null &&
+      this.feeValid(this.monthlyFee) &&
+      !!this.effective &&
       this.points().length &&
       !this.duplicate &&
       this.points().every(
         (s) =>
+          this.feeValid(s.monthlyFee) &&
           s.name.trim() &&
           s.name.trim() !== 'School' &&
           s.lat != null &&
           s.lng != null,
       ) &&
+      !this.pending() &&
+      !this.resolving() &&
+      !this.unavailable() &&
+      !!this.map &&
       (!this.googleKey || this.preview()) &&
       (this.googleKey || this.dev)
     );
@@ -228,17 +275,30 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     const r = this.existing();
     if (r) {
       this.busId = r.vehicleId;
-      this.name=r.name;this.monthlyFee=r.monthlyFee??0;
+      this.name = r.name;
+      this.monthlyFee = r.monthlyFee ?? 0;
       this.active = r.status === 'ACTIVE';
       this.points.set(
         r.stops.map(
-          ({ lat, lng, name, id, scheduledTime, address, dropTime,monthlyFee }) => ({
+          ({
             lat,
             lng,
             name,
             id,
             scheduledTime,
-            monthlyFee,address:address||undefined,
+            address,
+            placeId,
+            dropTime,
+            monthlyFee,
+          }) => ({
+            lat,
+            lng,
+            name,
+            id,
+            scheduledTime,
+            monthlyFee,
+            placeId,
+            address: address || undefined,
             dropTime: dropTime || '',
           }),
         ),
@@ -246,6 +306,7 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     }
   }
   ngAfterViewInit() {
+    if (!this.view()) this.locate(false);
     void this.launch(this.canvas.nativeElement);
   }
   point(lat: number, lng: number, name: string): Waypoint {
@@ -255,20 +316,29 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     const c = this.campus();
     return c
       ? [c, ...this.points().filter((p) => p.lat != null && p.lng != null), c]
-      : this.pending()
-        ? [this.pending()!]
-        : [];
+      : [];
   }
   async confirm() {
     const p = this.pending();
-    if (!p || this.confirming()) return;
+    if (!p || this.confirming() || this.campus() || this.resolving()) return;
     this.confirming.set(true);
     try {
       await firstValueFrom(
-        this.api.post('/transport/campus', { lat: p.lat, lng: p.lng }),
+        this.api.post('/transport/campus', {
+          lat: p.lat,
+          lng: p.lng,
+          address: p.address,
+          placeId: p.placeId,
+        }),
       );
       this.campus.set({ ...p, name: this.school() });
-      this.pending.set(null);
+      this.data().campus = {
+        campusLat: p.lat,
+        campusLng: p.lng,
+        campusAddress: p.address,
+        campusPlaceId: p.placeId,
+      };
+      this.dismiss();
       this.changed();
     } catch {
       this.problem.set(true);
@@ -282,17 +352,32 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
       q = this.query.trim();
     this.suggestions.set([]);
     this.looking.set(false);
-    if (q.length < 2) return;
+    this.searchFailed.set(false);
+    if (!q) this.token = undefined;
+    if (q.length < 2 || !this.map) return;
     this.looking.set(true);
     this.delay = setTimeout(async () => {
       try {
         if (this.googleKey) {
           const loader = await import('@googlemaps/js-api-loader');
-          const { AutocompleteSuggestion } =
+          const { AutocompleteSuggestion, AutocompleteSessionToken } =
             await loader.importLibrary('places');
+          if (key !== this.searchId) return;
+          this.token ??= new AutocompleteSessionToken();
+          const school = this.campus();
           const { suggestions } =
             await AutocompleteSuggestion.fetchAutocompleteSuggestions({
               input: q,
+              sessionToken: this.token,
+              language: this.locale.getCurrentLang() === 'hi' ? 'hi' : 'en',
+              ...(school
+                ? {
+                    locationBias: {
+                      center: { lat: school.lat, lng: school.lng },
+                      radius: 40000,
+                    },
+                  }
+                : {}),
               includedRegionCodes: ['in'],
             });
           if (key !== this.searchId) return;
@@ -306,7 +391,12 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
                   get: async () => {
                     const p = pred.toPlace();
                     await p.fetchFields({
-                      fields: ['displayName', 'formattedAddress', 'location'],
+                      fields: [
+                        'id',
+                        'displayName',
+                        'formattedAddress',
+                        'location',
+                      ],
                     });
                     if (!p.location) throw Error();
                     return {
@@ -315,7 +405,8 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
                         p.location.lng(),
                         p.displayName || pred.text.toString(),
                       ),
-                      address: p.formattedAddress ?? undefined,
+                      placeId: p.id,
+                      address: p.formattedAddress?.slice(0, 500),
                     };
                   },
                 },
@@ -335,38 +426,123 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
               .slice(0, 6)
               .map((p) => ({
                 name: p.name,
-                get: async () => this.point(p.lat, p.lng, p.name),
+                get: async () => ({
+                  ...this.point(p.lat, p.lng, p.name),
+                  address: p.address,
+                  placeId: p.placeId,
+                }),
               })),
           );
       } catch {
-        this.problem.set(true);
+        if (key === this.searchId) this.searchFailed.set(true);
       } finally {
         if (key === this.searchId) this.looking.set(false);
       }
     }, 350);
   }
   async choose(get: () => Promise<Waypoint>) {
-    this.query = '';
-    this.searchLocation();
+    this.token = undefined;
+    const id = ++this.searchId;
+    this.suggestions.set([]);
+    this.looking.set(true);
     try {
       const p = await get();
+      if (this.disposed || id !== this.searchId) return;
+      this.map?.focus(p);
       this.add(p.lat, p.lng, p);
     } catch {
-      this.problem.set(true);
+      if (id === this.searchId) this.searchFailed.set(true);
+    } finally {
+      if (id === this.searchId) this.looking.set(false);
     }
   }
   add(lat: number, lng: number, place?: Waypoint) {
-    if (this.view() || this.confirming()) return;
-    if (!this.campus()) {
-      this.pending.set(this.point(lat, lng, this.school()));
-      this.draw?.(this.loop());
+    if (
+      this.view() ||
+      this.busy() ||
+      this.confirming() ||
+      this.pending() ||
+      this.resolving()
+    )
       return;
+    if (this.points().length >= 25 && this.campus()) return;
+    const p = place ?? this.point(lat, lng, '');
+    p.name = p.name.slice(0, 120);
+    this.pending.set(p);
+    this.lookupError.set(false);
+    this.draw();
+    if (!place) void this.reverse(p);
+  }
+  drag(pin: Position, next: Position) {
+    if (
+      this.view() ||
+      this.busy() ||
+      this.confirming() ||
+      this.resolving() ||
+      (this.pending() && this.pending() !== pin)
+    )
+      return this.draw();
+    const point =
+      this.pending() === pin
+        ? this.pending()
+        : this.points().find((p) => p === pin);
+    if (!point) return;
+    Object.assign(point, next);
+    point.placeId = undefined;
+    point.address = '';
+    if (point !== this.pending()) this.changed();
+    else this.draw();
+    void this.reverse(point);
+  }
+  private async reverse(p: Waypoint) {
+    const id = ++this.lookupId;
+    this.resolving.set(true);
+    this.lookupError.set(false);
+    try {
+      if (!this.googleKey || !this.settings.geocoding) throw Error();
+      const result = await firstValueFrom(
+        this.api.post<Pick<Waypoint, 'address' | 'name' | 'placeId'>>(
+          '/transport/reverse-geocode',
+          {
+            lat: p.lat,
+            lng: p.lng,
+            language: this.locale.getCurrentLang() === 'hi' ? 'hi' : 'en',
+          },
+        ),
+      );
+      if (id !== this.lookupId || this.disposed) return;
+      if (!result.address) throw Error();
+      p.address = result.address;
+      p.placeId = result.placeId;
+      if (!p.name) p.name = result.name || '';
+    } catch {
+      if (id === this.lookupId) this.lookupError.set(true);
+    } finally {
+      if (id === this.lookupId) this.resolving.set(false);
     }
-    if (this.points().length >= 25) return;
-    let n = this.points().length + 1;
-    const label = this.text('Stop ', 'पड़ाव ');
-    while (this.points().some((s) => s.name === label + n)) n++;
-    this.points.update((p) => [...p, place ?? this.point(lat, lng, label + n)]);
+  }
+  dismiss() {
+    this.lookupId++;
+    this.resolving.set(false);
+    this.lookupError.set(false);
+    this.pending.set(null);
+    this.query = '';
+    this.searchLocation();
+    this.draw();
+  }
+  accept() {
+    const p = this.pending();
+    if (
+      !p ||
+      !this.campus() ||
+      !p.name.trim() ||
+      this.resolving() ||
+      this.points().length >= 25
+    )
+      return;
+    p.name = p.name.trim();
+    this.points.update((list) => [...list, p]);
+    this.dismiss();
     this.changed();
   }
   move(i: number, j: number) {
@@ -384,12 +560,12 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     this.preview.set(null);
     this.problem.set(false);
     const loop = this.loop();
-    this.draw?.(loop);
-    if (!this.googleKey || loop.length < 3) return;
+    this.draw(true);
+    if (!this.googleKey || !this.settings.roads || loop.length < 3) return;
     this.timer = setTimeout(async () => {
       try {
-        const stops = loop.map(({ name, lat, lng }) => ({
-          name,
+        const stops = loop.map(({ lat, lng }, index) => ({
+          name: 'Point ' + index,
           lat,
           lng,
           scheduledTime: '00:00',
@@ -402,7 +578,7 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
         );
         if (rev !== this.revision) return;
         this.preview.set(result);
-        this.draw?.(loop, result.approvedPath);
+        this.draw(!this.pending());
       } catch {
         if (rev === this.revision) this.problem.set(true);
       }
@@ -412,7 +588,9 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     if (this.valid)
       this.save.emit({
         id: this.existing()?.id,
-        name:this.name,monthlyFee:this.monthlyFee,effective:this.effective,
+        name: this.name,
+        monthlyFee: this.monthlyFee,
+        effective: this.effective,
         active: this.active,
         busId: this.busId,
         stops: this.points(),
@@ -423,6 +601,7 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     this.revision++;
     clearTimeout(this.timer);
     clearTimeout(this.delay);
-    this.clean?.();
+    this.searchId++;
+    this.map?.destroy();
   }
 }

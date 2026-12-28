@@ -103,8 +103,14 @@ export class SidebarService {
     return keys.some((k) => paths.get(k) === path);
   }
   landing() {
+    if (this.can("/school/dashboard")) return "/school/dashboard";
+    if (this.can("/school/timetable/daily-routine")) return "/school/timetable/daily-routine";
     const key = this.data()?.allowed.find((k) => paths.has(k));
     return "/school/" + (key ? paths.get(key) : "access");
+  }
+  async retry() {
+    this.freshUntil = 0;
+    await this.check();
   }
   async check() {
     await this.refresh();
@@ -114,8 +120,10 @@ export class SidebarService {
       (this.router.url === "/school/access" &&
         this.landing() !== "/school/access")
     ) {
-      this.denied.set(true);
+      this.denied.set(!this.error() && !this.can(this.router.url));
       await this.router.navigateByUrl(this.landing(), { replaceUrl: true });
+    } else {
+      this.denied.set(false);
     }
   }
 }

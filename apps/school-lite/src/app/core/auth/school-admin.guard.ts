@@ -19,6 +19,7 @@ export const schoolAdminGuard: CanActivateFn = async (route, state) => {
   if (route.routeConfig?.path === "school") return true;
   await nav.refresh();
   if (nav.can(state.url)) return true;
-  nav.denied.set(true);
+  const requested = state.url.split(/[?#]/)[0].replace(/\/$/, "");
+  nav.denied.set(!nav.error() && requested !== "/school/dashboard");
   return router.parseUrl(nav.landing());
 };

@@ -42,6 +42,35 @@ describe("Sidebar request reuse", () => {
 
   afterEach(() => { vi.restoreAllMocks(); });
 
+  it("lands on an authorized page and resets the destination on tenant change", async () => {
+    const { nav, http, session } = setup();
+    const first = nav.refresh();
+    http.expectOne(url + "?version=").flush({ ...payload, allowed: ["website.dashboard"] });
+    await first;
+    expect(nav.landing()).toBe("/school/website/dashboard");
+    expect(nav.can("/school/dashboard")).toBe(false);
+    session.schoolId = "two";
+    const second = nav.refresh();
+    expect(nav.landing()).toBe("/school/access");
+    http.expectOne(url + "?version=").flush(payload);
+    await second;
+    expect(nav.landing()).toBe("/school/dashboard");
+    http.verify();
+  });
+
+  it("rechecks access on explicit retry even with a fresh cache", async () => {
+    const { nav, http } = setup();
+    const first = nav.refresh();
+    http.expectOne(url + "?version=").flush(payload);
+    await first;
+    nav.denied.set(true);
+    const retry = nav.retry();
+    http.expectOne(url + "?version=v1").flush({ version: "v1" });
+    await retry;
+    expect(nav.denied()).toBe(false);
+    http.verify();
+  });
+
   it("shares in-flight requests and revalidates on demand after a minute", async () => {
     const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
     const { nav, http } = setup();

@@ -1,4 +1,4 @@
-import { Component, input, output } from "@angular/core";
+import { Component, DOCUMENT, inject, input, output } from "@angular/core";
 import { RouterLink, RouterLinkActive } from "@angular/router";
 import { TranslatePipe } from "@ngx-translate/core";
 import type { NavNode } from "../../core/navigation/models";
@@ -10,6 +10,7 @@ import type { NavNode } from "../../core/navigation/models";
   styleUrl: "./profile-menu.component.scss",
 })
 export class ProfileMenuComponent {
+  readonly domain = inject(DOCUMENT).location.hostname;
   readonly userName = input.required<string>();
   readonly userRole = input.required<string>();
   readonly userInitials = input.required<string>();

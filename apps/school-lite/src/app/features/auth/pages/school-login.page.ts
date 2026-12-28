@@ -1,3 +1,4 @@
+import { SidebarService } from '../../../core/navigation/sidebar.service';
 import { ThemePicker } from '../../../../../../web/src/app/core/theme/theme-picker';
 import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -18,6 +19,7 @@ export class SchoolLoginPage {
   readonly brand = inject(TenantBrandingService);
   readonly language = inject(LanguageService);
   private readonly changes = inject(ChangeDetectorRef);
+  private readonly navigation = inject(SidebarService);
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
   email = '';
@@ -38,8 +40,9 @@ export class SchoolLoginPage {
         this.error = 'this_workspace_requires_a_school_administrator_account';
         return;
       }
-      const permissions=this.sessions.session()?.permissions;
-      await this.router.navigateByUrl(permissions?.includes('school:staff:manage')&&!permissions.includes('school:dashboard:read')?'/school/timetable/daily-routine':'/school/dashboard');
+      this.navigation.clear();
+      await this.navigation.refresh();
+      await this.router.navigateByUrl(this.navigation.landing(), { replaceUrl: true });
     } catch (error) {
       this.error = error instanceof HttpErrorResponse && error.error?.code === 'TENANT_DOMAIN_NOT_FOUND'
         ? 'open_the_login_page_on_the_verified_domain_for_your_school_to_sign_in'

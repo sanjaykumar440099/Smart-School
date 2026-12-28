@@ -24,7 +24,7 @@ Search for a stop or click the map. Drag a pin to correct it. Use the grip or ar
 
 ![Route designer](04-map.png)
 
-The local map uses OpenStreetMap tiles and searches saved stops. Straight lines indicate sequence only. Real place search needs a Google Maps browser key with Maps JavaScript and Places enabled. Road previews and road saving need the transport-road entitlement and GOOGLE_ROUTES_SERVER_KEY on the API server. Keep the server key out of Angular. Existing route records can contain historical demo distances.
+The development map uses OpenStreetMap tiles and searches saved stops. See [Google Maps setup](../GOOGLE_MAPS_SETUP.md) for Places, Geocoding, road previews and deployment requirements.
 
 ![Route list](05-routes.png)
 

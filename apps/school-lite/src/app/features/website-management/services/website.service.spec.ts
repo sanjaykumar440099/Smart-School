@@ -32,3 +32,21 @@ it('waits for the private media retry window and cancels on exit', async () => {
     vi.useRealTimers();
   }
 });
+
+it('shares one thumbnail download with concurrent requests and the full preview', async () => {
+  TestBed.configureTestingModule({providers: [WebsiteService, provideHttpClient(), provideHttpClientTesting()]});
+  const service = TestBed.inject(WebsiteService);
+  const http = TestBed.inject(HttpTestingController);
+  const root = '/api/v1/school/website/media';
+  const id = 'ba032139-8f71-4310-abb6-d8774ee32293';
+  const downloads = [service.previewAsset(id), service.previewAsset(id)];
+  http.expectNone(root);
+  http.expectOne(root+'/'+id).flush(new Blob(['photo'],{type:'image/jpeg'}));
+  await Promise.all(downloads);
+  expect(service.asset(id)).toBeTruthy();
+  await service.previewAsset(id);
+  const preview = service.images({settings:{logo:id},lists:{}});
+  http.expectOne(root).flush([{id,mime:'image/jpeg'}]);
+  await preview;
+  http.verify();
+});

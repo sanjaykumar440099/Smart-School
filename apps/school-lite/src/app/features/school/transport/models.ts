@@ -24,7 +24,7 @@ export interface Driver extends Person {
   address?: string;
   emergency?: string;
 }
-export interface Place {monthlyFee?:number|null;
+export interface Place {placeId?:string;monthlyFee?:number|null;
   lat: number;
   lng: number;
   name: string;
@@ -77,7 +77,7 @@ export interface Workspace {
   }[];
   allocations: Ride[];
   staffSeats: { routeId: string; yearId: string }[];
-  campus: { campusLat: number | null; campusLng: number | null };
+  campus: { campusAddress?:string; campusPlaceId?:string; campusLat: number | null; campusLng: number | null };
 }
 export function full(p?: Pick<Person, 'firstName' | 'lastName'>) {
   return p ? (p.firstName + ' ' + p.lastName).trim() : '—';

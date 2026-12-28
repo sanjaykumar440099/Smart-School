@@ -4,7 +4,7 @@
  <header><div><h1>{{title(k)}}</h1>@if(w?.available){<span>{{dirty()?tr('Unsaved edits','बदलाव सहेजें'):!w!.liveTemplate?tr('Draft only','केवल ड्राफ़्ट'):w!.pending?tr('Pending publication','प्रकाशन बाकी'):tr('Published','प्रकाशित')}}</span>}</div>
  @if(w?.available){<div class="actions">
  @if(w!.hostname&&w!.liveTemplate){<a [href]="publicUrl()" target="_blank" rel="noopener">{{tr('Visit website','वेबसाइट देखें')}} ↗</a>}
- <button (click)="preview.showModal()">{{tr('Preview','पूर्वावलोकन')}}</button>
+ <button (click)="openPreview(preview)">{{tr('Preview','पूर्वावलोकन')}}</button>
  <button [disabled]="busy()||!dirty()" (click)="save()">{{tr('Save draft','ड्राफ़्ट सहेजें')}}</button>
  <button class="primary" [disabled]="(!w!.liveTemplate&&!w!.draftDesign)||busy()||(!dirty()&&!w!.pending)" (click)="save(true)">{{tr('Publish','प्रकाशित करें')}}</button></div>}
  </header>
@@ -14,7 +14,10 @@
  @else{
  @if(k==='dashboard'){
  @if(w.draftDesign){<p class="note">{{tr("Assigned design","सौंपा गया डिज़ाइन")}} · {{w.draftDesign.pages.length}} {{tr("pages","पृष्ठ")}} @if(w.pending){ · {{tr("Pending publication","प्रकाशन बाकी")}}}</p>}<div class="summary">
- <div class="mini"><div><ng-container *ngTemplateOutlet="view"/></div></div>
+ <button class="mini" type="button" (click)="openPreview(preview)" [attr.aria-label]="title('preview')">
+   @if(service.asset(thumbnail()); as cover){<img [src]="cover" alt="">}
+   <span><i class="bi bi-eye"></i> {{title('preview')}}</span>
+ </button>
  <div><small>{{tr('WEBSITE CONTENT','वेबसाइट सामग्री')}}</small><h2>{{content().settings['title']}}</h2>
  <p>{{w.hostname?publicUrl():tr('No verified domain','सत्यापित डोमेन नहीं है')}}</p>
  <p>{{tr('Last updated','अंतिम बदलाव')}} · {{w.updatedAt|date:'medium'}}</p>

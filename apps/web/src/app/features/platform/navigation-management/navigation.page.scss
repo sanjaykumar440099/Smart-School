@@ -358,3 +358,13 @@ footer input {
     min-width: 150px;
   }
 }
+
+.school-access {
+  min-width: 10rem;
+  max-width: 15rem;
+  white-space: normal;
+  small { display: block; overflow-wrap: anywhere; }
+  strong { font-size: .85rem; }
+  .available { color: var(--erp-good, #03644f); }
+  .restricted { color: var(--erp-danger, #b84230); }
+}

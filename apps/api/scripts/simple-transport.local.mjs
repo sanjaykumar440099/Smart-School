@@ -115,20 +115,21 @@ if(!await row(route).count()){
  await choose(field('bus'),bus)
  const map=root.locator('.leaflet-container')
  await map.waitFor()
- if(await root.getByText('Select the school on the map first.').count()){
+ if(await root.locator('.setup').count()){
  await map.click({position:{x:285,y:230}})
  await btn('Confirm school location').click()
  await root.locator('fieldset b').first().waitFor()
  }
- const search=root.locator('fieldset input[type=search]')
+ const search=root.locator('route-designer input[type=search]')
  for(let i=1;i<=5;i++){
  await search.fill('Gomti Nagar '+i)
  await root.locator('.suggest').first().click()
+ await root.locator('.pin-editor .primary').click()
  }
  const stops=root.locator('.stop')
  await stops.first().dragTo(stops.nth(2))
  assert.equal(await stops.first().locator('input').first().inputValue(),'Gomti Nagar 2')
- const pin=root.locator('.stop-pin:not(.campus-pin)').first()
+ const pin=root.locator('.pickup-pin').first()
  const box=await pin.boundingBox()
  const x=box.x+14,y=box.y+14
  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+50,y+30,{steps:15});await page.mouse.up()

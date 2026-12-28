@@ -18,7 +18,10 @@ export const appConfig: ApplicationConfig = {
       const session = inject(SessionService);
       const lang = inject(LanguageService);
       const tenant = inject(TenantConfigService);
-      return tenant.initialize().then(() => theme.start(session.session, lang.currentLanguage, true, tenant.mode, tenant.locked));
+      return tenant.initialize().then(() => {
+        session.validateSchool();
+        return theme.start(session.session, lang.currentLanguage, true, tenant.mode, tenant.locked);
+      });
     }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' })),
     provideHttpClient(withInterceptors([adminFeedbackInterceptor, authInterceptor])),

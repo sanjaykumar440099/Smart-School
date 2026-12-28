@@ -37,6 +37,7 @@ export class Builder {
   private readonly requestedLayout = inject(ActivatedRoute).snapshot.queryParamMap.get('layout');
   school = inject(ActivatedRoute).snapshot.queryParamMap.get('school') || '';
   tab = this.school ? 4 : 0;
+  editingSchool = false;
   specs: Spec[] = [];
   private componentVersions: Spec[] = [];
   schools: any[] = [];
@@ -128,6 +129,8 @@ export class Builder {
         const matches = this.layouts.filter(l => this.layoutKey(l.name) === this.requestedLayout);
         if (matches.length === 1) this.open(matches[0]);
         else this.tab = 2;
+      } else if (this.tab === 4 && this.schoolDesign) {
+        this.editSchool();
       }
     });
   }
@@ -158,12 +161,24 @@ export class Builder {
     this.host = this.info.domains[0]?.hostname || '';
     this.sample = (await this.api.call(this.path + '/preview', 'POST')).content;
   }
+  get schoolDesign(): Design | undefined {
+    return this.info?.website?.draftDesign ?? this.info?.website?.liveDesign;
+  }
+  editSchool() {
+    if (!this.schoolDesign) return;
+    this.open(null, this.schoolDesign);
+    this.editingSchool = true;
+    this.name = (this.info.name + ' · ' + this.t('Website', 'वेबसाइट')).slice(0, 100);
+    this.chosen = this.blocks[0];
+  }
   schoolChanged() {
+    this.editingSchool = false;
     this.info = null;
     this.sample = undefined;
     void this.run(() => this.loadSchool());
   }
   open(l?: any, d?: Design) {
+    this.editingSchool = false;
     this.versions = [];
     this.current = l;
     this.name = l?.name || this.t('Untitled website', 'नई वेबसाइट');
@@ -178,6 +193,7 @@ export class Builder {
     this.message.set('');
   }
   go(i: number) {
+    if (i === this.tab || this.busy()) return;
     if (i === 3) this.open();
     else this.tab = i;
   }
@@ -351,14 +367,15 @@ export class Builder {
   }
   async save(copy = false) {
     const id = !copy && this.current?.id;
+    const snapshot = JSON.stringify([this.name, this.design]);
     this.current = await this.api.call('layouts' + (id ? '/' + id : ''), id ? 'PUT' : 'POST', {
       name: this.name,
       design: this.design,
       ...(id ? { revision: this.current.revision } : {}),
     });
-    this.saved = JSON.stringify([this.name,this.design]);
+    this.saved = snapshot;
     await this.refresh();
-    this.message.set(this.t('Layout saved', 'लेआउट सहेजा गया'));
+    if (!this.editingSchool || copy) this.message.set(this.t('Layout saved', 'लेआउट सहेजा गया'));
   }
   persist(copy = false) {
     void this.run(() => this.save(copy));

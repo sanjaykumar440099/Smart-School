@@ -175,7 +175,13 @@
         </div>
       }
       @if (preview; as v) {
-        <p class="effective">Effective modules · {{ v.modules.join(', ') || 'None' }}</p>
+        <div class="effective">
+          Effective modules · {{ v.modules.join(', ') || 'None' }}
+          @if (tab === 'schools') {
+            <div>Active enables a menu globally. Visibility for {{ schoolInfo?.slug }} also depends on module assignment and the selected role’s permissions. INHERIT uses the existing rules.</div>
+            @if (dirty) { <strong>Preview includes unsaved changes.</strong> }
+          }
+        </div>
         @if (tab === 'preview') {
           <div class="compare">
             <div class="mock" [class.mobile]="mobile" [class.icons]="compact">
@@ -252,7 +258,8 @@
               <th>Parent</th>
               <th>Route</th>
               <th>Module</th>
-              <th>Status</th>
+              <th>{{ tab === 'schools' ? 'Global menu' : 'Status' }}</th>
+              @if (tab === 'schools') { <th>School &amp; role access</th> }
               <th>Actions</th>
             </tr>
           </thead>
@@ -304,10 +311,24 @@
                   }
                 </td>
                 <td>
-                  <button [class.on]="m.enabled && !m.archived" (click)="m.enabled = !m.enabled">
+                  <button [class.on]="m.enabled && !m.archived" (click)="m.enabled = !m.enabled; refresh()">
                     {{ m.archived ? 'Archived' : m.enabled ? 'Active' : 'Disabled' }}
                   </button>
                 </td>
+                @if (tab === 'schools') {
+                  <td class="school-access">
+                    @if (preview) {
+                      @if (accessReason(m); as reason) {
+                        <strong class="restricted">Hidden</strong>
+                        <small>{{ reason }}</small>
+                      } @else {
+                        <strong class="available">Visible</strong>
+                      }
+                    } @else {
+                      <small>{{ !role ? 'No role' : error ? 'Preview unavailable' : 'Checking…' }}</small>
+                    }
+                  </td>
+                }
                 <td>
                   <div class="actions">
                     @if (tab === 'schools') {

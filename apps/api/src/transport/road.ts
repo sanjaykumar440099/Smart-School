@@ -4,7 +4,7 @@ import {
 } from '@nestjs/common';
 import type { TransportStopInputDto } from './dto/create-transport-route.dto.js';
 export async function road(stops: TransportStopInputDto[], optimize = false) {
-  const key = process.env.GOOGLE_ROUTES_SERVER_KEY;
+  const key = process.env.GOOGLE_ROUTES_API_KEY || process.env.GOOGLE_ROUTES_SERVER_KEY;
   if (!key)
     throw new ServiceUnavailableException('Google Routes is not configured');
   if (stops.length > 27 || stops.some((s) => s.lat == null || s.lng == null))

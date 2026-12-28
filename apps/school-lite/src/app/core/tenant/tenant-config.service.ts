@@ -32,6 +32,7 @@ export class TenantConfigService {
 
   mode: "LIGHT" | "DARK" | "SYSTEM" = "SYSTEM";
   locked = false;
+  schoolId?: string;
   async initialize(): Promise<void> {
     try {
       const config = await firstValueFrom(
@@ -39,6 +40,7 @@ export class TenantConfigService {
           timeout: 5000,
         }),
       );
+      this.schoolId = config.tenant.id;
       this.mode = config.branding.systemTheme ? "SYSTEM" : config.branding.themeMode;
       this.locked = config.branding.allowUserThemeOverride === false;
       this.branding.apply({

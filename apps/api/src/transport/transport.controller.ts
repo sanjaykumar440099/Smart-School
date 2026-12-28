@@ -48,6 +48,7 @@ export class TransportController {
     private platform: PlatformPrismaService,
   ) {}
 
+  @ApiOperation({summary:'Compute road distance, duration and encoded path in submitted order unless optimization is explicitly requested'})
   @Post('route-preview')
   @RequirePermissions('school:transport:manage')
   async preview(

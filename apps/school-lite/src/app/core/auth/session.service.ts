@@ -1,3 +1,4 @@
+import { TenantConfigService } from '../tenant/tenant-config.service';
 import { DOCUMENT } from '@angular/common';
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
@@ -26,6 +27,7 @@ const SESSION_STORAGE_KEY = 'smart-school.auth-session.v1';
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {
+  private readonly tenant = inject(TenantConfigService);
   private readonly http = inject(HttpClient);
   private readonly refreshHttp = new HttpClient(inject(HttpBackend));
   private readonly document = inject(DOCUMENT);
@@ -58,12 +60,26 @@ export class SessionService {
         headers: { Authorization: `Bearer ${tokens.accessToken}` },
       }).pipe(timeout({ first: 15_000 })),
     );
+    if (!this.tenant.schoolId) await this.tenant.initialize();
+    if (!this.tenant.schoolId || sessionResponse.user.schoolId !== this.tenant.schoolId) {
+      this.clear();
+      throw new Error('School identity could not be verified');
+    }
     this.setSession({ ...tokens, kind: 'school', userId: sessionResponse.user.id, schoolId: sessionResponse.user.schoolId, role: sessionResponse.user.role, permissions:sessionResponse.user.permissions, expiresAt: Date.now() + tokens.expiresIn * 1000 });
+  }
+
+  validateSchool(): boolean {
+    const session = this.current();
+    if (session?.kind === 'school' && (!this.tenant.schoolId || session.schoolId !== this.tenant.schoolId)) {
+      this.clear();
+      return false;
+    }
+    return true;
   }
 
   async refreshIfNeeded(): Promise<boolean> {
     const session = this.current();
-    if (!session) return false;
+    if (!session || !this.validateSchool()) return false;
     return session.expiresAt - Date.now() > 60_000 ? true : this.refresh();
   }
 

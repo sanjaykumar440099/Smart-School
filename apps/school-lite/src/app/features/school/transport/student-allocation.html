@@ -184,9 +184,12 @@
                       {{ 'simpleTransport.pickup' | translate }}
                     </option>
                     @for (p of route?.stops; track p.id) {
-                      <option [value]="p.id">{{ p.name }}</option>
+                      <option [value]="p.id">{{ p.name }} · ₹{{ fare(p.id) }}</option>
                     }
                   </select>
+                  @if (picks.get(s.id); as stopId) {
+                    <small class="stop-fare">{{t('Monthly fee','मासिक शुल्क')}} · ₹{{fare(stopId)}}</small>
+                  }
                 </td>
               } @else if (ride(s); as a) {
                 <td>{{ a.pickupStop.name }} · ₹{{fare(a.pickupStop.id,a.feePolicy?.mode||'DEFAULT',(a.feePolicy?.amount||0)/100)}} {{a.feePolicy?.start}} {{a.feePolicy?.end}}</td>

@@ -3,12 +3,14 @@ import { randomUUID } from 'node:crypto';
 import {rideFees,lock,json} from '../fees/ledger.js'
 import {currentDate} from '../fees/fee-math.js'
 import {EndRide} from './dto/workspace.dto.js'
+import { reverseAddress } from './reverse-address.js';
 import { road } from './road.js';
 import {
   BusInput,
   EmployeeDriver,
   LoopInput,
   Campus,
+  MapCoordinates,
   AllocationBatch,
 } from './dto/workspace.dto.js';
 import { PlatformPrismaService } from '../database/platform-prisma.service.js';
@@ -36,6 +38,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiTags,
+  ApiOperation,
+  ApiOkResponse,
   ApiConflictResponse,
   ApiBadRequestResponse,
   ApiConsumes,
@@ -535,6 +539,27 @@ export class OperationsController {
       return fix;
     });
   }
+  @Get('map-config')
+  @ApiOperation({ summary: 'Transport map browser settings. Server credentials stay private.' })
+  @ApiOkResponse({ schema: { type: 'object', properties: {
+    key: { type: 'string' }, mapId: { type: 'string' }, roads: { type: 'boolean' }, geocoding: { type: 'boolean' },
+  } } })
+  mapConfig() {
+    return {
+      key: process.env.GOOGLE_MAPS_BROWSER_API_KEY || '',
+      mapId: process.env.GOOGLE_MAPS_MAP_ID || '',
+      roads: !!(process.env.GOOGLE_ROUTES_API_KEY || process.env.GOOGLE_ROUTES_SERVER_KEY),
+      geocoding: !!process.env.GOOGLE_GEOCODING_API_KEY,
+    };
+  }
+
+  @Post('reverse-geocode')
+  @ApiOperation({ summary: 'Find an optional address, name and place ID for a map pin (en or hi)' })
+  async reverse(@Body() point: MapCoordinates) {
+    return reverseAddress(point);
+  }
+
+  @ApiOperation({ summary: 'Confirm school location once for all transport routes' })
   @Post('campus')
   campus(@Req() r: Request, @Body() b: Campus) {
     return this.run(r, 'campus', async (tx) => {
@@ -544,7 +569,7 @@ export class OperationsController {
           campusLat: null,
           campusLng: null,
         },
-        data: { campusLat: b.lat, campusLng: b.lng },
+        data: { campusLat: b.lat, campusLng: b.lng, campusAddress: b.address, campusPlaceId: b.placeId },
       });
       check(result.count === 1, 'campus');
       return result;
@@ -717,6 +742,7 @@ export class OperationsController {
       return { id: driver.id };
     });
   }
+  @ApiOperation({ summary: 'Save ordered pickup points, monthly fares and fixed school endpoints' })
   @Post('routes/save')
   async loop(@Req() r: Request, @Body() b: LoopInput) {
     const campus = await this.run(r, '', (tx) =>
@@ -732,7 +758,7 @@ export class OperationsController {
       scheduledTime: '',
     };
     let path: Awaited<ReturnType<typeof road>> | undefined;
-    if (process.env.GOOGLE_ROUTES_SERVER_KEY) {
+    if (process.env.GOOGLE_ROUTES_API_KEY || process.env.GOOGLE_ROUTES_SERVER_KEY) {
       await checkModule(this.platform, r.schoolUser.schoolId, 'transport-road');
       path = await road([end, ...b.stops, end]);
     } else check(process.env.NODE_ENV === 'development', 'maps');
@@ -805,7 +831,7 @@ export class OperationsController {
         status: b.active ? ('ACTIVE' as const) : ('INACTIVE' as const),
         distanceKm: path?.distanceKm ?? null,
         minutes: path?.minutes ?? null,
-        approvedPath: path?.approvedPath ?? null,
+        approvedPath: process.env.GOOGLE_ROUTES_STORE_GEOMETRY === 'true' ? path?.approvedPath ?? null : null,
       };
       const route = old
         ? await tx.transportRoute.update({ where: { id: old.id }, data })
@@ -860,6 +886,7 @@ export class OperationsController {
           lat: s.lat,
           lng: s.lng,
           address: s.address ?? null,
+          placeId: s.placeId ?? null,
           sequence: i + 1,
         };
         if (s.id)

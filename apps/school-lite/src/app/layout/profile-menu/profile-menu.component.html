@@ -4,6 +4,7 @@
     <strong>{{ userName() || ("school_admin" | translate) }}</strong>
     <small>{{ userRole() | translate }}</small>
     <small>{{ schoolName() }}</small>
+    <small class="school-domain">{{ domain }}</small>
   </div>
 </div>
 @for (link of links(); track link.node.key) {

@@ -741,6 +741,6 @@
     "dropTime": "Drop time",
     "addStop": "Add stop",
     "mapHelp": "Search or click the map to add stops. Drag pins to adjust.",
-    "local": "Demo map · Search saved stops only. Lines show stop order."
+    "local": "Development map · Search saved pickup points only. No road estimates."
   }
 }

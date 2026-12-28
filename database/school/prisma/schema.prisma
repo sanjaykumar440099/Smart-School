@@ -218,6 +218,8 @@ enum InventoryPurchaseOrderStatus {
 }
 
 model SchoolDatabaseMetadata {
+  campusAddress String? @db.VarChar(500)
+  campusPlaceId String? @db.VarChar(512)
   campusLat Float?
   campusLng Float?
   id                String   @id @default(uuid()) @db.Uuid
@@ -996,6 +998,7 @@ model TransportRoute {
 }
 
 model TransportStop {
+  placeId String? @db.VarChar(512)
   archived Boolean @default(false)
   dropTime String?
   lat Float?

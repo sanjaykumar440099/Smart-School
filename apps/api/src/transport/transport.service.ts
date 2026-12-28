@@ -23,7 +23,7 @@ export class TransportService {
         client.transportRoute.findMany({ include: { vehicle: true, driver: true, stops: { where:{archived:false}, orderBy: { sequence: 'asc' } } }, orderBy: [{ status: 'asc' }, { name: 'asc' }] }),
         client.studentTransportAllocation.findMany({ where: { status: 'ACTIVE',OR:[{endDate:null},{endDate:{gte:new Date(currentDate())}}] }, include: { student: { select: { id: true, admissionNumber: true, firstName: true, lastName: true } }, academicYear: { select: { id: true, name: true, isCurrent: true } }, route: { include: { vehicle: { select: { registrationNumber: true } }, driver: { select: { firstName: true, lastName: true, phone: true } }, stops: { where:{archived:false}, orderBy: { sequence: 'asc' } } } }, pickupStop: true, dropoffStop: true }, orderBy: [{ academicYear: { startDate: 'desc' } }, { student: { lastName: 'asc' } }, { student: { firstName: 'asc' } }] }),
         client.student.findMany({ where: { status: 'ACTIVE', enrollments: { some: { status: 'ACTIVE' } } }, select: { id: true, admissionNumber: true, firstName: true, lastName: true, guardians:{where:{isPrimary:true},select:{guardian:{select:{phone:true}}}}, enrollments: { where: { status: 'ACTIVE' }, select: { rollNumber:true,section:{select:{name:true,schoolClass:{select:{name:true}}}}, academicYearId: true, academicYear: { select: { name: true, isCurrent: true } } }, orderBy: { academicYear: { startDate: 'desc' } } } }, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] }),
-        client.schoolDatabaseMetadata.findUnique({where:{schoolId},select:{campusLat:true,campusLng:true}}),
+        client.schoolDatabaseMetadata.findUnique({where:{schoolId},select:{campusLat:true,campusLng:true,campusAddress:true,campusPlaceId:true}}),
         client.staffMember.findMany({where:{status:'ACTIVE'},select:{id:true,firstName:true,lastName:true,phone:true}}),
         client.staffRide.findMany({where:{endDate:null},select:{routeId:true,yearId:true}}),
       ]);
@@ -128,7 +128,7 @@ export class TransportService {
               vehicleId: vehicle.id,
               driverId: driver.id,
               createdBy: actorId,
-              approvedPath:path?.approvedPath,distanceKm:path?.distanceKm,minutes:path?.minutes,
+              approvedPath:process.env.GOOGLE_ROUTES_STORE_GEOMETRY === 'true' ? path?.approvedPath : undefined,distanceKm:path?.distanceKm,minutes:path?.minutes,
               stops: { create: input.stops.map((stop, index) => ({ lat:stop.lat,lng:stop.lng,dropTime:stop.dropTime,name: stop.name.trim(), sequence: index + 1, scheduledTime: stop.scheduledTime, address: stop.address?.trim() || null })) },
             },
             include: { vehicle: true, driver: true, stops: { where:{archived:false}, orderBy: { sequence: 'asc' } } },

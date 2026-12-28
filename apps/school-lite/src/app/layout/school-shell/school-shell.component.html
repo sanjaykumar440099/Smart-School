@@ -180,12 +180,15 @@
   <div class="content">
     @if (nav.error() || nav.denied() || !nav.data()?.tree?.length) {
       <p role="status" class="alert alert-warning">
-        {{
-          language.currentLanguage() === "hi"
-            ? "पहुँच बदली या अनुपलब्ध है।"
-            : "Access changed or unavailable."
-        }}
-        <button class="btn btn-light" (click)="nav.check()">Retry</button>
+        @let hi = language.currentLanguage() === "hi";
+        @if (nav.error()) {
+          {{ hi ? "मेनू लोड नहीं हो सका। फिर से प्रयास करें।" : "Could not load the school menu. Please try again." }}
+        } @else if (!nav.data()?.tree?.length) {
+          {{ hi ? "इस खाते के लिए कोई मेनू उपलब्ध नहीं है। अपने प्रशासक से संपर्क करें।" : "No menus are available for this account. Contact your administrator." }}
+        } @else {
+          {{ hi ? "आपके विद्यालय या भूमिका को अनुरोधित पृष्ठ की अनुमति नहीं है।" : "The requested page is unavailable for your school or role." }}
+        }
+        <button class="btn btn-light" (click)="nav.retry()">{{ hi ? "फिर प्रयास करें" : "Retry" }}</button>
       </p>
     }
     <router-outlet />

@@ -31,6 +31,17 @@ describe('Platform account actions', () => {
       const host: HTMLElement = fixture.nativeElement;
       expect(host.querySelector('aside a[href="/platform/settings"], aside .sign-out')).toBeNull();
       const trigger = host.querySelector<HTMLButtonElement>('.identity');
+      // Angular cancels the browser's default focus action if a listener returns false.
+      const field = document.createElement('select');
+      host.append(field);
+      const press = () => field.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
+      expect(press()).toBe(true);
+      expect(field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))).toBe(true);
+      trigger?.click();
+      fixture.detectChanges();
+      expect(press()).toBe(true);
+      fixture.detectChanges();
+      expect(host.querySelector('.account-menu')).toBeNull();
       trigger?.click();
       fixture.detectChanges();
       expect(trigger?.getAttribute('aria-expanded')).toBe('true');

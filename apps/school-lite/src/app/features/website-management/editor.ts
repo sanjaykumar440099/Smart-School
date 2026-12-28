@@ -30,6 +30,11 @@ export class WebsiteEditor{
  readonly leads=computed(()=>this.inbox().filter(l=>l.kind===(this.tool()==='admission'?'admission':'contact')&&(!this.filter()||l.status===this.filter())&&[l.name,l.phone,l.email,l.message].join(' ').toLowerCase().includes(this.search().toLowerCase())));
  readonly statuses=['NEW','CONTACTED','FOLLOW_UP','CONVERTED','CLOSED'];
  readonly singles=['appearance','header','footer','contact','seo','slider'];
+ readonly thumbnail = computed(() => {
+   const { settings, lists } = this.content();
+   const banner = lists['banners']?.find(b => b['active'] === '1' && b['public'] === '1' && b['image']);
+   return banner?.['image'] || settings['bannerImage'] || settings['cover'] || settings['logo'] || '';
+ });
  readonly metrics=['pages','banners','media','events','notices','admission','enquiries'];
  readonly shortcuts=['appearance','banners','pages','events','media','preview','publish'];
  readonly groups=tools;readonly fields=fields;readonly uploads=uploads;readonly switches=switches;
@@ -67,13 +72,13 @@ export class WebsiteEditor{
  constructor(){
  inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe(params=>{
  this.tool.set(params.get('tool')||'dashboard');this.search.set('');this.filter.set('');this.selected.set('');this.previewPage.set('');this.bind();if(this.pendingTool===this.tool()){this.pendingTool='';this.add()}
- if(this.state()&&['admission','enquiries'].includes(this.tool()))void this.refreshInbox();
+ if(this.state()?.available) void this.loadTool();
  });
  this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(()=>{const r=this.item();if(!r)return;
  for(const [k,v] of Object.entries(this.form.getRawValue()))if(r[k]!==v&&(v||k in r))r[k]=v;
  this.touch();
  });
- void this.run(async()=>{this.apply(await this.service.load());if(this.state()?.available){await this.refreshInbox();await this.service.images(this.content())}});
+ void this.run(async()=>{this.apply(await this.service.load());if(this.state()?.available) await this.loadTool();});
  }
  tr(en:string,hi:string){return this.lang.currentLanguage()==='hi'?hi:en}
  title(k:string){const v=tools.find(a=>a[0]===k);return v?this.tr(v[1],v[2]):this.tr(k==='slider'?'Slider settings':k,k==='slider'?'स्लाइडर सेटिंग':k)}
@@ -82,12 +87,38 @@ export class WebsiteEditor{
  status(k:string){return this.tr(k.replace('_',' '),['नया','संपर्क किया','अनुवर्ती','परिवर्तित','बंद'][this.statuses.indexOf(k)])}
  publicUrl(){return location.protocol+'//'+this.state()?.hostname+(location.port?':'+location.port:'')+'/'}
  total(k:string){return k==='admission'||k==='enquiries'?this.state()?.counts[k==='admission'?'admission':'contact']||0:this.content().lists[k].filter(x=>k!=='media'||x['image']).length}
+ private async loadTool() {
+   const tool=this.tool();
+   if(tool==='dashboard') {
+     // Counts come with the workspace. A thumbnail must not block the dashboard.
+     void this.service.previewAsset(this.thumbnail()).catch(()=>undefined);
+     return;
+   }
+   try {
+     if(['admission','enquiries'].includes(tool)) await this.refreshInbox();
+     else if(['appearance','header','sections','footer','banners','slider','pages','preview'].includes(tool)) await this.service.images(this.content());
+   } catch {
+     if(this.tool()===tool) {
+       this.failed.set(true);
+       this.notice.set(this.tr('Unable to load this section. Please retry.', 'यह अनुभाग लोड नहीं हुआ। फिर प्रयास करें।'));
+     }
+   }
+ }
+ openPreview(dialog:HTMLDialogElement) {
+   dialog.showModal();
+   void this.run(()=>this.service.images(this.content()));
+ }
  async refreshInbox(){this.inbox.set((await this.service.inbox()).map(l=>({...l,followUp:l.followUp?.slice(0,10)||''})))}
  apply(w:Workspace){this.state.set(w);if(!w.available)return;this.content.set(w.draft);this.dirty.set(false);this.bind()}
  bind(id=this.selected()){
  this.selected.set(id);
  for(const k of Object.keys(this.form.controls))this.form.removeControl(k,{emitEvent:false});
  const r=this.item();if(!r)return;
+ for (const field of uploads) {
+   for (const id of (r[field] || '').split(',').filter(Boolean)) {
+     void this.service.previewAsset(id).catch(()=>undefined);
+   }
+ }
  for(const k of this.keys().concat(this.tool()==='menus'?['column']:[])){
  let value=r[k]??'';
  const opts=this.state()?.schema.options[k];
@@ -146,7 +177,7 @@ export class WebsiteEditor{
  this.notice.set(publish?this.tr('Website published','वेबसाइट प्रकाशित हुई'):this.tr('Draft saved','ड्राफ़्ट सहेजा गया'));
  })
  }
- async restore(id:string){if(await confirmAction(this.tr('Replace your draft with this version?','इस संस्करण से ड्राफ़्ट बदलें?'),this.tr('Restore','पुनर्स्थापित करें')))void this.run(async()=>{this.apply(await this.service.action('restore/'+id,this.state()!.revision));await this.service.images(this.content());this.notice.set(this.tr('Draft restored','ड्राफ़्ट पुनर्स्थापित'))})}
+ async restore(id:string){if(await confirmAction(this.tr('Replace your draft with this version?','इस संस्करण से ड्राफ़्ट बदलें?'),this.tr('Restore','पुनर्स्थापित करें')))void this.run(async()=>{this.apply(await this.service.action('restore/'+id,this.state()!.revision));await this.loadTool();this.notice.set(this.tr('Draft restored','ड्राफ़्ट पुनर्स्थापित'))})}
  update(l:Lead){void this.run(async()=>{await this.service.update(l);await this.refreshInbox();this.notice.set(this.tr('Updated','अपडेट हुआ'))})}
  export(){
  const cell=(s:string)=>'<Cell><Data ss:Type="String">'+String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</Data></Cell>';

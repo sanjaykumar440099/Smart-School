@@ -12,6 +12,19 @@ export class WebsiteService implements OnDestroy{
  readonly asset=(id:string)=>this.urls()[id]||'';
  private destroyed=false;
  private readonly stop = new Subject<void>();
+ private readonly pending = new Map<string,Promise<void>>();
+ previewAsset(id:string):Promise<void> {
+   if (this.destroyed || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id) || this.asset(id)) return Promise.resolve();
+   return this.ensurePreview(id);
+ }
+ private ensurePreview(id:string):Promise<void> {
+   if(this.destroyed || this.asset(id))return Promise.resolve();
+   const active = this.pending.get(id);
+   if (active) return active;
+   const request = this.loadPreview(id).finally(()=>this.pending.delete(id));
+   this.pending.set(id,request);
+   return request;
+ }
  private async loadPreview(id:string) {
    const request = this.http.get(this.root+'/media/'+id,{responseType:'blob'}).pipe(
      retry({count:1, delay:(error:unknown)=>{
@@ -36,7 +49,7 @@ export class WebsiteService implements OnDestroy{
  async images(site:Content,all=false){
  const assets=await firstValueFrom(this.http.get<{id:string;mime:string;createdAt:string}[]>(this.root+'/media'));
  this.index.set(assets);const used=new Set(JSON.stringify(site).match(/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}/g)??[]);const ids=assets.filter(a=>(used.has(a.id)||all)&&a.mime.startsWith("image/")).map(a=>a.id).filter(id=>!this.asset(id));
- await Promise.all(Array.from({length:4},async()=>{while(ids.length&&!this.destroyed){const id=ids.shift()!;await this.loadPreview(id)}}))
+ await Promise.all(Array.from({length:4},async()=>{while(ids.length&&!this.destroyed){const id=ids.shift()!;await this.ensurePreview(id)}}))
  }
  inbox(){return firstValueFrom(this.http.get<Lead[]>(this.root+'/enquiries'))}
  update(l:Lead){return firstValueFrom(this.http.patch(this.root+'/enquiries/'+l.id,{status:l.status,remarks:l.remarks,followUp:l.followUp||''}))}

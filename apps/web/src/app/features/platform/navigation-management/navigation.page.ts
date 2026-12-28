@@ -11,6 +11,20 @@ import type { Config, Menu, Preview } from './models/navigation';
   styleUrl: './navigation.page.scss',
 })
 export class NavigationPage {
+  private visible = new Set<string>();
+
+  accessReason(menu: Menu): string {
+    if (!this.preview) return '';
+    if (this.visible.has(menu.key)) return '';
+    const reason = this.preview.hidden[menu.key];
+    if (reason?.startsWith('Module unavailable')) {
+      const code = menu.module || this.data?.routes.find(r => r.key === menu.route)?.module;
+      if (code && this.assignment(code) === 'Unassigned') return 'Module not assigned: ' + code;
+      if (code && this.assignment(code) === 'Disabled') return 'Module disabled: ' + code;
+    }
+    if (reason) return reason;
+    return menu.parent ? 'Parent menu hidden' : 'Not in the menu preview';
+  }
   private service = inject(NavigationService);
   private cd = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
@@ -132,6 +146,7 @@ export class NavigationPage {
   }
   async refresh() {
     const req = ++this.request;
+    this.preview = undefined;
     try {
       if (this.tab === 'history') this.history = await this.service.history();
       if (['preview', 'schools', 'roles', 'plans'].includes(this.tab) && this.role) {
@@ -139,12 +154,22 @@ export class NavigationPage {
           this.draft,
           this.school,
           this.role,
-          this.tab === 'plans' ? this.plan : this.simulation,
+          this.tab === 'plans' ? this.plan : this.tab === 'preview' ? this.simulation : '',
         );
-        if (req === this.request) this.preview = result;
+        if (req === this.request) {
+          this.preview = result;
+          this.visible.clear();
+          const visit = (nodes: Preview['tree']) => {
+            for (const node of nodes) {
+              this.visible.add(node.key);
+              visit(node.children);
+            }
+          };
+          visit(result.tree);
+        }
       }
     } catch {
-      this.error = 'Preview or history unavailable. Check the draft and selection.';
+      if (req === this.request) this.error = 'Preview or history unavailable. Check the draft and selection.';
     } finally {
       this.cd.markForCheck();
     }

@@ -83,3 +83,151 @@ details label {
     max-height: none;
   }
 }
+
+.controls,
+.search,
+.pin-editor header,
+.pin-editor footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.controls button {
+  padding: 7px 10px;
+  font-size: 0.85rem;
+}
+.setup,
+.matches,
+.pin-editor {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 14px;
+}
+.setup {
+  margin-bottom: 12px;
+  background: var(--tint);
+}
+.setup p {
+  margin: 4px 0 12px;
+}
+.controls small,
+.credit {
+  font-size: 0.8rem;
+}
+.search,
+.stage {
+  position: relative;
+}
+.search input {
+  padding-left: 38px;
+  width: 100%;
+}
+.search i {
+  position: absolute;
+  left: 14px;
+  color: var(--link);
+}
+.search i.spinner-border {
+  right: 14px;
+  left: auto;
+}
+.matches,
+.pin-editor {
+  position: absolute;
+  z-index: 3;
+  box-shadow: 0 10px 30px #12235430;
+}
+.matches {
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 300px;
+  overflow: auto;
+}
+.matches button {
+  width: 100%;
+  border: 0;
+  padding: 10px;
+}
+.matches button:hover {
+  background: var(--tint);
+}
+.credit {
+  text-align: right;
+  padding: 6px;
+}
+.pin-editor {
+  top: 10px;
+  right: 10px;
+  width: min(330px, 95%);
+  max-height: calc(100% - 20px);
+  display: flex;
+  flex-direction: column;
+}
+.pin-editor header {
+  justify-content: space-between;
+}
+.pin-editor footer {
+  margin: 12px 0 0;
+  justify-content: flex-end;
+}
+.pin-editor button {
+  padding: 6px 10px;
+}
+.pin-editor fieldset {
+  min-height: 0;
+  padding: 0;
+}
+.pin-editor label {
+  font-size: 0.85rem;
+  min-width: 0;
+}
+.pin-editor input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+}
+.times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+:host ::ng-deep .stop-pin {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+:host ::ng-deep .pending-pin {
+  background: #b14c07;
+}
+:host ::ng-deep .current-pin {
+  background: #1678ff;
+  border: 4px solid white;
+  box-shadow: 0 0 0 7px #1484ff45;
+}
+@media (max-width: 900px) {
+  .pin-editor {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1500;
+    width: 100%;
+    max-height: 65dvh;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+  .panel > header {
+    position: sticky;
+    top: var(--header-height, 104px);
+    z-index: 5;
+    background: var(--surface);
+    padding: 8px 0;
+  }
+  .canvas {
+    height: 45vh;
+  }
+}

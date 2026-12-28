@@ -50,7 +50,14 @@ export class EmployeeDriver extends Photograph {
   @O() @IsOptional() @IsString() @MaxLength(500) address?: string;
   @O() @IsOptional() @Matches(/^\d{10}$/) emergency?: string;
 }
+export class MapCoordinates {
+  @P() @IsNumber() @Min(-90) @Max(90) lat!: number;
+  @P() @IsNumber() @Min(-180) @Max(180) lng!: number;
+  @O() @IsOptional() @IsIn(['en','hi']) language?: string;
+}
 export class Campus {
+  @O() @IsOptional() @IsString() @MaxLength(512) placeId?: string;
+  @O() @IsOptional() @IsString() @MaxLength(500) address?: string;
   @P() @IsNumber() @Min(-90) @Max(90) lat!: number;
   @P() @IsNumber() @Min(-180) @Max(180) lng!: number;
 }
@@ -58,7 +65,6 @@ class Point extends Campus {
 @O() @IsOptional() @IsInt() @Min(0) @Max(1000000) monthlyFee?: number
   @O() @IsOptional() @IsUUID() id?: string;
   @P() @Matches(/\S/) @MaxLength(120) name!: string;
-  @O() @IsOptional() @IsString() @MaxLength(500) address?: string;
   @P() @Matches(/^((?:[01]\d|2[0-3]):[0-5]\d)?$/) scheduledTime!: string;
   @O()
   @IsOptional()

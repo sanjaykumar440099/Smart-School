@@ -4,7 +4,7 @@
     <select
       aria-label="School"
       [(ngModel)]="school"
-      [disabled]="busy()"
+      [disabled]="busy() || (editingSchool && tab === 3)"
       (ngModelChange)="schoolChanged()"
     >
       @for (s of schools; track s.id) {
@@ -15,7 +15,7 @@
   </header>
   <nav>
     @for (x of nav; track $index) {
-      <button [class.active]="tab === $index" (click)="go($index)">{{ t(x[0], x[1]) }}</button>
+      <button [class.active]="tab === $index" (click)="go($index)">{{ $index === 3 && tab === 3 && editingSchool ? t('Edit school website', 'विद्यालय वेबसाइट बदलें') : t(x[0], x[1]) }}</button>
     }
   </nav>
   @if (busy()) {
@@ -121,7 +121,9 @@
       <button (click)="preview = !preview">
         {{ preview ? t('Edit', 'संपादन') : t('Preview', 'पूर्वावलोकन') }}
       </button>
-      <button (click)="persist()" [disabled]="busy()">{{ t('Save draft', 'ड्राफ़्ट सहेजें') }}</button>
+      @if (!editingSchool) {
+        <button (click)="persist()" [disabled]="busy()">{{ t('Save draft', 'ड्राफ़्ट सहेजें') }}</button>
+      }
       <button (click)="persist(true)" [disabled]="busy()">
         {{ t('Save as copy', 'प्रतिलिपि सहेजें') }}
       </button>
@@ -130,7 +132,7 @@
         (click)="assign()"
         [disabled]="busy() || !info || !design.pages[0].blocks.length"
       >
-        {{ t('Assign to school', 'विद्यालय को सौंपें') }}
+        {{ editingSchool ? t('Save school draft', 'विद्यालय ड्राफ़्ट सहेजें') : t('Assign to school', 'विद्यालय को सौंपें') }}
       </button>
     </div>
     <div class="panels" [class.preview]="preview">
@@ -269,8 +271,8 @@
         }}
       </p>
       <button class="primary" (click)="go(2)">{{ t('Choose layout', 'लेआउट चुनें') }}</button>
-      @if (info?.website?.draftDesign) {
-        <button (click)="open(null, info.website.draftDesign)">
+      @if (schoolDesign) {
+        <button (click)="editSchool()">
           {{ t('Customize assigned layout', 'सौंपा लेआउट बदलें') }}
         </button>
       }

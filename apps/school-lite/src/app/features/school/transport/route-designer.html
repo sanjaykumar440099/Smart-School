@@ -5,171 +5,336 @@
       {{ 'simpleTransport.cancel' | translate }}
     </button>
     @if (!view()) {
-      <button class="primary" [disabled]="!valid || busy()" (click)="submit()">
-        {{ 'simpleTransport.saveRoute' | translate }}
-      </button>
+    <button class="primary" [disabled]="!valid || busy()" (click)="submit()">
+      {{ 'simpleTransport.saveRoute' | translate }}
+    </button>
     }
   </header>
   <div class="split">
-    <fieldset [disabled]="view() || busy()"><label>{{text('Monthly bus fee ₹','मासिक बस शुल्क ₹')}}<input name="fare" type="number" min="0" [(ngModel)]="monthlyFee"></label><label>{{text('Effective month','लागू माह')}}<input name="effective" type="month" [(ngModel)]="effective"></label>
+    <fieldset [disabled]="view() || busy()">
       <label
-        >{{ 'simpleTransport.routeName' | translate
-        }}<input maxlength="120" [(ngModel)]="name" name="routeName"
+        >{{text('Monthly bus fee ₹','मासिक बस शुल्क ₹')}}<input
+          name="fare"
+          type="number"
+          min="0"
+          [(ngModel)]="monthlyFee" /></label
+      ><label
+        >{{text('Effective month','लागू माह')}}<input
+          name="effective"
+          type="month"
+          [(ngModel)]="effective"
       /></label>
       <label
-        >{{ 'simpleTransport.selectBus' | translate
-        }}<select [(ngModel)]="busId" name="bus">
+        >{{ 'simpleTransport.routeName' | translate }}<input
+          maxlength="120"
+          [(ngModel)]="name"
+          name="routeName"
+      /></label>
+      <label
+        >{{ 'simpleTransport.selectBus' | translate }}<select
+          [(ngModel)]="busId"
+          name="bus"
+        >
           <option value="">
             {{ 'simpleTransport.selectBus' | translate }}
           </option>
           @for (b of buses; track b.id) {
-            <option [value]="b.id">{{ b.busNumber }}</option>
+          <option [value]="b.id">{{ b.busNumber }}</option>
           }
         </select></label
       >
       @if (busId) {
-        <div [class.warn]="!driver">
-          {{ 'simpleTransport.driver' | translate }} ·
-          {{
-            driver ? full(driver) : ('simpleTransport.needDriver' | translate)
-          }}
-        </div>
-      }
-      @if (!view()) {
-        <label
-          >{{ 'simpleTransport.location' | translate
-          }}<input
-            #search
-            type="search"
-            placeholder="{{ 'simpleTransport.location' | translate }}"
-            [(ngModel)]="query"
-            (ngModelChange)="searchLocation()"
-        /></label>
-        @if (looking()) {
-          <i class="spinner-border spinner-border-sm"></i>
-        }
-        @for (item of suggestions(); track $index) {
-          <button class="suggest" (click)="choose(item.get)">
-            {{ item.name }}
-          </button>
-        } @empty {
-          @if (query.length > 1 && !looking()) {
-            <small>{{ 'simpleTransport.empty' | translate }}</small>
-          }
-        }
-      }
-      @if (!campus()) {
-        <strong>{{ 'simpleTransport.chooseSchool' | translate }}</strong>
-        @if (pending()) {
-          <button class="primary" [disabled]="confirming()" (click)="confirm()">
-            {{ 'simpleTransport.confirmLocation' | translate }}
-          </button>
-        }
-      } @else {
-        <b
-          ><i class="bi bi-building"></i> {{ school() }} ·
-          {{ 'simpleTransport.start' | translate }}</b
-        >
-        @for (p of points(); track p; let i = $index) {
-          <div
-            class="stop"
-            [draggable]="!view()"
-            (dragstart)="dragged = i"
-            (dragover)="$event.preventDefault()"
-            (drop)="$event.preventDefault(); move(dragged, i); dragged = -1"
-          >
-            <span>⠿ {{ i + 1 }}</span
-            ><input
-              maxlength="120"
-              [(ngModel)]="p.name"
-              aria-label="{{ 'simpleTransport.stop' | translate }}"
-            />
-            @if (!view()) {
-              <button
-                [disabled]="i === 0"
-                (click)="move(i, i - 1)"
-                title="{{ 'simpleTransport.up' | translate }}"
-              >
-                ↑</button
-              ><button
-                [disabled]="$last"
-                (click)="move(i, i + 1)"
-                title="{{ 'simpleTransport.down' | translate }}"
-              >
-                ↓</button
-              ><button
-                (click)="remove(i)"
-                title="{{ 'simpleTransport.remove' | translate }}"
-              >
-                ×
-              </button>
-            }
-            <details>
-              <summary>
-                {{ 'simpleTransport.times' | translate }} {{ p.scheduledTime }}
-                {{ p.dropTime }}
-              </summary>
-              <label
-                >{{ 'simpleTransport.pickTime' | translate
-                }}<input type="time" [(ngModel)]="p.scheduledTime" /></label
-              ><label
-                >{{ 'simpleTransport.dropTime' | translate
-                }}<input type="time" [(ngModel)]="p.dropTime"
-              /></label>
-            <label>{{text('Stop override ₹','पड़ाव शुल्क ₹')}}<input type="number" min="0" [placeholder]="monthlyFee.toString()" [(ngModel)]="p.monthlyFee"></label></details>
-          </div>
-        }
-        <b
-          ><i class="bi bi-building"></i> {{ school() }} ·
-          {{ 'simpleTransport.end' | translate }}</b
-        >
-        @if (duplicate) {
-          <span role="alert">{{
-            'simpleTransport.duplicateStop' | translate
-          }}</span>
-        }
+      <div [class.warn]="!driver">
+        {{ 'simpleTransport.driver' | translate }} · {{ driver ? full(driver) :
+        ('simpleTransport.needDriver' | translate) }}
+      </div>
+      } @if (campus()) {
+      <b
+        ><i class="bi bi-building"></i> {{ school() }} · {{
+        'simpleTransport.start' | translate }}</b
+      >
+      @for (p of points(); track p; let i = $index) {
+      <div
+        class="stop"
+        [draggable]="!view()"
+        (dragstart)="dragged = i"
+        (dragover)="$event.preventDefault()"
+        (drop)="$event.preventDefault(); move(dragged, i); dragged = -1"
+      >
+        <span>⠿ {{ i + 1 }}</span
+        ><input
+          maxlength="120"
+          [(ngModel)]="p.name"
+          aria-label="{{ 'simpleTransport.stop' | translate }}"
+        />
         @if (!view()) {
-          <button (click)="searchBox?.nativeElement?.focus()">
-            ＋ {{ 'simpleTransport.addStop' | translate }}</button
-          ><label class="line"
-            ><input type="checkbox" [(ngModel)]="active" />{{
-              'simpleTransport.active' | translate
-            }}</label
-          >
+        <button
+          [disabled]="i === 0"
+          (click)="move(i, i - 1)"
+          title="{{ 'simpleTransport.up' | translate }}"
+        >
+          ↑</button
+        ><button
+          [disabled]="$last"
+          (click)="move(i, i + 1)"
+          title="{{ 'simpleTransport.down' | translate }}"
+        >
+          ↓</button
+        ><button
+          (click)="remove(i)"
+          title="{{ 'simpleTransport.remove' | translate }}"
+        >
+          ×
+        </button>
         }
+        <details>
+          <summary>
+            {{ 'simpleTransport.times' | translate }} {{ p.scheduledTime }} {{
+            p.dropTime }}
+          </summary>
+          <label
+            >{{ text('Address','पता') }}<input
+              maxlength="500"
+              [(ngModel)]="p.address"
+          /></label>
+          <label
+            >{{ 'simpleTransport.pickTime' | translate }}<input
+              type="time"
+              [(ngModel)]="p.scheduledTime" /></label
+          ><label
+            >{{ 'simpleTransport.dropTime' | translate }}<input
+              type="time"
+              [(ngModel)]="p.dropTime"
+          /></label>
+          <label
+            >{{text('Stop override ₹','पड़ाव शुल्क ₹')}}<input
+              type="number"
+              min="0"
+              [placeholder]="(monthlyFee ?? 0).toString()"
+              [(ngModel)]="p.monthlyFee"
+          /></label>
+        </details>
+      </div>
       }
+      <b
+        ><i class="bi bi-building"></i> {{ school() }} · {{
+        'simpleTransport.end' | translate }}</b
+      >
+      @if (duplicate) {
+      <span role="alert"
+        >{{ 'simpleTransport.duplicateStop' | translate }}</span
+      >
+      } @if (!view()) {
+      <button (click)="searchBox?.nativeElement?.focus()">
+        ＋ {{ 'simpleTransport.addStop' | translate }}</button
+      ><label class="line"
+        ><input type="checkbox" [(ngModel)]="active" />{{
+        'simpleTransport.active' | translate }}</label
+      >
+      } }
     </fieldset>
     <div class="mapbox">
-      <div #canvas class="canvas"></div>
+      @if (!view()) {
+      <div class="controls">
+        <button [disabled]="locating() || !ready()" (click)="locate()">
+          <i class="bi bi-crosshair"></i> {{text('My Location','मेरा स्थान')}}
+        </button>
+        @if(campus();as base){
+        <button (click)="map?.focus(base)">
+          <i class="bi bi-buildings"></i> {{text('Return to School','विद्यालय पर
+          लौटें')}}
+        </button>
+        }
+        <small role="status"
+          >{{locating() ? text('Locating…','स्थान खोज रहे हैं…') :
+          locationMessage()}}</small
+        >
+      </div>
+      @if(!campus() && !pending()){
+      <div class="setup">
+        <strong>{{ text('School Location','विद्यालय का स्थान') }}</strong>
+        <p>
+          {{text('Would you like to use your current location as the school
+          location?', 'क्या आप अपने वर्तमान स्थान को विद्यालय का स्थान बनाना चाहते
+          हैं?')}}
+        </p>
+        <div class="controls">
+          <button [disabled]="!current() || !ready()" (click)="useCurrent()">
+            {{text('Use Current Location','वर्तमान स्थान चुनें')}}
+          </button>
+          <button (click)="search.focus()">
+            {{text('Search School Location','विद्यालय का स्थान खोजें')}}
+          </button>
+          <button (click)="canvas.focus()">
+            {{text('Select on Map','मानचित्र पर चुनें')}}
+          </button>
+        </div>
+      </div>
+      }
+      <div class="search">
+        <i class="bi bi-search"></i>
+        <input
+          #search
+          type="search"
+          autocomplete="off"
+          [disabled]="!!pending() || !ready()"
+          [attr.aria-label]="text('Search Location','स्थान खोजें')"
+          [placeholder]="text('Search village, colony, landmark, road or address','गाँव, कॉलोनी, प्रमुख स्थान, सड़क या पता खोजें')"
+          [(ngModel)]="query"
+          (ngModelChange)="searchLocation()"
+          (keydown.escape)="query=''; searchLocation()"
+        />
+        @if (looking()) { <i class="spinner-border spinner-border-sm"></i> } @if
+        (query.trim().length >= 2 && !pending() && !looking()) {
+        <div class="matches">
+          @for(item of suggestions(); track $index){
+          <button class="suggest" (click)="choose(item.get)">
+            {{item.name}}
+          </button>
+          } @empty {
+          <small
+            >{{searchFailed()?text('Search unavailable. Select on map.','खोज
+            उपलब्ध नहीं है। मानचित्र पर
+            चुनें।'):('simpleTransport.empty'|translate)}}</small
+          >
+          } @if(googleKey){
+          <div class="credit">Google Maps</div>
+          }
+        </div>
+        }
+      </div>
+      } @if(unavailable()) {
+      <p role="alert">
+        {{text('Map unavailable. Check the browser key and map ID or retry.',
+        'मानचित्र उपलब्ध नहीं है। ब्राउज़र कुंजी और मानचित्र आईडी जाँचें या फिर प्रयास
+        करें।')}}
+      </p>
+      }
+      <div class="stage">
+        <div #canvas tabindex="0" class="canvas"></div>
+        @if (pending(); as p) {
+        <section
+          class="pin-editor"
+          role="dialog"
+          aria-labelledby="pin-title"
+          (keydown.escape)="!confirming() && dismiss()"
+        >
+          <header>
+            <strong id="pin-title"
+              >{{campus()?text('Add Pickup Point','पिकअप स्थान जोड़ें'):text('School
+              Location','विद्यालय का स्थान')}}</strong
+            >
+            <button
+              aria-label="Close"
+              [disabled]="confirming()"
+              (click)="dismiss()"
+            >
+              ×
+            </button>
+          </header>
+          @if(resolving()){
+          <small role="status"
+            >{{text('Finding address…','पता खोज रहे हैं…')}}</small
+          >
+          } @if (lookupError()) {
+          <small
+            >{{text('Address unavailable. Enter it manually.','पता उपलब्ध नहीं है।
+            स्वयं भरें।')}}</small
+          >
+          }
+          <fieldset [disabled]="resolving() || confirming()">
+            @if(campus()){
+            <label
+              >{{text('Stop Name','पिकअप स्थान')}} *<input
+                required
+                name="stopName"
+                maxlength="120"
+                [(ngModel)]="p.name"
+            /></label>
+            }
+            <label
+              >{{text('Address','पता')}}<input
+                name="address"
+                maxlength="500"
+                [(ngModel)]="p.address"
+            /></label>
+            @if(campus()){
+            <div class="times">
+              <label
+                >{{'simpleTransport.pickTime'|translate}}<input
+                  name="pickup"
+                  type="time"
+                  [(ngModel)]="p.scheduledTime"
+              /></label>
+              <label
+                >{{'simpleTransport.dropTime'|translate}}<input
+                  name="drop"
+                  type="time"
+                  [(ngModel)]="p.dropTime"
+              /></label>
+            </div>
+            <label
+              >{{text('Monthly Transport Fee','मासिक परिवहन शुल्क')}} ₹<input
+                name="stopFee"
+                type="number"
+                min="0"
+                max="1000000"
+                [placeholder]="(monthlyFee??0).toString()"
+                [(ngModel)]="p.monthlyFee"
+            /></label>
+            }
+          </fieldset>
+          <footer>
+            <button [disabled]="confirming()" (click)="dismiss()">
+              {{'simpleTransport.cancel'|translate}}
+            </button>
+            <button
+              class="primary"
+              [disabled]="confirming() || resolving() || (!!campus() && !p.name.trim()) || !feeValid(p.monthlyFee)"
+              (click)="campus()?accept():confirm()"
+            >
+              {{campus()?text('Add Pickup Point','पिकअप स्थान
+              जोड़ें'):('simpleTransport.confirmLocation'|translate)}}
+            </button>
+          </footer>
+        </section>
+        }
+      </div>
+      @if (!pending() && lookupError()) {
+      <small
+        >{{text('Add the address under stop details.','पड़ाव विवरण में पता
+        भरें।')}}</small
+      >
+      } @if (points().length >= 25) {
+      <small>{{text('Maximum 25 pickup points','अधिकतम 25 पिकअप स्थान')}}</small>
+      }
       <div class="line">
         <strong
-          >{{ 'simpleTransport.stops' | translate }} ·
-          {{ points().length }}</strong
+          >{{ text('Total stops','कुल पिकअप स्थान') }} · {{ points().length
+          }}</strong
         >
         @if (preview(); as road) {
-          <span
-            >{{ 'simpleTransport.km' | translate }} ·
-            {{ road.distanceKm }}</span
-          ><span
-            >{{ 'simpleTransport.minutes' | translate }} ·
-            {{ road.minutes }}</span
-          >
-        } @else if (!googleKey || problem() || unavailable()) {
-          <span>{{ 'simpleTransport.maps' | translate }}</span>
-        }
-        @if (problem() || unavailable()) {
-          <button (click)="unavailable() ? launch(canvas) : changed()">
-            {{ 'simpleTransport.retry' | translate }}
-          </button>
+        <span
+          >{{ text('Route Distance','मार्ग की दूरी') }} (km) · {{ road.distanceKm
+          }}</span
+        ><span
+          >{{ text('Estimated Time','अनुमानित समय') }} (min) · {{ road.minutes
+          }}</span
+        >
+        } @else if (!googleKey || !settings.roads || problem() || unavailable())
+        {
+        <span>{{ 'simpleTransport.maps' | translate }}</span>
+        } @if (problem() || unavailable()) {
+        <button (click)="unavailable() ? launch(canvas) : changed()">
+          {{ 'simpleTransport.retry' | translate }}
+        </button>
         }
       </div>
       @if (!view()) {
-        <small
-          >{{ 'simpleTransport.mapHelp' | translate }}
-          @if (!googleKey && dev) {
-            {{ 'simpleTransport.local' | translate }}
-          }
-        </small>
+      <small
+        >{{ 'simpleTransport.mapHelp' | translate }} @if (!googleKey && dev) {
+        {{ 'simpleTransport.local' | translate }} }
+      </small>
       }
     </div>
   </div>

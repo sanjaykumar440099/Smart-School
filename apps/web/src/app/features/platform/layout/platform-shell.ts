@@ -39,11 +39,13 @@ export class PlatformShell {
     this.role() === 'PLATFORM_SUPPORT' ? 'SP' : 'BL');
 
   closeProfile(trigger: HTMLButtonElement): void {
+    if (!this.profileOpen()) return;
     this.profileOpen.set(false);
     trigger.focus();
   }
 
   closeOutside(container: HTMLElement, target: EventTarget | null): void {
+    if (!this.profileOpen()) return;
     if (!(target instanceof Node) || !container.contains(target)) this.profileOpen.set(false);
   }
   private readonly allLinks = [
