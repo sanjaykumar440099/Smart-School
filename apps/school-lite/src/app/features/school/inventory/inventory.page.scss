@@ -256,7 +256,8 @@ h3 { margin: 0 0 0.5rem; font-size: 0.96rem; font-weight: 700; color: var(--ss-i
   display: grid;
   gap: 0.85rem;
 
-  label {
+  label,
+  .field-group {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;

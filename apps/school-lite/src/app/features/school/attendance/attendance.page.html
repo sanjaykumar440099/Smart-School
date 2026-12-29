@@ -32,16 +32,15 @@
           <h1>{{ 'attendance' | translate }}</h1>
           <p class="subtitle">Mark student and staff attendance, then review daily records by date.</p>
         </div>
-        <label class="date-picker">
+        <div class="date-picker">
           <span>Attendance date</span>
-          <input
-            class="form-control"
+          <app-date-picker
+            align="end"
             name="attendanceDate"
-            type="date"
             [(ngModel)]="attendanceDate"
             (ngModelChange)="onAttendanceDateChanged()"
           />
-        </label>
+        </div>
       </div>
 
       <div class="controls-row">
@@ -315,14 +314,14 @@
             <p class="card-sub">Daily marked totals for the selected date range.</p>
           </div>
           <div class="report-filters">
-            <label class="report-field">
+            <div class="report-field">
               <span>From</span>
-              <input class="form-control" name="reportFrom" type="date" [(ngModel)]="reportFrom" />
-            </label>
-            <label class="report-field">
+              <app-date-picker name="reportFrom" [(ngModel)]="reportFrom" />
+            </div>
+            <div class="report-field">
               <span>To</span>
-              <input class="form-control" name="reportTo" type="date" [(ngModel)]="reportTo" />
-            </label>
+              <app-date-picker name="reportTo" [min]="reportFrom || null" [(ngModel)]="reportTo" />
+            </div>
             @if (kind === 'STUDENT') {
               <label class="report-field">
                 <span>{{ 'section' | translate }}</span>

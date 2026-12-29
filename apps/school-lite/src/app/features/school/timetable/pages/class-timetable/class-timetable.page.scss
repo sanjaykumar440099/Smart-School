@@ -45,3 +45,10 @@ summary {
 dialog p {
   margin: 10px 0 !important;
 }
+.field-group {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 550;
+  font-size: 13px;
+}

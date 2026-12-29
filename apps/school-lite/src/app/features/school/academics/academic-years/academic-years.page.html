@@ -206,7 +206,11 @@
           <div class="date-row">
             <div class="form-field">
               <label for="academic-year-start">{{ "start_date" | translate }} <sup>*</sup></label>
-              <input id="academic-year-start" type="date" class="form-control" formControlName="startDate" />
+              <app-date-picker
+                inputId="academic-year-start"
+                formControlName="startDate"
+                [invalid]="fieldInvalid('startDate')"
+              />
               @if (fieldInvalid("startDate")) {
                 <small class="field-error">{{ "start_date_required" | translate }}</small>
               }
@@ -214,7 +218,13 @@
 
             <div class="form-field">
               <label for="academic-year-end">{{ "end_date" | translate }} <sup>*</sup></label>
-              <input id="academic-year-end" type="date" class="form-control" formControlName="endDate" />
+              <app-date-picker
+                inputId="academic-year-end"
+                align="end"
+                [min]="minEndDate"
+                formControlName="endDate"
+                [invalid]="fieldInvalid('endDate') || dateRangeInvalid()"
+              />
               @if (fieldInvalid("endDate")) {
                 <small class="field-error">{{ "end_date_required" | translate }}</small>
               }

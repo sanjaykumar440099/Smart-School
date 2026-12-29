@@ -3,11 +3,12 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { TimetableService } from '../../services/timetable.service';
+import { DatePickerComponent } from '../../../students/date-picker/date-picker.component';
 import { Routine, Period, after, short, weekdays, kinds, daySlots } from '../../models/schedule';
 @Component({
   selector: 'tt-daily-routine',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [TranslatePipe, FormsModule],
+  imports: [TranslatePipe, FormsModule, DatePickerComponent],
   templateUrl: './daily-routine.page.html',
   styleUrl: './daily-routine.page.scss',
 })

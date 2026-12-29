@@ -152,9 +152,11 @@ h2 {
   font-weight: 650;
   color: var(--erp-sub,#354162);
 
+  app-date-picker,
   input {
+    width: 11.75rem;
+    max-width: 100%;
     min-height: 2.5rem;
-    min-width: 11.5rem;
   }
 }
 
@@ -587,6 +589,11 @@ tbody tr:last-child td {
   font-size: 0.78rem;
   font-weight: 650;
   color: var(--erp-sub,#4b5675);
+
+  app-date-picker {
+    width: 10.75rem;
+    max-width: 100%;
+  }
 
   input,
   select {

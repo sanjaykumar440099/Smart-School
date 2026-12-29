@@ -1,7 +1,7 @@
 import { confirmAction } from '../../../../../web/src/app/core/feedback/admin-alerts';
 import {Component,inject,signal,computed} from '@angular/core';
 import {DatePipe,NgTemplateOutlet} from '@angular/common';
-import {FormControl,FormRecord,FormsModule,ReactiveFormsModule} from '@angular/forms';
+import {FormControl,FormRecord,FormsModule,ReactiveFormsModule,ValidatorFn,Validators} from '@angular/forms';
 import {ActivatedRoute,RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {LanguageService} from '../../core/i18n/language.service';
@@ -92,7 +92,11 @@ export class WebsiteEditor{
  let value=r[k]??'';
  const opts=this.state()?.schema.options[k];
  if(opts&&!opts.includes(value))value=opts[0];
- this.form.addControl(k,new FormControl(value,{nonNullable:true}),{emitEvent:false});
+ const validators:ValidatorFn[]=[];
+ if(this.isRequiredField(k))validators.push(Validators.required);
+ if(this.isPhoneField(k))validators.push(Validators.pattern(/^(?:\+91[\s-]?)?[0-9]{5}[\s-]?[0-9]{5}$/));
+ if(this.isEmailField(k))validators.push(Validators.pattern(/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/));
+ this.form.addControl(k,new FormControl(value,{nonNullable:true,validators}),{emitEvent:false});
  }
  }
  touch(){const group=this.tool(),item=this.item();
@@ -131,7 +135,18 @@ export class WebsiteEditor{
  const hi:Record<string,string>={hero:'बैनर',welcome:'स्वागत',about:'परिचय',map:'मानचित्र',videos:'वीडियो',split:'विभाजित',square:'चौकोर',soft:'गोल कोने',pill:'गोल',en:'अंग्रेज़ी',hi:'हिन्दी',header:'हेडर',footer:'फुटर',cards:'कार्ड',wide:'चौड़ा',left:'बाएँ',right:'दाएँ',center:'मध्य',fade:'फीका',slide:'स्लाइड'};
  return this.tr(v[0].toUpperCase()+v.slice(1),hi[v]||this.title(v))
  }
- inputType(k:string){return this.state()?.schema.colors.includes(k)||['textColor','overlay'].includes(k)?'color':['start','end'].includes(k)?'date':['time','endTime'].includes(k)?'time':['priority','opacity','duration','columns','radius'].includes(k)?'number':'text'}
+ isPhoneField(k:string){return ['phone','footerPhone'].includes(k)}
+ isEmailField(k:string){return ['email','footerEmail'].includes(k)}
+ isRequiredField(k:string){const w=this.state();const group=this.single()?'settings':this.tool();return !!(w&&(w.schema.required[group]||w.schema.required['other'])?.includes(k))}
+ fieldInvalid(k:string){const c=this.form.controls[k];return !!c&&c.invalid&&(c.touched||c.dirty||!!c.value)}
+ onPhoneInput(k:string,event:Event){
+ if(!this.isPhoneField(k))return;
+ const input=event.target as HTMLInputElement;
+ const leadingPlus=input.value.startsWith('+')?'+':'';
+ const cleaned=(leadingPlus+input.value.slice(leadingPlus.length).replace(/[^0-9\s-]/g,'')).slice(0,16);
+ if(input.value!==cleaned){input.value=cleaned;this.form.controls[k]?.setValue(cleaned)}
+ }
+ inputType(k:string){return this.state()?.schema.colors.includes(k)||['textColor','overlay'].includes(k)?'color':this.isPhoneField(k)?'tel':this.isEmailField(k)?'email':['start','end'].includes(k)?'date':['time','endTime'].includes(k)?'time':['priority','opacity','duration','columns','radius'].includes(k)?'number':'text'}
  async run(fn:()=>Promise<void>){
  if(this.busy())return;this.busy.set(true);this.failed.set(false);this.notice.set('');
  try{await fn()}catch(e:unknown){this.failed.set(true);const error=e as {status?:number;error?:{message?:string}};
@@ -139,6 +154,7 @@ export class WebsiteEditor{
  finally{this.busy.set(false)}
  }
  async save(publish=false){
+ if(this.form.invalid){this.form.markAllAsTouched();this.failed.set(true);this.notice.set(this.tr('Please fix the invalid fields before saving.','सहेजने से पहले अमान्य फ़ील्ड सुधारें।'));return}
  if(publish&&!(await confirmAction(this.tr('Publish this draft for all visitors?','वेबसाइट प्रकाशित करें?'),this.tr('Publish','प्रकाशित करें'))))return;
  await this.run(async()=>{
  if(this.dirty())this.apply(await this.service.save(this.content(),this.state()!.revision));

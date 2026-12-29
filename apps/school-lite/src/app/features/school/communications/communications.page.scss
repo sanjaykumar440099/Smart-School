@@ -270,7 +270,8 @@ h3 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--ss-ink, #172342)
   padding-bottom: 1.15rem;
   border-bottom: 1px solid var(--erp-line,#eaeff8);
 
-  label {
+  label,
+  .field-group {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;

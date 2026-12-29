@@ -5,7 +5,7 @@
       class="form-control bs-date-input"
       [id]="inputId() || null"
       [class.is-invalid]="invalid()"
-      [placeholder]="placeholder()"
+      [placeholder]="effectivePlaceholder()"
       [disabled]="disabled()"
       [value]="displayText()"
       (input)="onManualInput($any($event.target).value)"
@@ -93,7 +93,7 @@
           class="bs-day-btn"
           [class.outside]="!day.inMonth"
           [class.today]="day.isToday"
-          [class.selected]="value() === day.iso"
+          [class.selected]="datePart(value()) === day.iso"
           [disabled]="day.disabled"
           (click)="selectDay(day)"
         >
@@ -101,6 +101,35 @@
         </button>
       }
     </div>
+
+    @if (includeTime()) {
+      <div class="bs-time-row">
+        <span class="bs-time-label"><i class="bi bi-clock"></i> Time</span>
+        <div class="bs-time-selects">
+          <select
+            class="form-select form-select-sm"
+            aria-label="Hour"
+            [value]="timeHour()"
+            (change)="onTimeChange($any($event.target).value, timeMinute())"
+          >
+            @for (h of hours; track h) {
+              <option [value]="h" [selected]="h === timeHour()">{{ h }}</option>
+            }
+          </select>
+          <span>:</span>
+          <select
+            class="form-select form-select-sm"
+            aria-label="Minute"
+            [value]="timeMinute()"
+            (change)="onTimeChange(timeHour(), $any($event.target).value)"
+          >
+            @for (m of minutes; track m) {
+              <option [value]="m" [selected]="m === timeMinute()">{{ m }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
 
     <div class="bs-calendar-foot">
       <button type="button" class="btn btn-sm btn-link text-decoration-none p-0" (click)="clear()">

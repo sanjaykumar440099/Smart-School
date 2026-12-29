@@ -2,6 +2,7 @@ import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LibraryService } from '../services/library.service';
+import { DatePickerComponent } from '../students/date-picker/date-picker.component';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +18,7 @@ interface LibraryOverview { books: LibraryBook[]; students: LibraryStudent[]; lo
 
 @Component({
   selector: 'app-school-library-page',
-  imports: [TranslatePipe, DatePipe, FormsModule, RouterLink],
+  imports: [TranslatePipe, DatePipe, FormsModule, RouterLink, DatePickerComponent],
   templateUrl: './library.page.html',
 
   styleUrl: './library.page.scss',
@@ -33,6 +34,7 @@ export class SchoolLibraryPage implements OnInit {
   overview: LibraryOverview | null = null;
   bookForm = { title: '', author: '', publisher: '', isbn: '', category: '' };
   copyForm = { bookId: '', accessionNumber: '' };
+  readonly minDueDate = this.today();
   loanForm = { studentId: '', copyId: '', dueDate: this.dateAfter(14) };
   loading = true;
   saving = false;

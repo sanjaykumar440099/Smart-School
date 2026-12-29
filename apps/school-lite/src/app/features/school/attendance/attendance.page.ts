@@ -2,6 +2,7 @@ import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AttendanceService } from '../services/attendance.service';
+import { DatePickerComponent } from '../students/date-picker/date-picker.component';
 import { DatePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
@@ -44,7 +45,7 @@ interface Dashboard { school: { name: string } }
 
 @Component({
   selector: 'app-attendance-page',
-  imports: [TranslatePipe, DatePipe, FormsModule],
+  imports: [TranslatePipe, DatePipe, FormsModule, DatePickerComponent],
   templateUrl: './attendance.page.html',
 
 
@@ -165,7 +166,10 @@ export class AttendancePage implements OnInit {
     this.reportSectionId = this.sectionId;
     await Promise.all([this.loadRoster(), this.loadReport()]);
   }
-  async onAttendanceDateChanged(): Promise<void> { await this.loadRoster(); }
+  async onAttendanceDateChanged(): Promise<void> {
+    if (!this.attendanceDate) return;
+    await this.loadRoster();
+  }
   markAll(status: Exclude<MarkStatus, null>): void {
     const roster = this.kind === 'STUDENT' ? this.students : this.staff;
     for (const row of roster) row.status = status;

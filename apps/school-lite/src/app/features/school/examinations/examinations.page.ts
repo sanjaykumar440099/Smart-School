@@ -3,6 +3,7 @@ import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ExaminationsService } from '../services/examinations.service';
+import { DatePickerComponent } from '../students/date-picker/date-picker.component';
 import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
@@ -26,7 +27,7 @@ interface ReportData { summary: { students: number; complete: number; incomplete
 
 @Component({
   selector: 'app-examinations-page',
-  imports: [TranslatePipe, DatePipe, DecimalPipe, FormsModule, TitleCasePipe],
+  imports: [TranslatePipe, DatePipe, DecimalPipe, FormsModule, TitleCasePipe, DatePickerComponent],
   templateUrl: './examinations.page.html',
 
 

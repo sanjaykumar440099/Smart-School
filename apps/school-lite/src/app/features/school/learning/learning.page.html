@@ -134,10 +134,16 @@
                   }
                 </select>
               </label>
-              <label>
+              <div class="field-group">
                 <span>Due date</span>
-                <input class="form-control" name="taskDueDate" type="date" required [(ngModel)]="taskForm.dueDate" />
-              </label>
+                <app-date-picker
+                  name="taskDueDate"
+                  required
+                  [(ngModel)]="taskForm.dueDate"
+                  #dueDateField="ngModel"
+                  [invalid]="!!(dueDateField.invalid && (dueDateField.touched || dueDateField.dirty))"
+                />
+              </div>
               <label>
                 <span>Maximum score <small class="optional">{{ 'optional' | translate }}</small></span>
                 <input

@@ -381,10 +381,17 @@
                 [(ngModel)]="newStudent.admissionNumber"
               />
             </label>
-            <label>
-              <span>{{ 'date_of_birth' | translate }}</span>
-              <input class="form-control" name="dateOfBirth" type="date" required [(ngModel)]="newStudent.dateOfBirth" />
-            </label>
+            <div class="year-field-group">
+              <span class="field-label">{{ 'date_of_birth' | translate }}</span>
+              <app-date-picker
+                name="dateOfBirth"
+                required
+                [max]="today"
+                [(ngModel)]="newStudent.dateOfBirth"
+                #dobField="ngModel"
+                [invalid]="!!((dobField.invalid || (newStudent.dateOfBirth && newStudent.dateOfBirth > today)) && (dobField.touched || dobField.dirty))"
+              />
+            </div>
             <label>
               <span>{{ 'first_name' | translate }}</span>
               <input class="form-control" name="firstName" required maxlength="80" [(ngModel)]="newStudent.firstName" />
@@ -776,10 +783,18 @@
                   <span>{{ 'last_name' | translate }}</span>
                   <input class="form-control" name="lastName" required maxlength="80" [(ngModel)]="draft.lastName" />
                 </label>
-                <label>
-                  <span>{{ 'date_of_birth' | translate }}</span>
-                  <input class="form-control" name="birthDate" type="date" required [(ngModel)]="draft.dateOfBirth" />
-                </label>
+                <div class="year-field-group">
+                  <span class="field-label">{{ 'date_of_birth' | translate }}</span>
+                  <app-date-picker
+                    name="birthDate"
+                    required
+                    align="end"
+                    [max]="today"
+                    [(ngModel)]="draft.dateOfBirth"
+                    #editDobField="ngModel"
+                    [invalid]="!!((editDobField.invalid || (draft.dateOfBirth && draft.dateOfBirth > today)) && (editDobField.touched || editDobField.dirty))"
+                  />
+                </div>
                 <label>
                   <span>{{ 'gender' | translate }}</span>
                   <select class="form-select" name="gender" required [(ngModel)]="draft.gender">

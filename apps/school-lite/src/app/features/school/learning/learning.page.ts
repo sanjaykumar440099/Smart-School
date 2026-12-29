@@ -4,6 +4,7 @@ import { SchoolTextPipe, type ContentTranslation } from '../../../core/i18n/scho
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LearningService } from '../services/learning.service';
+import { DatePickerComponent } from '../students/date-picker/date-picker.component';
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -37,7 +38,7 @@ interface StudentSubmission {
 
 @Component({
   selector: 'app-learning-page',
-  imports: [ContentEditorComponent, SchoolTextPipe, TranslatePipe, DatePipe, FormsModule, TitleCasePipe],
+  imports: [ContentEditorComponent, SchoolTextPipe, TranslatePipe, DatePipe, FormsModule, TitleCasePipe, DatePickerComponent],
   templateUrl: './learning.page.html',
 
   styleUrl: './learning.page.scss',

@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
 import { finalize } from "rxjs";
 import { LanguageService } from "../../../core/i18n/language.service";
+import { DatePickerComponent } from "../../school/students/date-picker/date-picker.component";
 
 export const flags = {
   enabled: ["Enable online results", "ऑनलाइन परिणाम चालू करें"],
@@ -42,7 +43,7 @@ export function localDate(s: string) {
     .slice(0, 16);
 }
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, DatePickerComponent],
   templateUrl: "./result-settings.html",
   styleUrl: "./result-settings.scss",
 })
@@ -97,8 +98,8 @@ export class ResultSettings {
           this.exams.set(x.exams);
           this.form.patchValue({
             ...x.config,
-            from: localDate(x.config.from),
-            until: localDate(x.config.until),
+            from: localDate(x.config.from).slice(0, 10),
+            until: localDate(x.config.until).slice(0, 10),
             exams: x.config.exams.filter((id) =>
               x.exams.some((e) => e.id === id && e.status === "COMPLETED"),
             ),
@@ -111,6 +112,14 @@ export class ResultSettings {
           ),
       });
   }
+  get minUntilDate(): string | null {
+    const from = this.form.controls.from.value?.slice(0, 10);
+    if (!from) return null;
+    const [year, month, day] = from.split("-").map(Number);
+    const next = new Date(year, month - 1, day + 1);
+    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, "0")}-${String(next.getDate()).padStart(2, "0")}`;
+  }
+
   toggle(id: string) {
     const f = this.form.controls.exams;
     f.setValue(

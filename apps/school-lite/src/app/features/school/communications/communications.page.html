@@ -231,14 +231,28 @@
                 </label>
               </div>
               <div class="date-row">
-                <label>
+                <div class="field-group">
                   <span>Starts</span>
-                  <input class="form-control" type="date" name="eventStart" required [(ngModel)]="eventForm.startDate" />
-                </label>
-                <label>
+                  <app-date-picker
+                    name="eventStart"
+                    required
+                    [(ngModel)]="eventForm.startDate"
+                    #eventStartField="ngModel"
+                    [invalid]="!!(eventStartField.invalid && (eventStartField.touched || eventStartField.dirty))"
+                  />
+                </div>
+                <div class="field-group">
                   <span>Ends</span>
-                  <input class="form-control" type="date" name="eventEnd" [min]="eventForm.startDate" required [(ngModel)]="eventForm.endDate" />
-                </label>
+                  <app-date-picker
+                    name="eventEnd"
+                    align="end"
+                    [min]="eventForm.startDate || null"
+                    required
+                    [(ngModel)]="eventForm.endDate"
+                    #eventEndField="ngModel"
+                    [invalid]="!!(eventEndField.invalid && (eventEndField.touched || eventEndField.dirty))"
+                  />
+                </div>
               </div>
               <label class="checkbox-label">
                 <input type="checkbox" name="eventAllDay" [(ngModel)]="eventForm.isAllDay" />

@@ -204,10 +204,18 @@
                   }
                 </select>
               </label>
-              <label>
+              <div class="field-group">
                 <span>Due date</span>
-                <input class="form-control" type="date" name="loanDueDate" [min]="today()" required [(ngModel)]="loanForm.dueDate" />
-              </label>
+                <app-date-picker
+                  name="loanDueDate"
+                  align="end"
+                  [min]="minDueDate"
+                  required
+                  [(ngModel)]="loanForm.dueDate"
+                  #loanDueField="ngModel"
+                  [invalid]="!!(loanDueField.invalid && (loanDueField.touched || loanDueField.dirty))"
+                />
+              </div>
               <div class="form-submit-row wide-span">
                 <button class="button primary" type="submit" [disabled]="saving || loanNgForm.invalid || !students.length || !availableCopies.length">
                   <i class="bi bi-box-arrow-up-right"></i>

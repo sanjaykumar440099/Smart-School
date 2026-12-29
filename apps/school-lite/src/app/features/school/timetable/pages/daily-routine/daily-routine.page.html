@@ -32,8 +32,14 @@
       ><label>{{'tt.timezone'|translate}}<input [(ngModel)]="form.timezone" /></label>
     </div>
     <div class="fields">
-      <label>{{'tt.from'|translate}}<input type="date" [(ngModel)]="form.effectiveFrom" /></label
-      ><label>{{'tt.to'|translate}}<input type="date" [(ngModel)]="form.effectiveTo" /></label>
+      <div class="field-group">
+        <span>{{'tt.from'|translate}}</span>
+        <app-date-picker name="effectiveFrom" [disabled]="locked" [(ngModel)]="form.effectiveFrom" />
+      </div>
+      <div class="field-group">
+        <span>{{'tt.to'|translate}}</span>
+        <app-date-picker name="effectiveTo" [disabled]="locked" [min]="form.effectiveFrom || null" [(ngModel)]="form.effectiveTo" />
+      </div>
       <label>{{'tt.start'|translate}}<input type="time" [(ngModel)]="form.startTime" /></label
       ><label>{{'tt.end'|translate}}<input type="time" [(ngModel)]="form.endTime" /></label>
     </div>

@@ -366,10 +366,10 @@
                   </select>
                 </label>
               </div>
-              <label>
+              <div class="field-group">
                 <span>Expected delivery <small class="optional">(optional)</small></span>
-                <input class="form-control" type="date" name="expectedAt" [(ngModel)]="purchaseForm.expectedAt" />
-              </label>
+                <app-date-picker name="expectedAt" [(ngModel)]="purchaseForm.expectedAt" />
+              </div>
 
               @for (line of purchaseForm.lines; track $index; let i = $index) {
                 <div class="purchase-line">
