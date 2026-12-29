@@ -345,10 +345,16 @@
                 [(ngModel)]="newStaff.department"
               />
             </label>
-            <label>
+            <div class="field-group">
               <span>Date joined</span>
-              <input class="control" name="dateOfJoining" type="date" required [(ngModel)]="newStaff.dateOfJoining" />
-            </label>
+              <app-date-picker
+                name="dateOfJoining"
+                required
+                [(ngModel)]="newStaff.dateOfJoining"
+                #joiningDateField="ngModel"
+                [invalid]="!!(joiningDateField.invalid && (joiningDateField.touched || joiningDateField.dirty))"
+              />
+            </div>
           </div>
 
           <div class="form-section-title">
@@ -374,14 +380,39 @@
                 class="control"
                 name="phone"
                 type="tel"
+                inputmode="numeric"
+                autocomplete="tel-national"
                 required
-                placeholder="+91 98765 43210"
+                minlength="10"
+                maxlength="10"
+                pattern="[0-9]{10}"
+                placeholder="10-digit mobile number"
                 [(ngModel)]="newStaff.phone"
+                (input)="onPhoneInput($event)"
+                #phoneField="ngModel"
+                [class.is-invalid]="phoneField.invalid && (phoneField.touched || phoneField.dirty)"
               />
+              @if (phoneField.invalid && (phoneField.touched || phoneField.dirty)) {
+                <small class="field-error">Enter a valid 10-digit phone number (digits 0–9 only).</small>
+              }
             </label>
             <label class="full-span">
               <span>{{ 'email' | translate }} <small class="optional">{{ 'optional' | translate }}</small></span>
-              <input class="control" name="email" type="email" placeholder="name@school.edu" [(ngModel)]="newStaff.email" />
+              <input
+                class="control"
+                name="email"
+                type="email"
+                email
+                pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
+                maxlength="200"
+                placeholder="name@school.edu"
+                [(ngModel)]="newStaff.email"
+                #emailField="ngModel"
+                [class.is-invalid]="emailField.invalid && (emailField.touched || emailField.dirty)"
+              />
+              @if (emailField.invalid && (emailField.touched || emailField.dirty)) {
+                <small class="field-error">Enter a valid email address (e.g. name@school.edu).</small>
+              }
             </label>
           </div>
 

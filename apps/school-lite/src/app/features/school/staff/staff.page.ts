@@ -3,6 +3,7 @@ import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StaffService } from '../services/staff.service';
 import { TeacherLoginComponent } from './teacher-login/teacher-login.component';
+import { DatePickerComponent } from '../students/date-picker/date-picker.component';
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
@@ -41,7 +42,7 @@ interface Dashboard { school: { name: string }; permissions: string[] }
 
 @Component({
   selector: 'app-staff-page',
-  imports: [TranslatePipe, DatePipe, FormsModule, TitleCasePipe, TeacherLoginComponent],
+  imports: [TranslatePipe, DatePipe, FormsModule, TitleCasePipe, TeacherLoginComponent, DatePickerComponent],
   templateUrl: './staff.page.html',
 
 
@@ -140,14 +141,32 @@ export class StaffPage implements OnInit {
     this.staffModalOpen = true;
   }
 
+  onPhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '').slice(0, 10);
+    input.value = digits;
+    this.newStaff.phone = digits;
+  }
+
   async createStaff(): Promise<void> {
+    const phone = this.newStaff.phone.replace(/\D/g, '');
+    const email = this.newStaff.email.trim();
+    if (!/^[0-9]{10}$/.test(phone)) {
+      this.error = 'Enter a valid 10-digit phone number (digits 0–9 only).';
+      return;
+    }
+    if (email && !/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(email)) {
+      this.error = 'Enter a valid email address.';
+      return;
+    }
     this.saving = true;
     this.error = '';
     try {
       await firstValueFrom(this.api.post('/staff', {
         ...this.newStaff,
+        phone,
         middleName: this.newStaff.middleName || undefined,
-        email: this.newStaff.email || undefined,
+        email: email || undefined,
         department: this.newStaff.department || undefined,
       }));
       this.staffModalOpen = false;

@@ -1,0 +1,164 @@
+.bs-date-picker {
+  position: relative;
+  width: 100%;
+}
+
+.bs-date-input {
+  min-height: 2.5rem;
+  border-radius: 8px 0 0 8px;
+  border-color: var(--erp-line, #d6ddef);
+  font-size: 0.88rem;
+  cursor: pointer;
+
+  &:focus {
+    border-color: var(--ss-primary, #3b5bea);
+    box-shadow: none;
+  }
+
+  &.is-invalid {
+    border-color: var(--erp-bad, #c53348);
+  }
+}
+
+.bs-date-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  border-radius: 0 8px 8px 0;
+  border-color: var(--erp-line, #d6ddef);
+  background: var(--erp-panel, #ffffff);
+  color: var(--erp-sub, #4b5878);
+
+  &:hover,
+  &.active {
+    background: var(--erp-soft, #eef2fc);
+    border-color: var(--ss-primary, #3b5bea);
+    color: var(--ss-primary, #3b5bea);
+  }
+}
+
+.bs-calendar-menu {
+  position: fixed;
+  right: auto;
+  width: min(17.75rem, 86vw);
+  margin: 0;
+  padding: 0.65rem;
+  overflow-y: auto;
+  border: 1px solid var(--erp-line, #d6ddef);
+  border-radius: 12px;
+  background: var(--erp-panel, #ffffff);
+  box-shadow: 0 14px 32px rgba(15, 23, 46, 0.16);
+  z-index: 2000;
+}
+
+.bs-calendar-head {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.55rem;
+}
+
+.bs-calendar-selects {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.3rem;
+  min-width: 0;
+
+  .form-select-sm {
+    padding-top: 0.22rem;
+    padding-bottom: 0.22rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 6px;
+    border-color: var(--erp-line, #d6ddef);
+  }
+
+  .bs-year-select {
+    flex: 0 0 4.65rem;
+  }
+}
+
+.bs-nav-btn {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--erp-ink, #233052);
+}
+
+.bs-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 0.25rem;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--erp-sub, #6b7694);
+}
+
+.bs-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.bs-day-btn {
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--erp-ink, #1f2b49);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled):not(.selected) {
+    background: var(--erp-soft, #eef2fc);
+  }
+
+  &.outside {
+    color: var(--erp-sub, #9aa4bd);
+    font-weight: 500;
+  }
+
+  &.today:not(.selected) {
+    border-color: var(--ss-primary, #3b5bea);
+    color: var(--ss-primary, #3b5bea);
+  }
+
+  &.selected {
+    background: var(--ss-primary, #3b5bea);
+    color: var(--ss-primary-contrast, #ffffff);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.bs-calendar-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--erp-line, #e6ebf5);
+
+  .btn-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ss-primary, #3b5bea);
+
+    &:disabled {
+      color: var(--erp-sub, #9aa4bd);
+      opacity: 0.55;
+    }
+  }
+}

@@ -67,6 +67,12 @@ export class AdmissionsComponent implements OnInit {
   adding = false;
   form = { name: "", phone: "", email: "", message: "" };
   decision = { status: "", remarks: "", followUp: "" };
+  onPhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, "").slice(0, 10);
+    input.value = digits;
+    this.form.phone = digits;
+  }
   matches(l: AdmissionLead, key: string) {
     return key === "DUE" ? isDue(l, this.day) : !key || l.status === key;
   }
@@ -111,10 +117,15 @@ export class AdmissionsComponent implements OnInit {
                 : undefined,
           }),
         );
-      else
+      else {
+        const phone = this.form.phone.replace(/\D/g, "");
+        const email = this.form.email.trim();
+        if (!/^[0-9]{10}$/.test(phone)) return;
+        if (email && !/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(email)) return;
         await firstValueFrom(
-          this.api.add({ ...this.form, email: this.form.email || undefined }),
+          this.api.add({ ...this.form, phone, email: email || undefined }),
         );
+      }
       this.adding = false;
       this.editing = null;
       this.form = { name: "", phone: "", email: "", message: "" };

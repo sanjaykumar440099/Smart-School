@@ -1,5 +1,6 @@
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { StudentDocumentsComponent } from './documents/student-documents.component';
+import { DatePickerComponent } from './date-picker/date-picker.component';
 import { GuardianContactComponent, type GuardianContact } from './guardian-contact/guardian-contact.component';
 import { AdmissionsComponent } from '../admissions/admissions.component';
 import type { AdmissionLead } from '../services/admissions.service';
@@ -49,7 +50,7 @@ interface Summary { activeStudents: number; classes: number; currentAcademicYear
 
 @Component({
   selector: 'app-students-page',
-  imports: [AdmissionsComponent, StudentDocumentsComponent, GuardianContactComponent, RouterLink, TranslatePipe, DatePipe, FormsModule, TitleCasePipe],
+  imports: [AdmissionsComponent, DatePickerComponent, StudentDocumentsComponent, GuardianContactComponent, RouterLink, TranslatePipe, DatePipe, FormsModule, TitleCasePipe],
   templateUrl: './students.page.html',
 
 
@@ -142,6 +143,45 @@ export class StudentsPage implements OnInit {
   newYear = { name: '', startDate: '', endDate: '', isCurrent: true };
   newClass = { name: '', sortOrder: 0 };
   newSection = { schoolClassId: '', name: '' };
+  readonly today = this.localDate(new Date());
+  yearDropdownOpen = false;
+  customYearMode = false;
+  readonly yearOptions = (() => {
+    const now = new Date();
+    // Academic years run April (month index 3) through March; advance on April 1.
+    const academicStartYear = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+    return Array.from({ length: 5 }, (_, index) => {
+      const startYear = academicStartYear - index;
+      const endYear = startYear + 1;
+      const defaultStart = `${startYear}-04-01`;
+      return {
+        label: `${startYear}–${endYear}`,
+        startDate: defaultStart > this.today ? this.today : defaultStart,
+        endDate: `${endYear}-03-31`,
+      };
+    });
+  })();
+
+  selectYearOption(option: { label: string; startDate: string; endDate: string }): void {
+    this.customYearMode = false;
+    this.newYear.name = option.label;
+    this.newYear.startDate = option.startDate;
+    this.newYear.endDate = option.endDate;
+    this.yearDropdownOpen = false;
+  }
+
+  enableCustomYear(): void {
+    this.customYearMode = true;
+    this.newYear.name = '';
+    this.yearDropdownOpen = false;
+  }
+
+  get minYearEndDate(): string {
+    if (!this.newYear.startDate) return '';
+    const [year, month, day] = this.newYear.startDate.split('-').map(Number);
+    const next = new Date(year, month - 1, day + 1);
+    return this.localDate(next);
+  }
 
   async ngOnInit(): Promise<void> {
     await this.loadWorkspace();
@@ -253,10 +293,18 @@ export class StudentsPage implements OnInit {
     this.newStudent = this.emptyStudent();
     this.newStudent.academicYearId = this.summary.currentAcademicYear?.id ?? '';
     if (lead) {
-      this.newStudent.guardianPhone = lead.phone;
+      const digits = lead.phone.replace(/\D/g, '');
+      this.newStudent.guardianPhone = digits.length > 10 ? digits.slice(-10) : digits;
       this.newStudent.guardianEmail = lead.email;
     }
     this.studentFormOpen = true;
+  }
+
+  onGuardianPhoneInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '').slice(0, 10);
+    input.value = digits;
+    this.newStudent.guardianPhone = digits;
   }
 
   closeAdmission(): void {
@@ -277,7 +325,8 @@ export class StudentsPage implements OnInit {
         aadhaarNumber: this.newStudent.aadhaarAvailable ? this.newStudent.aadhaarNumber : undefined,
         admissionCaseId: this.lead?.id,
         middleName: this.newStudent.middleName || undefined,
-        guardianEmail: this.newStudent.guardianEmail || undefined,
+        guardianPhone: this.newStudent.guardianPhone.replace(/\D/g, '').slice(0, 10),
+        guardianEmail: this.newStudent.guardianEmail.trim() || undefined,
       }));
       if (this.assignRide && this.canTransport()) {
         this.newStudent.aadhaarNumber = '';
@@ -299,11 +348,22 @@ export class StudentsPage implements OnInit {
   }
 
   async createYear(): Promise<void> {
+    if (!this.newYear.name.trim() || !this.newYear.startDate || !this.newYear.endDate) return;
+    if (this.newYear.startDate > this.today) {
+      this.error = 'Start date must be today or a past date.';
+      return;
+    }
+    if (this.newYear.endDate <= this.newYear.startDate) {
+      this.error = 'End date must be after the start date.';
+      return;
+    }
     this.saving = true;
     this.error = '';
     try {
       await firstValueFrom(this.api.post('/academic-years', this.newYear));
       this.newYear = { name: '', startDate: '', endDate: '', isCurrent: false };
+      this.customYearMode = false;
+      this.yearDropdownOpen = false;
       await this.loadWorkspace();
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Academic year could not be added. Check the year dates and name.');
@@ -347,6 +407,13 @@ export class StudentsPage implements OnInit {
   async logout(): Promise<void> {
     await this.sessions.logout();
     await this.router.navigateByUrl('/login');
+  }
+
+  private localDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   private emptyStudent() {

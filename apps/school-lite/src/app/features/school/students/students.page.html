@@ -455,14 +455,39 @@
                 class="form-control"
                 name="guardianPhone"
                 type="tel"
+                inputmode="numeric"
+                autocomplete="tel-national"
                 required
-                placeholder="+91 98765 43210"
+                minlength="10"
+                maxlength="10"
+                pattern="[0-9]{10}"
+                placeholder="10-digit mobile number"
                 [(ngModel)]="newStudent.guardianPhone"
+                (input)="onGuardianPhoneInput($event)"
+                #guardianPhoneField="ngModel"
+                [class.is-invalid]="guardianPhoneField.invalid && (guardianPhoneField.touched || guardianPhoneField.dirty)"
               />
+              @if (guardianPhoneField.invalid && (guardianPhoneField.touched || guardianPhoneField.dirty)) {
+                <small class="field-error">Enter a valid 10-digit phone number (digits 0–9 only).</small>
+              }
             </label>
             <label>
               <span>{{ 'email' | translate }} <span class="optional">{{ 'optional' | translate }}</span></span>
-              <input class="form-control" name="guardianEmail" type="email" [(ngModel)]="newStudent.guardianEmail" />
+              <input
+                class="form-control"
+                name="guardianEmail"
+                type="email"
+                email
+                pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
+                maxlength="200"
+                placeholder="name@example.com"
+                [(ngModel)]="newStudent.guardianEmail"
+                #guardianEmailField="ngModel"
+                [class.is-invalid]="guardianEmailField.invalid && (guardianEmailField.touched || guardianEmailField.dirty)"
+              />
+              @if (guardianEmailField.invalid && (guardianEmailField.touched || guardianEmailField.dirty)) {
+                <small class="field-error">Enter a valid email address (e.g. name@example.com).</small>
+              }
             </label>
             <label>
               <span>{{ 'relationship' | translate }}</span>
@@ -499,13 +524,13 @@
 }
 
 @if (setupOpen) {
-  <div class="dialog-overlay" (click)="setupOpen = false" role="presentation">
+  <div class="dialog-overlay" (click)="yearDropdownOpen = false; setupOpen = false" role="presentation">
     <section
       class="modal-card setup-modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="setup-title"
-      (click)="$event.stopPropagation()"
+      (click)="$event.stopPropagation(); yearDropdownOpen = false"
     >
       <header class="modal-heading">
         <div>
@@ -520,30 +545,105 @@
 
       <div class="modal-scroll-body">
         <div class="setup-columns">
-          <form [hidden]="!canWrite()" class="setup-panel" (ngSubmit)="createYear()">
+          <form [hidden]="!canWrite()" class="setup-panel" #yearNgForm="ngForm" (ngSubmit)="yearNgForm.valid && newYear.name.trim() && createYear()">
             <div class="setup-panel-head">
               <span class="setup-number">01</span>
               <h3>{{ 'academic_year' | translate }}</h3>
             </div>
-            <label>
-              <span>Year name</span>
-              <input class="form-control" name="yearName" required placeholder="2026–2027" [(ngModel)]="newYear.name" />
-            </label>
+            <div class="year-field-group">
+              <span class="field-label">Year name</span>
+              <div class="dropdown year-dropdown" (click)="$event.stopPropagation()">
+                <button
+                  type="button"
+                  class="form-select year-dropdown-toggle"
+                  [class.is-empty]="!newYear.name && !customYearMode"
+                  aria-haspopup="listbox"
+                  [attr.aria-expanded]="yearDropdownOpen"
+                  (click)="yearDropdownOpen = !yearDropdownOpen"
+                >
+                  <span>{{ customYearMode ? 'Custom year range' : (newYear.name || 'Select academic year (e.g. 2026–2027)') }}</span>
+                </button>
+                <ul class="dropdown-menu year-dropdown-menu" [class.show]="yearDropdownOpen" role="listbox">
+                  @for (option of yearOptions; track option.label) {
+                    <li>
+                      <button
+                        type="button"
+                        class="dropdown-item"
+                        [class.active]="!customYearMode && newYear.name === option.label"
+                        (click)="selectYearOption(option)"
+                      >
+                        <span>{{ option.label }}</span>
+                        <small>{{ option.startDate }} → {{ option.endDate }}</small>
+                      </button>
+                    </li>
+                  }
+                  <li><hr class="dropdown-divider" /></li>
+                  <li>
+                    <button
+                      type="button"
+                      class="dropdown-item"
+                      [class.active]="customYearMode"
+                      (click)="enableCustomYear()"
+                    >
+                      <span>Custom year range…</span>
+                      <i class="bi bi-pencil-square"></i>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              @if (customYearMode) {
+                <input
+                  class="form-control mt-2"
+                  name="yearName"
+                  required
+                  maxlength="40"
+                  placeholder="e.g. 2026–2028"
+                  [(ngModel)]="newYear.name"
+                />
+              }
+            </div>
             <div class="form-grid">
-              <label>
-                <span>Starts</span>
-                <input class="form-control" name="yearStart" type="date" required [(ngModel)]="newYear.startDate" />
-              </label>
-              <label>
-                <span>Ends</span>
-                <input class="form-control" name="yearEnd" type="date" required [(ngModel)]="newYear.endDate" />
-              </label>
+              <div class="year-field-group">
+                <span class="field-label">Starts</span>
+                <app-date-picker
+                  name="yearStart"
+                  required
+                  [max]="today"
+                  [(ngModel)]="newYear.startDate"
+                  #yearStartField="ngModel"
+                  [invalid]="!!((yearStartField.invalid || (newYear.startDate && newYear.startDate > today)) && (yearStartField.touched || yearStartField.dirty))"
+                  (opened)="yearDropdownOpen = false"
+                />
+                @if (newYear.startDate && newYear.startDate > today) {
+                  <small class="field-error">Start date must be today or a past date.</small>
+                }
+              </div>
+              <div class="year-field-group">
+                <span class="field-label">Ends</span>
+                <app-date-picker
+                  name="yearEnd"
+                  required
+                  align="end"
+                  [min]="minYearEndDate || null"
+                  [(ngModel)]="newYear.endDate"
+                  #yearEndField="ngModel"
+                  [invalid]="!!((yearEndField.invalid || (newYear.startDate && newYear.endDate && newYear.endDate <= newYear.startDate)) && (yearEndField.touched || yearEndField.dirty))"
+                  (opened)="yearDropdownOpen = false"
+                />
+                @if (newYear.startDate && newYear.endDate && newYear.endDate <= newYear.startDate) {
+                  <small class="field-error">End date must be after start date.</small>
+                }
+              </div>
             </div>
             <label class="checkbox-label">
               <input type="checkbox" name="isCurrent" [(ngModel)]="newYear.isCurrent" />
               <span>Set as current academic year</span>
             </label>
-            <button class="button primary-button full-button" type="submit" [disabled]="saving">
+            <button
+              class="button primary-button full-button"
+              type="submit"
+              [disabled]="saving || yearNgForm.invalid || !newYear.name.trim() || (!!newYear.startDate && newYear.startDate > today) || (!!newYear.startDate && !!newYear.endDate && newYear.endDate <= newYear.startDate)"
+            >
               <i class="bi bi-plus-lg"></i> Add academic year
             </button>
             <div class="existing-list">

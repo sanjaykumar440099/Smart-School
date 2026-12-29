@@ -1,0 +1,119 @@
+<div class="dropdown bs-date-picker">
+  <div class="input-group" #triggerGroup [class.is-invalid]="invalid()">
+    <input
+      type="text"
+      class="form-control bs-date-input"
+      [id]="inputId() || null"
+      [class.is-invalid]="invalid()"
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [value]="displayText()"
+      (input)="onManualInput($any($event.target).value)"
+      (click)="openCalendar()"
+      (blur)="onInputBlur()"
+      autocomplete="off"
+    />
+    <button
+      type="button"
+      class="btn btn-outline-secondary bs-date-btn"
+      [class.active]="open()"
+      [disabled]="disabled()"
+      aria-label="Open calendar"
+      [attr.aria-expanded]="open()"
+      (click)="toggleCalendar()"
+    >
+      <i class="bi bi-calendar3"></i>
+    </button>
+  </div>
+
+  <div
+    class="dropdown-menu bs-calendar-menu"
+    [class.show]="open()"
+    [style.top]="menuStyle().top"
+    [style.bottom]="menuStyle().bottom"
+    [style.left]="menuStyle().left"
+    [style.maxHeight]="menuStyle().maxHeight"
+    role="dialog"
+    aria-label="Choose date"
+  >
+    <div class="bs-calendar-head">
+      <button
+        type="button"
+        class="btn btn-sm btn-light bs-nav-btn"
+        aria-label="Previous month"
+        (click)="prevMonth()"
+      >
+        <i class="bi bi-chevron-left"></i>
+      </button>
+
+      <div class="bs-calendar-selects">
+        <select
+          class="form-select form-select-sm"
+          aria-label="Month"
+          [value]="viewMonth()"
+          (change)="viewMonth.set(+$any($event.target).value)"
+        >
+          @for (name of months; track name; let m = $index) {
+            <option [value]="m" [selected]="m === viewMonth()">{{ name }}</option>
+          }
+        </select>
+
+        <select
+          class="form-select form-select-sm bs-year-select"
+          aria-label="Year"
+          [value]="viewYear()"
+          (change)="viewYear.set(+$any($event.target).value)"
+        >
+          @for (y of yearChoices(); track y) {
+            <option [value]="y" [selected]="y === viewYear()">{{ y }}</option>
+          }
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-light bs-nav-btn"
+        aria-label="Next month"
+        (click)="nextMonth()"
+      >
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="bs-weekdays">
+      @for (day of weekdays; track day) {
+        <span>{{ day }}</span>
+      }
+    </div>
+
+    <div class="bs-days-grid">
+      @for (day of calendarDays(); track day.iso) {
+        <button
+          type="button"
+          class="bs-day-btn"
+          [class.outside]="!day.inMonth"
+          [class.today]="day.isToday"
+          [class.selected]="value() === day.iso"
+          [disabled]="day.disabled"
+          (click)="selectDay(day)"
+        >
+          {{ day.day }}
+        </button>
+      }
+    </div>
+
+    <div class="bs-calendar-foot">
+      <button type="button" class="btn btn-sm btn-link text-decoration-none p-0" (click)="clear()">
+        Clear
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-link text-decoration-none p-0"
+        [disabled]="!canSelectToday()"
+        (click)="selectToday()"
+      >
+        Today
+      </button>
+    </div>
+  </div>
+</div>
