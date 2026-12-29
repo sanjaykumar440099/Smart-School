@@ -1,3 +1,4 @@
+import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { confirmAction } from '../../../../../../web/src/app/core/feedback/admin-alerts';
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -40,7 +41,8 @@ export class ExaminationsPage implements OnInit {
   private readonly api = inject(ExaminationsService);
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
-  schoolName = 'School workspace';
+  private readonly branding = inject(TenantBrandingService);
+  get schoolName() { return this.branding.schoolName(); }
   years: AcademicYear[] = [];
   classes: SchoolClass[] = [];
   subjects: Subject[] = [];
@@ -72,11 +74,7 @@ export class ExaminationsPage implements OnInit {
     this.loading = true;
     this.error = '';
     try {
-      const [data, dashboard] = await Promise.all([
-        firstValueFrom(this.api.get<{ academicYears: AcademicYear[]; classes: SchoolClass[]; subjects: Subject[]; examinations: Examination[] }>('/examinations')),
-        firstValueFrom(this.api.get<{ school: { name: string } }>('/dashboard')),
-      ]);
-      this.schoolName = dashboard.school.name;
+      const data = await firstValueFrom(this.api.get<{ academicYears: AcademicYear[]; classes: SchoolClass[]; subjects: Subject[]; examinations: Examination[] }>('/examinations'));
       this.years = data.academicYears;
       this.classes = data.classes;
       this.subjects = data.subjects;

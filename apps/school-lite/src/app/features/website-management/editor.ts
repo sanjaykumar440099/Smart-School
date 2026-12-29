@@ -1,3 +1,4 @@
+import { DEFER_PRIVATE_IMAGES, SiteImage } from '../../../../../web/src/app/features/public-website/shared/site-image';
 import { confirmAction } from '../../../../../web/src/app/core/feedback/admin-alerts';
 import {Component,inject,signal,computed} from '@angular/core';
 import {DatePipe,NgTemplateOutlet} from '@angular/common';
@@ -11,7 +12,7 @@ import {tools,labels,fields,uploads,switches,bilingual,Workspace,Lead} from './m
 import {WebsiteView} from '../../../../../web/src/app/features/public-website/shared/site';
 import {Content,Row,Block} from '../../../../../web/src/app/features/public-website/models/site';
 
-@Component({selector:'website-editor',imports:[NgTemplateOutlet,RouterLink,DatePipe,FormsModule,ReactiveFormsModule,WebsiteView],providers:[WebsiteService],templateUrl:'./editor.html',styleUrl:'./editor.scss'})
+@Component({selector:'website-editor',imports:[NgTemplateOutlet,RouterLink,DatePipe,FormsModule,ReactiveFormsModule,WebsiteView,SiteImage],providers:[WebsiteService,{provide:DEFER_PRIVATE_IMAGES,useValue:true}],templateUrl:'./editor.html',styleUrl:'./editor.scss'})
 export class WebsiteEditor{
  readonly formats=[['H2','## ',''],['B','**','**'],['I','*','*'],['•','- ',''],['▦','\n| A | B\n| 1 | 2\n',''],['↗','[','](https://)']];
  private pendingTool='';
@@ -64,8 +65,8 @@ export class WebsiteEditor{
  return [...keys.flatMap(x=>bilingual.includes(x)?[x,x+'Hi']:[x]),...(this.single()?[]:['active','public'])].filter(f=>this.allowed(f));
  });
  readonly mediaQuery=signal('');
- readonly matches=computed(()=>{const content=this.content();const q=this.mediaQuery().trim().toLowerCase();const rows=Object.values(content.lists).flat();return this.service.index().map(a=>{const refs=rows.filter(row=>Object.values(row).some(v=>v.includes(a.id)));return {...a,uses:refs.length+Number(Object.values(content.settings).includes(a.id)),name:refs.map(r=>this.name(r)).join(', ')||a.id.slice(0,8)}}).filter(a=>this.service.photos()[a.id]&&(a.name+a.id).toLowerCase().includes(q))});
- gallery(open:boolean){if(open)void this.run(()=>this.service.images(this.content(),true))}
+ readonly matches=computed(()=>{const content=this.content();const q=this.mediaQuery().trim().toLowerCase();const rows=Object.values(content.lists).flat();return this.service.index().map(a=>{const refs=rows.filter(row=>Object.values(row).some(v=>v.includes(a.id)));return {...a,uses:refs.length+Number(Object.values(content.settings).includes(a.id)),name:refs.map(r=>this.name(r)).join(', ')||a.id.slice(0,8)}}).filter(a=>a.mime.startsWith('image/')&&(a.name+a.id).toLowerCase().includes(q))});
+ gallery(open:boolean){if(open)void this.run(()=>this.service.loadCatalog())}
  readonly previewWidth=signal(1200);
  readonly previewPage=signal('');
  drag=-1;crop=signal<{file:File;url:string;k:string}|null>(null);ratio='16:9';zoom=1;cropX=50;cropY=50;
@@ -96,7 +97,6 @@ export class WebsiteEditor{
    }
    try {
      if(['admission','enquiries'].includes(tool)) await this.refreshInbox();
-     else if(['appearance','header','sections','footer','banners','slider','pages','preview'].includes(tool)) await this.service.images(this.content());
    } catch {
      if(this.tool()===tool) {
        this.failed.set(true);
@@ -106,7 +106,6 @@ export class WebsiteEditor{
  }
  openPreview(dialog:HTMLDialogElement) {
    dialog.showModal();
-   void this.run(()=>this.service.images(this.content()));
  }
  async refreshInbox(){this.inbox.set((await this.service.inbox()).map(l=>({...l,followUp:l.followUp?.slice(0,10)||''})))}
  apply(w:Workspace){this.state.set(w);if(!w.available)return;this.content.set(w.draft);this.dirty.set(false);this.bind()}

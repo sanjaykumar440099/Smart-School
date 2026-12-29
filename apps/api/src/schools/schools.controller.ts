@@ -78,7 +78,7 @@ export class SchoolsController {
     @Body() input: UpdateSchoolModuleDto,
     @Req() request: AuthenticatedPlatformRequest,
   ) {
-    return this.schools.setModuleEnabled(schoolId, moduleCode, input.enabled, request.platformUser.id);
+    return this.schools.setModuleEnabled(schoolId, moduleCode, input.enabled, request.platformUser.id, input.grantAdminMenus);
   }
 
   @Get(':schoolId/branding')

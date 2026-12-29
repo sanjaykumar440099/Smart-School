@@ -70,7 +70,7 @@
  @else if(uploads.includes(f)){
  @if(f!=='document'&&f!=='images'){<details (toggle)="gallery($any($event.target).open)"><summary>{{tr('Reuse an image','सहेजा चित्र चुनें')}}</summary>
 <input [placeholder]="tr('Search images','चित्र खोजें')" [value]="mediaQuery()" (input)="mediaQuery.set($any($event.target).value)">
-@for(file of matches();track file.id){<button type="button" [title]="file.name" (click)="form.controls[f].setValue(file.id)"><img class="thumb" [src]="service.asset(file.id)" [alt]="file.name">{{file.uses}} ×</button>}</details>}
+@for(file of matches();track file.id){<button type="button" [title]="file.name" (click)="form.controls[f].setValue(file.id)"><img class="thumb" [siteImage]="file.id" [resolveImage]="service.renderAsset" [alt]="file.name">{{file.uses}} ×</button>}</details>}
 <input [id]="'cms-'+f" type="file" [accept]="f==='document'?'application/pdf':'image/*'" [multiple]="f==='images'||(f==='image'&&['banners','media'].includes(k))" [disabled]="busy()" (change)="pick(f,$any($event.target))">
  @if(row[f]){@if(f!=='document'){@for(id of row[f].split(',');track $index){@if(service.asset(id)){<img class="thumb" [src]="service.asset(id)" alt="">}}}
  <button type="button" (click)="form.controls[f].setValue('')">{{tr('Remove','हटाएँ')}}</button>}
@@ -85,10 +85,10 @@
  </form>
  }@else{<p>{{tr('Select a record or add a new one. Drag rows to reorder.','रिकॉर्ड चुनें या नया जोड़ें। क्रम बदलने के लिए खींचें।')}}</p>}
  </div></div>
- @if(['appearance','header','sections','footer','banners','slider','pages'].includes(k)){<div class="box"><h2>{{title('preview')}}</h2><div class="live"><ng-container *ngTemplateOutlet="view"/></div></div>}
+ @if(['appearance','header','sections','footer','banners','slider','pages'].includes(k)){<div class="box"><h2>{{title('preview')}}</h2><div class="live">@defer (on viewport) {<ng-container *ngTemplateOutlet="view"/>} @placeholder {<div class="preview-placeholder"></div>}</div></div>}
  }
  }}</div>
-<ng-template #view>@if(w?.available){<school-website [preview]="true" [logo]="brand.branding().logoUrl||''" [media]="service.asset" [data]="content()" [design]="w!.draftDesign" [template]="w!.liveTemplate || ''" [slug]="previewPage()||(k==='pages'?item()?.['slug']||'':'')"/>}</ng-template>
+<ng-template #view>@if(w?.available){<school-website [preview]="true" [logo]="brand.branding().logoUrl||''" [media]="service.renderAsset" [data]="content()" [design]="w!.draftDesign" [template]="w!.liveTemplate || ''" [slug]="previewPage()||(k==='pages'?item()?.['slug']||'':'')"/>}</ng-template>
 <dialog #preview><div class="actions"><button (click)="preview.close()">✕</button>@for(n of [1280,768,390];track n){<button (click)="previewWidth.set(n)">{{n}} px</button>}
  <select [ngModel]="previewPage()" (ngModelChange)="previewPage.set($event)"><option value="">{{tr('Home','होम')}}</option>@for(p of content().lists['pages'];track p['id']){<option [value]="p['slug']">{{name(p)}}</option>}</select></div>
  @if(preview.open){<div class="frame"><div [style.width.px]="previewWidth()"><ng-container *ngTemplateOutlet="view"/></div></div>}</dialog>

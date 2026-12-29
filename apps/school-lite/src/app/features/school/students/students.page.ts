@@ -1,3 +1,4 @@
+import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { StudentDocumentsComponent } from './documents/student-documents.component';
 import { GuardianContactComponent, type GuardianContact } from './guardian-contact/guardian-contact.component';
@@ -44,7 +45,6 @@ interface Student {
   enrollments: Enrollment[];
 }
 interface StudentPage { items: Student[]; page: number; pageSize: number; total: number; totalPages: number }
-interface Dashboard { school: { name: string } }
 interface Summary { activeStudents: number; classes: number; currentAcademicYear: { id: string; name: string } | null }
 
 @Component({
@@ -68,7 +68,8 @@ export class StudentsPage implements OnInit {
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
   readonly Math = Math;
-  schoolName = 'School workspace';
+  private readonly branding = inject(TenantBrandingService);
+  get schoolName() { return this.branding.schoolName(); }
   userInitials = 'SA';
   years: AcademicYear[] = [];
   classes: SchoolClass[] = [];
@@ -153,13 +154,11 @@ export class StudentsPage implements OnInit {
     this.loading = true;
     this.error = '';
     try {
-      const [dashboard, years, classes, summary] = await Promise.all([
-        firstValueFrom(this.api.get<Dashboard>('/dashboard')),
+      const [years, classes, summary] = await Promise.all([
         firstValueFrom(this.api.get<AcademicYear[]>('/academic-years')),
         firstValueFrom(this.api.get<SchoolClass[]>('/classes')),
         firstValueFrom(this.api.get<Summary>('/students/summary')),
       ]);
-      this.schoolName = dashboard.school.name;
       this.years = years;
       this.classes = classes;
       this.summary = summary;

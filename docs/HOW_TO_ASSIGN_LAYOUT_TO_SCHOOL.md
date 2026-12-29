@@ -14,6 +14,6 @@ Choose Assign to school. Wait for the confirmation that the live website is unch
 
 ## Verify in School Admin
 
-Open http://greenvalley.localhost:4300/login and sign in as builder-school@example.test using the local school password. Open Website Management and Website Dashboard. Check the assigned design and pending publication indicator.
+Open http://greenvalley.localhost:4300/login and sign in as greenvalley-admin@example.test using the local school password. Open Website Management and Website Dashboard. Check the assigned design and pending publication indicator.
 
 ![Verify in School Admin](website-builder-walkthrough/14-school-admin-dashboard.png)

@@ -1,3 +1,4 @@
+import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -40,7 +41,6 @@ interface StaffRow {
 }
 interface SummaryCounts { PRESENT: number; ABSENT: number; LATE: number; EXCUSED: number; UNMARKED: number }
 interface ReportRow extends Omit<SummaryCounts, 'UNMARKED'> { date: string; totalMarked: number }
-interface Dashboard { school: { name: string } }
 
 @Component({
   selector: 'app-attendance-page',
@@ -59,7 +59,8 @@ export class AttendancePage implements OnInit {
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
   readonly Math = Math;
-  schoolName = 'School workspace';
+  private readonly branding = inject(TenantBrandingService);
+  get schoolName() { return this.branding.schoolName(); }
   kind: AttendanceKind = 'STUDENT';
   attendanceDate = this.today();
   reportFrom = this.daysAgo(6);
@@ -101,12 +102,10 @@ export class AttendancePage implements OnInit {
   async loadWorkspace(): Promise<void> {
     this.error = '';
     try {
-      const [dashboard, years, classes] = await Promise.all([
-        firstValueFrom(this.api.get<Dashboard>('/dashboard')),
+      const [years, classes] = await Promise.all([
         firstValueFrom(this.api.get<AcademicYear[]>('/academic-years')),
         firstValueFrom(this.api.get<SchoolClass[]>('/classes')),
       ]);
-      this.schoolName = dashboard.school.name;
       this.years = years;
       this.classes = classes;
       this.academicYearId = years.find((year) => year.isCurrent)?.id ?? years[0]?.id ?? '';

@@ -6,7 +6,7 @@ The [illustrated guide](../WEBSITE_BUILDER_USER_GUIDE.pdf) follows a headed Chro
 
 - [Super Admin](http://localhost:4201/platform/login) uses builder-admin@example.test.
 - [Builder](http://localhost:4201/platform/website-builder) and [saved layout](http://localhost:4201/platform/website-builder?school=greenvalley&layout=royal-heritage-school) require the platform session.
-- [School Admin](http://greenvalley.localhost:4300/login) uses builder-school@example.test. Open [Website Dashboard](http://greenvalley.localhost:4300/school/website/dashboard).
+- [School Admin](http://greenvalley.localhost:4300/login) uses greenvalley-admin@example.test. Open [Website Dashboard](http://greenvalley.localhost:4300/school/website/dashboard).
 - Development passwords are stored outside the repository in the Windows user profile under .smart-school-builder-local.json. Use the admin and school fields.
 - [Public site](http://greenvalley.localhost:4201/) uses the greenvalley demo tenant. The separate green-valley-school tenant was not assigned this layout.
 

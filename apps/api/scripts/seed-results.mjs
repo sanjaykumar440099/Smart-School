@@ -1,3 +1,4 @@
+import { grantModuleMenus } from '../dist/schools/module-menu-access.js';
 import { db, id, store } from './teacher-lab/context.mjs';
 import { PrismaClient } from '@smart-school/database-clients/school';
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -159,12 +160,15 @@ await db.rolePermission.createMany({
   data: [{ roleId, permissionId: permission.id }],
   skipDuplicates: true,
 });
-await db.schoolModule.createMany({
-  data: ['portal', 'examinations'].map((moduleCode) => ({
-    schoolId,
-    moduleCode,
-  })),
-  skipDuplicates: true,
+await db.$transaction(async (tx) => {
+  await tx.schoolModule.createMany({
+    data: ['portal', 'examinations'].map(moduleCode => ({schoolId, moduleCode})),
+    skipDuplicates: true,
+  });
+  const exams = await tx.schoolModule.findUniqueOrThrow({
+    where: {schoolId_moduleCode: {schoolId, moduleCode: 'examinations'}},
+  });
+  if (exams.enabled) await grantModuleMenus(tx, schoolId, 'examinations');
 });
 const names = [
   'Rahul',

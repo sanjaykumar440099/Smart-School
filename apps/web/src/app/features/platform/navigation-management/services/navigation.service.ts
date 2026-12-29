@@ -21,6 +21,12 @@ export interface Catalog extends Config {
 export class NavigationService {
   private http = inject(HttpClient);
   private root = '/api/v1/platform/navigation/';
+  enableModule(school: string, code: string) {
+    return firstValueFrom(this.http.patch(
+      '/api/v1/platform/schools/' + encodeURIComponent(school) + '/modules/' + encodeURIComponent(code),
+      { enabled: true, grantAdminMenus: true },
+    ));
+  }
   load() {
     return firstValueFrom(this.http.get<Catalog>(this.root + 'menus'));
   }

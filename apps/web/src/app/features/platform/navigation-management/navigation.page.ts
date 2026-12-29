@@ -1,3 +1,4 @@
+import { confirmAction } from '../../../core/feedback/admin-alerts';
 import { Component, inject, ChangeDetectorRef, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -24,6 +25,50 @@ export class NavigationPage {
     }
     if (reason) return reason;
     return menu.parent ? 'Parent menu hidden' : 'Not in the menu preview';
+  }
+  menuFixes() {
+    const fixes = new Map<string, string>();
+    if (!this.preview || this.simulation || this.dirty ||
+        !this.roles.some(r => r.id === this.role && r.code === 'SCHOOL_ADMIN')) return fixes;
+    for (const menu of this.menus) {
+      const reason = this.preview.hidden[menu.key];
+      if (!reason) continue;
+      const route = this.data?.routes.find(r => r.key === menu.route);
+      const code = menu.module || route?.module;
+      if (!code || code === 'website') continue;
+      if (reason.startsWith('Module unavailable') && this.assignment(code) !== 'Assigned') {
+        fixes.set(code, 'Enable');
+      } else if (reason.startsWith('Missing ') && route?.module === code &&
+                 reason === 'Missing ' + route.permission && this.preview.modules.includes(code)) {
+        fixes.set(code, 'Repair access for');
+      }
+    }
+    return fixes;
+  }
+
+  async enableAdminModule(code: string) {
+    const school = this.schoolInfo;
+    if (!school || this.busy || !this.menuFixes().has(code)) return;
+    const permissions = new Set(this.data?.routes
+      .filter(r => r.module === code && !r.admin && r.permission)
+      .map(r => r.permission.split('|')[0]));
+    if (!await confirmAction(
+      'Enable ' + code + ' for ' + school.slug + ' and grant the School Admin role these menu permissions: ' +
+      [...permissions].join(', ') + '? This saves immediately.', 'Confirm')) return;
+    if (school !== this.schoolInfo || this.busy || !this.menuFixes().has(code)) return;
+    this.busy = true;
+    this.error = this.message = '';
+    try {
+      await this.service.enableModule(school.id, code);
+      school.modules = [...school.modules.filter(m => m.moduleCode !== code), {moduleCode: code, enabled: true}];
+      this.message = code + ' enabled for ' + school.slug + '. Subscription and menu restrictions still apply.';
+      await this.refresh();
+    } catch {
+      this.error = 'Could not enable ' + code + '. Check module availability and the system School Admin role.';
+    } finally {
+      this.busy = false;
+      this.cd.markForCheck();
+    }
   }
   private service = inject(NavigationService);
   private cd = inject(ChangeDetectorRef);
@@ -192,8 +237,7 @@ export class NavigationPage {
       const hit =
         [m.key, m.label, m.hindi, m.route].join(' ').toLowerCase().includes(this.q.toLowerCase()) &&
         (!this.moduleFilter || m.module === this.moduleFilter) &&
-        (!this.status ||
-          this.status === (m.archived ? 'Archived' : m.enabled ? 'Active' : 'Disabled')) &&
+        (this.status ? this.status === (m.archived ? 'Archived' : m.enabled ? 'Active' : 'Disabled') : !m.archived) &&
         (!this.planFilter || !m.plans.length || m.plans.includes(this.planFilter));
       return [
         ...(hit ? [{ m, depth, order: i + 1 }] : []),

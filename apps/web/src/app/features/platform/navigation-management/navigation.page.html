@@ -8,7 +8,7 @@
 </header>
 <nav aria-label="Navigation management">
   @for (t of tabs; track t[0]) {
-    <a [routerLink]="['/platform/navigation', t[0]]" [class.current]="tab === t[0]"
+    <a [routerLink]="['/platform/navigation', t[0]]" [queryParams]="school ? {school: school} : {}" [class.current]="tab === t[0]"
        [attr.aria-current]="tab === t[0] ? 'page' : null" [title]="t[1]" [attr.aria-label]="t[1]">
       <i [class]="'bi bi-' + t[2]" aria-hidden="true"></i>{{ t[3] }}
     </a>
@@ -182,6 +182,19 @@
             @if (dirty) { <strong>Preview includes unsaved changes.</strong> }
           }
         </div>
+        @if (tab === 'preview' || tab === 'schools') {
+          @let fixes = menuFixes();
+          @if (fixes.size) {
+            <h3>School Admin access · {{ schoolInfo?.slug }}</h3>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              @for (fix of fixes; track fix[0]) {
+                <button type="button" [disabled]="busy" (click)="enableAdminModule(fix[0])">
+                  {{ fix[1] }} {{ fix[0] }}
+                </button>
+              }
+            </div>
+          }
+        }
         @if (tab === 'preview') {
           <div class="compare">
             <div class="mock" [class.mobile]="mobile" [class.icons]="compact">
@@ -203,9 +216,9 @@
             <div>
               <h3>Hidden menu diagnostics</h3>
               @for (m of menus; track m.key) {
-                @if (v.hidden[m.key]) {
+                @if (!m.archived && v.hidden[m.key]) {
                   <p>
-                    <b>{{ m.label }}</b> · {{ v.hidden[m.key] }}
+                    <b>{{ m.label }}</b> · {{ accessReason(m) }}
                   </p>
                 }
               }
@@ -232,7 +245,7 @@
           }
         </select>
         <select aria-label="Filter status" [(ngModel)]="status">
-          <option value="">All statuses</option>
+          <option value="">Active and disabled</option>
           <option>Active</option>
           <option>Disabled</option>
           <option>Archived</option>

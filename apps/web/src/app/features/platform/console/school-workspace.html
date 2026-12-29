@@ -76,7 +76,7 @@
         <form (ngSubmit)="addDomain()" class="fields"><label>Additional hostname<input name="hostname" [(ngModel)]="hostname" required maxlength="253" placeholder="school.example.org"></label><button class="soft align-self-end" [disabled]="!hostname.trim()">Add domain</button></form></section>
       }
       @case ('Modules') {
-        <section class="panel"><h2>Module access</h2>@for (m of s.modules; track m.code) { <div class="line"><b>{{ m.displayName }}</b><div class="actions"><span class="tag">{{ m.enabled ? 'Enabled' : 'Disabled' }}</span><button class="soft" [disabled]="!m.enabled && !m.isAvailable" (click)="toggleModule(m.code,!m.enabled)">{{ m.enabled ? 'Disable' : 'Enable' }}</button></div></div> }</section>
+        <section class="panel"><h2>Module access</h2><p>Enabling a module also grants its standard menu permissions to the system School Admin role. <a [routerLink]="['/platform/navigation/preview']" [queryParams]="{school: id}">Check and repair menu access</a></p>@for (m of s.modules; track m.code) { <div class="line"><b>{{ m.displayName }}</b><div class="actions"><span class="tag">{{ m.enabled ? 'Enabled' : 'Disabled' }}</span><button class="soft" [disabled]="!m.enabled && !m.isAvailable" (click)="toggleModule(m.code,!m.enabled)">{{ m.enabled ? 'Disable' : 'Enable' }}</button></div></div> }</section>
       }
       @case ('Subscription') {
         <section class="panel"><h2>{{ s.subscription?.plan?.name ?? 'Create a subscription quote' }}</h2><p>{{ s.subscription?.status ?? 'No plan assigned' }}

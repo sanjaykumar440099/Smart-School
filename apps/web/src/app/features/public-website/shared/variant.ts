@@ -1,3 +1,4 @@
+import { SiteImage } from './site-image';
 import { Component, computed, input, signal, effect } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import type { Block, Row } from '../models/site';
@@ -7,7 +8,7 @@ import { variants } from './variants';
 @Component({
   selector: 'school-variant',
 
-  imports: [NgTemplateOutlet],
+  imports: [SiteImage, NgTemplateOutlet],
   templateUrl: './variant.html',
   styleUrl: './variant.scss',
 })

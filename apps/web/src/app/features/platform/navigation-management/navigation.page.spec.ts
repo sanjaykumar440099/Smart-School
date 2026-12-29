@@ -21,7 +21,7 @@ it('distinguishes globally active menus from access for the selected school and 
     type: 'ROUTE', enabled: true, archived: false, overrides: {}, plans: [],
   }));
   const data = {
-    revision: 1, menus, policy: { plans: {}, schools: {} }, plans: [], modules: [], routes: [],
+    revision: 1, menus, policy: { plans: {}, schools: {} }, plans: [], modules: [], routes: [{ key:'examinations', module:'examinations', permission:'school:exams:read' }],
     schools: [{ id: 'school', name: 'Demo', slug: 'demo', modules: [{ moduleCode: 'examinations', enabled: true }] }],
     roles: [{ id: 'role', code: 'SCHOOL_ADMIN', schoolId: 'school' }],
   };
@@ -48,4 +48,17 @@ it('distinguishes globally active menus from access for the selected school and 
   expect(cells[0].textContent).toContain('Module not assigned: dashboard');
   expect(cells[1].textContent).toContain('Missing school:exams:read');
   expect(cells[2].textContent).toContain('Visible');
+  expect(element.textContent).toContain('Enable dashboard');
+  expect(element.textContent).toContain('Repair access for examinations');
+  const page = fixture.componentInstance;
+  page.menus.push({ ...page.menus[0], key: 'old.dashboard', archived: true });
+  expect(page.rows().map(row => row.m.key)).not.toContain('old.dashboard');
+  page.status = 'Archived';
+  expect(page.rows().map(row => row.m.key)).toEqual(['old.dashboard']);
+  page.status = '';
+  fixture.componentInstance.simulation = 'different-plan';
+  expect(fixture.componentInstance.menuFixes().size).toBe(0);
+  fixture.componentInstance.simulation = '';
+  fixture.componentInstance.role = 'another-role';
+  expect(fixture.componentInstance.menuFixes().size).toBe(0);
 });

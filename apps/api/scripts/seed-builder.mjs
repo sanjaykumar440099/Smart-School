@@ -20,9 +20,10 @@ if (!existsSync(file))
     { mode: 0o600, flag: 'wx' },
   );
 const secrets = JSON.parse(readFileSync(file));
-async function account(role) {
-  const email = 'builder-' + role + '@example.test',
-    uid = id('builder-local-' + role);
+async function account(role, slug) {
+  const email = role === 'admin' ? 'builder-admin@example.test' : slug + '-admin@example.test';
+  // Keep the original Green Valley identity referenced by seed-results.
+  const uid = id('builder-local-' + role + (slug && slug !== 'greenvalley' ? '-' + slug : ''));
   const user = await db.platformUser.upsert({
     where: { email },
     create: {
@@ -40,8 +41,7 @@ async function account(role) {
   );
   return uid;
 }
-const actor = await account('admin'),
-  owner = await account('school');
+const actor = await account('admin');
 const samples = process.argv.includes('--cinematic-lab') ? [
   ['Cedar Hill Academy', 'cinematic-lab', '#0b3541'],
 ] : [
@@ -56,6 +56,7 @@ const photos = await Promise.all(
 );
 try {
   for (const [i, [name, slug, primary]] of samples.entries()) {
+    const owner = await account('school', slug);
     const marker = 'builder-lab-v1-' + slug,
       schoolId = id(marker),
       jobId = id(marker + 'job'),

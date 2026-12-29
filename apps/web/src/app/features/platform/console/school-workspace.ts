@@ -166,7 +166,7 @@ export class SchoolWorkspace {
     void this.save(this.api.patch(this.url + '/access', { status }), 'School access updated.', () => this.confirmAccess = false);
   }
   toggleModule(code: string, enabled: boolean) {
-    void this.save(this.api.patch(this.schoolUrl + '/modules/' + code, { enabled }), 'Module access saved.');
+    void this.save(this.api.patch(this.schoolUrl + '/modules/' + code, { enabled, grantAdminMenus: enabled }), 'Module access saved.');
   }
   addDomain() {
     void this.save(this.api.post(this.url + '/domains', { hostname: this.hostname.trim() }), 'Domain added. Issue a TXT challenge to prove ownership.', () => this.hostname = '');

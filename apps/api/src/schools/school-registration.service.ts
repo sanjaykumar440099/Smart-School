@@ -1,3 +1,5 @@
+import { assignStandardMenus } from './registration-menus.js';
+import { grantModuleMenus } from './module-menu-access.js';
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { resolveTxt } from 'node:dns/promises';
 import { Injectable, BadRequestException, ConflictException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
@@ -7,7 +9,7 @@ import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { validateProductionSecretStore } from '@smart-school/secret-store';
 import type { RegisterSchoolDto } from './dto/register-school.dto.js';
 
-const MODULES = [
+const CORE_MODULES = [
   { code: 'dashboard', displayName: 'Dashboard' },
   { code: 'admissions', displayName: 'Admissions' },
   { code: 'staff', displayName: 'Teacher and staff' },
@@ -76,7 +78,7 @@ const SCHOOL_FINANCE_PERMISSION_CODES = [
 export class SchoolRegistrationService {
   constructor(private readonly prisma: PlatformPrismaService) {}
 
-  async setModuleEnabled(schoolId: string, moduleCode: string, enabled: boolean, actorUserId: string) {
+  async setModuleEnabled(schoolId: string, moduleCode: string, enabled: boolean, actorUserId: string, grantAdminMenus = false) {
     if (!/^[a-z][a-z0-9-]{1,63}$/.test(moduleCode)) {
       throw new BadRequestException({ code: 'INVALID_MODULE_CODE', message: 'The module code is invalid.' });
     }
@@ -98,6 +100,7 @@ export class SchoolRegistrationService {
         update: { enabled },
         select: { schoolId: true, moduleCode: true, enabled: true },
       });
+      const addedPermissions = enabled && grantAdminMenus ? await grantModuleMenus(tx, schoolId, moduleCode) : [];
       await tx.platformAuditLog.create({
         data: {
           actorUserId,
@@ -105,7 +108,7 @@ export class SchoolRegistrationService {
           action: enabled ? 'school.module.enable' : 'school.module.disable',
           entityType: 'SchoolModule',
           entityId: `${schoolId}:${moduleCode}`,
-          metadata: { moduleCode, enabled },
+          metadata: { moduleCode, enabled, addedPermissions },
         },
       });
       return setting;
@@ -166,13 +169,20 @@ export class SchoolRegistrationService {
 
     try {
       await this.prisma.$transaction(async (tx) => {
-        for (const module of MODULES) {
+        for (const module of CORE_MODULES) {
           await tx.platformModule.upsert({
             where: { code: module.code },
             create: { ...module, isAvailable: true },
             update: { displayName: module.displayName },
           });
         }
+        // Include optional modules added by migrations, without re-enabling retired ones.
+        const available = await tx.platformModule.findMany({
+          where: { isAvailable: true },
+          select: { code: true },
+          orderBy: { code: 'asc' },
+        });
+        const moduleCodes = available.map(({ code }) => code);
         for (const permission of SCHOOL_ADMIN_PERMISSIONS) {
           await tx.permission.upsert({
             where: { code: permission.code },
@@ -244,8 +254,8 @@ export class SchoolRegistrationService {
               { code: 'TEACHER', displayName: 'Teacher', isSystem: true },
             ] },
             modules: {
-              create: MODULES.map((module) => ({
-                moduleCode: module.code,
+              create: moduleCodes.map((moduleCode) => ({
+                moduleCode,
                 enabled: true,
               })),
             },
@@ -290,6 +300,7 @@ export class SchoolRegistrationService {
             status: 'INVITED',
           },
         });
+        await assignStandardMenus(tx, schoolId, actorUserId, moduleCodes);
         await tx.provisioningJob.create({
           data: { id: jobId, schoolId, idempotencyKey, requestFingerprint },
         });
@@ -300,7 +311,7 @@ export class SchoolRegistrationService {
             action: 'school.register',
             entityType: 'School',
             entityId: schoolId,
-            metadata: { hostname, provisioningJobId: jobId },
+            metadata: { hostname, provisioningJobId: jobId, moduleCodes },
           },
         });
       }, { timeout: 30_000 });

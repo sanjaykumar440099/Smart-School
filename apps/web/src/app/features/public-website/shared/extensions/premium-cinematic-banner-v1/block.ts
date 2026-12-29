@@ -1,3 +1,4 @@
+import { SiteImage } from '../../site-image';
 import { Component, computed, effect, input, signal } from '@angular/core';
 import type { WebsiteView } from '../../site';
 import type { Block } from '../../../models/site';
@@ -5,6 +6,7 @@ import type { Parts } from '../../layout-tree';
 
 @Component({
   selector: 'school-premium-cinematic-banner',
+  imports: [SiteImage],
   templateUrl: './block.html',
   styleUrl: './block.scss',
 })

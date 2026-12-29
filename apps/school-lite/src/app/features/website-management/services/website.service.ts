@@ -7,7 +7,6 @@ import {Content} from '../../../../../../web/src/app/features/public-website/mod
 export class WebsiteService implements OnDestroy{
  private http=inject(HttpClient);
  private root='/api/v1/school/website';
- readonly photos=signal<Record<string,string>>({});
  readonly urls=signal<Record<string,string>>({});
  readonly asset=(id:string)=>this.urls()[id]||'';
  private destroyed=false;
@@ -42,14 +41,40 @@ export class WebsiteService implements OnDestroy{
  action(path:string,revision:number){return firstValueFrom(this.http.post<Workspace>(this.root+'/'+path,{revision}))}
  async upload(file:Blob){
  const body=new FormData();body.append('file',file,'upload');
- const result=await firstValueFrom(this.http.post<{id:string}>(this.root+'/media',body));this.remember(result.id,file);return result.id;
+ const result=await firstValueFrom(this.http.post<{id:string}>(this.root+'/media',body));this.catalog=undefined;this.remember(result.id,file);return result.id;
  }
- private remember(id:string,data:Blob){if(this.destroyed||this.asset(id))return;const url=URL.createObjectURL(data);if(data.type.startsWith("image/"))this.photos.update(all=>({...all,[id]:url}));this.urls.update(all=>({...all,[id]:url}))}
+ private remember(id:string,data:Blob){if(this.destroyed||this.asset(id))return;const url=URL.createObjectURL(data);this.urls.update(all=>({...all,[id]:url}))}
  readonly index=signal<{id:string;mime:string;createdAt:string}[]>([]);
- async images(site:Content,all=false){
- const assets=await firstValueFrom(this.http.get<{id:string;mime:string;createdAt:string}[]>(this.root+'/media'));
- this.index.set(assets);const used=new Set(JSON.stringify(site).match(/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}/g)??[]);const ids=assets.filter(a=>(used.has(a.id)||all)&&a.mime.startsWith("image/")).map(a=>a.id).filter(id=>!this.asset(id));
- await Promise.all(Array.from({length:4},async()=>{while(ids.length&&!this.destroyed){const id=ids.shift()!;await this.ensurePreview(id)}}))
+
+ private catalog?:Promise<void>;
+ loadCatalog() {
+   return this.catalog ??= firstValueFrom(this.http.get<ReturnType<typeof this.index>>(this.root+'/media').pipe(takeUntil(this.stop)),{defaultValue:[]})
+     .then(assets=>this.index.set(assets))
+     .catch(error=>{this.catalog=undefined;throw error});
+ }
+
+ // Angular may evaluate a binding repeatedly. Queue each rendered asset only once.
+ private readonly requested=new Set<string>();
+ private readonly queue:string[]=[];
+ private running=0;
+ readonly renderAsset=(id:string)=>{
+   const url=this.asset(id);
+   if(!url && id && !this.destroyed && !this.requested.has(id)){
+     this.requested.add(id);
+     this.queue.push(id);
+     queueMicrotask(()=>this.drain());
+   }
+   return url;
+ };
+ private drain(){
+   while(!this.destroyed && this.running<4 && this.queue.length){
+     const id=this.queue.shift()!;
+     this.running++;
+     void this.previewAsset(id).catch(()=>undefined).finally(()=>{
+       this.running--;
+       this.drain();
+     });
+   }
  }
  inbox(){return firstValueFrom(this.http.get<Lead[]>(this.root+'/enquiries'))}
  update(l:Lead){return firstValueFrom(this.http.patch(this.root+'/enquiries/'+l.id,{status:l.status,remarks:l.remarks,followUp:l.followUp||''}))}

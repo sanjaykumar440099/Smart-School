@@ -31,7 +31,7 @@
     <a
       class="brand"
       [title]="brand.schoolName()"
-      routerLink="/school/dashboard"
+      [routerLink]="nav.landing()"
       [attr.aria-label]="brand.schoolName()"
       (click)="clearMenus()"
     >

@@ -1,3 +1,4 @@
+import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SchoolAnalyticsService } from '../services/school-analytics.service';
@@ -97,7 +98,8 @@ export class SchoolAnalyticsPage implements OnInit {
   loading = false;
   exporting = false;
   error = '';
-  canManageSchedules = false;
+  private readonly manageSchedules = canPerform('school:analytics:manage');
+  get canManageSchedules() { return this.manageSchedules(); }
   schedules: ScheduledReport[] = [];
   schedulesLoading = false;
   scheduleSaving = false;
@@ -139,21 +141,10 @@ export class SchoolAnalyticsPage implements OnInit {
   ngOnInit(): void {
     void this.load();
     void this.loadSchedules();
-    void this.loadSchedulePermissions();
     void this.loadAiInsightsStatus();
     void this.loadEmailDeliveryCapabilities();
   }
 
-  async loadSchedulePermissions(): Promise<void> {
-    try {
-      const dashboard = await firstValueFrom(this.api.get<{ permissions: string[] }>('/dashboard'));
-      this.canManageSchedules = dashboard.permissions.includes('school:analytics:manage');
-    } catch {
-      this.canManageSchedules = false;
-    } finally {
-      this.changes.markForCheck();
-    }
-  }
 
   async load(): Promise<void> {
     this.error = '';

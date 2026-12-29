@@ -45,7 +45,7 @@ async function login(p, admin) {
   await p.goto(admin ? web + '/platform/login' : school + '/login');
   await p.fill(
     '#' + role + '-email',
-    admin ? 'builder-admin@example.test' : 'builder-school@example.test',
+    admin ? 'builder-admin@example.test' : 'greenvalley-admin@example.test',
   );
   await p.fill(
     '#' + role + '-password',

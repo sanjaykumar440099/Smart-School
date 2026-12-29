@@ -43,7 +43,7 @@
     }
     @case ('image') {
       @if (item['image']) {
-        <img [src]="v.media()(item['image'])" [alt]="v.text(item)" />
+        <img [siteImage]="item['image']" [resolveImage]="v.media()" [alt]="v.text(item)" />
       }
     }
     @default {
@@ -72,7 +72,7 @@
               <button class="photo" (click)="v.zoom.set(r)">
                 <img
                   loading="lazy"
-                  [src]="v.media()(r['image'])"
+                  [siteImage]="r['image']" [resolveImage]="v.media()"
                   [alt]="v.text(r, 'alt') || v.text(r)"
                 />
               </button>
@@ -82,7 +82,7 @@
               }
             } @else {
               <article>
-@if(premium()&&k==='about'&&v.list('media')[0];as pic){<img class="inset" [src]="v.media()(pic['image'])" alt="">}
+@if(premium()&&k==='about'&&v.list('media')[0];as pic){<img class="inset" [siteImage]="pic['image']" [resolveImage]="v.media()" alt="">}
 @if(premium()&&k==='testimonials'&&!r['image']){<b class="avatar">{{v.text(r).slice(0,1)}}</b>}
 @if(premium()&&k==='links'){<em>0{{$index+1}}</em>}
                 @if (n.key === 'facilities-01') {
@@ -95,7 +95,7 @@
                 } @else if (r['image'] && n.key !== 'about-03') {
                   <img
                     loading="lazy"
-                    [src]="v.media()(r['image'])"
+                    [siteImage]="r['image']" [resolveImage]="v.media()"
                     [alt]="v.text(r, 'alt') || v.text(r)"
                   />
                 }

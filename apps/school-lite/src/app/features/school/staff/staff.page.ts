@@ -1,3 +1,4 @@
+import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -37,7 +38,6 @@ interface StaffMember {
 }
 interface StaffPageData { items: StaffMember[]; page: number; pageSize: number; total: number; totalPages: number }
 interface StaffSummary { activeTeachers: number; activeOtherStaff: number; subjects: number; assignments: number }
-interface Dashboard { school: { name: string }; permissions: string[] }
 
 @Component({
   selector: 'app-staff-page',
@@ -56,7 +56,8 @@ export class StaffPage implements OnInit {
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
   readonly Math = Math;
-  schoolName = 'School workspace';
+  private readonly branding = inject(TenantBrandingService);
+  get schoolName() { return this.branding.schoolName(); }
   userInitials = 'SA';
   summary: StaffSummary = { activeTeachers: 0, activeOtherStaff: 0, subjects: 0, assignments: 0 };
   subjects: SubjectRecord[] = [];
@@ -67,7 +68,8 @@ export class StaffPage implements OnInit {
   loading = true;
   saving = false;
   profileLoading = false;
-  canManageLogins = false;
+  private readonly manageLogins = canPerform('school:members:manage');
+  get canManageLogins() { return this.manageLogins(); }
   error = '';
   search = '';
   typeFilter = '';
@@ -87,15 +89,12 @@ export class StaffPage implements OnInit {
     this.loading = true;
     this.error = '';
     try {
-      const [dashboard, summary, subjects, years, classes] = await Promise.all([
-        firstValueFrom(this.api.get<Dashboard>('/dashboard')),
+      const [summary, subjects, years, classes] = await Promise.all([
         firstValueFrom(this.api.get<StaffSummary>('/staff/summary')),
         firstValueFrom(this.api.get<SubjectRecord[]>('/subjects')),
         firstValueFrom(this.api.get<AcademicYear[]>('/academic-years')),
         firstValueFrom(this.api.get<SchoolClass[]>('/classes')),
       ]);
-      this.schoolName = dashboard.school.name;
-      this.canManageLogins = dashboard.permissions.includes('school:members:manage');
       this.summary = summary;
       this.subjects = subjects;
       this.years = years;

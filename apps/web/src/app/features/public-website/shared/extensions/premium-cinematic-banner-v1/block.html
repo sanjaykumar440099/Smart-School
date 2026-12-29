@@ -22,7 +22,7 @@
           <source media="(max-width: 640px)" [srcset]="v.media()(r['mobile'])" />
         }
         <img
-          [src]="v.media()(r['image'])"
+          [siteImage]="r['image']" [resolveImage]="v.media()"
           [alt]="v.text(r, 'alt')"
           fetchpriority="high"
           draggable="false"
@@ -83,7 +83,7 @@
                 "
                 (click)="index.set($index); stopped.set(true)"
               >
-                <img [src]="v.media()(r['image'])" alt="" loading="lazy" draggable="false" />
+                <img [siteImage]="r['image']" [resolveImage]="v.media()" alt="" loading="lazy" draggable="false" />
               </button>
             }
           </div>

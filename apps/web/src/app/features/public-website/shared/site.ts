@@ -1,3 +1,4 @@
+import { SiteImage } from './site-image';
 import {ResultsService} from '../results/services/results.service';
 import type {Options} from '../results/models/results';
 import {ResultVerification} from '../results/result-verification/result-verification';
@@ -12,7 +13,7 @@ import {Meta,Title} from '@angular/platform-browser';
 import {firstValueFrom} from 'rxjs';
 import {Row,Content,rich,Design,Block} from '../models/site';
 
-@Component({selector:'school-website',providers:[ResultsService],imports:[StudentResultChecker,ResultVerification,LayoutTree,NgTemplateOutlet,NgStyle,ReactiveFormsModule],templateUrl:'./site.html',styleUrl:'./site.scss'})
+@Component({selector:'school-website',providers:[ResultsService],imports: [SiteImage, StudentResultChecker,ResultVerification,LayoutTree,NgTemplateOutlet,NgStyle,ReactiveFormsModule],templateUrl:'./site.html',styleUrl:'./site.scss'})
 export class WebsiteView{
  readonly resultOptions=signal<Options|null>(null);
  readonly resultService=inject(ResultsService);

@@ -1,3 +1,5 @@
+import { SidebarService } from '../../../core/navigation/sidebar.service';
+import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FeesService } from '../services/fees.service';
@@ -98,7 +100,9 @@ export class FeesPage implements OnInit {
   private readonly router = inject(Router);
   private readonly sessions = inject(SessionService);
   readonly Math = Math;
-  schoolName = 'School workspace';
+  private readonly branding = inject(TenantBrandingService);
+  get schoolName() { return this.branding.schoolName(); }
+  private readonly nav = inject(SidebarService);
   currentUserId = '';
   permissions: string[] = [];
   refundRequests: FeeRefundRequest[] = [];
@@ -158,10 +162,8 @@ export class FeesPage implements OnInit {
     this.loading = true;
     this.error = '';
     try {
-      const dashboard = await firstValueFrom(this.api.get<{ school: { name: string }; userId: string; permissions: string[] }>('/dashboard'));
-      this.schoolName = dashboard.school.name;
-      this.currentUserId = dashboard.userId;
-      this.permissions = dashboard.permissions;
+      this.currentUserId = this.sessions.session()?.userId ?? '';
+      this.permissions = this.nav.data()?.permissions ?? [];
       await this.loadOverview();
       if (this.selectedYearId) await this.loadInvoices();
       if (this.canApproveRefunds) await this.loadRefundRequests();

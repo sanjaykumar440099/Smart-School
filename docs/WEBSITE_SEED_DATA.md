@@ -30,7 +30,7 @@ Each seed includes five banners, eight main links, ten submenus, three footer li
 ## Local sign-in
 
 - Super Admin uses builder-admin@example.test and the admin entry.
-- School Admin uses builder-school@example.test and the school entry on the five fixture domains.
+- Each School Admin uses `<slug>-admin@example.test` on its own domain, for example `greenvalley-admin@example.test` or `cinematic-lab-admin@example.test`. Fresh fixtures use the school password entry.
 
 Read the generated passwords locally with `Get-Content "$HOME\.smart-school-builder-local.json"`. Keep them outside Git. If the file is missing for an existing database, use the authorized password reset flow. Do not assume a newly generated file matches existing hashes.
 
