@@ -161,10 +161,11 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
     const viewportW = window.innerWidth;
     const viewportH = window.innerHeight;
     const menuWidth = Math.min(284, Math.round(viewportW * 0.86));
-    const estimatedHeight = this.includeTime() ? 395 : 350;
+    const estimatedHeight = this.includeTime() ? 330 : 285;
     const spaceBelow = viewportH - rect.bottom - 8;
     const spaceAbove = rect.top - 8;
     const openAbove = spaceBelow < estimatedHeight && spaceAbove > spaceBelow;
+    const available = Math.round(openAbove ? spaceAbove - 4 : spaceBelow - 4);
 
     const desiredLeft = this.align() === 'end' ? rect.right - menuWidth : rect.left;
     const clampedLeft = Math.max(8, Math.min(desiredLeft, viewportW - menuWidth - 8));
@@ -173,7 +174,7 @@ export class DatePickerComponent implements ControlValueAccessor, OnInit {
       top: openAbove ? 'auto' : `${Math.round(rect.bottom + 4)}px`,
       bottom: openAbove ? `${Math.round(viewportH - rect.top + 4)}px` : 'auto',
       left: `${Math.round(clampedLeft)}px`,
-      maxHeight: `${Math.max(200, Math.round(openAbove ? spaceAbove - 4 : spaceBelow - 4))}px`,
+      maxHeight: available < estimatedHeight ? `${Math.max(200, available)}px` : 'none',
     });
   }
 

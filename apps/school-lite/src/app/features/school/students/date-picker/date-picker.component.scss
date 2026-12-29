@@ -44,7 +44,7 @@
   right: auto;
   width: min(17.75rem, 86vw);
   margin: 0;
-  padding: 0.65rem;
+  padding: 0.5rem;
   overflow-y: auto;
   border: 1px solid var(--erp-line, #d6ddef);
   border-radius: 12px;
@@ -57,7 +57,7 @@
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.4rem;
 }
 
 .bs-calendar-selects {
@@ -111,7 +111,7 @@
 .bs-day-btn {
   display: grid;
   place-items: center;
-  height: 2rem;
+  height: 1.75rem;
   min-height: 0;
   padding: 0;
   border: 1px solid transparent;
@@ -189,8 +189,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 0.5rem;
-  padding-top: 0.45rem;
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
   border-top: 1px solid var(--erp-line, #e6ebf5);
 
   .btn-link {
