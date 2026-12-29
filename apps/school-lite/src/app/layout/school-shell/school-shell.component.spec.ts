@@ -36,7 +36,7 @@ describe("School Admin navigation", () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
- {provide:SidebarService,useValue:{clear:vi.fn(),error:signal(false),denied:signal(false),data:signal({tree:tree ?? (['dashboard','students','attendance','communications'] as const).map(key=>({key,type:'ROUTE',route:key,label:english[key],hindi:hindi[key],children:[],icon:'grid'}))})}},
+ {provide:SidebarService,useValue:{landing: () => "/school/dashboard",clear:vi.fn(),error:signal(false),denied:signal(false),data:signal({tree:tree ?? (['dashboard','students','attendance','communications'] as const).map(key=>({key,type:'ROUTE',route:key,label:english[key],hindi:hindi[key],children:[],icon:'grid'}))})}},
         provideTranslateService(),
         {
           provide: SessionService,
