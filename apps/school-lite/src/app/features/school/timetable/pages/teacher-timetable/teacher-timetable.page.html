@@ -13,9 +13,10 @@
         }
       </select></label
     >}
-    <label
-      >{{'tt.pick'|translate}}<input type="date" [(ngModel)]="date" (change)="view?load():reset()"
-    /></label>
+    <div class="field-group">
+      <span>{{'tt.pick'|translate}}</span>
+      <app-date-picker name="timetableDate" align="end" [(ngModel)]="date" (ngModelChange)="view ? load() : reset()" />
+    </div>
     @if(mode==='teacher-availability'){<label
       >{{'tt.subject'|translate}}<select [(ngModel)]="subject" (change)="available.set(null)">
         <option value="">{{'tt.select'|translate}}</option>

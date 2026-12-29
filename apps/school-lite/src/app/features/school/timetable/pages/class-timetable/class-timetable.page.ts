@@ -4,11 +4,12 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { TimetableService } from '../../services/timetable.service';
+import { DatePickerComponent } from '../../../students/date-picker/date-picker.component';
 import { Period, Plan, Entry, Mapping, short, lesson, daySlots, overlap } from '../../models/schedule';
 @Component({
   selector: 'tt-class-timetable',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [TranslatePipe, FormsModule],
+  imports: [TranslatePipe, FormsModule, DatePickerComponent],
   templateUrl: './class-timetable.page.html',
   styleUrl: './class-timetable.page.scss',
 })

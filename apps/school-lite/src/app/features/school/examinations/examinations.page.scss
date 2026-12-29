@@ -234,7 +234,8 @@ h3 { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--ss-ink, #1723
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.9rem 1rem;
 
-  label {
+  label,
+  .field-group {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;

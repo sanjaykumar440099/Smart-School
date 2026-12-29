@@ -5,8 +5,8 @@
  @if(w?.available){<div class="actions">
  @if(w!.hostname&&w!.liveTemplate){<a [href]="publicUrl()" target="_blank" rel="noopener">{{tr('Visit website','वेबसाइट देखें')}} ↗</a>}
  <button (click)="openPreview(preview)">{{tr('Preview','पूर्वावलोकन')}}</button>
- <button [disabled]="busy()||!dirty()" (click)="save()">{{tr('Save draft','ड्राफ़्ट सहेजें')}}</button>
- <button class="primary" [disabled]="(!w!.liveTemplate&&!w!.draftDesign)||busy()||(!dirty()&&!w!.pending)" (click)="save(true)">{{tr('Publish','प्रकाशित करें')}}</button></div>}
+ <button [disabled]="busy()||!dirty()||form.invalid" (click)="save()">{{tr('Save draft','ड्राफ़्ट सहेजें')}}</button>
+ <button class="primary" [disabled]="(!w!.liveTemplate&&!w!.draftDesign)||busy()||form.invalid||(!dirty()&&!w!.pending)" (click)="save(true)">{{tr('Publish','प्रकाशित करें')}}</button></div>}
  </header>
  @if(notice()){<p role="status" class="note" [class.bad]="failed()">{{notice()}}</p>}
  @if(busy()){<progress></progress>}
@@ -80,7 +80,21 @@
  }@else if(f.startsWith('description')){
  <div class="format">@for(action of formats;track $index){<button type="button" (click)="format(area,action[1],action[2])">{{action[0]}}</button>}</div>
  <textarea #area rows="7" [id]="'cms-'+f" [formControlName]="f"></textarea>
- }@else{<input [id]="'cms-'+f" [type]="inputType(f)" [formControlName]="f">}
+ }@else{
+  <input
+   [id]="'cms-'+f"
+   [type]="inputType(f)"
+   [formControlName]="f"
+   [attr.inputmode]="isPhoneField(f)?'tel':null"
+   [attr.maxlength]="isPhoneField(f)?16:isEmailField(f)?200:null"
+   [attr.placeholder]="isPhoneField(f)?'+91 98765 43210':isEmailField(f)?'name@school.edu':null"
+   [class.is-invalid]="fieldInvalid(f)"
+   (input)="onPhoneInput(f,$event)"
+  >
+  @if(fieldInvalid(f)){
+   <small class="field-error">{{isPhoneField(f)?tr('Enter a valid phone number (e.g. +91 98765 43210 or 9876543210).','मान्य फ़ोन नंबर दर्ज करें (जैसे +91 98765 43210 या 9876543210)।'):isEmailField(f)?tr('Enter a valid email address (e.g. name@school.edu).','मान्य ईमेल पता दर्ज करें (जैसे name@school.edu)।'):tr('This field is required.','यह फ़ील्ड आवश्यक है।')}}</small>
+  }
+ }
  </div>}
  </form>
  }@else{<p>{{tr('Select a record or add a new one. Drag rows to reorder.','रिकॉर्ड चुनें या नया जोड़ें। क्रम बदलने के लिए खींचें।')}}</p>}

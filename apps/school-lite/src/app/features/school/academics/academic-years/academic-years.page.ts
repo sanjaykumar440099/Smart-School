@@ -14,6 +14,7 @@ import { TranslatePipe } from "@ngx-translate/core";
 import { TranslateService } from "@ngx-translate/core";
 import { firstValueFrom } from "rxjs";
 import { TenantBrandingService } from "../../../../core/tenant/tenant-branding.service";
+import { DatePickerComponent } from "../../students/date-picker/date-picker.component";
 import { SchoolDashboardService } from "../../services/school-dashboard.service";
 import {
   AcademicYearService,
@@ -33,7 +34,7 @@ function dateRangeValidator(
 
 @Component({
   selector: "app-academic-years-page",
-  imports: [DatePipe, FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, RouterLink, TranslatePipe, DatePickerComponent],
   templateUrl: "./academic-years.page.html",
   styleUrl: "./academic-years.page.scss",
 })
@@ -218,6 +219,13 @@ export class AcademicYearsPage implements OnInit {
   dateRangeInvalid(): boolean {
     return !!this.form.errors?.["endBeforeStart"] &&
       (this.form.controls.startDate.touched || this.form.controls.endDate.touched);
+  }
+
+  get minEndDate(): string | null {
+    const start = this.form.controls.startDate.value;
+    if (!start) return null;
+    const [year, month, day] = start.split("-").map(Number);
+    return this.dateOnly(new Date(year, month - 1, day + 1));
   }
 
   private dateOnly(value: Date): string {

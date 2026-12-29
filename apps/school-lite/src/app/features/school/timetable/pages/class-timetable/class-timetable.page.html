@@ -41,9 +41,15 @@
         <option [value]="r.id">{{r.name}}</option>
         }
       </select></label
-    ><label>{{'tt.name'|translate}}<input [(ngModel)]="name" /></label
-    ><label>{{'tt.from'|translate}}<input type="date" [(ngModel)]="from" /></label
-    ><label>{{'tt.to'|translate}}<input type="date" [(ngModel)]="to" /></label>
+    ><label>{{'tt.name'|translate}}<input [(ngModel)]="name" /></label>
+    <div class="field-group">
+      <span>{{'tt.from'|translate}}</span>
+      <app-date-picker name="planFrom" [(ngModel)]="from" />
+    </div>
+    <div class="field-group">
+      <span>{{'tt.to'|translate}}</span>
+      <app-date-picker name="planTo" align="end" [min]="from || null" [(ngModel)]="to" />
+    </div>
   </div>
   <button class="primary" (click)="create()" [disabled]="!routineId||!section||!name.trim()||api.busy()">
     {{'tt.draft'|translate}}</button

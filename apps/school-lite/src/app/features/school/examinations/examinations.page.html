@@ -89,14 +89,27 @@
                 <option value="OTHER">{{ 'other' | translate }}</option>
               </select>
             </label>
-            <label>
+            <div class="field-group">
               <span>Starts</span>
-              <input class="form-control" name="examStart" type="date" required [(ngModel)]="examForm.startDate" />
-            </label>
-            <label>
+              <app-date-picker
+                name="examStart"
+                required
+                [(ngModel)]="examForm.startDate"
+                #examStartField="ngModel"
+                [invalid]="!!(examStartField.invalid && (examStartField.touched || examStartField.dirty))"
+              />
+            </div>
+            <div class="field-group">
               <span>Ends</span>
-              <input class="form-control" name="examEnd" type="date" required [(ngModel)]="examForm.endDate" />
-            </label>
+              <app-date-picker
+                name="examEnd"
+                required
+                [min]="examForm.startDate || null"
+                [(ngModel)]="examForm.endDate"
+                #examEndField="ngModel"
+                [invalid]="!!(examEndField.invalid && (examEndField.touched || examEndField.dirty))"
+              />
+            </div>
             <div class="form-actions full-span">
               <button class="button secondary" type="button" (click)="showCreate = false">Cancel</button>
               <button class="button primary form-submit" type="submit" [disabled]="saving || examNgForm.invalid">
@@ -282,10 +295,19 @@
                     }
                   </select>
                 </label>
-                <label>
+                <div class="field-group">
                   <span>{{ 'date' | translate }}</span>
-                  <input class="form-control" name="scheduleDate" type="date" required [(ngModel)]="scheduleForm.examDate" />
-                </label>
+                  <app-date-picker
+                    name="scheduleDate"
+                    required
+                    align="end"
+                    [min]="selectedExam.startDate.slice(0, 10)"
+                    [max]="selectedExam.endDate.slice(0, 10)"
+                    [(ngModel)]="scheduleForm.examDate"
+                    #scheduleDateField="ngModel"
+                    [invalid]="!!(scheduleDateField.invalid && (scheduleDateField.touched || scheduleDateField.dirty))"
+                  />
+                </div>
                 <label>
                   <span>Start time</span>
                   <input class="form-control" name="scheduleTime" type="time" required [(ngModel)]="scheduleForm.startTime" />

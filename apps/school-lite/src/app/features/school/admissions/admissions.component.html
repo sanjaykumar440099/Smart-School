@@ -88,20 +88,39 @@
         >{{ "phone_number" | translate }} *<input
           type="tel"
           name="phone"
+          inputmode="numeric"
+          autocomplete="tel-national"
           required
-          maxlength="18"
-          pattern="[+]?[0-9 ]{7,18}"
+          minlength="10"
+          maxlength="10"
+          pattern="[0-9]{10}"
+          placeholder="10-digit mobile number"
           [(ngModel)]="form.phone"
-      /></label>
+          (input)="onPhoneInput($event)"
+          #phoneField="ngModel"
+          [class.is-invalid]="phoneField.invalid && (phoneField.touched || phoneField.dirty)"
+        />
+        @if (phoneField.invalid && (phoneField.touched || phoneField.dirty)) {
+          <small class="field-error">Enter a valid 10-digit phone number (digits 0–9 only).</small>
+        }
+      </label>
       <label
         >{{ "email" | translate
         }}<input
           type="email"
           email
+          pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
           maxlength="200"
           name="email"
+          placeholder="name@example.com"
           [(ngModel)]="form.email"
-      /></label>
+          #emailField="ngModel"
+          [class.is-invalid]="emailField.invalid && (emailField.touched || emailField.dirty)"
+        />
+        @if (emailField.invalid && (emailField.touched || emailField.dirty)) {
+          <small class="field-error">Enter a valid email address (e.g. name@example.com).</small>
+        }
+      </label>
       <label class="wide"
         >{{ "adm.message" | translate
         }}<textarea

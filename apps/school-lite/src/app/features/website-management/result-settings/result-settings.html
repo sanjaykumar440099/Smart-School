@@ -11,16 +11,22 @@
   <section>
     <h2>{{t('Publication window','प्रकाशन अवधि')}}</h2>
     <div class="grid">
-      <label
-        >{{t('Available from','आरंभ')}}<input
-          type="datetime-local"
+      <div class="field-group">
+        <span>{{t('Available from','आरंभ')}}</span>
+        <app-date-picker
+          required
           formControlName="from"
-          required /></label
-      ><label
-        >{{t('Available until (optional)','समाप्ति (वैकल्पिक)')}}<input
-          type="datetime-local"
+          [invalid]="form.controls.from.invalid && (form.controls.from.touched || form.controls.from.dirty)"
+        />
+      </div>
+      <div class="field-group">
+        <span>{{t('Available until (optional)','समाप्ति (वैकल्पिक)')}}</span>
+        <app-date-picker
+          [min]="minUntilDate"
           formControlName="until"
-      /></label>
+          [invalid]="!!(form.controls.until.value && form.controls.from.value && form.controls.until.value <= form.controls.from.value)"
+        />
+      </div>
       <label
         >{{t('Parent verification','अभिभावक सत्यापन')}}<select
           formControlName="verification"

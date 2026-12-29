@@ -28,6 +28,13 @@ meter {
 .fields button {
   align-self: end;
 }
+.field-group {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 550;
+  font-size: 13px;
+}
 @media (max-width: 680px) {
   .weekday {
     grid-template-columns: 1fr;

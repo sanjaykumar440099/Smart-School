@@ -2,6 +2,7 @@ import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { TranslatePipe } from '@ngx-translate/core';
 import { InventoryService } from '../services/inventory.service';
+import { DatePickerComponent } from '../students/date-picker/date-picker.component';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +22,7 @@ interface InventoryOverview { items: InventoryItem[]; locations: InventoryLocati
 
 @Component({
   selector: 'app-school-inventory-page',
-  imports: [TranslatePipe, DatePipe, FormsModule, RouterLink],
+  imports: [TranslatePipe, DatePipe, FormsModule, RouterLink, DatePickerComponent],
   templateUrl: './inventory.page.html',
 
   styleUrl: './inventory.page.scss',
