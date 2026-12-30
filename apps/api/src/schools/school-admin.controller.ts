@@ -80,6 +80,7 @@ export class SchoolAdminController {
     });
     if (!role) throw new NotFoundException({ code: 'SCHOOL_ROLE_NOT_FOUND', message: 'Select a role defined for this school.' });
 
+    let teacherStaffId: string | undefined;
     if (role.code === 'TEACHER') {
       const matches = await this.tenantDatabases.withSchoolClient(request.schoolUser.schoolId, (client) =>
         client.staffMember.findMany({
@@ -96,6 +97,9 @@ export class SchoolAdminController {
             : 'Create an active teaching staff profile with this email before adding its Teacher account.',
         });
       }
+      teacherStaffId = matches[0]!.id;
+      if (input.teacherStaffId && teacherStaffId !== input.teacherStaffId)
+        throw new ConflictException('Reload the staff profile before linking.');
     }
 
     const passwordHash = input.initialPassword
@@ -117,6 +121,24 @@ export class SchoolAdminController {
         if (user?.isActive === false) {
           throw new ConflictException({ code: 'ACCOUNT_INACTIVE', message: 'Reactivate this account before adding it to the school.' });
         }
+        if (user && teacherStaffId && input.teacherStaffId && request.schoolUser.role === 'SCHOOL_ADMIN') {
+          const schoolId = request.schoolUser.schoolId;
+          const existing = await tx.schoolMembership.findUnique({
+            where: { platformUserId_schoolId: { platformUserId: user.id, schoolId } },
+          });
+          if (existing && existing.roleId === role.id && existing.status === 'ACTIVE' && !existing.teacherStaffId) {
+            const result = await tx.schoolMembership.updateMany({
+              where: { id: existing.id, teacherStaffId: null, roleId: role.id, status: 'ACTIVE' },
+              data: { teacherStaffId },
+            });
+            if (!result.count) throw new ConflictException('Reload the teacher membership.');
+            await tx.platformAuditLog.create({data:{
+              actorUserId: request.schoolUser.id, schoolId, action:'school.teacher.link',
+              entityType:'SchoolMembership', entityId:existing.id, metadata:{teacherStaffId}
+            }});
+            return { id: existing.id, accountCreated: false, role };
+          }
+        }
         if (user && await tx.schoolMembership.findUnique({ where: { platformUserId_schoolId: { platformUserId: user.id, schoolId: request.schoolUser.schoolId } }, select: { id: true } })) {
           throw new ConflictException({ code: 'SCHOOL_MEMBER_EXISTS', message: 'This user is already a member of the school.' });
         }
@@ -133,7 +155,7 @@ export class SchoolAdminController {
           });
         }
         const membership = await tx.schoolMembership.create({
-          data: { platformUserId: user.id, schoolId: request.schoolUser.schoolId, roleId: role.id, status: 'ACTIVE' },
+          data: { teacherStaffId, platformUserId: user.id, schoolId: request.schoolUser.schoolId, roleId: role.id, status: 'ACTIVE' },
           select: { id: true, status: true, createdAt: true },
         });
         await tx.platformAuditLog.create({

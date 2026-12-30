@@ -63,3 +63,33 @@ ion-icon {
   color: #7732b8;
   background: #f2e6ff;
 }
+
+.self-check {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 1rem;
+  margin-bottom: 0.85rem;
+  border: 1px solid #5087dc66;
+  border-radius: 14px;
+  background: #5087dc12;
+  span {
+    margin-left: auto;
+    font-size: 0.85rem;
+  }
+  small {
+    width: 100%;
+  }
+  button {
+    width: 100%;
+    background: #2154c5;
+    color: white;
+    padding: 0.85rem;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  button:disabled {
+    opacity: 0.65;
+  }
+}

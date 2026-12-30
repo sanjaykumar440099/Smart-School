@@ -408,6 +408,7 @@ model StudentEnrollment {
 }
 
 model StaffMember {
+  checkInExtensions TeacherCheckInExtension[]
   transportUserId String? @unique @db.Uuid
   driver TransportDriver?
   conductorRoute TransportRoute?
@@ -1736,4 +1737,20 @@ model RidePrice {
  rates Json
  createdAt DateTime @default(now()) @db.Timestamptz(6)
  @@index([routeId,effective])
+}
+
+model TeacherCheckInPolicy {
+  id Int @id @default(1)
+  startTime String @db.VarChar(5)
+  minutes Int
+  enabled Boolean
+}
+
+model TeacherCheckInExtension {
+  staffMemberId String @db.Uuid
+  day DateTime @db.Date
+  until DateTime @db.Timestamptz(6)
+  staff StaffMember @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+  @@id([staffMemberId, day])
+  @@index([day])
 }

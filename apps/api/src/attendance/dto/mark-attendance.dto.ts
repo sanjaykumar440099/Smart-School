@@ -1,7 +1,8 @@
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsDateString, IsIn, IsOptional, IsString, Matches, IsUUID, MaxLength, ValidateNested } from 'class-validator';
 
 export class StudentAttendanceMarkDto {
+  @IsOptional() @IsDateString() expectedMarkedAt?: string;
   @IsUUID()
   studentId!: string;
 
@@ -15,6 +16,7 @@ export class StudentAttendanceMarkDto {
 }
 
 export class MarkStudentAttendanceDto {
+  @IsOptional() @IsString() @MaxLength(300) correctionReason?: string;
   @IsUUID()
   academicYearId!: string;
 
@@ -32,6 +34,10 @@ export class MarkStudentAttendanceDto {
 }
 
 export class StaffAttendanceMarkDto {
+  @IsOptional()
+  @IsDateString()
+  expectedMarkedAt?: string;
+
   @IsUUID()
   staffMemberId!: string;
 
@@ -53,4 +59,11 @@ export class MarkStaffAttendanceDto {
   @ValidateNested({ each: true })
   @Type(() => StaffAttendanceMarkDto)
   records!: StaffAttendanceMarkDto[];
+}
+
+export class RegisterOwnerDto {
+  @IsUUID() academicYearId!: string;
+  @IsUUID() sectionId!: string;
+  @IsUUID() staffMemberId!: string;
+  @IsString() @Matches(/\S/) @MaxLength(80) room!: string;
 }

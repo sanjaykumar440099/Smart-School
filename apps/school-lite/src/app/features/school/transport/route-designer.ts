@@ -119,7 +119,8 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
       this.unavailable.set(true);
     }
   }
-  locate(focus = true) {
+  locate(focus = true, pickup = false) {
+    if (pickup && (!this.campus() || this.pending() || this.view())) return;
     if (!navigator.geolocation) {
       this.locationStatus.set(
         this.locationText(
@@ -130,21 +131,30 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
       return;
     }
     const request = ++this.locationId;
+    if (pickup) { this.query = ''; this.searchLocation(); }
     this.locating.set(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         if (this.disposed || request !== this.locationId) return;
         this.locating.set(false);
+        if (!(coords.accuracy > 0 && coords.accuracy <= 50) || !Number.isFinite(coords.latitude) ||
+            !Number.isFinite(coords.longitude) || Math.abs(coords.latitude)>90 || Math.abs(coords.longitude)>180) {
+          this.current.set(null);
+          this.locationStatus.set(this.locationText('GPS accuracy must be 50 m or better. Retry or place the pin manually.', 'जीपीएस सटीकता 50 मीटर या बेहतर होनी चाहिए। फिर प्रयास करें या पिन स्वयं लगाएँ।'));
+          return;
+        }
         const position = { lat: coords.latitude, lng: coords.longitude };
         this.current.set(position);
         this.locationStatus.set(
-          coords.accuracy > 100
-            ? this.locationText(
-                'Approximate location. Check the pin before confirming.',
-                'अनुमानित स्थान। पुष्टि से पहले जाँचें।',
-              )
-            : this.locationText('Current Location', 'वर्तमान स्थान'),
+          this.locationText('Current Location', 'वर्तमान स्थान'),
         );
+        if (pickup && this.campus() && !this.pending()) {
+          this.add(position.lat, position.lng);
+          this.locationStatus.set(this.locationText(
+            'Accuracy ±' + Math.ceil(coords.accuracy) + ' m. Check the roadside pin before saving.',
+            'सटीकता ±' + Math.ceil(coords.accuracy) + ' मीटर। सहेजने से पहले पिन जाँचें।'
+          ));
+        }
         this.draw();
         if (focus || (!this.campus() && !this.pending()))
           this.map?.focus(position);
@@ -166,7 +176,7 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
               : this.locationText('Location unavailable', 'स्थान उपलब्ध नहीं है'),
         );
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: pickup ? 0 : 30000 },
     );
   }
   useCurrent() {
@@ -306,7 +316,7 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     }
   }
   ngAfterViewInit() {
-    if (!this.view()) this.locate(false);
+    // Request device location only after the user chooses a location action.
     void this.launch(this.canvas.nativeElement);
   }
   point(lat: number, lng: number, name: string): Waypoint {
@@ -355,6 +365,14 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
     this.searchFailed.set(false);
     if (!q) this.token = undefined;
     if (q.length < 2 || !this.map) return;
+    const coordinates = q.match(/^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
+    if (coordinates) {
+      const lat = Number(coordinates[1]), lng = Number(coordinates[2]);
+      if (Math.abs(lat) > 90 || Math.abs(lng) > 180) { this.searchFailed.set(true); return; }
+      const name = this.text('Map pin', 'मानचित्र पिन') + ' · ' + q;
+      this.suggestions.set([{name,get:async()=>this.point(lat,lng,'')}]);
+      return;
+    }
     this.looking.set(true);
     this.delay = setTimeout(async () => {
       try {
@@ -449,7 +467,7 @@ export class RouteDesigner implements OnDestroy, OnInit, AfterViewInit {
       const p = await get();
       if (this.disposed || id !== this.searchId) return;
       this.map?.focus(p);
-      this.add(p.lat, p.lng, p);
+      this.add(p.lat, p.lng, p.name ? p : undefined);
     } catch {
       if (id === this.searchId) this.searchFailed.set(true);
     } finally {

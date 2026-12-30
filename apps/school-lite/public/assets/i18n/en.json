@@ -138,7 +138,7 @@
   "teacher_once": "Share these details privately now. The temporary password is shown only once and must be changed at first sign-in.",
   "teacher_done": "Hide password",
   "teacher_access_hint": "Existing accounts keep their password. Login email:",
-  "teacher_create": "Create teacher login",
+  "teacher_create": "Create or link teacher login",
   "teacher_failed": "Could not create login. Check the staff email and account status.",
   "teacher_created": "Teacher login created.",
   "teacher_exists": "Already a school member. Check role and status in Settings.",

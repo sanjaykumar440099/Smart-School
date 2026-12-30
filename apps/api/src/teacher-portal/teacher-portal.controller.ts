@@ -1,3 +1,4 @@
+import { CampusFixDto } from '../attendance/teacher-window.js';
 import { TeacherProfileDto } from './teacher-profile.dto.js';
 import {
   Body,
@@ -35,6 +36,20 @@ import { TeacherPortalService } from './teacher-portal.service.js';
 @Controller('school/teacher')
 export class TeacherPortalController {
   constructor(private readonly teacher: TeacherPortalService) {}
+
+  @Get('check-in')
+  @RequireModule('attendance')
+  @RequirePermissions('school:teacher:portal:read')
+  checkInStatus(@Req() request: AuthenticatedSchoolRequest) {
+    return this.teacher.selfAttendance(request.schoolUser, false);
+  }
+
+  @Post('check-in')
+  @RequireModule('attendance')
+  @RequirePermissions('school:teacher:portal:read')
+  checkIn(@Body() fix: CampusFixDto, @Req() request: AuthenticatedSchoolRequest) {
+    return this.teacher.selfAttendance(request.schoolUser, true, fix);
+  }
 
   @Get('bulletin')
   @RequireModule('communications')
@@ -89,7 +104,7 @@ export class TeacherPortalController {
   overview(@Req() request: AuthenticatedSchoolRequest) {
     return this.teacher.overview(
       request.schoolUser.schoolId,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       request.schoolUser.id,
     );
@@ -105,7 +120,7 @@ export class TeacherPortalController {
   ) {
     return this.teacher.attendanceRoster(
       request.schoolUser.schoolId,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       query,
     );
@@ -119,7 +134,7 @@ export class TeacherPortalController {
     return this.teacher.markAttendance(
       request.schoolUser.schoolId,
       request.schoolUser.id,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       input,
     );
@@ -132,7 +147,7 @@ export class TeacherPortalController {
   homework(@Req() request: AuthenticatedSchoolRequest) {
     return this.teacher.homework(
       request.schoolUser.schoolId,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       request.schoolUser.id,
     );
@@ -146,7 +161,7 @@ export class TeacherPortalController {
     return this.teacher.createHomework(
       request.schoolUser.schoolId,
       request.schoolUser.id,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       input,
     );
@@ -163,7 +178,7 @@ export class TeacherPortalController {
     return this.teacher.publishHomework(
       request.schoolUser.schoolId,
       request.schoolUser.id,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       taskId,
     );
@@ -179,7 +194,7 @@ export class TeacherPortalController {
   ) {
     return this.teacher.homeworkSubmissions(
       request.schoolUser.schoolId,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       taskId,
     );
@@ -197,7 +212,7 @@ export class TeacherPortalController {
     return this.teacher.recordHomeworkSubmissions(
       request.schoolUser.schoolId,
       request.schoolUser.id,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       taskId,
       input,
@@ -211,7 +226,7 @@ export class TeacherPortalController {
   examSchedules(@Req() request: AuthenticatedSchoolRequest) {
     return this.teacher.examSchedules(
       request.schoolUser.schoolId,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
     );
   }
@@ -226,7 +241,7 @@ export class TeacherPortalController {
   ) {
     return this.teacher.examMarksRoster(
       request.schoolUser.schoolId,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       scheduleId,
     );
@@ -244,7 +259,7 @@ export class TeacherPortalController {
     return this.teacher.recordExamMarks(
       request.schoolUser.schoolId,
       request.schoolUser.id,
-      request.schoolUser.email,
+      request.schoolUser.teacherStaffId,
       request.schoolUser.role,
       scheduleId,
       input,

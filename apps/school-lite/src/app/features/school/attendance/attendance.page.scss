@@ -707,3 +707,7 @@ tbody tr:last-child td {
     max-width: none;
   }
 }
+
+.window-settings {display:flex;align-items:center;flex-wrap:wrap;gap:1rem;padding:1rem;border:1px solid #6486ce55;border-radius:5px;background:#5480cc0a;margin-bottom:1rem;
+small{display:block}label{font-size:.9rem}input[type=number]{width:8rem}}
+.roster-card [hidden]{display:none!important}

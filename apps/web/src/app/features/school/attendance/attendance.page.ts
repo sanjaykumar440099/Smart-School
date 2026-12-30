@@ -9,9 +9,20 @@ import { SessionService } from '../../../core/auth/session.service';
 
 type MarkStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED' | null;
 type AttendanceKind = 'STUDENT' | 'STAFF';
-interface AcademicYear { id: string; name: string; isCurrent: boolean }
-interface Section { id: string; name: string }
-interface SchoolClass { id: string; name: string; sections: Section[] }
+interface AcademicYear {
+  id: string;
+  name: string;
+  isCurrent: boolean;
+}
+interface Section {
+  id: string;
+  name: string;
+}
+interface SchoolClass {
+  id: string;
+  name: string;
+  sections: Section[];
+}
 interface StudentRow {
   id: string;
   admissionNumber: string;
@@ -23,6 +34,7 @@ interface StudentRow {
   markedAt: string | null;
 }
 interface StaffRow {
+  until?: string | null;
   id: string;
   employeeNumber: string;
   firstName: string;
@@ -35,15 +47,25 @@ interface StaffRow {
   note: string;
   markedAt: string | null;
 }
-interface SummaryCounts { PRESENT: number; ABSENT: number; LATE: number; EXCUSED: number; UNMARKED: number }
-interface ReportRow extends Omit<SummaryCounts, 'UNMARKED'> { date: string; totalMarked: number }
-interface Dashboard { school: { name: string } }
+interface SummaryCounts {
+  PRESENT: number;
+  ABSENT: number;
+  LATE: number;
+  EXCUSED: number;
+  UNMARKED: number;
+}
+interface ReportRow extends Omit<SummaryCounts, 'UNMARKED'> {
+  date: string;
+  totalMarked: number;
+}
+interface Dashboard {
+  school: { name: string };
+}
 
 @Component({
   selector: 'app-attendance-page',
   imports: [DatePipe, FormsModule, RouterLink],
   templateUrl: './attendance.page.html',
-
 
   styleUrl: './attendance.page.scss',
 })
@@ -54,6 +76,14 @@ export class AttendancePage implements OnInit {
   private readonly sessions = inject(SessionService);
   readonly Math = Math;
   schoolName = 'School workspace';
+  private loadId = 0;
+  private previous = new Map<string, string>();
+  private savedState(row: StaffRow) {
+    return JSON.stringify([row.status, row.note]);
+  }
+  get hasChanges() {
+    return this.staff.some((row) => row.status && this.previous.get(row.id) !== this.savedState(row));
+  }
   kind: AttendanceKind = 'STUDENT';
   attendanceDate = this.today();
   reportFrom = this.daysAgo(6);
@@ -71,16 +101,27 @@ export class AttendancePage implements OnInit {
   saving = false;
   error = '';
 
-  async ngOnInit(): Promise<void> { await this.loadWorkspace(); }
+  async ngOnInit(): Promise<void> {
+    await this.loadWorkspace();
+  }
 
-  get rosterCount(): number { return this.kind === 'STUDENT' ? this.students.length : this.staff.length; }
-  get markedCount(): number { return this.rosterCount - this.counts.UNMARKED; }
+  get rosterCount(): number {
+    return this.kind === 'STUDENT' ? this.students.length : this.staff.length;
+  }
+  get markedCount(): number {
+    return this.rosterCount - this.counts.UNMARKED;
+  }
   get scopeDescription(): string {
     if (this.kind === 'STAFF') return this.attendanceDate;
-    const schoolClass = this.classes.find((item) => item.sections.some((section) => section.id === this.sectionId));
+    const schoolClass = this.classes.find((item) =>
+      item.sections.some((section) => section.id === this.sectionId),
+    );
     const section = schoolClass?.sections.find((item) => item.id === this.sectionId);
     const year = this.years.find((item) => item.id === this.academicYearId);
-    return [year?.name, schoolClass?.name, section?.name, this.attendanceDate].filter(Boolean).join(' · ') || 'Choose a class and date';
+    return (
+      [year?.name, schoolClass?.name, section?.name, this.attendanceDate].filter(Boolean).join(' · ') ||
+      'Choose a class and date'
+    );
   }
   get counts(): SummaryCounts {
     const result: SummaryCounts = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0, UNMARKED: 0 };
@@ -116,6 +157,9 @@ export class AttendancePage implements OnInit {
   }
 
   async loadRoster(): Promise<void> {
+    const request = ++this.loadId;
+    this.staff = [];
+    this.students = [];
     this.loading = true;
     this.error = '';
     try {
@@ -124,31 +168,53 @@ export class AttendancePage implements OnInit {
           this.students = [];
           return;
         }
-        const params = new HttpParams().set('academicYearId', this.academicYearId).set('sectionId', this.sectionId).set('date', this.attendanceDate);
-        const response = await firstValueFrom(this.api.get<{ students: StudentRow[] }>('/attendance/students/roster', { params }));
-        this.students = response.students;
+        const params = new HttpParams()
+          .set('academicYearId', this.academicYearId)
+          .set('sectionId', this.sectionId)
+          .set('date', this.attendanceDate);
+        const response = await firstValueFrom(
+          this.api.get<{ students: StudentRow[] }>('/attendance/students/roster', { params }),
+        );
+        if (request === this.loadId) this.students = response.students;
       } else {
         const params = new HttpParams().set('date', this.attendanceDate);
-        const response = await firstValueFrom(this.api.get<{ staff: StaffRow[] }>('/attendance/staff/roster', { params }));
+        const response = await firstValueFrom(
+          this.api.get<{ staff: StaffRow[] }>('/attendance/staff/roster', { params }),
+        );
+        if (request !== this.loadId) return;
         this.staff = response.staff;
+        this.previous = new Map(this.staff.map((row) => [row.id, this.savedState(row)]));
       }
     } catch {
       this.error = 'The attendance roster could not be loaded.';
-    } finally { this.loading = false; this.changes.markForCheck(); }
+    } finally {
+      if (request === this.loadId) this.loading = false;
+      this.changes.markForCheck();
+    }
   }
 
   async loadReport(): Promise<void> {
     this.reportLoading = true;
     this.error = '';
-    let params = new HttpParams().set('kind', this.kind).set('from', this.reportFrom).set('to', this.reportTo);
-    if (this.kind === 'STUDENT' && this.academicYearId) params = params.set('academicYearId', this.academicYearId);
-    if (this.kind === 'STUDENT' && this.reportSectionId) params = params.set('sectionId', this.reportSectionId);
+    let params = new HttpParams()
+      .set('kind', this.kind)
+      .set('from', this.reportFrom)
+      .set('to', this.reportTo);
+    if (this.kind === 'STUDENT' && this.academicYearId)
+      params = params.set('academicYearId', this.academicYearId);
+    if (this.kind === 'STUDENT' && this.reportSectionId)
+      params = params.set('sectionId', this.reportSectionId);
     try {
-      const response = await firstValueFrom(this.api.get<{ rows: ReportRow[] }>('/attendance/reports', { params }));
+      const response = await firstValueFrom(
+        this.api.get<{ rows: ReportRow[] }>('/attendance/reports', { params }),
+      );
       this.reportRows = response.rows;
     } catch {
       this.error = 'The attendance report could not be loaded. Choose a date range of at most one year.';
-    } finally { this.reportLoading = false; this.changes.markForCheck(); }
+    } finally {
+      this.reportLoading = false;
+      this.changes.markForCheck();
+    }
   }
 
   async selectKind(kind: AttendanceKind): Promise<void> {
@@ -159,30 +225,38 @@ export class AttendancePage implements OnInit {
     this.reportSectionId = this.sectionId;
     await Promise.all([this.loadRoster(), this.loadReport()]);
   }
-  async onAttendanceDateChanged(): Promise<void> { await this.loadRoster(); }
-  markAll(status: Exclude<MarkStatus, null>): void {
-    const roster = this.kind === 'STUDENT' ? this.students : this.staff;
-    for (const row of roster) row.status = status;
+  async onAttendanceDateChanged(): Promise<void> {
+    await this.loadRoster();
   }
-  initials(firstName: string, lastName: string): string { return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase(); }
+  markAll(status: Exclude<MarkStatus, null>): void {
+    if (this.kind !== 'STAFF') return;
+    for (const row of this.staff) if (!row.status) row.status = status;
+  }
+  initials(firstName: string, lastName: string): string {
+    return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+  }
 
   async saveAttendance(): Promise<void> {
+    if (this.kind !== 'STAFF' || this.loading || this.saving || !this.hasChanges) return;
     this.saving = true;
     this.error = '';
     try {
-      if (this.kind === 'STUDENT') {
-        const records = this.students.filter((row) => row.status).map((row) => ({ studentId: row.id, status: row.status, note: row.note || undefined }));
-        await firstValueFrom(this.api.post('/attendance/students/mark', {
-          academicYearId: this.academicYearId, sectionId: this.sectionId, date: this.attendanceDate, records,
+      const records = this.staff
+        .filter((row) => row.status && this.previous.get(row.id) !== this.savedState(row))
+        .map((row) => ({
+          staffMemberId: row.id,
+          expectedMarkedAt: row.markedAt ?? undefined,
+          status: row.status,
+          note: row.note || undefined,
         }));
-      } else {
-        const records = this.staff.filter((row) => row.status).map((row) => ({ staffMemberId: row.id, status: row.status, note: row.note || undefined }));
-        await firstValueFrom(this.api.post('/attendance/staff/mark', { date: this.attendanceDate, records }));
-      }
+      await firstValueFrom(this.api.post('/attendance/staff/mark', { date: this.attendanceDate, records }));
       await Promise.all([this.loadRoster(), this.loadReport()]);
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Attendance could not be saved. Review the roster and try again.');
-    } finally { this.saving = false; this.changes.markForCheck(); }
+    } finally {
+      this.saving = false;
+      this.changes.markForCheck();
+    }
   }
 
   async logout(): Promise<void> {
@@ -191,8 +265,7 @@ export class AttendancePage implements OnInit {
   }
 
   private today(): string {
-    const date = new Date();
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   }
 
   private daysAgo(days: number): string {
@@ -204,7 +277,13 @@ export class AttendancePage implements OnInit {
   private apiMessage(error: unknown, fallback: string): string {
     if (typeof error === 'object' && error !== null && 'error' in error) {
       const response = error.error;
-      if (typeof response === 'object' && response !== null && 'message' in response && typeof response.message === 'string') return response.message;
+      if (
+        typeof response === 'object' &&
+        response !== null &&
+        'message' in response &&
+        typeof response.message === 'string'
+      )
+        return response.message;
     }
     return fallback;
   }

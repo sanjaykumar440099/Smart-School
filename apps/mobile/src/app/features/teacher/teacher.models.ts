@@ -25,6 +25,7 @@ export interface Student {
   note?: string;
 }
 export interface RegisterRow extends Student {
+  markedAt?: string | null;
   status: Attendance | null;
 }
 export interface Submission extends Student {

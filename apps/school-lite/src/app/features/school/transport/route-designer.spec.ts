@@ -79,3 +79,38 @@ it('retains a custom stop and its schedule and fee when dragged without geocodin
   page.remove(0);
   expect(page.loop()).toEqual([campus, campus]);
 });
+
+it('requests a fresh GPS fix for a pickup and waits for review before adding it', () => {
+  const { page, post } = editor();
+  const fix = vi.fn((success: (position: unknown) => void) =>
+    success({ coords: { latitude: 27, longitude: 81, accuracy: 12.5 } }),
+  );
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: fix } });
+  try {
+    page.locate(true, true);
+    expect(fix).not.toHaveBeenCalled();
+    page.campus.set(page.point(26, 80, 'School'));
+    page.locate(true, true);
+    expect(fix).toHaveBeenCalledWith(expect.any(Function), expect.any(Function),
+      expect.objectContaining({ maximumAge: 0, enableHighAccuracy: true }));
+    expect(page.pending()).toMatchObject({ lat: 27, lng: 81 });
+    expect(page.locationMessage()).toContain('13');
+    expect(page.points()).toHaveLength(0);
+    expect(post).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('discards an imprecise pickup fix without saving it',()=>{
+  const {page,post}=editor();
+  page.campus.set(page.point(26,80,'School'));
+  vi.stubGlobal('navigator',{geolocation:{getCurrentPosition:(success:(fix:unknown)=>void)=>
+    success({coords:{latitude:26,longitude:80,accuracy:100}})}});
+  try {
+    page.locate(true,true);
+    expect(page.pending()).toBeNull();
+    expect(page.locationMessage()).toContain('50');
+    expect(post).not.toHaveBeenCalled();
+  } finally {vi.unstubAllGlobals();}
+});

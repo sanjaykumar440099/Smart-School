@@ -16,6 +16,7 @@ export type AuthenticatedSchoolRequest = Request & {
   schoolUser: {
     id: string;
     email: string;
+    teacherStaffId?: string | null;
     schoolId: string;
     role: string;
     permissions: string[];
@@ -71,6 +72,7 @@ export class SchoolAccessTokenGuard implements CanActivate {
         school: { status: 'ACTIVE' },
       },
       select: {
+        teacherStaffId: true,
         platformUser: { select: { id: true, email: true } },
         role: {
           select: {
@@ -85,6 +87,7 @@ export class SchoolAccessTokenGuard implements CanActivate {
     request.schoolUser = {
       id: membership.platformUser.id,
       email: membership.platformUser.email,
+      teacherStaffId: membership.teacherStaffId,
       schoolId: payload.schoolId,
       role: membership.role.code,
       issuedAt: payload.iat,

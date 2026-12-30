@@ -426,6 +426,21 @@
       "category": "C",
       "enabled": false
     },
+    "AdmissionCase": { "category": "C", "enabled": false },
+    "StaffRide": { "category": "C", "enabled": false },
+    "TransportTrip": { "category": "C", "enabled": false },
+    "TripRider": { "category": "C", "enabled": false },
+    "TripFix": { "category": "C", "enabled": false },
+    "RideRequest": { "category": "C", "enabled": false },
+    "FleetRecord": { "category": "C", "enabled": false },
+    "FeePlan": { "category": "B", "enabled": false },
+    "FeeConcession": { "category": "C", "enabled": false },
+    "FeeCollection": { "category": "C", "enabled": false },
+    "FeeOrder": { "category": "C", "enabled": false },
+    "FeeSettings": { "category": "B", "enabled": false },
+    "RidePrice": { "category": "B", "enabled": false },
+    "TeacherCheckInPolicy": { "category": "B", "enabled": false },
+    "TeacherCheckInExtension": { "category": "C", "enabled": false },
     "ReportVerification": {
       "category": "C",
       "enabled": false

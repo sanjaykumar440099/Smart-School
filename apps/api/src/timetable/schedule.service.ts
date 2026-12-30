@@ -25,7 +25,7 @@ export class ScheduleService {
     private readonly portal: TeacherPortalService,
   ) {}
   async teacher(u: User, mode: string, date?: string) {
-    const staff = await this.portal.teacherStaff(u.schoolId, u.email, u.role);
+    const staff = await this.portal.teacherStaff(u.schoolId, u.teacherStaffId, u.role);
     return this.run(u, false, (tx) => readSchedule(tx, mode, staff.id, date), true);
   }
   async run<T>(u: User, write: boolean, fn: (tx: Tx) => Promise<T>, teacher = false) {

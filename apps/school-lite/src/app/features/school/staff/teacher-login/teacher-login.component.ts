@@ -42,7 +42,7 @@ export class TeacherLoginComponent {
     try {
       const initialPassword = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))));
       const result = await firstValueFrom(this.api.post<{ accountCreated: boolean }>('/members', {
-        email, firstName, lastName, roleCode: 'TEACHER', initialPassword,
+        email, firstName, lastName, roleCode: 'TEACHER', teacherStaffId: this.teacher().id, initialPassword,
       }));
       if (result.accountCreated) this.temporary.set(initialPassword);
       this.status.set(result.accountCreated ? 'created' : 'linked');

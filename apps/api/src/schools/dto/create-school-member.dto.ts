@@ -1,7 +1,11 @@
 import { Transform } from 'class-transformer';
-import { IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { IsUUID, IsEmail, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class CreateSchoolMemberDto {
+  @IsOptional()
+  @IsUUID()
+  teacherStaffId?: string;
+
   @IsEmail()
   @MaxLength(320)
   email!: string;

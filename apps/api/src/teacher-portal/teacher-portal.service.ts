@@ -1,3 +1,4 @@
+import { CampusFixDto } from '../attendance/teacher-window.js';
 import type { AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
 import {
   BadRequestException,
@@ -26,7 +27,7 @@ export class TeacherPortalService {
   ) {}
 
   async profile(user: AuthenticatedSchoolRequest['schoolUser'], displayName: string) {
-    await this.teacherStaff(user.schoolId, user.email, user.role);
+    await this.teacherStaff(user.schoolId, user.teacherStaffId, user.role);
     return this.tenantDatabases.withSchoolClient(user.schoolId, (client) =>
       client.schoolUserProfile.upsert({
         where: { platformUserId: user.id },
@@ -37,8 +38,8 @@ export class TeacherPortalService {
     );
   }
 
-  async overview(schoolId: string, email: string, role: string, platformUserId: string) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+  async overview(schoolId: string, binding: string | null | undefined, role: string, platformUserId: string) {
+    const staff = await this.teacherStaff(schoolId, binding, role);
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const [academicYear, assignments, profile] = await Promise.all([
         client.academicYear.findFirst({
@@ -73,31 +74,36 @@ export class TeacherPortalService {
     });
   }
 
+  async selfAttendance(user: AuthenticatedSchoolRequest['schoolUser'], mark: boolean, fix?: CampusFixDto) {
+    const staff = await this.teacherStaff(user.schoolId, user.teacherStaffId, user.role);
+    return this.attendance.selfAttendance(user.schoolId, user.id, staff.id, mark, fix);
+  }
+
   async attendanceRoster(
     schoolId: string,
-    email: string,
+    binding: string | null | undefined,
     role: string,
     query: StudentAttendanceRosterQueryDto,
   ) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+    const staff = await this.teacherStaff(schoolId, binding, role);
     await this.assertSectionAssignment(schoolId, staff.id, query.academicYearId, query.sectionId);
-    return this.attendance.studentRoster(schoolId, query);
+    return this.attendance.studentRoster(schoolId, query, staff.id);
   }
 
   async markAttendance(
     schoolId: string,
     actorUserId: string,
-    email: string,
+    binding: string | null | undefined,
     role: string,
     input: MarkStudentAttendanceDto,
   ) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+    const staff = await this.teacherStaff(schoolId, binding, role);
     await this.assertSectionAssignment(schoolId, staff.id, input.academicYearId, input.sectionId);
-    return this.attendance.markStudents(schoolId, actorUserId, input);
+    return this.attendance.markStudents(schoolId, actorUserId, input, staff.id);
   }
 
-  async homework(schoolId: string, email: string, role: string, actorId: string) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+  async homework(schoolId: string, binding: string | null | undefined, role: string, actorId: string) {
+    const staff = await this.teacherStaff(schoolId, binding, role);
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const assignments = await client.staffSubjectAssignment.findMany({
         where: { staffMemberId: staff.id },
@@ -151,11 +157,11 @@ export class TeacherPortalService {
   async createHomework(
     schoolId: string,
     actorUserId: string,
-    email: string,
+    binding: string | null | undefined,
     role: string,
     input: CreateLearningTaskDto,
   ) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+    const staff = await this.teacherStaff(schoolId, binding, role);
     await this.assertSubjectAssignment(
       schoolId,
       staff.id,
@@ -166,14 +172,25 @@ export class TeacherPortalService {
     return this.learning.createTask(schoolId, actorUserId, input);
   }
 
-  async publishHomework(schoolId: string, actorUserId: string, email: string, role: string, taskId: string) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+  async publishHomework(
+    schoolId: string,
+    actorUserId: string,
+    binding: string | null | undefined,
+    role: string,
+    taskId: string,
+  ) {
+    const staff = await this.teacherStaff(schoolId, binding, role);
     await this.assertTaskAssignment(schoolId, staff.id, taskId);
     return this.learning.changeTaskStatus(schoolId, actorUserId, taskId, 'PUBLISHED');
   }
 
-  async homeworkSubmissions(schoolId: string, email: string, role: string, taskId: string) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+  async homeworkSubmissions(
+    schoolId: string,
+    binding: string | null | undefined,
+    role: string,
+    taskId: string,
+  ) {
+    const staff = await this.teacherStaff(schoolId, binding, role);
     await this.assertTaskAssignment(schoolId, staff.id, taskId);
     return this.learning.submissionRoster(schoolId, taskId);
   }
@@ -181,18 +198,18 @@ export class TeacherPortalService {
   async recordHomeworkSubmissions(
     schoolId: string,
     actorUserId: string,
-    email: string,
+    binding: string | null | undefined,
     role: string,
     taskId: string,
     input: RecordLearningSubmissionsDto,
   ) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+    const staff = await this.teacherStaff(schoolId, binding, role);
     await this.assertTaskAssignment(schoolId, staff.id, taskId);
     return this.learning.recordSubmissions(schoolId, actorUserId, taskId, input);
   }
 
-  async examSchedules(schoolId: string, email: string, role: string) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+  async examSchedules(schoolId: string, binding: string | null | undefined, role: string) {
+    const staff = await this.teacherStaff(schoolId, binding, role);
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const assignments = await client.staffSubjectAssignment.findMany({
         where: { staffMemberId: staff.id },
@@ -252,8 +269,13 @@ export class TeacherPortalService {
     });
   }
 
-  async examMarksRoster(schoolId: string, email: string, role: string, scheduleId: string) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+  async examMarksRoster(
+    schoolId: string,
+    binding: string | null | undefined,
+    role: string,
+    scheduleId: string,
+  ) {
+    const staff = await this.teacherStaff(schoolId, binding, role);
     await this.assertScheduleAssignment(schoolId, staff.id, scheduleId);
     return this.examinations.marksRoster(schoolId, scheduleId);
   }
@@ -261,18 +283,18 @@ export class TeacherPortalService {
   async recordExamMarks(
     schoolId: string,
     actorUserId: string,
-    email: string,
+    binding: string | null | undefined,
     role: string,
     scheduleId: string,
     input: RecordExamMarksDto,
   ) {
-    const staff = await this.teacherStaff(schoolId, email, role);
+    const staff = await this.teacherStaff(schoolId, binding, role);
     await this.assertScheduleAssignment(schoolId, staff.id, scheduleId);
     return this.examinations.recordMarks(schoolId, actorUserId, scheduleId, input);
   }
 
   async bulletin(user: AuthenticatedSchoolRequest['schoolUser']) {
-    const staff = await this.teacherStaff(user.schoolId, user.email, user.role);
+    const staff = await this.teacherStaff(user.schoolId, user.teacherStaffId, user.role);
     return this.tenantDatabases.withSchoolClient(user.schoolId, async (client) => {
       const sections = await client.staffSubjectAssignment.findMany({
         where: { staffMemberId: staff.id, academicYear: { isCurrent: true } },
@@ -317,7 +339,7 @@ export class TeacherPortalService {
   }
 
   async materials(user: AuthenticatedSchoolRequest['schoolUser']) {
-    const staff = await this.teacherStaff(user.schoolId, user.email, user.role);
+    const staff = await this.teacherStaff(user.schoolId, user.teacherStaffId, user.role);
     return this.tenantDatabases.withSchoolClient(user.schoolId, async (client) => {
       const assigned = await client.staffSubjectAssignment.findMany({
         where: { staffMemberId: staff.id },
@@ -333,7 +355,7 @@ export class TeacherPortalService {
   }
 
   async draft(user: AuthenticatedSchoolRequest['schoolUser'], taskId: string, input?: CreateLearningTaskDto) {
-    const staff = await this.teacherStaff(user.schoolId, user.email, user.role);
+    const staff = await this.teacherStaff(user.schoolId, user.teacherStaffId, user.role);
     await this.assertTaskAssignment(user.schoolId, staff.id, taskId);
     return this.tenantDatabases.withSchoolClient(user.schoolId, (client) =>
       client.$transaction(async (tx) => {
@@ -392,15 +414,16 @@ export class TeacherPortalService {
     );
   }
 
-  async teacherStaff(schoolId: string, email: string, role: string) {
+  async teacherStaff(schoolId: string, binding: string | null | undefined, role: string) {
     if (role !== 'TEACHER')
       throw new ForbiddenException({
         code: 'TEACHER_ROLE_REQUIRED',
         message: 'A Teacher account is required.',
       });
+    if (!binding) throw new ForbiddenException('Ask your school administrator to link your teacher profile.');
     const matches = await this.tenantDatabases.withSchoolClient(schoolId, (client) =>
       client.staffMember.findMany({
-        where: { email: email.trim().toLowerCase(), type: 'TEACHING', status: 'ACTIVE' },
+        where: { id: binding, type: 'TEACHING', status: 'ACTIVE' },
         select: { id: true, firstName: true, lastName: true, email: true },
         take: 2,
       }),

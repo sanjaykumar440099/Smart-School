@@ -13,6 +13,15 @@ import type {
   Bulletin,
   Article,
 } from './teacher.models';
+export interface CheckInState {
+  reason: 'leave' | 'closedDay' | 'noCampus' | null;
+  date: string;
+  open: boolean;
+  extended: boolean;
+  startsAt: string | null;
+  closesAt: string | null;
+  record: { status: string; markedAt: string } | null;
+}
 @Injectable()
 export class TeacherApi {
   private http = inject(HttpClient);
@@ -29,22 +38,54 @@ export class TeacherApi {
       this.http.post('/api/v1/auth/school/change-password', { currentPassword, newPassword }),
     );
   }
+  async checkIn(mark = false) {
+    if (!mark) return this.request<CheckInState>('check-in', 'GET');
+    const { coords, timestamp } = await new Promise<GeolocationPosition>((resolve, reject) =>
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        maximumAge: 0,
+        enableHighAccuracy: true,
+        timeout: 15000,
+      }),
+    );
+    return this.request<CheckInState>('check-in', 'POST', {
+      lat: coords.latitude,
+      lng: coords.longitude,
+      accuracy: coords.accuracy,
+      timestamp: Math.round(timestamp),
+    });
+  }
   overview() {
     return this.request<Overview>('overview');
   }
   register({ academicYearId, sectionId }: Assignment, date: string) {
-    return this.request<{ students: RegisterRow[] }>('attendance/roster', 'GET', undefined, {
-      academicYearId,
-      sectionId,
-      date,
-    });
+    return this.request<{ students: RegisterRow[]; canMark: boolean }>(
+      'attendance/roster',
+      'GET',
+      undefined,
+      {
+        academicYearId,
+        sectionId,
+        date,
+      },
+    );
   }
-  attend({ academicYearId, sectionId }: Assignment, date: string, rows: RegisterRow[]) {
+  attend(
+    { academicYearId, sectionId }: Assignment,
+    date: string,
+    rows: RegisterRow[],
+    correctionReason: string,
+  ) {
     return this.request('attendance', 'POST', {
       academicYearId,
       sectionId,
       date,
-      records: rows.map(({ id, status, note }) => ({ studentId: id, status, note })),
+      correctionReason,
+      records: rows.map(({ id, status, note, markedAt }) => ({
+        studentId: id,
+        status,
+        note,
+        expectedMarkedAt: markedAt,
+      })),
     });
   }
   tasks() {

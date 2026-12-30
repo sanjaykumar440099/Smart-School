@@ -30,7 +30,7 @@
         <div>
           <p class="eyebrow">DAILY SCHOOL RECORDS</p>
           <h1>{{ 'attendance' | translate }}</h1>
-          <p class="subtitle">Mark student and staff attendance, then review daily records by date.</p>
+          <p class="subtitle">{{ hi ? 'विद्यार्थी उपस्थिति देखें और कर्मचारी उपस्थिति प्रबंधित करें।' : 'Review student attendance recorded by teachers and manage staff attendance.' }}</p>
         </div>
         <div class="date-picker">
           <span>Attendance date</span>
@@ -53,7 +53,7 @@
             (click)="selectKind('STUDENT')"
           >
             <i class="bi bi-mortarboard"></i>
-            <span>Student attendance</span>
+            <span>{{hi ? 'विद्यार्थी उपस्थिति' : 'Student attendance'}}</span>
           </button>
           <button
             type="button"
@@ -63,7 +63,7 @@
             (click)="selectKind('STAFF')"
           >
             <i class="bi bi-person-badge"></i>
-            <span>Staff attendance</span>
+            <span>{{hi ? 'कर्मचारी उपस्थिति' : 'Staff attendance'}}</span>
           </button>
         </div>
       </div>
@@ -139,20 +139,48 @@
         </article>
       </section>
 
+      @if (kind === 'STUDENT' && canWrite() && !loading && sectionId && academicYearId) {
+        <section class="window-settings">
+          <strong>{{hi?'कक्षा शिक्षक':'Class teacher'}}</strong>
+          @if(teachers.length){
+            <label>{{hi?'उपस्थिति दर्ज करने वाला शिक्षक':'Register owner'}}
+              <select class="form-select" name="owner" [(ngModel)]="ownerId">
+                <option value="">{{hi?'शिक्षक चुनें':'Select teacher'}}</option>
+                @for(t of teachers;track t.id){<option [value]="t.id">{{t.firstName}} {{t.lastName}} · {{t.employeeNumber}}</option>}
+              </select>
+            </label>
+            <label>{{hi?'कक्ष':'Homeroom'}}<input class="form-control" name="room" maxlength="80" [(ngModel)]="room" /></label>
+            <button class="button primary" type="button" [disabled]="saving || !ownerId || !room.trim()" (click)="setOwner()">{{hi?'सहेजें':'Save class teacher'}}</button>
+          } @else {<small>{{hi?'पहले इस अनुभाग में शिक्षक नियुक्त करें।':'Assign a subject teacher to this section first.'}}</small>}
+        </section>
+      }
+      @if (kind === 'STAFF' && canWrite() && !loading) {
+        <section class="window-settings">
+          <div><strong>{{ hi ? 'शिक्षक उपस्थिति' : 'Teacher check-in' }}</strong>
+            <small>{{ hi ? 'कार्य दिवस · भारतीय समय · विद्यालय से 150 मीटर के अंदर' : 'Working days · IST · Within 150 m of campus' }}</small></div>
+          <label><input type="checkbox" name="selfEnabled" [(ngModel)]="policy.enabled"> {{hi ? 'चालू' : 'Enabled'}}</label>
+          <label>{{ hi ? 'शुरू' : 'Start' }}<input class="form-control" name="windowStart" type="time" [(ngModel)]="policy.startTime"></label>
+          <label>{{ hi ? 'अवधि (मिनट)' : 'Duration (min)' }}<input class="form-control" name="windowMinutes" type="number" min="1" max="240" [(ngModel)]="policy.minutes"></label>
+          <button type="button" class="button primary" [disabled]="saving" (click)="updateWindow()">{{hi ? 'समय सहेजें' : 'Save window'}}</button>
+          <label>{{hi ? 'अतिरिक्त मिनट' : 'Extra minutes'}}<select class="form-select" name="extraMinutes" [(ngModel)]="extraMinutes">@for (minutes of [5,10,15,30,60]; track minutes) {<option [ngValue]="minutes">{{minutes}}</option>}</select></label>
+          <small>{{hi ? 'एक शिक्षक को आज के लिए अलग समय दें।' : 'Use the teacher’s row to open extra time starting now, even outside the daily window.'}}</small>
+          @if (feedback) {<strong role="status">{{feedback}}</strong>}
+        </section>
+      }
       <section class="roster-card">
         <header class="card-head">
           <div>
             <h2>{{ kind === 'STUDENT' ? 'Student roster' : 'Staff roster' }}</h2>
             <p class="card-sub">{{ scopeDescription }} <span class="dot">·</span> {{ rosterCount }} people</p>
           </div>
-          <div class="bulk-actions">
+          <div class="bulk-actions" [hidden]="kind !== 'STAFF'">
             <button [hidden]="!canWrite()" type="button" class="button secondary small" (click)="markAll('PRESENT')" [disabled]="loading || !rosterCount">
               <i class="bi bi-check2-all"></i>
-              <span>All present</span>
+              <span>Unmarked → present</span>
             </button>
             <button [hidden]="!canWrite()" type="button" class="button secondary small" (click)="markAll('ABSENT')" [disabled]="loading || !rosterCount">
               <i class="bi bi-x-lg"></i>
-              <span>All absent</span>
+              <span>Unmarked → absent</span>
             </button>
           </div>
         </header>
@@ -223,27 +251,10 @@
                     <td><code class="id-code">{{ student.admissionNumber }}</code></td>
                     <td><span class="roster-type">Enrolled</span></td>
                     <td>
-                      <select
-                        class="form-select mark-select"
-                        [class]="'form-select mark-select status-' + (student.status || 'none').toLowerCase()"
-                        [name]="'student-status-' + student.id"
-                        [(ngModel)]="student.status"
-                      >
-                        <option [ngValue]="null">Not marked</option>
-                        <option value="PRESENT">{{ 'present' | translate }}</option>
-                        <option value="ABSENT">{{ 'absent' | translate }}</option>
-                        <option value="LATE">{{ 'late' | translate }}</option>
-                        <option value="EXCUSED">{{ 'excused' | translate }}</option>
-                      </select>
+                      <strong>{{ student.status ? (student.status.toLowerCase() | translate) : (hi ? 'दर्ज नहीं' : 'Not marked') }}</strong>
                     </td>
                     <td>
-                      <input
-                        class="form-control note-input"
-                        [name]="'student-note-' + student.id"
-                        placeholder="Add a note"
-                        maxlength="300"
-                        [(ngModel)]="student.note"
-                      />
+                      {{student.note || '—'}}
                     </td>
                   </tr>
                 }
@@ -256,6 +267,11 @@
                         <span class="person-meta">
                           <b>{{ member.firstName }} {{ member.middleName ? member.middleName + ' ' : '' }}{{ member.lastName }}</b>
                           <small>{{ member.department || 'School team' }}</small>
+                          @if (member.markedAt) {<small>{{member.markedAt | date:'HH:mm':'+0530'}} IST</small>}
+                          @if (member.type === 'TEACHING' && !member.markedAt && attendanceDate === schoolToday && canWrite()) {
+                            @if (member.until) {<small>{{ hi ? 'अनुमति का अंत' : 'Extra time until' }} {{member.until | date:'HH:mm':'+0530'}} IST</small>}
+                            <button class="button secondary small" type="button" [disabled]="saving" (click)="updateWindow(member,!!member.until)">{{member.until ? (hi ? 'अनुमति हटाएँ' : 'Revoke extra time') : (hi ? 'समय दें' : 'Allow check-in') + ' · ' + extraMinutes + ' min'}}</button>
+                          }
                         </span>
                       </div>
                     </td>
@@ -266,7 +282,7 @@
                         class="form-select mark-select"
                         [class]="'form-select mark-select status-' + (member.status || 'none').toLowerCase()"
                         [name]="'staff-status-' + member.id"
-                        [(ngModel)]="member.status"
+                        [disabled]="!canWrite() || saving" [(ngModel)]="member.status"
                       >
                         <option [ngValue]="null">Not marked</option>
                         <option value="PRESENT">{{ 'present' | translate }}</option>
@@ -281,7 +297,7 @@
                         [name]="'staff-note-' + member.id"
                         placeholder="Add a note"
                         maxlength="300"
-                        [(ngModel)]="member.note"
+                        [disabled]="!canWrite() || saving" [(ngModel)]="member.note"
                       />
                     </td>
                   </tr>
@@ -293,13 +309,13 @@
 
         <footer class="roster-footer">
           <span class="footer-meta">
-            <strong>{{ markedCount }} of {{ rosterCount }}</strong> marked · Changes are saved to this school’s attendance register.
+            <strong>{{ markedCount }} of {{ rosterCount }}</strong> marked · {{kind === 'STAFF' ? 'Save only the staff records you changed.' : 'Student attendance is recorded by assigned teachers.'}}
           </span>
-          <button [hidden]="!canWrite()"
+          <button [hidden]="kind !== 'STAFF' || !canWrite()"
             type="button"
             class="button primary save-button"
             (click)="saveAttendance()"
-            [disabled]="saving || loading || !markedCount"
+            [disabled]="saving || loading || !hasChanges"
           >
             <i class="bi bi-check2-circle"></i>
             <span>{{ saving ? 'Saving…' : 'Save attendance' }}</span>

@@ -140,6 +140,9 @@
           <i class="bi bi-crosshair"></i> {{text('My Location','मेरा स्थान')}}
         </button>
         @if(campus();as base){
+        <button type="button" [disabled]="!ready() || locating() || busy() || !!pending() || resolving() || points().length >= 25" (click)="locate(true,true)">
+          <i class="bi bi-geo-alt-fill"></i> {{ text('Pin pickup here','यहाँ पिकअप पिन लगाएँ') }}
+        </button>
         <button (click)="map?.focus(base)">
           <i class="bi bi-buildings"></i> {{text('Return to School','विद्यालय पर
           लौटें')}}
@@ -171,6 +174,7 @@
         </div>
       </div>
       }
+      <small>{{ text('Search by place or paste latitude, longitude. Confirm each stop on the map.', 'स्थान खोजें या अक्षांश, देशांतर डालें। मानचित्र पर हर स्टॉप की पुष्टि करें।') }}</small>
       <div class="search">
         <i class="bi bi-search"></i>
         <input

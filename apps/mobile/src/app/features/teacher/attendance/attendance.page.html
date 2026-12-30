@@ -24,15 +24,18 @@
     [attr.aria-label]="'findStudent' | translate"
     (input)="query.set(filter.value)"
   />
-  @if (!students && rows().length) {
+  @if (!students && canMark() && rows().length) {
     <button (click)="all()" [disabled]="store.busy()">
       {{ 'presentAll' | translate }}
     </button>
   }
+  @if (!students && !canMark() && rows().length) {
+    <p>{{locale.language()==='hi'?'केवल कक्षा शिक्षक उपस्थिति दर्ज कर सकते हैं।':'Read only. Assign a class teacher to manage this register.'}}</p>
+  }
   @for (row of visible().slice(0, limit()); track row.id) {
     <section class="panel">
       <small>{{ row.admissionNumber }}</small><b>{{ row.firstName }} {{ row.lastName }}</b>
-      @if (students) {
+      @if (students || !canMark()) {
         <details>
           <summary>{{ 'details' | translate }}</summary>
           {{ store.label(store.active()!) }}
@@ -61,8 +64,11 @@
   @if (visible().length > limit()) {
     <button (click)="limit.set(limit() + 25)">{{ 'load' | translate }}</button>
   }
-  @if (!students && rows().length) {
-    <button class="primary" [disabled]="store.busy() || !complete()" (click)="save()">
+  @if (!students && canMark() && rows().length) {
+    @if(correcting()){
+      <label>{{locale.language()==='hi'?'सुधार का कारण':'Reason for correction'}}<input maxlength="300" [(ngModel)]="reason" required /></label>
+    }
+    <button class="primary" [disabled]="store.busy() || !complete() || (correcting() && !reason.trim())" (click)="save()">
       {{ 'saveAttendance' | translate }}
     </button>
   }
