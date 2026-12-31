@@ -12,7 +12,7 @@
           type="button"
           class="year-pill"
           [class.unset]="!summary.currentAcademicYear"
-          (click)="setupOpen = true"
+          (click)="openSetup()"
           title="Manage academic year &amp; classes"
         >
           <span class="live-dot"></span>
@@ -47,7 +47,7 @@
         </div>
         <div class="heading-actions">
           @if(canWrite()){<button type="button" class="button secondary-button" routerLink="/school/students" [queryParams]="{view:'admissions'}"><i class="bi bi-person-lines-fill"></i>{{'adm.title'|translate}}</button>}
-          <button [hidden]="!canWrite()" class="button secondary-button" type="button" (click)="setupOpen = true">
+          <button [hidden]="!canWrite()" class="button secondary-button" type="button" (click)="openSetup()">
             <i class="bi bi-sliders"></i>
             <span>{{ 'academic_setup' | translate }}</span>
           </button>
@@ -92,7 +92,7 @@
           @if (summary.currentAcademicYear) {
             <small class="stat-hint">Current enrollment period</small>
           } @else {
-            <button [hidden]="!canWrite()" type="button" class="inline-setup-link" (click)="setupOpen = true">
+            <button [hidden]="!canWrite()" type="button" class="inline-setup-link" (click)="openSetup()">
               Add a year to begin <i class="bi bi-arrow-right"></i>
             </button>
           }
@@ -531,7 +531,7 @@
 }
 
 @if (setupOpen) {
-  <div class="dialog-overlay" (click)="yearDropdownOpen = false; setupOpen = false" role="presentation">
+  <div class="dialog-overlay" (click)="closeSetup()" role="presentation">
     <section
       class="modal-card setup-modal"
       role="dialog"
@@ -545,14 +545,21 @@
           <h2 id="setup-title">{{ 'academic_setup' | translate }}</h2>
           <p class="modal-subtitle">Set up the academic year, classes, and sections used for student enrollment.</p>
         </div>
-        <button type="button" class="modal-close" aria-label="Close" (click)="setupOpen = false">
+        <button type="button" class="modal-close" aria-label="Close" (click)="closeSetup()">
           <i class="bi bi-x-lg"></i>
         </button>
       </header>
 
+      @if (error) {
+        <p class="form-error mx-4 mt-3 mb-0" role="alert">{{ error }}</p>
+      }
+      @if (setupSuccess) {
+        <p class="status-banner mx-4 mt-3 mb-0" role="status">{{ setupSuccess }}</p>
+      }
+
       <div class="modal-scroll-body">
         <div class="setup-columns">
-          <form [hidden]="!canWrite()" class="setup-panel" #yearNgForm="ngForm" (ngSubmit)="yearNgForm.valid && newYear.name.trim() && createYear()">
+          <form [hidden]="!canWrite()" class="setup-panel" #yearNgForm="ngForm" (ngSubmit)="createYear()">
             <div class="setup-panel-head">
               <span class="setup-number">01</span>
               <h3>{{ 'academic_year' | translate }}</h3>
@@ -648,10 +655,11 @@
             </label>
             <button
               class="button primary-button full-button"
-              type="submit"
+              type="button"
+              (click)="createYear()"
               [disabled]="saving || yearNgForm.invalid || !newYear.name.trim() || (!!newYear.startDate && newYear.startDate > today) || (!!newYear.startDate && !!newYear.endDate && newYear.endDate <= newYear.startDate)"
             >
-              <i class="bi bi-plus-lg"></i> Add academic year
+              <i class="bi bi-plus-lg"></i> {{ saving ? 'Adding…' : 'Add academic year' }}
             </button>
             <div class="existing-list">
               @for (year of years; track year.id) {
@@ -683,8 +691,13 @@
                   <input class="form-control" name="classOrder" type="number" min="0" [(ngModel)]="newClass.sortOrder" />
                 </label>
               </div>
-              <button class="button secondary-button full-button" type="submit" [disabled]="saving">
-                <i class="bi bi-plus-lg"></i> Add class
+              <button
+                class="button secondary-button full-button"
+                type="button"
+                (click)="createClass()"
+                [disabled]="saving || !newClass.name.trim()"
+              >
+                <i class="bi bi-plus-lg"></i> {{ saving ? 'Adding…' : 'Add class' }}
               </button>
             </form>
 
@@ -704,8 +717,13 @@
                   <input class="form-control" name="sectionName" required placeholder="A" [(ngModel)]="newSection.name" />
                 </label>
               </div>
-              <button class="button secondary-button full-button" type="submit" [disabled]="saving">
-                <i class="bi bi-plus-lg"></i> Add section
+              <button
+                class="button secondary-button full-button"
+                type="button"
+                (click)="createSection()"
+                [disabled]="saving || !newSection.schoolClassId || !newSection.name.trim()"
+              >
+                <i class="bi bi-plus-lg"></i> {{ saving ? 'Adding…' : 'Add section' }}
               </button>
             </form>
 
@@ -722,13 +740,10 @@
           </div>
         </div>
 
-        @if (error) {
-          <p class="form-error" role="alert">{{ error }}</p>
-        }
       </div>
 
       <footer class="modal-actions">
-        <button class="button primary-button" type="button" (click)="setupOpen = false">Done</button>
+        <button class="button primary-button" type="button" (click)="closeSetup()">Done</button>
       </footer>
     </section>
   </div>

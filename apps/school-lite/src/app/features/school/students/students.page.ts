@@ -90,6 +90,7 @@ export class StudentsPage implements OnInit {
   lead?: AdmissionLead;
   studentFormOpen = false;
   setupOpen = false;
+  setupSuccess = '';
   detailLoading = false;
   profileDraft: { firstName: string; middleName: string; lastName: string; dateOfBirth: string; gender: string } | null = null;
   profileMessage = '';
@@ -346,24 +347,55 @@ export class StudentsPage implements OnInit {
     }
   }
 
+  openSetup(): void {
+    this.error = '';
+    this.setupSuccess = '';
+    this.yearDropdownOpen = false;
+    this.setupOpen = true;
+  }
+
+  closeSetup(): void {
+    this.yearDropdownOpen = false;
+    this.setupOpen = false;
+  }
+
   async createYear(): Promise<void> {
-    if (!this.newYear.name.trim() || !this.newYear.startDate || !this.newYear.endDate) return;
+    if (this.saving) return;
+    const trimmedName = this.newYear.name.trim();
+    if (!trimmedName || !this.newYear.startDate || !this.newYear.endDate) {
+      this.error = 'Choose an academic year name, start date, and end date.';
+      this.setupSuccess = '';
+      this.changes.markForCheck();
+      return;
+    }
+    if (this.years.some((year) => year.name.trim().toLowerCase() === trimmedName.toLowerCase())) {
+      this.error = `Academic year "${trimmedName}" already exists.`;
+      this.setupSuccess = '';
+      this.changes.markForCheck();
+      return;
+    }
     if (this.newYear.startDate > this.today) {
       this.error = 'Start date must be today or a past date.';
+      this.setupSuccess = '';
+      this.changes.markForCheck();
       return;
     }
     if (this.newYear.endDate <= this.newYear.startDate) {
       this.error = 'End date must be after the start date.';
+      this.setupSuccess = '';
+      this.changes.markForCheck();
       return;
     }
     this.saving = true;
     this.error = '';
+    this.setupSuccess = '';
     try {
-      await firstValueFrom(this.api.post('/academic-years', this.newYear));
+      await firstValueFrom(this.api.post('/academic-years', { ...this.newYear, name: trimmedName }));
       this.newYear = { name: '', startDate: '', endDate: '', isCurrent: false };
       this.customYearMode = false;
       this.yearDropdownOpen = false;
       await this.loadWorkspace();
+      this.setupSuccess = `Academic year "${trimmedName}" added.`;
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Academic year could not be added. Check the year dates and name.');
     } finally {
@@ -373,12 +405,28 @@ export class StudentsPage implements OnInit {
   }
 
   async createClass(): Promise<void> {
+    if (this.saving) return;
+    const trimmedName = this.newClass.name.trim();
+    if (!trimmedName) {
+      this.error = 'Enter a class name.';
+      this.setupSuccess = '';
+      this.changes.markForCheck();
+      return;
+    }
+    if (this.classes.some((schoolClass) => schoolClass.name.trim().toLowerCase() === trimmedName.toLowerCase())) {
+      this.error = `Class "${trimmedName}" already exists.`;
+      this.setupSuccess = '';
+      this.changes.markForCheck();
+      return;
+    }
     this.saving = true;
     this.error = '';
+    this.setupSuccess = '';
     try {
-      await firstValueFrom(this.api.post('/classes', this.newClass));
+      await firstValueFrom(this.api.post('/classes', { name: trimmedName, sortOrder: Number(this.newClass.sortOrder) || 0 }));
       this.newClass = { name: '', sortOrder: this.classes.length + 1 };
       await this.loadWorkspace();
+      this.setupSuccess = `Class "${trimmedName}" added.`;
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Class could not be added. Check that the name is unique.');
     } finally {
@@ -388,13 +436,29 @@ export class StudentsPage implements OnInit {
   }
 
   async createSection(): Promise<void> {
-    if (!this.newSection.schoolClassId) return;
+    if (this.saving) return;
+    const trimmedName = this.newSection.name.trim();
+    if (!this.newSection.schoolClassId || !trimmedName) {
+      this.error = 'Choose a class and enter a section name.';
+      this.setupSuccess = '';
+      this.changes.markForCheck();
+      return;
+    }
+    const targetClass = this.classes.find((schoolClass) => schoolClass.id === this.newSection.schoolClassId);
+    if (targetClass?.sections.some((section) => section.name.trim().toLowerCase() === trimmedName.toLowerCase())) {
+      this.error = `Section "${trimmedName}" already exists in ${targetClass.name}.`;
+      this.setupSuccess = '';
+      this.changes.markForCheck();
+      return;
+    }
     this.saving = true;
     this.error = '';
+    this.setupSuccess = '';
     try {
-      await firstValueFrom(this.api.post(`/classes/${this.newSection.schoolClassId}/sections`, { name: this.newSection.name }));
+      await firstValueFrom(this.api.post(`/classes/${this.newSection.schoolClassId}/sections`, { name: trimmedName }));
       this.newSection.name = '';
       await this.loadWorkspace();
+      this.setupSuccess = `Section "${trimmedName}" added.`;
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Section could not be added. Check its name and selected class.');
     } finally {
@@ -426,7 +490,10 @@ export class StudentsPage implements OnInit {
   private apiMessage(error: unknown, fallback: string): string {
     if (typeof error === 'object' && error !== null && 'error' in error) {
       const response = error.error;
-      if (typeof response === 'object' && response !== null && 'message' in response && typeof response.message === 'string') return response.message;
+      if (typeof response === 'object' && response !== null && 'message' in response) {
+        if (typeof response.message === 'string') return response.message;
+        if (Array.isArray(response.message) && response.message.length) return response.message.join(' ');
+      }
     }
     return fallback;
   }
