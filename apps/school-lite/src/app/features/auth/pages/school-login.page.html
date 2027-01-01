@@ -10,7 +10,7 @@
         </a>
         <p>{{ 'school_portal' | translate }}</p>
       </section>
-      <form class="auth-card" (ngSubmit)="submit()">
+      <form ngNativeValidate class="auth-card" (ngSubmit)="submit()">
 
         <select class="language-select" aria-label="Language / &#x092D;&#x093E;&#x0937;&#x093E;" #languageChoice
     [value]="language.currentLanguage()" (change)="language.setLanguage(languageChoice.value === 'hi' ? 'hi' : 'en')">
@@ -23,7 +23,10 @@
         <label for="school-email">{{ 'email' | translate }}</label>
         <input id="school-email" class="form-control" name="email" type="email" autocomplete="username" required [(ngModel)]="email" />
         <label for="school-password">{{ 'password' | translate }}</label>
-        <input id="school-password" class="form-control" name="password" type="password" autocomplete="current-password" required [(ngModel)]="password" />
+        <div class="position-relative">
+          <input id="school-password" class="form-control pe-5" name="password" [type]="passwordVisible ? 'text' : 'password'" autocomplete="current-password" required [(ngModel)]="password" />
+          <button type="button" class="password-toggle" [attr.aria-label]="(passwordVisible ? 'hide_password' : 'show_password') | translate" (click)="passwordVisible = !passwordVisible"><i class="bi" [class.bi-eye]="!passwordVisible" [class.bi-eye-slash]="passwordVisible" aria-hidden="true"></i></button>
+        </div>
         @if (error) { <p class="auth-error" role="alert">{{ error | translate }}</p> }
         <button class="btn btn-primary w-100" type="submit" [disabled]="busy">
           {{ (busy ? 'signing_in' : 'sign_in') | translate }}

@@ -11,3 +11,5 @@ label { display:block; margin:1rem 0 .35rem; font-weight:600; }
 .btn { margin:1.25rem 0 .85rem; padding:.7rem; border:0; background:var(--ss-primary); color:var(--ss-primary-contrast); }
 .auth-error { color:var(--erp-bad,#a32d36); }.auth-secondary-link { display:block; text-align:center; }
 @media(max-width:660px){ .login-panel { grid-template-columns:1fr; } .school-identity { padding:1.5rem; background:var(--ss-primary); } .identity-link { display:flex; align-items:center; justify-content:center; } .school-identity p { margin:.4rem 0 0; } .identity-link img { width:3rem; height:3rem; } }
+
+.auth-card .password-toggle { position:absolute; inset:0 0 0 auto; width: 2.75rem; margin:0; padding:0; background:transparent; color:inherit; border:0; }

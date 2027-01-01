@@ -1,3 +1,4 @@
+import { PickType } from '@nestjs/swagger';
 import { IsDateString, IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class TeacherEmailDto {
@@ -50,4 +51,11 @@ export class CreateStaffMemberDto {
 
   @IsDateString()
   dateOfJoining!: string;
+}
+
+export class EditStaffProfileDto extends PickType(CreateStaffMemberDto, [
+  'firstName','middleName','lastName','designation','department','phone','dateOfJoining'
+] as const) {
+  @IsDateString()
+  expectedUpdatedAt!:string;
 }

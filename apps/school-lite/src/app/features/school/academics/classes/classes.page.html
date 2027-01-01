@@ -1,0 +1,318 @@
+<main>
+  <small
+    ><a routerLink="/school/dashboard"
+      ><i class="bi bi-house"></i> {{'catalog.home'|translate}}</a
+    >
+    / {{'catalog.academics'|translate}} / {{year()?.name}}</small
+  >
+  <header>
+    <div>
+      <h1>{{'catalog.title'|translate}}</h1>
+      <span>{{'catalog.subtitle'|translate}}</span>
+    </div>
+    @if(manage()&&!locked()){<button class="primary" (click)="open()">
+      ＋ {{'catalog.addClass'|translate}}</button
+    >}
+  </header>
+  @if(error()&&!editor.open&&!ownerDialog.open){
+  <p role="alert">
+    {{'catalog.'+error()|translate}}
+    <button (click)="retry()">{{'catalog.retry'|translate}}</button>
+  </p>
+  } @if(success()){
+  <p class="visually-hidden" role="status">{{'catalog.saved'|translate}}</p>
+  } @if(loading()){
+  <p role="status">{{'catalog.loading'|translate}}</p>
+  } @else if(!year()){<a routerLink="/school/academics/academic-years"
+    >{{'catalog.choose'|translate}}</a
+  >} @else if(!error()||rows().length){ @if(locked()){
+  <p>{{'catalog.YEAR_LOCKED'|translate}}</p>
+  }
+  <div class="metrics">
+    @for(label of ['classes','sections','students','unassigned'];track label){
+    <article>
+      <i
+        class="bi"
+        [class]="'bi '+['bi-mortarboard','bi-layers','bi-people','bi-person-dash'][$index]"
+      ></i>
+      <div>
+        {{'catalog.'+label|translate}}<strong>{{stats()[$index]}}</strong>
+      </div>
+    </article>
+    }
+  </div>
+  <section>
+    <header>
+      <input
+        type="search"
+        [placeholder]="'catalog.search'|translate"
+        [attr.aria-label]="'catalog.search'|translate"
+        [ngModel]="term()"
+        (ngModelChange)="term.set($event);page.set(0)"
+      />
+      <select
+        [attr.aria-label]="'catalog.status'|translate"
+        [ngModel]="status()"
+        (ngModelChange)="status.set($event);page.set(0)"
+      >
+        @for(value of ['active','archived','all'];track value){
+        <option [value]="value">{{'catalog.'+value|translate}}</option>
+        }
+      </select>
+    </header>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            @for(label of ['class','sections','students','actions'];track
+            label){
+            <th>{{'catalog.'+label|translate}}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for(row of list().slice(page()*10,page()*10+10); track row.id){
+          <tr>
+            <td>
+              <button
+                class="name"
+                [attr.aria-expanded]="expanded===row.id"
+                (click)="expanded=expanded===row.id?'':row.id"
+              >
+                <i
+                  class="bi"
+                  aria-hidden="true"
+                  [class.bi-chevron-down]="expanded===row.id"
+                  [class.bi-chevron-right]="expanded!==row.id"
+                ></i>
+                {{row.name}}
+              </button>
+              @if(row.archived){<small>{{'catalog.archived'|translate}}</small>}
+            </td>
+            <td [attr.data-label]="'catalog.sections'|translate">
+              {{names(row)}}
+            </td>
+            <td [attr.data-label]="'catalog.students'|translate">
+              {{count(row)}}
+            </td>
+            <td>
+              @if(manage()&&!locked()){
+              <button (click)="open(undefined,row)">
+                {{'catalog.edit'|translate}}
+              </button>
+              <button (click)="action('archive',undefined,row)">
+                {{'catalog.'+(row.archived?'restore':'archive')|translate}}
+              </button>
+              @if(row.yearSpecific && !row.sections.length){<button
+                class="danger"
+                (click)="action('delete',undefined,row)"
+              >
+                {{'catalog.delete'|translate}}</button
+              >} }
+            </td>
+          </tr>
+          @if(expanded===row.id){
+          <tr>
+            <td colspan="4" class="detail">
+              <header>
+                <b>{{row.name}} · {{'catalog.sections'|translate}}</b>
+                @if(!row.archived&&manage()&&!locked()){<button
+                  (click)="open(row)"
+                >
+                  ＋ {{'catalog.addSection'|translate}}</button
+                >}
+              </header>
+              <table>
+                <thead>
+                  <tr>
+                    @for(label of
+                    ['section','teacher','students','capacity','actions'];track
+                    label){
+                    <th>{{'catalog.'+label|translate}}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for(group of row.sections;track group.id){
+                  <tr>
+                    <td>
+                      {{group.name}}
+                      @if(group.archived){<small>{{'catalog.archived'|translate}}</small>}
+                    </td>
+                    <td [attr.data-label]="'catalog.teacher'|translate">
+                      {{group.teacher||'—'}} @if(group.room){ · {{group.room}} }
+                    </td>
+                    <td [attr.data-label]="'catalog.students'|translate">
+                      <a
+                        routerLink="/school/students"
+                        [queryParams]="{sectionId:group.id}"
+                        >{{group.students}}</a
+                      >
+                    </td>
+                    <td [attr.data-label]="'catalog.capacity'|translate">
+                      @if(group.capacity){<span
+                        [class.danger]="group.students>=group.capacity"
+                        >{{group.students}} / {{group.capacity}} ·
+                        {{group.capacity-group.students}}
+                        {{'catalog.free'|translate}}</span
+                      >}@else{—}
+                    </td>
+                    <td>
+                      @if(!row.archived&&manage()&&!locked()){
+                      @if(canAssign()&&!group.archived){<button
+                        type="button"
+                        (click)="openOwner(row,group)"
+                      >
+                        {{'catalog.owner'|translate}}</button
+                      >}
+                      <button (click)="open(row,group)">
+                        {{'catalog.edit'|translate}}
+                      </button>
+                      <button (click)="action('archive',row,group)">
+                        {{'catalog.'+(group.archived?'restore':'archive')|translate}}
+                      </button>
+                      @if(group.yearSpecific && !group.students){<button
+                        class="danger"
+                        (click)="action('delete',row,group)"
+                      >
+                        {{'catalog.delete'|translate}}</button
+                      >} }
+                    </td>
+                  </tr>
+                  }@empty{
+                  <tr>
+                    <td colspan="5">{{'catalog.empty'|translate}}</td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </td>
+          </tr>
+          } }@empty{
+          <tr>
+            <td colspan="4">{{'catalog.empty'|translate}}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if(list().length>10){
+    <footer>
+      <button [disabled]="!page()" (click)="page.set(page()-1)">
+        ← {{'catalog.previous'|translate}}</button
+      >{{page()+1}}<button
+        [disabled]="page()*10+10>=list().length"
+        (click)="page.set(page()+1)"
+      >
+        {{'catalog.next'|translate}} →
+      </button>
+    </footer>
+    }
+  </section>
+  }
+  <dialog
+    #editor
+    aria-labelledby="classTitle"
+    (cancel)="busy()&&$event.preventDefault()"
+  >
+    <form #entry="ngForm" (ngSubmit)="entry.valid&&action('save')">
+      <header>
+        <h2 id="classTitle">
+          {{'catalog.'+(record?(parent?'editSection':'editClass'):(parent?'addSection':'addClass'))|translate}}
+        </h2>
+        <button
+          type="button"
+          [disabled]="busy()"
+          (click)="editor.close()"
+          [attr.aria-label]="'catalog.cancel'|translate"
+        >
+          ✕
+        </button>
+      </header>
+      <div class="fields">
+        <b>{{year()?.name}} {{parent?.name}}</b>
+        <label
+          >{{'catalog.'+(parent?'section':'class')|translate}}<input
+            autofocus
+            required
+            name="name"
+            [maxlength]="parent?40:80"
+            [(ngModel)]="draft.name"
+        /></label>
+        @if(parent){<label
+          >{{'catalog.capacity'|translate}}<input
+            name="capacity"
+            type="number"
+            min="1"
+            max="10000"
+            [(ngModel)]="draft.capacity" /></label
+        >} @else{<label
+          >{{'catalog.order'|translate}}<input
+            required
+            name="order"
+            type="number"
+            min="0"
+            max="1000"
+            [(ngModel)]="draft.sortOrder" /></label
+        >} @if(error()){
+        <p role="alert">{{'catalog.'+error()|translate}}</p>
+        }
+      </div>
+      <footer>
+        <button type="button" [disabled]="busy()" (click)="editor.close()">
+          {{'catalog.cancel'|translate}}</button
+        ><button
+          class="primary"
+          [disabled]="busy()||entry.invalid||!draft.name.trim()"
+        >
+          {{'catalog.save'|translate}}
+        </button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog
+    #ownerDialog
+    aria-labelledby="ownerTitle"
+    (cancel)="busy()&&$event.preventDefault()"
+  >
+    <form (ngSubmit)="saveOwner()">
+      <header><h2 id="ownerTitle">{{'catalog.owner'|translate}}</h2></header>
+      <div class="fields">
+        <b>{{parent?.name}} · {{ownerSection?.name}} · {{year()?.name}}</b>
+        @if(owners().length){<label
+          >{{'catalog.teacher'|translate}}
+          <select name="teacher" required [(ngModel)]="ownerId">
+            <option value="">—</option>
+            @for(teacher of owners();track teacher.id){
+            <option [value]="teacher.id">
+              {{teacher.firstName}} {{teacher.lastName}}
+            </option>
+            }
+          </select></label
+        ><label
+          >{{'catalog.room'|translate}}<input
+            name="room"
+            maxlength="80"
+            required
+            [(ngModel)]="room"
+        /></label>
+        }@else{
+        <p>{{'catalog.noTeacher'|translate}}</p>
+        } @if(error()){
+        <p role="alert">{{'catalog.'+error()|translate}}</p>
+        }
+      </div>
+      <footer>
+        <button type="button" (click)="ownerDialog.close()" [disabled]="busy()">
+          {{'catalog.cancel'|translate}}
+        </button>
+        <button
+          class="primary"
+          [disabled]="busy()||!owners().length||!ownerId||!room.trim()"
+        >
+          {{'catalog.save'|translate}}
+        </button>
+      </footer>
+    </form>
+  </dialog>
+</main>

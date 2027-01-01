@@ -1,3 +1,4 @@
+import {assertSeat,catalog} from './academic-catalog.service.js';
 import {admitFees} from '../fees/ledger.js'
 import type { UpdateGuardianContactDto } from './dto/update-guardian-contact.dto.js';
 import type { UpdateStudentProfileDto } from './dto/update-student-profile.dto.js';
@@ -55,7 +56,7 @@ export class StudentsService {
     );
   }
 
-  async createAcademicYear(schoolId: string, actorUserId: string, input: CreateAcademicYearDto) {
+  async createAcademicYear(schoolId: string, actorUserId: string, input: CreateAcademicYearDto, id?:string) {
     const startDate = this.parseDate(input.startDate, 'startDate');
     const endDate = this.parseDate(input.endDate, 'endDate');
     if (endDate <= startDate) throw new BadRequestException({ code: 'INVALID_ACADEMIC_YEAR', message: 'The end date must be after the start date.' });
@@ -63,12 +64,28 @@ export class StudentsService {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       try {
         return await client.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${'student-cap:'+schoolId}))`;
+          const old=id?await tx.academicYear.findUnique({where:{id}}):null;
+          if(id&&!old) throw new NotFoundException();
+          if(old&&(old.closedAt||old.archivedAt||old.endDate.toISOString().slice(0,10)<new Date().toISOString().slice(0,10)))throw new ConflictException('catalog.YEAR_LOCKED');
+          if(input.name.trim().length<3)throw new BadRequestException();
+          if(await tx.academicYear.findFirst({where:{id:id?{not:id}:undefined,OR:[{startDate:{lte:endDate},endDate:{gte:startDate}},{name:{equals:input.name.trim(),mode:'insensitive'}}]}}))throw new ConflictException('catalog.overlap');
           if (input.isCurrent) await tx.academicYear.updateMany({ where: { isCurrent: true }, data: { isCurrent: false } });
-          const year = await tx.academicYear.create({
-            data: { name: input.name.trim(), startDate, endDate, isCurrent: input.isCurrent },
-          });
+          if(old&&(old.startDate.getTime()!==startDate.getTime()||old.endDate.getTime()!==endDate.getTime())){
+            const used=await tx.academicYear.findUniqueOrThrow({where:{id:old.id},include:{_count:true}});
+            if(Object.values(used._count).some(n=>n>0))throw new ConflictException('catalog.IN_USE');
+          }
+          const data={name:input.name.trim(),startDate,endDate,isCurrent:input.isCurrent||!!old?.isCurrent};
+          const year=id?await tx.academicYear.update({where:{id},data}):await tx.academicYear.create({data});
+          if(input.sourceYearId){
+            const source=await tx.academicYear.findUnique({where:{id:input.sourceYearId}});
+            if(id||!source||source.endDate>=startDate)throw new BadRequestException('catalog.overlap');
+            const rows=await catalog(tx,source.id);
+            await tx.yearClass.createMany({data:rows.map(row=>({yearId:year.id,masterId:row.id,name:row.name,sortOrder:row.sortOrder,archivedAt:row.archived?new Date():null}))});
+            await tx.yearSection.createMany({data:rows.flatMap(row=>row.sections.map(item=>({yearId:year.id,masterId:item.id,name:item.name,capacity:input.copyCapacity?item.capacity:null,archivedAt:item.archived?new Date():null})))});
+          }
           await tx.schoolAuditLog.create({
-            data: { actorUserId, action: 'academic-year.create', entityType: 'AcademicYear', entityId: year.id, metadata: { name: year.name, isCurrent: year.isCurrent } },
+            data: { actorUserId, action: input.sourceYearId?'academic-year.rollover':id?'academic-year.update':'academic-year.create', entityType: 'AcademicYear', entityId: year.id, metadata: { name: year.name, isCurrent: year.isCurrent, previousName:old?.name??null,sourceYear:input.sourceYearId??null } },
           });
           return year;
         });
@@ -164,8 +181,16 @@ export class StudentsService {
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
       const [total, items] = await Promise.all([
         client.student.count({ where }),
-        client.student.findMany({ where, select: STUDENT_LIST_SELECT, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }], skip: (page - 1) * pageSize, take: pageSize }),
+        client.student.findMany({ where, select: {...STUDENT_LIST_SELECT,enrollments:{...STUDENT_LIST_SELECT.enrollments,where:{status:'ACTIVE',academicYearId:query.academicYearId,sectionId:query.sectionId}}}, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }], skip: (page - 1) * pageSize, take: pageSize }),
       ]);
+      if(query.academicYearId){
+        const settings=await client.yearSection.findMany({where:{yearId:query.academicYearId,masterId:{in:items.flatMap(s=>s.enrollments.map(e=>e.section.id))}}});
+        const grades=await client.yearClass.findMany({where:{yearId:query.academicYearId}});
+        for(const student of items)for(const {section} of student.enrollments){
+          section.name=settings.find(s=>s.masterId===section.id)?.name??section.name;
+          section.schoolClass.name=grades.find(g=>g.masterId===section.schoolClass.id)?.name??section.schoolClass.name;
+        }
+      }
       return {
         items: items.map(({ guardians, ...student }) => ({ ...student, primaryGuardian: guardians[0] ?? null })),
         page,
@@ -189,6 +214,7 @@ export class StudentsService {
       try {
         return await client.$transaction(async (tx) => {
           await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${`student-cap:${schoolId}`}))`;
+          await assertSeat(tx,input.academicYearId,input.sectionId);
           const subscription = await this.platformPrisma.schoolSubscription.findUnique({
             where: { schoolId },
             select: { status: true, endsAt: true, trialEndsAt: true, plan: { select: { studentLimit: true } } },

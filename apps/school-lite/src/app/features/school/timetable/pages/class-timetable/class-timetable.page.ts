@@ -1,3 +1,4 @@
+import {SchoolDashboardService} from '../../../services/school-dashboard.service';
 import { confirmAction } from '../../../../../../../../web/src/app/core/feedback/admin-alerts';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -14,6 +15,7 @@ import { Period, Plan, Entry, Mapping, short, lesson, daySlots, overlap } from '
   styleUrl: './class-timetable.page.scss',
 })
 export class ClassTimetablePage {
+  private readonly yearContext=inject(SchoolDashboardService);
   api = inject(TimetableService);
   route = inject(ActivatedRoute);
   mode = this.route.snapshot.routeConfig?.path;
@@ -45,7 +47,7 @@ export class ClassTimetablePage {
   short = short;
   lesson = lesson;
   ngOnInit() {
-    this.year = this.db.years.find((y) => y.isCurrent)?.id || this.db.years[0]?.id || '';
+    this.year = this.yearContext.preferredYear(this.db.years);
     this.schoolClass = this.classes[0]?.id || '';
     this.changeClass();
   }

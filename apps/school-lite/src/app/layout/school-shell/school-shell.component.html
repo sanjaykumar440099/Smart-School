@@ -102,11 +102,11 @@
         ><span>{{ "academic_year" | translate }}</span
         ><select
           [value]="headerAcademicYearId()"
-          (change)="api.selectedAcademicYearId.set($any($event.target).value)"
+          #yearChoice (change)="switchYear(yearChoice)"
           [attr.aria-label]="'academic_year' | translate"
         >
           @for (year of academicYears(); track year.id) {
-            <option [value]="year.id">{{ year.name }}</option>
+            <option [value]="year.id">{{ year.name }}{{ year.isCurrent ? " ✓" : "" }}</option>
           }
         </select></label
       >

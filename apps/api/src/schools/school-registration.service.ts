@@ -9,7 +9,7 @@ import { PlatformPrismaService } from '../database/platform-prisma.service.js';
 import { validateProductionSecretStore } from '@smart-school/secret-store';
 import type { RegisterSchoolDto } from './dto/register-school.dto.js';
 
-const CORE_MODULES = [
+export const CORE_MODULES = [
   { code: 'dashboard', displayName: 'Dashboard' },
   { code: 'admissions', displayName: 'Admissions' },
   { code: 'staff', displayName: 'Teacher and staff' },
@@ -24,7 +24,7 @@ const CORE_MODULES = [
   { code: 'inventory', displayName: 'Inventory' },
   { code: 'analytics', displayName: 'Analytics and reports' },
 ];
-const SCHOOL_ADMIN_PERMISSIONS = [
+export const SCHOOL_ADMIN_PERMISSIONS = [
   { code: 'school:dashboard:read', description: 'View the school dashboard and overview.' },
   { code: 'school:branding:read', description: 'View school branding settings.' },
   { code: 'school:branding:update', description: 'Update this school branding settings.' },

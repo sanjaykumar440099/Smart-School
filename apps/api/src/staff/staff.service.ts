@@ -1,7 +1,8 @@
+import {assertOpenSection} from '../students/academic-catalog.service.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@smart-school/database-clients/school';
 import { TenantDatabaseClientManager } from '../database/tenant-database-client-manager.service.js';
-import type { CreateStaffMemberDto } from './dto/create-staff-member.dto.js';
+import type { EditStaffProfileDto, CreateStaffMemberDto } from './dto/create-staff-member.dto.js';
 import type { CreateSubjectDto } from './dto/create-subject.dto.js';
 import type { AssignSubjectDto } from './dto/assign-subject.dto.js';
 import type { StaffQueryDto } from './dto/staff-query.dto.js';
@@ -43,8 +44,55 @@ export class StaffService {
 
   async listSubjects(schoolId: string) {
     return this.tenantDatabases.withSchoolClient(schoolId, (client) =>
-      client.subject.findMany({ orderBy: { name: 'asc' } }),
+      client.subject.findMany({where:{archivedAt:null}, orderBy: { name: 'asc' } }),
     );
+  }
+
+  subjectCatalog(school:string,academicYearId:string){
+    return this.tenantDatabases.withSchoolClient(school,db=>db.subject.findMany({orderBy:{name:'asc'},include:{
+      assignments:{where:{academicYearId},select:{id:true,staffMemberId:true,staffMember:{select:{firstName:true,lastName:true}},section:{select:{name:true,schoolClass:{select:{name:true}}}}}}
+    }}));
+  }
+
+  subjectChange(school:string,actorUserId:string,id:string,action:'edit'|'archive'|'restore'|'delete',body?:CreateSubjectDto){
+    return this.tenantDatabases.withSchoolClient(school,db=>db.$transaction(async tx=>{
+      const old=await tx.subject.findUnique({where:{id},include:{_count:true}});
+      if(!old)throw new NotFoundException();
+      if(action==='delete'&&Object.values(old._count).some(n=>n>0))throw new ConflictException('IN_USE');
+      if(action==='edit'&&(old._count.examSchedules||old._count.learningMaterials||old._count.learningTasks||old._count.assignments))throw new ConflictException('IN_USE');
+      if(action==='archive'&&await tx.staffSubjectAssignment.count({where:{subjectId:id,academicYear:{OR:[{isCurrent:true},{endDate:{gte:new Date()}}]}}}))throw new ConflictException('IN_USE');
+      if(body&&body.name.trim().length<2)throw new BadRequestException();
+      const updated=action==='delete'?await tx.subject.delete({where:{id}}):await tx.subject.update({where:{id},data:body?{name:body.name.trim(),code:body.code.trim().toUpperCase()}:{archivedAt:action==='archive'?new Date():null}});
+      await tx.schoolAuditLog.create({data:{actorUserId,entityId:id,entityType:'Subject',action:'subject.'+action,metadata:{previousName:old.name,name:updated.name,previousCode:old.code,code:updated.code}}});
+      return updated;
+    },{isolationLevel:'Serializable'}).catch((e:unknown)=>{
+      if(this.isUniqueConstraintError(e))throw new ConflictException('DUPLICATE');
+      if(e instanceof Error&&'code' in e&&['P2003','P2034'].includes(String(e.code)))throw new ConflictException('IN_USE');
+      throw e;
+    }));
+  }
+
+  unassign(school:string,actorUserId:string,staffMemberId:string,id:string){
+    return this.tenantDatabases.withSchoolClient(school,db=>db.$transaction(async tx=>{
+      await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${'student-cap:'+school}))`;
+      const row=await tx.staffSubjectAssignment.findFirst({where:{id,staffMemberId},include:{academicYear:true,_count:true}});
+      if(!row)throw new NotFoundException();
+      const {academicYearId,sectionId,academicYear}=row;
+      if (
+        academicYear.closedAt || academicYear.archivedAt ||
+        academicYear.endDate.toISOString().slice(0, 10) < new Date().toISOString().slice(0, 10) ||
+        row._count.scheduledEntries
+      ) throw new ConflictException('IN_USE');
+
+      const scope = { staffMemberId, sectionId, academicYearId };
+      const ownsRegister = await tx.sectionHomeroom.count({ where: scope });
+      if (ownsRegister && !(await tx.staffSubjectAssignment.count({
+        where: { ...scope, id: { not: id } },
+      }))) throw new ConflictException('IN_USE');
+      await tx.staffSubjectAssignment.delete({where:{id}});
+      await tx.schoolAuditLog.create({data:{actorUserId,entityId:id,entityType:'StaffSubjectAssignment',action:'staff.subject.remove',metadata:{staffMemberId,subjectId:row.subjectId,academicYearId,sectionId}}});
+      return {id};
+    },{isolationLevel:'Serializable'}));
   }
 
   async createSubject(schoolId: string, actorUserId: string, input: CreateSubjectDto) {
@@ -139,6 +187,21 @@ export class StaffService {
     });
   }
 
+  async updateProfile(school:string,actorUserId:string,id:string,input:EditStaffProfileDto){
+    const data={
+      firstName:input.firstName.trim(),lastName:input.lastName.trim(),middleName:input.middleName?.trim()||null,
+      designation:input.designation.trim(),department:input.department?.trim()||null,phone:this.normalizePhone(input.phone),
+      dateOfJoining:new Date(input.dateOfJoining)
+    };
+    if(!data.firstName||!data.lastName||!data.designation||Number.isNaN(data.dateOfJoining.getTime()))throw new BadRequestException();
+    return this.tenantDatabases.withSchoolClient(school,client=>client.$transaction(async tx=>{
+      const changed=await tx.staffMember.updateMany({where:{id,updatedAt:new Date(input.expectedUpdatedAt)},data});
+      if(!changed.count)throw new ConflictException('Reload this profile before editing.');
+      await tx.schoolAuditLog.create({data:{actorUserId,entityType:'StaffMember',entityId:id,action:'staff.profile.edit',metadata:{fields:Object.keys(data)}}});
+      return {id};
+    }));
+  }
+
   async setLoginEmail(schoolId: string, actorUserId: string, id: string, input: string) {
     const email = input.trim().toLowerCase();
     return this.tenantDatabases.withSchoolClient(schoolId, async (client) => {
@@ -188,7 +251,7 @@ export class StaffService {
       if (staff.status !== 'ACTIVE') throw new BadRequestException({ code: 'STAFF_NOT_ACTIVE', message: 'Only active teachers can receive subject assignments.' });
 
       const [subject, year, section] = await Promise.all([
-        client.subject.findUnique({ where: { id: input.subjectId }, select: { id: true } }),
+        client.subject.findUnique({ where: { id: input.subjectId, archivedAt:null }, select: { id: true } }),
         client.academicYear.findUnique({ where: { id: input.academicYearId }, select: { id: true } }),
         client.section.findUnique({ where: { id: input.sectionId }, select: { id: true } }),
       ]);
@@ -196,6 +259,9 @@ export class StaffService {
 
       try {
         return await client.$transaction(async (tx) => {
+          if(!await tx.subject.findFirst({where:{id:subject.id,archivedAt:null}}))throw new ConflictException('ARCHIVED');
+          await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${'student-cap:'+schoolId}))`;
+          await assertOpenSection(tx,year.id,section.id);
           const assignment = await tx.staffSubjectAssignment.create({
             data: { staffMemberId: staff.id, subjectId: subject.id, academicYearId: year.id, sectionId: section.id },
             include: { subject: true, academicYear: { select: { id: true, name: true } }, section: { select: { id: true, name: true, schoolClass: { select: { id: true, name: true } } } } },

@@ -13,6 +13,8 @@
 }
 
 .staff-main {
+  min-width: 0;
+  container-type: inline-size;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
@@ -107,7 +109,9 @@
 
 /* Content layout */
 .content {
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
 }
 
@@ -314,6 +318,7 @@ h3 {
 
 /* Directory Card */
 .directory {
+  min-width: 0;
   padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid var(--erp-line,#e1e6f2);
   border-radius: 12px;

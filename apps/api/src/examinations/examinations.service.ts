@@ -23,7 +23,7 @@ export class ExaminationsService {
       const [academicYears, classes, subjects, examinations] = await Promise.all([
         client.academicYear.findMany({ orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }], select: { id: true, name: true, startDate: true, endDate: true, isCurrent: true } }),
         client.schoolClass.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: { id: true, name: true, sections: { orderBy: { name: 'asc' }, select: { id: true, name: true } } } }),
-        client.subject.findMany({ orderBy: { name: 'asc' }, select: { id: true, code: true, name: true } }),
+        client.subject.findMany({ where:{archivedAt:null}, orderBy: { name: 'asc' }, select: { id: true, code: true, name: true } }),
         client.examination.findMany({
           orderBy: [{ startDate: 'desc' }, { name: 'asc' }],
           include: {
@@ -93,7 +93,7 @@ export class ExaminationsService {
       if (examDate < examination.startDate || examDate > examination.endDate) throw new BadRequestException({ code: 'SCHEDULE_OUTSIDE_EXAMINATION', message: 'The schedule date must fall within the examination period.' });
       const [section, subject, assigned, existing] = await Promise.all([
         client.section.findUnique({ where: { id: input.sectionId }, select: { id: true } }),
-        client.subject.findUnique({ where: { id: input.subjectId }, select: { id: true } }),
+        client.subject.findUnique({ where: { id: input.subjectId,archivedAt:null }, select: { id: true } }),
         client.staffSubjectAssignment.findFirst({ where: { academicYearId: examination.academicYearId, sectionId: input.sectionId, subjectId: input.subjectId }, select: { id: true } }),
         client.examSchedule.findMany({ where: { sectionId: input.sectionId, examDate }, select: { id: true, startTime: true, durationMinutes: true } }),
       ]);

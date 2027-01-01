@@ -1,7 +1,8 @@
+import {SchoolDashboardService} from '../../services/school-dashboard.service';
 import { Injectable, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom,catchError,of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FeesService } from '../../services/fees.service';
 import {
@@ -15,6 +16,7 @@ import {
 } from '../models/ledger';
 @Injectable()
 export class FeeWorkspace {
+  private readonly context=inject(SchoolDashboardService);
   api = inject(FeesService);
   private locale = inject(TranslateService);
   route = inject(ActivatedRoute);
@@ -190,6 +192,15 @@ export class FeeWorkspace {
     return firstValueFrom(this.api.post<T>('/fees/ledger/' + path, b));
   }
   async load() {
+    if(!this.year && this.context.scopeKey()){
+      const years=await firstValueFrom(this.context.academicYears().pipe(catchError(()=>of(null))));
+      if(years?.length===0){
+        this.data.set(null);
+        this.alert.set(this.t('Create an academic year before setting up fees.', 'शुल्क निर्धारित करने से पहले शैक्षणिक वर्ष बनाएँ।'));
+        return;
+      }
+      if(years) this.year=this.context.preferredYear(years);
+    }
     const d = await firstValueFrom(
       this.api.get<Ledger>(
         '/fees/ledger' + (this.year ? '?year=' + this.year : ''),

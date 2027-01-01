@@ -2,6 +2,8 @@ export const paths = new Map<string, string>([
   ["dashboard", "dashboard"],
   ["students", "students"],
   ["staff", "staff"],
+  ["academics.subjects", "academics/subjects"],
+  ["academics.classes", "academics/classes"],
   ["academics.academic-years", "academics/academic-years"],
   ["attendance", "attendance"],
   ["fees","fees"],

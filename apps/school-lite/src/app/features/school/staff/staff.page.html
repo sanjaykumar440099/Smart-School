@@ -289,8 +289,8 @@
     >
       <header class="modal-head">
         <div>
-          <p class="eyebrow">NEW PROFILE</p>
-          <h2 id="staff-modal-title">{{ 'add_staff_member' | translate }}</h2>
+          @if(!editing){<p class="eyebrow">{{'new_record'|translate}}</p>}
+          <h2 id="staff-modal-title">{{ (editing?'catalog.editStaff':'add_staff_member') | translate }}</h2>
           <p class="modal-sub">Record the employee details for your school directory.</p>
         </div>
         <button class="close" type="button" aria-label="Close" (click)="!saving && (staffModalOpen = false)">
@@ -313,12 +313,12 @@
                 required
                 maxlength="40"
                 placeholder="e.g. EMP-0042"
-                [(ngModel)]="newStaff.employeeNumber"
+                [readonly]="!!editing" [(ngModel)]="newStaff.employeeNumber"
               />
             </label>
             <label>
               <span>Staff type</span>
-              <select class="control" name="staffType" required [(ngModel)]="newStaff.type">
+              <select class="control" name="staffType" required [disabled]="!!editing" [(ngModel)]="newStaff.type">
                 <option value="">Choose team</option>
                 <option value="TEACHING">Teaching</option>
                 <option value="NON_TEACHING">Non-teaching</option>
@@ -406,7 +406,7 @@
                 pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
                 maxlength="200"
                 placeholder="name@school.edu"
-                [(ngModel)]="newStaff.email"
+                [readonly]="!!editing" [(ngModel)]="newStaff.email"
                 #emailField="ngModel"
                 [class.is-invalid]="emailField.invalid && (emailField.touched || emailField.dirty)"
               />
@@ -525,6 +525,7 @@
           </span>
           <div>
             <p class="eyebrow">STAFF PROFILE · {{ selectedMember.employeeNumber }}</p>
+            @if(canWrite()&&!profileLoading){<button class="button secondary" (click)="editMember(selectedMember)">{{'catalog.editStaff'|translate}}</button>}
             <h2 id="staff-profile-title">{{ selectedMember.firstName }} {{ selectedMember.lastName }}</h2>
             <p class="modal-sub">
               {{ selectedMember.designation }} · {{ selectedMember.type === 'TEACHING' ? 'Teaching' : 'Non-teaching' }}
@@ -566,9 +567,11 @@
             </div>
           </div>
 
+          @if(error){<p role="alert">{{error}}</p>}
           <div class="allocation-list">
             @for (assignment of selectedMember.assignments; track assignment.id) {
               <article class="allocation-item">
+                @if(canWrite()&&assignment.academicYear.id===newAssignment.academicYearId){<button class="button secondary" [disabled]="saving" (click)="removeAssignment(selectedMember,assignment)">{{'catalog.remove'|translate}}</button>}
                 <span class="subject-code">{{ assignment.subject.code }}</span>
                 <div>
                   <b>{{ assignment.subject.name }}</b>
@@ -595,12 +598,7 @@
                 </label>
                 <label>
                   <span>{{ 'academic_year' | translate }}</span>
-                  <select class="control" name="assignmentYear" required [(ngModel)]="newAssignment.academicYearId">
-                    <option value="">{{ 'select_year' | translate }}</option>
-                    @for (year of years; track year.id) {
-                      <option [value]="year.id">{{ year.name }}</option>
-                    }
-                  </select>
+                  <strong>{{currentYearName}}</strong>
                 </label>
                 <label class="full-span">
                   <span>{{ 'class_section' | translate }}</span>

@@ -1,4 +1,6 @@
 export const routes = [
+  { key: 'academics.subjects', path: 'academics/subjects', module: 'staff', permission: 'school:staff:read', admin: false },
+  { key: 'academics.classes', path: 'academics/classes', module: 'admissions', permission: 'school:students:read', admin: false },
 { key:'fees.setup',path:'fees/setup',module:'fees',permission:'school:fees:manage',admin:false },
 { key:'fees.discount',path:'fees/discount',module:'fees',permission:'school:fees:manage',admin:false },
 { key:'fees.collection',path:'fees/collection',module:'fees',permission:'school:fees:read',admin:false },

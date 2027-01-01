@@ -72,12 +72,7 @@
         <div class="scope-bar">
           <label class="scope-field">
             <span>{{ 'academic_year' | translate }}</span>
-            <select class="form-select" name="yearId" [(ngModel)]="academicYearId" (ngModelChange)="onScopeChanged()">
-              <option value="">Select academic year</option>
-              @for (year of years; track year.id) {
-                <option [value]="year.id">{{ year.name }}{{ year.isCurrent ? ' · Current' : '' }}</option>
-              }
-            </select>
+            <strong>{{ selectedYearLabel }}</strong>
           </label>
           <label class="scope-field">
             <span>{{ 'class_section' | translate }}</span>

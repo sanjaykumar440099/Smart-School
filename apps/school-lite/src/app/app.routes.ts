@@ -18,6 +18,8 @@ export const routes: Routes = [
     { path: 'analytics', loadComponent: () => import('./features/school/analytics/analytics.page').then(m => m.SchoolAnalyticsPage) },
     { path: 'attendance', loadComponent: () => import('./features/school/attendance/attendance.page').then(m => m.AttendancePage) },
     { path: 'billing', loadComponent: () => import('./features/school/billing/school-billing.page').then(m => m.SchoolBillingPage) },
+    { path: 'academics/subjects', loadComponent: () => import('./features/school/academics/subjects/subjects.page').then(m => m.SubjectsPage) },
+    { path: 'academics/classes', loadComponent: () => import('./features/school/academics/classes/classes.page').then(m => m.ClassesPage) },
     { path: 'academics/academic-years', loadComponent: () => import('./features/school/academics/academic-years/academic-years.page').then(m => m.AcademicYearsPage) },
     { path: 'communications', loadComponent: () => import('./features/school/communications/communications.page').then(m => m.SchoolCommunicationsPage) },
     { path: 'settings', loadComponent: () => import('./features/school/settings/school-settings.page').then(m => m.SchoolSettingsPage) },

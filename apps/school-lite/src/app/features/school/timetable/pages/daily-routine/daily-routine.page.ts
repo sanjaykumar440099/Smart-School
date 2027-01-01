@@ -1,3 +1,4 @@
+import {SchoolDashboardService} from '../../../services/school-dashboard.service';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -13,6 +14,7 @@ import { Routine, Period, after, short, weekdays, kinds, daySlots } from '../../
   styleUrl: './daily-routine.page.scss',
 })
 export class DailyRoutinePage {
+  private readonly yearContext=inject(SchoolDashboardService);
   api = inject(TimetableService);
   route = inject(ActivatedRoute);
   mode = this.route.snapshot.routeConfig?.path;
@@ -49,7 +51,7 @@ export class DailyRoutinePage {
           effectiveTo: '',
           periods: [],
         };
-    if (!old) this.year(this.db.years.find((x) => x.isCurrent)?.id || this.db.years[0]?.id || '');
+    if (!old) this.year(this.yearContext.preferredYear(this.db.years));
     else {
       this.form.effectiveFrom = short(old.effectiveFrom);
       this.form.effectiveTo = short(old.effectiveTo);

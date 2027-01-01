@@ -72,7 +72,7 @@
             </label>
             <label>
               <span>{{ 'academic_year' | translate }}</span>
-              <select class="form-select" name="examYear" required [(ngModel)]="examForm.academicYearId">
+              <select class="form-select" name="examYear" required disabled [(ngModel)]="examForm.academicYearId">
                 <option value="">{{ 'select_year' | translate }}</option>
                 @for (year of years; track year.id) {
                   <option [value]="year.id">{{ year.name }}</option>

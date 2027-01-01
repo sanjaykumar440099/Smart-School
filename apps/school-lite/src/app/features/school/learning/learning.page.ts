@@ -1,3 +1,4 @@
+import {SchoolDashboardService} from '../services/school-dashboard.service';
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { ContentEditorComponent } from '../../../shared/content-editor/content-editor.component';
 import { SchoolTextPipe, type ContentTranslation } from '../../../core/i18n/school-text.pipe';
@@ -44,6 +45,7 @@ interface StudentSubmission {
   styleUrl: './learning.page.scss',
 })
 export class LearningPage implements OnInit {
+  private readonly yearContext=inject(SchoolDashboardService);
   private readonly changes = inject(ChangeDetectorRef);
   readonly canWrite = canPerform('school:learning:manage');
 
@@ -93,8 +95,8 @@ export class LearningPage implements OnInit {
       ]);
       this.schoolName = dashboard.school.name;
       this.years = data.academicYears; this.classes = data.classes; this.subjects = data.subjects;
-      this.tasks = data.tasks; this.materials = data.materials;
-      const currentYear = this.years.find((year) => year.isCurrent)?.id ?? this.years[0]?.id ?? '';
+      const currentYear = this.yearContext.preferredYear(this.years);
+      this.tasks = data.tasks.filter(item=>item.academicYearId===currentYear); this.materials = data.materials.filter(item=>item.academicYear.id===currentYear);
       this.taskForm.academicYearId = currentYear; this.materialForm.academicYearId = currentYear;
     } catch (error: unknown) { this.error = this.apiMessage(error, 'The homework and learning workspace could not be loaded. Check module access and academic setup.'); }
     finally { this.loading = false; this.changes.markForCheck(); }

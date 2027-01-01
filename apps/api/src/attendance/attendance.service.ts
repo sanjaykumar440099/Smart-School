@@ -1,3 +1,4 @@
+import {assertOpenSection} from '../students/academic-catalog.service.js';
 import type { Prisma } from '@smart-school/database-clients/school';
 import {
   checkInWindow,
@@ -41,6 +42,8 @@ export class AttendanceService {
     const scope = { academicYearId, sectionId };
     return this.tenantDatabases.withSchoolClient(schoolId, (client) =>
       client.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${'student-cap:'+schoolId}))`;
+        await assertOpenSection(tx,academicYearId,sectionId);
         const staff = await tx.staffMember.findFirst({
           where: { id: staffMemberId, type: 'TEACHING', status: 'ACTIVE', assignments: { some: scope } },
         });

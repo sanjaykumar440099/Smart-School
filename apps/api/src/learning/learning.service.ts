@@ -13,7 +13,7 @@ export class LearningService {
       const [academicYears, classes, subjects, tasks, materials] = await Promise.all([
         client.academicYear.findMany({ orderBy: [{ isCurrent: 'desc' }, { startDate: 'desc' }], select: { id: true, name: true, startDate: true, endDate: true, isCurrent: true } }),
         client.schoolClass.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: { id: true, name: true, sections: { orderBy: { name: 'asc' }, select: { id: true, name: true } } } }),
-        client.subject.findMany({ orderBy: { name: 'asc' }, select: { id: true, code: true, name: true } }),
+        client.subject.findMany({ where:{archivedAt:null}, orderBy: { name: 'asc' }, select: { id: true, code: true, name: true } }),
         client.learningTask.findMany({
           orderBy: [{ dueDate: 'desc' }, { createdAt: 'desc' }],
           include: { translations: true,
@@ -58,7 +58,7 @@ export class LearningService {
       const [year, section, subject, subjectAssignment] = await Promise.all([
         client.academicYear.findUnique({ where: { id: input.academicYearId }, select: { id: true, startDate: true, endDate: true } }),
         client.section.findUnique({ where: { id: input.sectionId }, select: { id: true } }),
-        client.subject.findUnique({ where: { id: input.subjectId }, select: { id: true } }),
+        client.subject.findUnique({ where: { id: input.subjectId,archivedAt:null }, select: { id: true } }),
         client.staffSubjectAssignment.findFirst({ where: { academicYearId: input.academicYearId, sectionId: input.sectionId, subjectId: input.subjectId }, select: { id: true } }),
       ]);
       if (!year || !section || !subject) throw new NotFoundException({ code: 'LEARNING_SCOPE_NOT_FOUND', message: 'Select a valid academic year, section, and subject.' });
@@ -197,7 +197,7 @@ export class LearningService {
       const [year, section, subject] = await Promise.all([
         client.academicYear.findUnique({ where: { id: input.academicYearId }, select: { id: true } }),
         client.section.findUnique({ where: { id: input.sectionId }, select: { id: true } }),
-        input.subjectId ? client.subject.findUnique({ where: { id: input.subjectId }, select: { id: true } }) : Promise.resolve(null),
+        input.subjectId ? client.subject.findUnique({ where: { id: input.subjectId,archivedAt:null }, select: { id: true } }) : Promise.resolve(null),
       ]);
       if (!year || !section || (input.subjectId && !subject)) throw new NotFoundException({ code: 'LEARNING_SCOPE_NOT_FOUND', message: 'Select a valid academic year, section, and optional subject.' });
       if (subject) {

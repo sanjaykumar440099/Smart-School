@@ -1,3 +1,5 @@
+import {confirmAction} from '../../../../../web/src/app/core/feedback/admin-alerts';
+import {TranslateService} from '@ngx-translate/core';
 import { ThemePicker } from '../../../../../web/src/app/core/theme/theme-picker';
 import { ProfileMenuComponent } from "../profile-menu/profile-menu.component";
 import { preference } from "../../core/navigation/preferences";
@@ -70,7 +72,7 @@ export class SchoolShell {
   readonly brandLogoFailed = signal(false);
   readonly userRole = signal("");
   readonly unreadCount = signal(0);
-  readonly academicYears = signal<
+  private readonly fallbackYears = signal<
     { id: string; name: string; isCurrent: boolean }[]
   >([]);
   enabledModules = new Set<string>();
@@ -84,6 +86,16 @@ export class SchoolShell {
           .join("")
           .toUpperCase()
       : "SA";
+  }
+  private readonly tr=inject(TranslateService);
+  academicYears(){ return this.api.academicYearsState?.() ?? this.fallbackYears(); }
+  async switchYear(select:HTMLSelectElement){
+    const id=select.value;
+    select.value=this.headerAcademicYearId();
+    if(document.querySelector('form.ng-dirty,dialog[open]') && !await confirmAction(this.tr.instant('catalog.unsaved')))return;
+    this.api.selectYear(id);
+    select.value=this.headerAcademicYearId();
+    if(!/^\/school\/(dashboard|academics\/classes)([?#]|$)/.test(this.router.url))location.reload();
   }
   headerAcademicYearId(): string {
     const years = this.academicYears();
@@ -152,9 +164,9 @@ export class SchoolShell {
           ) {
             void this.api.academicYears().subscribe({
               next: (years) => {
-                this.academicYears.set(years);
+                this.fallbackYears.set(years);
               },
-              error: () => this.academicYears.set([]),
+              error: () => this.fallbackYears.set([]),
             });
           }
           if (this.permissions.has("school:members:read")) {

@@ -1,3 +1,4 @@
+import {SchoolDashboardService} from '../services/school-dashboard.service';
 import { Component, input, output, inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe,TranslateService } from '@ngx-translate/core';
@@ -19,6 +20,7 @@ import {
   styleUrls: ['./transport.page.scss', './student-allocation.scss'],
 })
 export class StudentAllocation implements OnInit {
+  private readonly yearContext=inject(SchoolDashboardService);
   data = input.required<Workspace>();
   returnBus = input('');
   busy = input(false);
@@ -42,7 +44,7 @@ export class StudentAllocation implements OnInit {
   picks = new Map<string, string>();
   full = full;
   ngOnInit() {
-    this.year = schoolYear(this.data())?.id ?? '';
+    this.year = this.yearContext.preferredYear(this.data().academicYears) || schoolYear(this.data())?.id || '';
     const student = this.data().students.find(
       (s) => s.id === this.params.get('studentId'),
     );

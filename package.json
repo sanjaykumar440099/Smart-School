@@ -43,6 +43,7 @@
     "deploy:staging": "node deployment/tests/staging.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "dotenv": "18.0.10",
     "prisma": "^7.10.1"
   }

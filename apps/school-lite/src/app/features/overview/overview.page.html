@@ -16,23 +16,7 @@
         | date:'fullDate':undefined:language.locale() }}
       </p>
     </div>
-    <label class="session-pill"
-      ><i class="bi bi-calendar3"></i
-      ><span>{{ 'academic_year' | translate }}</span>
-      <select
-        aria-label="{{ 'academic_year' | translate }}"
-        [value]="data.selectedAcademicYearId || ''"
-        (change)="setAcademicYear($any($event.target).value)"
-      >
-        @for (year of data.academicYears; track year.id) {
-        <option [value]="year.id">{{ year.name }}</option>
-        } @if (!data.academicYears.length) {
-        <option value="">
-          {{ data.selectedYear || ('academic_year' | translate) }}
-        </option>
-        }
-      </select>
-    </label>
+
   </section>
   @if (!data.access.dashboard) {
   <div class="unavailable" role="status">
@@ -532,14 +516,15 @@
     }
   </section>
   } @else {
-  <section class="dashboard-loading" role="status">
-    <span class="spinner-border"></span
-    ><span>{{ 'loading_school_overview' | translate }}</span>
-    <div class="dashboard-skeleton" aria-hidden="true">
-      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
-      <span></span>
-      }
-    </div>
+  <section class="dashboard-loading" role="status" aria-atomic="true">
+    <span class="overview-loader" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M16 10C12 7 7 6 3 7v17c5-1 9 0 13 3 4-3 8-4 13-3V7c-4-1-9 0-13 3v17"/>
+        <path d="M7 12q3 0 5 1.5M7 17q3 0 5 1.5M25 12q-3 0-5 1.5M25 17q-3 0-5 1.5"/>
+      </svg>
+    </span>
+    <span>{{ 'loading_school_overview' | translate }}</span>
   </section>
   }
 </main>

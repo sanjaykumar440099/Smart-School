@@ -11,6 +11,8 @@ export interface CreateAcademicYearRequest {
   startDate: string;
   endDate: string;
   isCurrent: boolean;
+  sourceYearId?:string;
+  copyCapacity?:boolean;
 }
 
 @Injectable({ providedIn: "root" })
@@ -26,6 +28,14 @@ export class AcademicYearService extends ApiClientService {
     request: CreateAcademicYearRequest,
   ): Observable<AcademicYearRecord> {
     return this.post<AcademicYearRecord>("/academic-years", request);
+  }
+
+  changeStatus(id:string,action:string){
+    return this.put<AcademicYearRecord>('/academic-years/'+id+'/status/'+action,{});
+  }
+
+  updateYear(id:string,body:CreateAcademicYearRequest){
+    return this.put<AcademicYearRecord>('/academic-years/'+id,body);
   }
 
   refreshAcademicYears(): Observable<AcademicYearRecord[]> {

@@ -50,3 +50,6 @@ apps/api/src/generated/
 !/deployment/config/deployment.example.env
 /deployment/**/*.dump*
 /deployment/**/*.enc
+
+/qa-reports/
+/test-results/

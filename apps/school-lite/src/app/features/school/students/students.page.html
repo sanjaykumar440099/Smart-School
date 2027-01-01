@@ -12,11 +12,11 @@
           type="button"
           class="year-pill"
           [class.unset]="!summary.currentAcademicYear"
-          (click)="setupOpen = true"
-          title="Manage academic year &amp; classes"
+          routerLink="/school/academics/classes"
+          [title]="'catalog.title'|translate"
         >
           <span class="live-dot"></span>
-          <span>{{ summary.currentAcademicYear?.name || 'Set academic year' }}</span>
+          <span>{{ activeYearName || 'Set academic year' }}</span>
           <i class="bi bi-chevron-right"></i>
         </button>
       </div>
@@ -47,9 +47,9 @@
         </div>
         <div class="heading-actions">
           @if(canWrite()){<button type="button" class="button secondary-button" routerLink="/school/students" [queryParams]="{view:'admissions'}"><i class="bi bi-person-lines-fill"></i>{{'adm.title'|translate}}</button>}
-          <button [hidden]="!canWrite()" class="button secondary-button" type="button" (click)="setupOpen = true">
+          <button [hidden]="!canWrite()" class="button secondary-button" type="button" routerLink="/school/academics/classes">
             <i class="bi bi-sliders"></i>
-            <span>{{ 'academic_setup' | translate }}</span>
+            <span>{{ 'catalog.title' | translate }}</span>
           </button>
           <button [hidden]="!canWrite()" class="button primary-button" type="button" (click)="openStudentForm()">
             <i class="bi bi-person-plus-fill"></i>
@@ -88,11 +88,11 @@
               <i class="bi bi-calendar-check-fill"></i>
             </span>
           </div>
-          <strong class="stat-value year-stat">{{ summary.currentAcademicYear?.name || 'Not set' }}</strong>
+          <strong class="stat-value year-stat">{{ activeYearName || 'Not set' }}</strong>
           @if (summary.currentAcademicYear) {
             <small class="stat-hint">Current enrollment period</small>
           } @else {
-            <button [hidden]="!canWrite()" type="button" class="inline-setup-link" (click)="setupOpen = true">
+            <button [hidden]="!canWrite()" type="button" class="inline-setup-link" routerLink="/school/academics/academic-years">
               Add a year to begin <i class="bi bi-arrow-right"></i>
             </button>
           }
@@ -106,11 +106,11 @@
             <p>Browse and manage your school’s student records.</p>
           </div>
           <div class="directory-meta">
-            @if (search || yearFilter || sectionFilter) {
+            @if (search || sectionFilter) {
               <button
                 type="button"
                 class="clear-filters-btn"
-                (click)="search = ''; yearFilter = ''; sectionFilter = ''; applyFilters()"
+                (click)="search = ''; sectionFilter = ''; applyFilters()"
               >
                 <i class="bi bi-x-circle"></i>
                 <span>Clear filters</span>
@@ -144,12 +144,7 @@
 
           <label class="filter-select">
             <span class="visually-hidden">{{ 'academic_year' | translate }}</span>
-            <select name="yearFilter" [(ngModel)]="yearFilter" (ngModelChange)="applyFilters()">
-              <option value="">All academic years</option>
-              @for (year of years; track year.id) {
-                <option [value]="year.id">{{ year.name }}</option>
-              }
-            </select>
+
           </label>
 
           <label class="filter-select">
@@ -205,13 +200,13 @@
                       <span class="empty-illustration" aria-hidden="true">
                         <i class="bi bi-mortarboard"></i>
                       </span>
-                      <strong>{{ search || yearFilter || sectionFilter ? 'No matching students' : 'Your student directory is ready' }}</strong>
+                      <strong>{{ search || sectionFilter ? 'No matching students' : 'Your student directory is ready' }}</strong>
                       <small>{{
-                        search || yearFilter || sectionFilter
+                        search || sectionFilter
                           ? 'Try changing the search or filters.'
                           : 'Add an academic year, class, and first student to get started.'
                       }}</small>
-                      @if (!search && !yearFilter && !sectionFilter) {
+                      @if (!search && !sectionFilter) {
                         <button [hidden]="!canWrite()" class="button primary-button" type="button" (click)="openStudentForm()">
                           <i class="bi bi-person-plus-fill"></i>
                           <span>Add your first student</span>
@@ -220,7 +215,7 @@
                         <button
                           class="button secondary-button"
                           type="button"
-                          (click)="search = ''; yearFilter = ''; sectionFilter = ''; applyFilters()"
+                          (click)="search = ''; sectionFilter = ''; applyFilters()"
                         >
                           Reset filters
                         </button>
@@ -423,12 +418,7 @@
           <div class="form-grid">
             <label>
               <span>{{ 'academic_year' | translate }}</span>
-              <select class="form-select" name="academicYearId" required [(ngModel)]="newStudent.academicYearId">
-                <option value="">{{ 'select_year' | translate }}</option>
-                @for (year of years; track year.id) {
-                  <option [value]="year.id">{{ year.name }}{{ year.isCurrent ? ' (Current)' : '' }}</option>
-                }
-              </select>
+              <strong>{{ activeYearName }}</strong><a routerLink="/school/academics/classes" target="_blank" rel="noopener">{{'catalog.title'|translate}} ↗</a>
             </label>
             <label>
               <span>{{ 'class_section' | translate }}</span>
@@ -526,210 +516,6 @@
           </button>
         </footer>
       </form>
-    </section>
-  </div>
-}
-
-@if (setupOpen) {
-  <div class="dialog-overlay" (click)="yearDropdownOpen = false; setupOpen = false" role="presentation">
-    <section
-      class="modal-card setup-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="setup-title"
-      (click)="$event.stopPropagation(); yearDropdownOpen = false"
-    >
-      <header class="modal-heading">
-        <div>
-          <p class="eyebrow">GET ORGANIZED</p>
-          <h2 id="setup-title">{{ 'academic_setup' | translate }}</h2>
-          <p class="modal-subtitle">Set up the academic year, classes, and sections used for student enrollment.</p>
-        </div>
-        <button type="button" class="modal-close" aria-label="Close" (click)="setupOpen = false">
-          <i class="bi bi-x-lg"></i>
-        </button>
-      </header>
-
-      <div class="modal-scroll-body">
-        <div class="setup-columns">
-          <form [hidden]="!canWrite()" class="setup-panel" #yearNgForm="ngForm" (ngSubmit)="yearNgForm.valid && newYear.name.trim() && createYear()">
-            <div class="setup-panel-head">
-              <span class="setup-number">01</span>
-              <h3>{{ 'academic_year' | translate }}</h3>
-            </div>
-            <div class="year-field-group">
-              <span class="field-label">Year name</span>
-              <div class="dropdown year-dropdown" (click)="$event.stopPropagation()">
-                <button
-                  type="button"
-                  class="form-select year-dropdown-toggle"
-                  [class.is-empty]="!newYear.name && !customYearMode"
-                  aria-haspopup="listbox"
-                  [attr.aria-expanded]="yearDropdownOpen"
-                  (click)="yearDropdownOpen = !yearDropdownOpen"
-                >
-                  <span>{{ customYearMode ? 'Custom year range' : (newYear.name || 'Select academic year (e.g. 2026–2027)') }}</span>
-                </button>
-                <ul class="dropdown-menu year-dropdown-menu" [class.show]="yearDropdownOpen" role="listbox">
-                  @for (option of yearOptions; track option.label) {
-                    <li>
-                      <button
-                        type="button"
-                        class="dropdown-item"
-                        [class.active]="!customYearMode && newYear.name === option.label"
-                        (click)="selectYearOption(option)"
-                      >
-                        <span>{{ option.label }}</span>
-                        <small>{{ option.startDate }} → {{ option.endDate }}</small>
-                      </button>
-                    </li>
-                  }
-                  <li><hr class="dropdown-divider" /></li>
-                  <li>
-                    <button
-                      type="button"
-                      class="dropdown-item"
-                      [class.active]="customYearMode"
-                      (click)="enableCustomYear()"
-                    >
-                      <span>Custom year range…</span>
-                      <i class="bi bi-pencil-square"></i>
-                    </button>
-                  </li>
-                </ul>
-              </div>
-              @if (customYearMode) {
-                <input
-                  class="form-control mt-2"
-                  name="yearName"
-                  required
-                  maxlength="40"
-                  placeholder="e.g. 2026–2028"
-                  [(ngModel)]="newYear.name"
-                />
-              }
-            </div>
-            <div class="form-grid">
-              <div class="year-field-group">
-                <span class="field-label">Starts</span>
-                <app-date-picker
-                  name="yearStart"
-                  required
-                  [max]="today"
-                  [(ngModel)]="newYear.startDate"
-                  #yearStartField="ngModel"
-                  [invalid]="!!((yearStartField.invalid || (newYear.startDate && newYear.startDate > today)) && (yearStartField.touched || yearStartField.dirty))"
-                  (opened)="yearDropdownOpen = false"
-                />
-                @if (newYear.startDate && newYear.startDate > today) {
-                  <small class="field-error">Start date must be today or a past date.</small>
-                }
-              </div>
-              <div class="year-field-group">
-                <span class="field-label">Ends</span>
-                <app-date-picker
-                  name="yearEnd"
-                  required
-                  align="end"
-                  [min]="minYearEndDate || null"
-                  [(ngModel)]="newYear.endDate"
-                  #yearEndField="ngModel"
-                  [invalid]="!!((yearEndField.invalid || (newYear.startDate && newYear.endDate && newYear.endDate <= newYear.startDate)) && (yearEndField.touched || yearEndField.dirty))"
-                  (opened)="yearDropdownOpen = false"
-                />
-                @if (newYear.startDate && newYear.endDate && newYear.endDate <= newYear.startDate) {
-                  <small class="field-error">End date must be after start date.</small>
-                }
-              </div>
-            </div>
-            <label class="checkbox-label">
-              <input type="checkbox" name="isCurrent" [(ngModel)]="newYear.isCurrent" />
-              <span>Set as current academic year</span>
-            </label>
-            <button
-              class="button primary-button full-button"
-              type="submit"
-              [disabled]="saving || yearNgForm.invalid || !newYear.name.trim() || (!!newYear.startDate && newYear.startDate > today) || (!!newYear.startDate && !!newYear.endDate && newYear.endDate <= newYear.startDate)"
-            >
-              <i class="bi bi-plus-lg"></i> Add academic year
-            </button>
-            <div class="existing-list">
-              @for (year of years; track year.id) {
-                <span class="chip-item">
-                  {{ year.name }}
-                  @if (year.isCurrent) {
-                    <b class="chip-badge">Current</b>
-                  }
-                </span>
-              } @empty {
-                <small class="muted-empty">No academic year added yet.</small>
-              }
-            </div>
-          </form>
-
-          <div class="setup-panel">
-            <div class="setup-panel-head">
-              <span class="setup-number">02</span>
-              <h3>Classes &amp; sections</h3>
-            </div>
-            <form [hidden]="!canWrite()" class="stack-form" (ngSubmit)="createClass()">
-              <div class="form-grid">
-                <label>
-                  <span>Class name</span>
-                  <input class="form-control" name="className" required placeholder="e.g. Grade 1" [(ngModel)]="newClass.name" />
-                </label>
-                <label>
-                  <span>Display order</span>
-                  <input class="form-control" name="classOrder" type="number" min="0" [(ngModel)]="newClass.sortOrder" />
-                </label>
-              </div>
-              <button class="button secondary-button full-button" type="submit" [disabled]="saving">
-                <i class="bi bi-plus-lg"></i> Add class
-              </button>
-            </form>
-
-            <form [hidden]="!canWrite()" class="section-form stack-form" (ngSubmit)="createSection()">
-              <div class="form-grid">
-                <label>
-                  <span>Choose class</span>
-                  <select class="form-select" name="sectionClassId" required [(ngModel)]="newSection.schoolClassId">
-                    <option value="">Select class</option>
-                    @for (schoolClass of classes; track schoolClass.id) {
-                      <option [value]="schoolClass.id">{{ schoolClass.name }}</option>
-                    }
-                  </select>
-                </label>
-                <label>
-                  <span>Section name</span>
-                  <input class="form-control" name="sectionName" required placeholder="A" [(ngModel)]="newSection.name" />
-                </label>
-              </div>
-              <button class="button secondary-button full-button" type="submit" [disabled]="saving">
-                <i class="bi bi-plus-lg"></i> Add section
-              </button>
-            </form>
-
-            <div class="existing-list">
-              @for (schoolClass of classes; track schoolClass.id) {
-                <span class="chip-item">
-                  {{ schoolClass.name }}
-                  <small class="chip-count">{{ schoolClass.sections.length }} sections</small>
-                </span>
-              } @empty {
-                <small class="muted-empty">No classes added yet.</small>
-              }
-            </div>
-          </div>
-        </div>
-
-        @if (error) {
-          <p class="form-error" role="alert">{{ error }}</p>
-        }
-      </div>
-
-      <footer class="modal-actions">
-        <button class="button primary-button" type="button" (click)="setupOpen = false">Done</button>
-      </footer>
     </section>
   </div>
 }

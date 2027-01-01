@@ -1,3 +1,5 @@
+import {ClassesService} from '../academics/classes/services/classes.service';
+import {SchoolDashboardService} from '../services/school-dashboard.service';
 import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { StudentDocumentsComponent } from './documents/student-documents.component';
@@ -57,6 +59,9 @@ interface Summary { activeStudents: number; classes: number; currentAcademicYear
   styleUrl: './students.page.scss',
 })
 export class StudentsPage implements OnInit {
+  private readonly grades=inject(ClassesService);
+  private readonly context=inject(SchoolDashboardService);
+  get activeYearName(){return this.years.find(y=>y.id===this.yearFilter)?.name}
   assignRide = false;
   rides: {id:string;academicYear:{name:string};route:{name:string;vehicle:{registrationNumber:string;busNumber:string};driver:{firstName:string;lastName:string;phone:string}};pickupStop:{name:string;scheduledTime:string};dropoffStop:{name:string;dropTime:string|null}}[] = [];
   readonly canTransport = canPerform('school:transport:manage');
@@ -89,7 +94,6 @@ export class StudentsPage implements OnInit {
   }
   lead?: AdmissionLead;
   studentFormOpen = false;
-  setupOpen = false;
   detailLoading = false;
   profileDraft: { firstName: string; middleName: string; lastName: string; dateOfBirth: string; gender: string } | null = null;
   profileMessage = '';
@@ -141,49 +145,7 @@ export class StudentsPage implements OnInit {
   private searchTimer?: ReturnType<typeof setTimeout>;
 
   newStudent = this.emptyStudent();
-  newYear = { name: '', startDate: '', endDate: '', isCurrent: true };
-  newClass = { name: '', sortOrder: 0 };
-  newSection = { schoolClassId: '', name: '' };
   readonly today = this.localDate(new Date());
-  yearDropdownOpen = false;
-  customYearMode = false;
-  readonly yearOptions = (() => {
-    const now = new Date();
-    // Academic years run April (month index 3) through March; advance on April 1.
-    const academicStartYear = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
-    return Array.from({ length: 5 }, (_, index) => {
-      const startYear = academicStartYear - index;
-      const endYear = startYear + 1;
-      const defaultStart = `${startYear}-04-01`;
-      return {
-        label: `${startYear}–${endYear}`,
-        startDate: defaultStart > this.today ? this.today : defaultStart,
-        endDate: `${endYear}-03-31`,
-      };
-    });
-  })();
-
-  selectYearOption(option: { label: string; startDate: string; endDate: string }): void {
-    this.customYearMode = false;
-    this.newYear.name = option.label;
-    this.newYear.startDate = option.startDate;
-    this.newYear.endDate = option.endDate;
-    this.yearDropdownOpen = false;
-  }
-
-  enableCustomYear(): void {
-    this.customYearMode = true;
-    this.newYear.name = '';
-    this.yearDropdownOpen = false;
-  }
-
-  get minYearEndDate(): string {
-    if (!this.newYear.startDate) return '';
-    const [year, month, day] = this.newYear.startDate.split('-').map(Number);
-    const next = new Date(year, month - 1, day + 1);
-    return this.localDate(next);
-  }
-
   async ngOnInit(): Promise<void> {
     await this.loadWorkspace();
     if (this.route.snapshot.data['admission'] && !this.error) this.openStudentForm();
@@ -194,15 +156,16 @@ export class StudentsPage implements OnInit {
     this.loading = true;
     this.error = '';
     try {
-      const [years, classes, summary] = await Promise.all([
+      const [years, summary] = await Promise.all([
         firstValueFrom(this.api.get<AcademicYear[]>('/academic-years')),
-        firstValueFrom(this.api.get<SchoolClass[]>('/classes')),
         firstValueFrom(this.api.get<Summary>('/students/summary')),
       ]);
       this.years = years;
-      this.classes = classes;
+      this.yearFilter=this.context.preferredYear(years);
+      this.classes=await this.grades.active(this.yearFilter);
+      this.sectionFilter=this.route.snapshot.queryParamMap.get('sectionId')??'';
       this.summary = summary;
-      if (!this.newStudent.academicYearId && summary.currentAcademicYear) this.newStudent.academicYearId = summary.currentAcademicYear.id;
+      this.newStudent.academicYearId = this.yearFilter;
       await this.loadStudents();
     } catch {
       this.error = 'The student workspace could not be loaded. Check your school access and try again.';
@@ -290,7 +253,7 @@ export class StudentsPage implements OnInit {
     this.lead = lead;
     this.error = '';
     this.newStudent = this.emptyStudent();
-    this.newStudent.academicYearId = this.summary.currentAcademicYear?.id ?? '';
+    this.newStudent.academicYearId = this.yearFilter;
     if (lead) {
       const digits = lead.phone.replace(/\D/g, '');
       this.newStudent.guardianPhone = digits.length > 10 ? digits.slice(-10) : digits;
@@ -340,63 +303,6 @@ export class StudentsPage implements OnInit {
       await this.loadWorkspace();
     } catch (error: unknown) {
       this.error = this.apiMessage(error, 'Student registration failed. Check the admission number, guardian phone, and class placement.');
-    } finally {
-      this.saving = false;
-      this.changes.markForCheck();
-    }
-  }
-
-  async createYear(): Promise<void> {
-    if (!this.newYear.name.trim() || !this.newYear.startDate || !this.newYear.endDate) return;
-    if (this.newYear.startDate > this.today) {
-      this.error = 'Start date must be today or a past date.';
-      return;
-    }
-    if (this.newYear.endDate <= this.newYear.startDate) {
-      this.error = 'End date must be after the start date.';
-      return;
-    }
-    this.saving = true;
-    this.error = '';
-    try {
-      await firstValueFrom(this.api.post('/academic-years', this.newYear));
-      this.newYear = { name: '', startDate: '', endDate: '', isCurrent: false };
-      this.customYearMode = false;
-      this.yearDropdownOpen = false;
-      await this.loadWorkspace();
-    } catch (error: unknown) {
-      this.error = this.apiMessage(error, 'Academic year could not be added. Check the year dates and name.');
-    } finally {
-      this.saving = false;
-      this.changes.markForCheck();
-    }
-  }
-
-  async createClass(): Promise<void> {
-    this.saving = true;
-    this.error = '';
-    try {
-      await firstValueFrom(this.api.post('/classes', this.newClass));
-      this.newClass = { name: '', sortOrder: this.classes.length + 1 };
-      await this.loadWorkspace();
-    } catch (error: unknown) {
-      this.error = this.apiMessage(error, 'Class could not be added. Check that the name is unique.');
-    } finally {
-      this.saving = false;
-      this.changes.markForCheck();
-    }
-  }
-
-  async createSection(): Promise<void> {
-    if (!this.newSection.schoolClassId) return;
-    this.saving = true;
-    this.error = '';
-    try {
-      await firstValueFrom(this.api.post(`/classes/${this.newSection.schoolClassId}/sections`, { name: this.newSection.name }));
-      this.newSection.name = '';
-      await this.loadWorkspace();
-    } catch (error: unknown) {
-      this.error = this.apiMessage(error, 'Section could not be added. Check its name and selected class.');
     } finally {
       this.saving = false;
       this.changes.markForCheck();

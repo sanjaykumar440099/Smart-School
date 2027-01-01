@@ -138,12 +138,19 @@
                   <td>{{ year.startDate | date: "dd MMM yyyy" }}</td>
                   <td>{{ year.endDate | date: "dd MMM yyyy" }}</td>
                   <td>
+                    @if(year.archivedAt||year.closedAt){<span>{{(year.archivedAt?'catalog.archived':'catalog.closed')|translate}}</span>}@else{
                     @switch (statusOf(year)) {
                       @case ("CURRENT") { <span class="status-pill current"><i class="bi bi-circle-fill"></i>{{ "status_current" | translate }}</span> }
                       @case ("UPCOMING") { <span class="status-pill upcoming"><i class="bi bi-circle-fill"></i>{{ "status_upcoming" | translate }}</span> }
                       @case ("PREVIOUS") { <span class="status-pill previous"><i class="bi bi-circle-fill"></i>{{ "status_previous" | translate }}</span> }
                       @default { <span class="status-pill not-current"><i class="bi bi-circle-fill"></i>{{ "status_not_current" | translate }}</span> }
                     }
+                  }
+                  @if(canCreate&&!year.isCurrent){
+                    @if(!year.closedAt&&!year.archivedAt&&year.endDate.slice(0,10)<todayIso){<button class="btn btn-sm btn-outline-secondary" (click)="changeStatus(year.id,'closeYear')">{{'catalog.closeYear'|translate}}</button>}
+                    <button class="btn btn-sm btn-outline-secondary ms-2" (click)="changeStatus(year.id,year.archivedAt?'restore':'archive')">{{(year.archivedAt?'catalog.restore':'catalog.archive')|translate}}</button>
+                  }
+                  @if(canCreate && year.endDate.slice(0,10)>=todayIso && !year.archivedAt && !year.closedAt){<button type="button" class="btn btn-sm btn-outline-primary ms-2" (click)="openDrawer(year)">{{'catalog.edit'|translate}}</button>}
                   </td>
                 </tr>
               }
@@ -171,7 +178,7 @@
           <span class="drawer-icon"><i class="bi bi-calendar-plus"></i></span>
           <div>
             <p class="eyebrow">{{ "new_record" | translate }}</p>
-            <h2 id="drawer-title">{{ "add_academic_year" | translate }}</h2>
+            <h2 id="drawer-title">{{ (editing?"catalog.yearEdit":"add_academic_year") | translate }}</h2>
             <p class="drawer-intro">{{ "create_academic_year_description" | translate }}</p>
           </div>
         </div>
@@ -235,6 +242,15 @@
             <small class="field-error range-error">{{ "end_date_after_start" | translate }}</small>
           }
 
+          @if(!editing&&years.length){
+            <label class="form-field">{{'catalog.copy'|translate}}
+              <select class="form-select" [(ngModel)]="sourceYearId" [ngModelOptions]="{standalone:true}">
+                <option value="">{{'catalog.none'|translate}}</option>
+                @for(year of years;track year.id){<option [value]="year.id">{{year.name}}</option>}
+              </select>
+            </label>
+            @if(sourceYearId){<label><input type="checkbox" [ngModelOptions]="{standalone:true}" [(ngModel)]="copyCapacity"> {{'catalog.copyCapacity'|translate}}</label>}
+          }
           <label class="current-toggle">
             <span>
               <strong>{{ "set_as_current_academic_year" | translate }}</strong>
@@ -251,7 +267,7 @@
           </button>
           <button type="submit" class="dialog-btn primary" [disabled]="saving">
             <i class="bi" [class.bi-check-lg]="!saving" [class.bi-arrow-repeat]="saving" [class.spin]="saving"></i>
-            <span>{{ "create_academic_year" | translate }}</span>
+            <span>{{ (editing?"catalog.save":"create_academic_year") | translate }}</span>
           </button>
         </footer>
       </form>

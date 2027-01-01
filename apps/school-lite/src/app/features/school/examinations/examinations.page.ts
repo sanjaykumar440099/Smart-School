@@ -1,3 +1,4 @@
+import {SchoolDashboardService} from '../services/school-dashboard.service';
 import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { confirmAction } from '../../../../../../web/src/app/core/feedback/admin-alerts';
 import { canPerform } from '../../../core/navigation/sidebar.service';
@@ -35,6 +36,7 @@ interface ReportData { summary: { students: number; complete: number; incomplete
   styleUrl: './examinations.page.scss',
 })
 export class ExaminationsPage implements OnInit {
+  private readonly yearContext=inject(SchoolDashboardService);
   private readonly changes = inject(ChangeDetectorRef);
   readonly canWrite = canPerform('school:exams:manage');
 
@@ -79,8 +81,8 @@ export class ExaminationsPage implements OnInit {
       this.years = data.academicYears;
       this.classes = data.classes;
       this.subjects = data.subjects;
-      this.examinations = data.examinations;
-      this.examForm.academicYearId = this.years.find((year) => year.isCurrent)?.id ?? this.years[0]?.id ?? '';
+      this.examinations = data.examinations.filter(item=>item.academicYearId===this.yearContext.preferredYear(this.years));
+      this.examForm.academicYearId = this.yearContext.preferredYear(this.years);
       if (!this.selectedExamId && this.examinations.length) this.selectedExamId = this.examinations[0].id;
       if (this.selectedExamId) await this.loadSchedules();
     } catch (error: unknown) {

@@ -23,6 +23,7 @@ export class SchoolLoginPage {
   private readonly sessions = inject(SessionService);
   private readonly router = inject(Router);
   email = '';
+  passwordVisible = false;
   password = '';
   error = '';
   busy = false;
@@ -30,6 +31,8 @@ export class SchoolLoginPage {
   ngOnInit() { void this.language.initialize(); }
 
   async submit(): Promise<void> {
+    if(this.busy || !this.email.trim() || !this.password) return;
+    this.passwordVisible = false;
     this.busy = true;
     this.error = '';
     try {

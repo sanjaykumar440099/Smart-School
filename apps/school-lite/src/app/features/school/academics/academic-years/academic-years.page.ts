@@ -100,11 +100,29 @@ export class AcademicYearsPage implements OnInit {
     });
   }
 
-  openDrawer(): void {
+  sourceYearId='';
+  copyCapacity=true;
+  async changeStatus(id:string,action:string){
+    if(this.saving||!this.canCreate||!await confirmAction(this.translate.instant('catalog.'+action)+' — '+this.translate.instant('catalog.confirm')))return;
+    this.saving=true;
+    this.errorKey='';
+    try{
+      await firstValueFrom(this.api.changeStatus(id,action==='closeYear'?'close':action));
+      this.years=await firstValueFrom(this.api.refreshAcademicYears());
+      this.successKey='catalog.saved';
+    }catch(error){this.errorKey=this.apiMessage(error)}
+    finally{this.saving=false;this.changes.markForCheck()}
+  }
+  editing='';
+  readonly todayIso=new Date().toISOString().slice(0,10);
+  openDrawer(year?:typeof this.years[number]): void {
     if (!this.canCreate) return;
     this.successKey = "";
     this.errorKey = "";
     this.form.reset({ name: "", startDate: "", endDate: "", isCurrent: false });
+    this.sourceYearId='';
+    this.editing=year?.id??'';
+    if(year)this.form.reset({name:year.name,startDate:year.startDate.slice(0,10),endDate:year.endDate.slice(0,10),isCurrent:year.isCurrent});
     this.drawerOpen = true;
   }
 
@@ -118,7 +136,9 @@ export class AcademicYearsPage implements OnInit {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const value = this.form.getRawValue();
+    if(this.sourceYearId&&!await confirmAction(this.translate.instant('catalog.preview')))return;
     const request: CreateAcademicYearRequest = {
+      ...(this.sourceYearId?{sourceYearId:this.sourceYearId,copyCapacity:this.copyCapacity}:{}),
       name: value.name.trim(),
       startDate: value.startDate,
       endDate: value.endDate,
@@ -126,7 +146,7 @@ export class AcademicYearsPage implements OnInit {
     };
     if (
       request.isCurrent &&
-      this.years.some((year) => year.isCurrent) &&
+      this.years.some((year) => year.isCurrent&&year.id!==this.editing) &&
       typeof window !== "undefined" &&
       !(await confirmAction(this.translate.instant("confirm_replace_current_academic_year")))
     ) {
@@ -136,13 +156,13 @@ export class AcademicYearsPage implements OnInit {
     this.errorKey = "";
     this.successKey = "";
     try {
-      const created = await firstValueFrom(this.api.createAcademicYear(request));
+      const created = await firstValueFrom(this.editing?this.api.updateYear(this.editing,request):this.api.createAcademicYear(request));
       const years = await firstValueFrom(this.api.refreshAcademicYears());
       this.years = years;
-      if (created.isCurrent && !this.dashboard.selectedAcademicYearId()) {
-        this.dashboard.selectedAcademicYearId.set(created.id);
+      if (created.isCurrent) {
+        this.dashboard.selectYear(created.id);
       }
-      this.successKey = "academic_year_created";
+      this.successKey = this.editing?"catalog.saved":"academic_year_created";
       this.drawerOpen = false;
       this.page = 1;
     } catch (error: unknown) {

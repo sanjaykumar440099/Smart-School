@@ -1,3 +1,5 @@
+import {ClassesService} from '../academics/classes/services/classes.service';
+import {SchoolDashboardService} from '../services/school-dashboard.service';
 import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -8,7 +10,7 @@ import { DatePipe } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../../../core/auth/session.service';
 
@@ -72,6 +74,8 @@ interface ReportRow extends Omit<SummaryCounts, 'UNMARKED'> {
   styleUrl: './attendance.page.scss',
 })
 export class AttendancePage implements OnInit {
+  private readonly grades=inject(ClassesService);
+  private readonly yearContext=inject(SchoolDashboardService);
   private readonly changes = inject(ChangeDetectorRef);
   private readonly manage = canPerform('school:attendance:manage');
   readonly canWrite = () => this.sessions.session()?.role === 'SCHOOL_ADMIN' && this.manage();
@@ -79,6 +83,7 @@ export class AttendancePage implements OnInit {
   readonly language = inject(LanguageService);
   private readonly api = inject(AttendanceService);
   private readonly router = inject(Router);
+  private readonly route=inject(ActivatedRoute);
   private readonly sessions = inject(SessionService);
   readonly Math = Math;
   private readonly branding = inject(TenantBrandingService);
@@ -162,6 +167,7 @@ export class AttendancePage implements OnInit {
   attendanceDate = this.today();
   reportFrom = this.daysAgo(6);
   reportTo = this.today();
+  get selectedYearLabel(){return this.years.find(y=>y.id===this.academicYearId)?.name}
   academicYearId = '';
   sectionId = '';
   reportSectionId = '';
@@ -210,14 +216,14 @@ export class AttendancePage implements OnInit {
   async loadWorkspace(): Promise<void> {
     this.error = '';
     try {
-      const [years, classes] = await Promise.all([
+      const [years] = await Promise.all([
         firstValueFrom(this.api.get<AcademicYear[]>('/academic-years')),
-        firstValueFrom(this.api.get<SchoolClass[]>('/classes')),
       ]);
       this.years = years;
-      this.classes = classes;
-      this.academicYearId = years.find((year) => year.isCurrent)?.id ?? years[0]?.id ?? '';
-      this.sectionId = classes[0]?.sections[0]?.id ?? '';
+      this.classes = await this.grades.active(this.yearContext.preferredYear(years));
+      this.academicYearId = this.yearContext.preferredYear(years);
+      const target=this.route.snapshot.queryParamMap.get('sectionId');
+      this.sectionId = this.classes.flatMap(c=>c.sections).find(s=>s.id===target)?.id??this.classes[0]?.sections[0]?.id??'';
       this.reportSectionId = this.sectionId;
       await Promise.all([this.loadRoster(), this.loadReport()]);
     } catch {

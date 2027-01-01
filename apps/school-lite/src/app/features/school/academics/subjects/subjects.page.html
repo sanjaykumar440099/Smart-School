@@ -1,0 +1,123 @@
+<main>
+  <small
+    >{{'catalog.academics'|translate}} / {{'catalog.subjects'|translate}}</small
+  >
+  <header>
+    <h1>{{'catalog.subjects'|translate}}</h1>
+    @if(manage()){<a routerLink="/school/staff"
+      >{{'catalog.assign'|translate}} ↗</a
+    >
+    <button
+      class="primary"
+      (click)="edit()"
+      [disabled]="busy()||message()==='choose'"
+    >
+      ＋ {{'catalog.addSubject'|translate}}</button
+    >}
+  </header>
+  @if(message()&&!editor.open){
+  <p role="status">{{'catalog.'+message()|translate}}</p>
+  }
+  <section>
+    <header>
+      <input
+        type="search"
+        [placeholder]="'catalog.searchSubject'|translate"
+        [attr.aria-label]="'catalog.searchSubject'|translate"
+        [ngModel]="term()"
+        (ngModelChange)="term.set($event)"
+      />
+    </header>
+    <table>
+      <thead>
+        <tr>
+          @for(key of ['subject','code','subjectTeachers','actions'];track key){
+          <th>{{'catalog.'+key|translate}}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for(row of filtered();track row.id){
+        <tr>
+          <td>
+            <b>{{row.name}}</b>
+            @if(row.archivedAt){<small>{{'catalog.archived'|translate}}</small>}
+          </td>
+          <td>{{row.code}}</td>
+          <td>
+            @for(a of row.assignments;track a.id){
+            <div>
+              {{a.section.schoolClass.name}} · {{a.section.name}} ·
+              {{a.staffMember.firstName}} {{a.staffMember.lastName}}
+              @if(manage()){<button
+                class="danger"
+                (click)="run(api.remove(a),tr.instant('catalog.remove')+' '+a.staffMember.firstName+' · '+row.name)"
+              >
+                {{'catalog.remove'|translate}}</button
+              >}
+            </div>
+            }@empty{—}
+          </td>
+          <td>
+            @if(manage()){
+            <button (click)="edit(row)">{{'catalog.edit'|translate}}</button>
+            @for(action of [row.archivedAt?'restore':'archive','delete'];track
+            action){<button
+              [class.danger]="action==='delete'"
+              (click)="run(api.change(row.id,action),tr.instant('catalog.'+action)+' '+row.name)"
+            >
+              {{'catalog.'+action|translate}}</button
+            >} }
+          </td>
+        </tr>
+        }@empty{
+        <tr>
+          <td colspan="4">
+            {{(busy()?'catalog.wait':'catalog.empty')|translate}}
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+  <dialog #editor aria-labelledby="subjectTitle">
+    <form #form="ngForm" (ngSubmit)="form.valid&&run(api.save(id,draft))">
+      <header>
+        <h2 id="subjectTitle">
+          {{(id?'catalog.editSubject':'catalog.addSubject')|translate}}
+        </h2>
+      </header>
+      <div class="fields">
+        <label
+          >{{'catalog.subject'|translate}}<input
+            name="name"
+            minlength="2"
+            maxlength="100"
+            required
+            [(ngModel)]="draft.name"
+        /></label>
+        <label
+          >{{'catalog.code'|translate}}<input
+            name="code"
+            required
+            pattern="[A-Za-z0-9_\-]{2,24}"
+            [(ngModel)]="draft.code"
+        /></label>
+        @if(message()){
+        <p role="alert">{{'catalog.'+message()|translate}}</p>
+        }
+      </div>
+      <footer>
+        <button type="button" (click)="editor.close()">
+          {{'catalog.cancel'|translate}}
+        </button>
+        <button
+          class="primary"
+          [disabled]="busy()||form.invalid||draft.name.trim().length<2"
+        >
+          {{'catalog.save'|translate}}
+        </button>
+      </footer>
+    </form>
+  </dialog>
+</main>

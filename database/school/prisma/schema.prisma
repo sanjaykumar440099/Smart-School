@@ -254,6 +254,10 @@ model SchoolAuditLog {
 }
 
 model AcademicYear {
+  archivedAt DateTime? @db.Timestamptz(6)
+  closedAt DateTime? @db.Timestamptz(6)
+  classSettings YearClass[]
+  sectionSettings YearSection[]
   ledgerFeeOrder FeeOrder[]
   ledgerFeeConcession FeeConcession[]
   ledgerFeeCollection FeeCollection[]
@@ -281,6 +285,8 @@ model AcademicYear {
 }
 
 model SchoolClass {
+  yearSpecific Boolean @default(false)
+  settings YearClass[]
   ledgerFeePlan FeePlan[]
   id        String    @id @default(uuid()) @db.Uuid
   name      String    @unique @db.VarChar(80)
@@ -292,6 +298,8 @@ model SchoolClass {
 }
 
 model Section {
+  yearSpecific Boolean @default(false)
+  settings YearSection[]
   ledgerFeePlan FeePlan[]
   homerooms SectionHomeroom[]
   timetables SchoolTimetable[]
@@ -299,7 +307,7 @@ model Section {
   schoolClassId    String                   @db.Uuid
   name             String                   @db.VarChar(40)
   createdAt        DateTime                 @default(now()) @db.Timestamptz(6)
-  schoolClass      SchoolClass              @relation(fields: [schoolClassId], references: [id], onDelete: Cascade)
+  schoolClass      SchoolClass              @relation(fields: [schoolClassId], references: [id], onDelete: Restrict)
   enrollments      StudentEnrollment[]
   staffAssignments StaffSubjectAssignment[]
   attendance       StudentAttendance[]
@@ -440,6 +448,7 @@ model StaffMember {
 }
 
 model Subject {
+  archivedAt DateTime? @db.Timestamptz(6)
   id          String                   @id @default(uuid()) @db.Uuid
   code        String                   @unique @db.VarChar(24)
   name        String                   @unique @db.VarChar(100)
@@ -1753,4 +1762,30 @@ model TeacherCheckInExtension {
   staff StaffMember @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
   @@id([staffMemberId, day])
   @@index([day])
+}
+
+model YearClass {
+  yearId String @db.Uuid
+  masterId String @db.Uuid
+  name String @db.VarChar(80)
+  sortOrder Int
+  archivedAt DateTime? @db.Timestamptz(6)
+  year AcademicYear @relation(fields:[yearId], references:[id], onDelete:Restrict)
+  master SchoolClass @relation(fields:[masterId], references:[id], onDelete:Restrict)
+
+  @@id([yearId,masterId])
+  @@index([masterId])
+}
+
+model YearSection {
+  yearId String @db.Uuid
+  masterId String @db.Uuid
+  name String @db.VarChar(40)
+  capacity Int?
+  archivedAt DateTime? @db.Timestamptz(6)
+  year AcademicYear @relation(fields:[yearId], references:[id], onDelete:Restrict)
+  master Section @relation(fields:[masterId], references:[id], onDelete:Restrict)
+
+  @@id([yearId,masterId])
+  @@index([masterId])
 }

@@ -3,7 +3,7 @@ import { provideRouter } from "@angular/router";
 import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { inject, signal } from "@angular/core";
 import { describe, expect, it, vi } from "vitest";
-import { of } from "rxjs";
+import { of, Subject } from "rxjs";
 import english from "../../../../public/assets/i18n/en.json";
 import hindi from "../../../../public/assets/i18n/hi.json";
 import { LanguageService } from "../../core/i18n/language.service";
@@ -74,7 +74,7 @@ const data = {
   unreadCount: 0,
 };
 
-function setup(viewData = data) {
+function setup(viewData = data, response = of(viewData)) {
   const year = signal("");
   TestBed.configureTestingModule({
     providers: [
@@ -82,7 +82,7 @@ function setup(viewData = data) {
       provideTranslateService(),
       {
         provide: SchoolOverviewService,
-        useValue: { load: () => of(viewData) },
+        useValue: { load: () => response },
       },
       {
         provide: SchoolDashboardService,
@@ -119,6 +119,23 @@ function setup(viewData = data) {
 }
 
 describe("OverviewPage", () => {
+  it("shows one localized loader only while the overview is pending", () => {
+    const pending = new Subject<typeof data>();
+    const { view, translations } = setup(data, pending.asObservable());
+    const status = view.nativeElement.querySelector(".dashboard-loading");
+    expect(status.getAttribute("role")).toBe("status");
+    expect(status.textContent).toContain(english.loading_school_overview);
+    translations.use("hi");
+    view.detectChanges();
+    expect(status.textContent).toContain(hindi.loading_school_overview);
+    translations.use("en");
+    pending.next(data);
+    view.detectChanges();
+    expect(view.nativeElement.querySelector(".dashboard-loading")).toBeNull();
+    expect(view.nativeElement.querySelector(".welcome-banner")).toBeTruthy();
+    pending.complete();
+  });
+
   it("formats fee values with Indian digit grouping and labels annual totals accurately", () => {
     const { view } = setup();
     expect(view.nativeElement.textContent).toContain("2,15,000");

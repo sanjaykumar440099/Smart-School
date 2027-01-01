@@ -1,3 +1,7 @@
+import {ClassesService} from '../academics/classes/services/classes.service';
+import {confirmAction} from '../../../../../../web/src/app/core/feedback/admin-alerts';
+import {TranslateService} from '@ngx-translate/core';
+import {SchoolDashboardService} from '../services/school-dashboard.service';
 import { TenantBrandingService } from '../../../core/tenant/tenant-branding.service';
 import { canPerform } from '../../../core/navigation/sidebar.service';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -23,6 +27,7 @@ interface StaffAssignment {
   section: { id: string; name: string; schoolClass: { id: string; name: string } };
 }
 interface StaffMember {
+  updatedAt:string;
   id: string;
   employeeNumber: string;
   firstName: string;
@@ -49,6 +54,8 @@ interface StaffSummary { activeTeachers: number; activeOtherStaff: number; subje
   styleUrl: './staff.page.scss',
 })
 export class StaffPage implements OnInit {
+  private readonly grades=inject(ClassesService);
+  private readonly yearContext=inject(SchoolDashboardService);
   readonly canWrite = canPerform('school:staff:manage');
 
   private readonly changes = inject(ChangeDetectorRef);
@@ -90,17 +97,16 @@ export class StaffPage implements OnInit {
     this.loading = true;
     this.error = '';
     try {
-      const [summary, subjects, years, classes] = await Promise.all([
+      const [summary, subjects, years] = await Promise.all([
         firstValueFrom(this.api.get<StaffSummary>('/staff/summary')),
         firstValueFrom(this.api.get<SubjectRecord[]>('/subjects')),
         firstValueFrom(this.api.get<AcademicYear[]>('/academic-years')),
-        firstValueFrom(this.api.get<SchoolClass[]>('/classes')),
       ]);
       this.summary = summary;
       this.subjects = subjects;
       this.years = years;
-      this.classes = classes;
-      this.currentYearName = years.find((year) => year.isCurrent)?.name ?? '';
+      this.classes = await this.grades.active(this.yearContext.preferredYear(years));
+      this.currentYearName = years.find((year) => year.id===this.yearContext.preferredYear(years))?.name ?? '';
       await this.loadStaff();
     } catch {
       this.error = 'The staff workspace could not be loaded. Check your school access and try again.';
@@ -134,7 +140,28 @@ export class StaffPage implements OnInit {
   initials(member: StaffMember): string { return `${member.firstName.charAt(0)}${member.lastName.charAt(0)}`.toUpperCase(); }
   async refresh(): Promise<void> { await this.loadWorkspace(); }
 
+  editing:StaffMember|null=null;
+  readonly tr=inject(TranslateService);
+  editMember(member:StaffMember){
+    this.openStaffForm();
+    this.editing=member;
+    this.selectedMember=null;
+    this.newStaff={firstName:member.firstName,middleName:member.middleName??'',lastName:member.lastName,
+      employeeNumber:member.employeeNumber,designation:member.designation,department:member.department??'',
+      email:member.email??'',phone:member.phone.replace(/^\+91(?=\d{10}$)/,''),type:member.type,dateOfJoining:member.dateOfJoining.slice(0,10)};
+  }
+  async removeAssignment(member:StaffMember,assignment:StaffAssignment){
+    if(this.saving||!await confirmAction(this.tr.instant('catalog.remove')+' — '+assignment.subject.name+' '+assignment.section.schoolClass.name+' '+assignment.section.name+'?'))return;
+    this.saving=true;
+    try {
+      await firstValueFrom(this.api.delete('/staff/'+member.id+'/subjects/'+assignment.id));
+      await this.loadWorkspace();
+      await this.openProfile(member);
+    } catch {this.error=this.tr.instant('catalog.IN_USE')}
+    finally{this.saving=false;this.changes.markForCheck()}
+  }
   openStaffForm(): void {
+    this.editing=null;
     this.error = '';
     this.newStaff = this.emptyStaff();
     this.staffModalOpen = true;
@@ -161,7 +188,10 @@ export class StaffPage implements OnInit {
     this.saving = true;
     this.error = '';
     try {
-      await firstValueFrom(this.api.post('/staff', {
+      if(this.editing){
+        const {firstName,lastName,middleName,designation,department,dateOfJoining}=this.newStaff;
+        await firstValueFrom(this.api.put('/staff/'+this.editing.id,{firstName,lastName,middleName,designation,department,dateOfJoining,phone,expectedUpdatedAt:this.editing.updatedAt}));
+      }else await firstValueFrom(this.api.post('/staff', {
         ...this.newStaff,
         phone,
         middleName: this.newStaff.middleName || undefined,
@@ -192,7 +222,7 @@ export class StaffPage implements OnInit {
     this.error = '';
     this.selectedMember = member;
     this.profileLoading = true;
-    this.newAssignment = { subjectId: '', academicYearId: this.years.find((year) => year.isCurrent)?.id ?? '', sectionId: '' };
+    this.newAssignment = { subjectId: '', academicYearId: this.yearContext.preferredYear(this.years), sectionId: '' };
     try {
       const profile = await firstValueFrom(this.api.get<StaffMember>(`/staff/${member.id}`));
       if (this.selectedMember?.id === member.id) this.selectedMember = profile;

@@ -1,4 +1,4 @@
-import { IsBoolean, IsDateString, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsUUID, IsBoolean, IsDateString, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class CreateAcademicYearDto {
   @IsString()
@@ -15,4 +15,6 @@ export class CreateAcademicYearDto {
   @IsOptional()
   @IsBoolean()
   isCurrent = false;
+  @IsOptional() @IsUUID() sourceYearId?:string;
+  @IsOptional() @IsBoolean() copyCapacity?:boolean;
 }

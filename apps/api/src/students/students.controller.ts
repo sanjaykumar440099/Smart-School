@@ -1,6 +1,7 @@
+import {AcademicCatalogService, CatalogEntry} from './academic-catalog.service.js';
 import { UpdateGuardianContactDto } from './dto/update-guardian-contact.dto.js';
 import { UpdateStudentProfileDto } from './dto/update-student-profile.dto.js';
-import { Body, Controller, Get, Param, ParseUUIDPipe, Put, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Delete, Controller, Get, Param, ParseUUIDPipe, Put, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SchoolAccessTokenGuard, type AuthenticatedSchoolRequest } from '../auth/school-access-token.guard.js';
 import { RequireModule, RequirePermissions, SchoolPermissionsGuard } from '../auth/school-permissions.guard.js';
@@ -22,6 +23,7 @@ export class StudentsController {
   constructor(
     private readonly students: StudentsService,
     private readonly admissions: AdmissionsService,
+    private readonly catalog: AcademicCatalogService,
   ) {}
 
   @Get('admissions')
@@ -61,6 +63,64 @@ export class StudentsController {
   @ApiOperation({ summary: 'Create an academic year' })
   createAcademicYear(@Body() input: CreateAcademicYearDto, @Req() request: AuthenticatedSchoolRequest) {
     return this.students.createAcademicYear(request.schoolUser.schoolId, request.schoolUser.id, input);
+  }
+
+
+  @Put('academic-years/:year')
+  @RequirePermissions('school:students:manage')
+  editYear(@Req() r:AuthenticatedSchoolRequest,@Param('year',ParseUUIDPipe) id:string,@Body() body:CreateAcademicYearDto){
+    return this.students.createAcademicYear(r.schoolUser.schoolId,r.schoolUser.id,body,id);
+  }
+
+  @Post('academic-years/:year/classes')
+  @RequirePermissions('school:students:manage')
+  addGrade(@Req() r:AuthenticatedSchoolRequest,@Param('year',ParseUUIDPipe) year:string,@Body() body:CatalogEntry){
+    return this.catalog.add(r.schoolUser.schoolId,r.schoolUser.id,year,null,body);
+  }
+  @Post('academic-years/:year/classes/:id/sections')
+  @RequirePermissions('school:students:manage')
+  addGroup(@Req() r:AuthenticatedSchoolRequest,@Param('year',ParseUUIDPipe) year:string,@Param('id',ParseUUIDPipe) id:string,@Body() body:CatalogEntry){
+    return this.catalog.add(r.schoolUser.schoolId,r.schoolUser.id,year,id,body);
+  }
+
+  @Put('academic-years/:year/status/:action')
+  @RequirePermissions('school:students:manage')
+  yearStatus(@Req() r:AuthenticatedSchoolRequest,@Param('year',ParseUUIDPipe) year:string,@Param('action') action:string){
+    return this.catalog.lifecycle(r.schoolUser.schoolId,r.schoolUser.id,year,action);
+  }
+
+  @Get('academic-years/:year/classes')
+  @RequirePermissions('school:students:read')
+  classesForYear(@Req() r: AuthenticatedSchoolRequest,@Param('year',ParseUUIDPipe) year:string){
+    return this.catalog.list(r.schoolUser.schoolId,year);
+  }
+
+  @Delete('academic-years/:year/classes/:id/sections/:section')
+  @RequirePermissions('school:students:manage')
+  deleteSection(@Req() r: AuthenticatedSchoolRequest, @Param('year',ParseUUIDPipe) year:string,
+    @Param('id',ParseUUIDPipe) id:string, @Param('section',ParseUUIDPipe) section:string){
+    return this.catalog.change(r.schoolUser.schoolId,r.schoolUser.id,year,id,section);
+  }
+
+  @Put('academic-years/:year/classes/:id/sections/:section')
+  @RequirePermissions('school:students:manage')
+  editSection(@Req() r: AuthenticatedSchoolRequest, @Param('year',ParseUUIDPipe) year:string,
+    @Param('id',ParseUUIDPipe) id:string, @Param('section',ParseUUIDPipe) section:string, @Body() input:CatalogEntry){
+    return this.catalog.change(r.schoolUser.schoolId,r.schoolUser.id,year,id,section,input);
+  }
+
+  @Delete('academic-years/:year/classes/:id')
+  @RequirePermissions('school:students:manage')
+  deleteClass(@Req() r: AuthenticatedSchoolRequest, @Param('year',ParseUUIDPipe) year:string,
+    @Param('id',ParseUUIDPipe) id:string){
+    return this.catalog.change(r.schoolUser.schoolId,r.schoolUser.id,year,id,null);
+  }
+
+  @Put('academic-years/:year/classes/:id')
+  @RequirePermissions('school:students:manage')
+  editClass(@Req() r: AuthenticatedSchoolRequest, @Param('year',ParseUUIDPipe) year:string,
+    @Param('id',ParseUUIDPipe) id:string, @Body() input:CatalogEntry){
+    return this.catalog.change(r.schoolUser.schoolId,r.schoolUser.id,year,id,null,input);
   }
 
   @Get('classes')

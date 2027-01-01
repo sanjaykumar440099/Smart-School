@@ -112,6 +112,7 @@ export class WebsiteEditor{
  bind(id=this.selected()){
  this.selected.set(id);
  for(const k of Object.keys(this.form.controls))this.form.removeControl(k,{emitEvent:false});
+ if(!this.state()?.available)return;
  const r=this.item();if(!r)return;
  for (const field of uploads) {
    for (const id of (r[field] || '').split(',').filter(Boolean)) {
